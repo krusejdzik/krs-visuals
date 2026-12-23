@@ -1,0 +1,15 @@
+name: Pomysł
+description: Nowy efekt albo zmiana
+labels: [enhancement]
+body:
+  - type: textarea
+    id: opis
+    attributes: { label: Pomysł, description: Jak ma wyglądać i kiedy się pojawiać. }
+    validations: { required: true }
+  - type: checkboxes
+    id: zasady
+    attributes:
+      label: Zasady
+      options:
+        - label: To tylko wygląd. Nie daje przewagi w walce, nie steruje postacią i nie pokazuje ukrytych rzeczy.
+          required: true

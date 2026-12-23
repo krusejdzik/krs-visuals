@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Luka w bezpieczeństwie
+    url: https://github.com/krusejdzik/krs-visuals/security/advisories/new
+    about: Zgłoś ją prywatnie, nie w publicznym zgłoszeniu.

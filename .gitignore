@@ -1,0 +1,43 @@
+# building and running
+.gradle/
+build/
+out/
+run/
+bin/
+*.log
+__pycache__/
+*.pyc
+
+# editors
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+
+# never publish: keys, passwords, settings of one computer
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets/
+CLAUDE.local.md
+.claude/settings.local.json
+
+# kept only on the author's computer: put away or private
+/archiwum/
+/router/
+/docs/wydajnosc/
+/pokaz.bat
+/scripts/agents_live.py
+/scripts/knives/
+/scripts/knife_skins.py
+/src/main/resources/assets/krsvisuals/knife/
+/src/main/resources/assets/krsvisuals/textures/knife/
+/src/main/resources/assets/krsvisuals/shaders/core/knife.*

@@ -1,0 +1,68 @@
+# Wydawanie wersji
+
+## Gałęzie
+
+| Gałąź | Do czego |
+|---|---|
+| `main` | tylko to, co wydane albo zaraz wydawane; stąd powstają wydania |
+| `develop` | bieżąca praca; stąd co noc powstaje wersja testowa |
+| `feature/nazwa`, `fix/nazwa` | jedna zmiana; z `develop`, przez pull request do `develop` |
+| `release/X.Y.Z` | przygotowanie wydania; z `develop` do `main` |
+| `hotfix/X.Y.Z` | pilna poprawka wydanej wersji; z `main` do `main`, potem też do `develop` |
+
+## Numer wersji
+
+`X.Y.Z` według [SemVer](https://semver.org/lang/pl/):
+
+- **Z**: same poprawki (`1.2.3` → `1.2.4`),
+- **Y**: nowe efekty i opcje, stare ustawienia dalej działają (`1.2.3` → `1.3.0`),
+- **X**: zmiana, po której stare ustawienia przepadają albo mod wymaga innej wersji gry (`1.2.3` → `2.0.0`).
+
+Jedyne miejsce z numerem to `mod_version` w `gradle.properties`. Zmienia go skrypt, nie ręka.
+
+## Wydanie krok po kroku
+
+```sh
+git switch develop && git pull
+git switch -c release/1.1.0
+python scripts/wersja.py podnies 1.1.0     # numer + dział w CHANGELOG.md
+./gradlew build
+git commit -am "chore(release): 1.1.0"
+git push -u origin release/1.1.0
+gh pr create --base main --title "Wydanie 1.1.0" --fill
+```
+
+Gdy „CI gotowe” jest zielone, połącz pull request zwykłym *merge commit* (nie squash), a potem:
+
+```sh
+git switch main && git pull
+python scripts/wersja.py sprawdz v1.1.0
+git tag -a v1.1.0 -m "KRS Visuals 1.1.0"
+git push origin v1.1.0
+```
+
+Tag uruchamia [Wydanie](../.github/workflows/release.yml):
+
+1. sprawdza, czy tag leży na `main` i zgadza się z numerem oraz listą zmian,
+2. buduje od zera, puszcza testy i start z grą,
+3. liczy sumy SHA-256 i podpisuje poświadczenie pochodzenia,
+4. tworzy wydanie z opisem z `CHANGELOG.md`,
+5. odświeża [API dla strony](api.md).
+
+Na koniec przenieś wydanie na `develop`:
+
+```sh
+git switch -c chore/po-1.1.0 origin/develop && git merge origin/main
+git push -u origin chore/po-1.1.0 && gh pr create --base develop --fill
+```
+
+## Gdy coś pójdzie nie tak
+
+- **Budowa się nie powiodła**: wydanie nie powstało. Tagów `v*` nie da się przesunąć ani usunąć, więc popraw kod i wydaj kolejny numer `Z`. Awarię samego GitHuba załatwia „Re-run failed jobs”.
+- **Wydana wersja ma poważny błąd**: `hotfix/X.Y.Z` od `main`, nowy numer. Nie podmieniaj pliku w starym wydaniu: suma i poświadczenie przestałyby się zgadzać.
+
+## Nightly
+
+[Nightly](../.github/workflows/nightly.yml) buduje `develop` codziennie około 3:17 (w lecie 4:17), jeśli są nowe commity. Można go też uruchomić ręcznie: Actions → Nightly → Run workflow. Wynik leży zawsze pod [tagiem `nightly`](https://github.com/krusejdzik/krs-visuals/releases/tag/nightly) i zastępuje poprzedni.
+
+Numer, np. `1.1.1-nightly.20270115+ab12cd3`, jest wyższy od ostatniego wydania i niższy od następnego.

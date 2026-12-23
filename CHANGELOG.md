@@ -1,0 +1,17 @@
+# Lista zmian
+
+Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji: [SemVer](https://semver.org/lang/pl/).
+
+## [Nieopublikowane]
+
+Pierwsze publiczne wydanie.
+
+### Dodane
+- **Postać:** skrzydła, czapki, aureole, aury, peleryny, towarzysze, smugi, ślady stóp, własna skórka i dwanaście pojazdów z trikami.
+- **Walka:** efekty trafienia i pokonania, znacznik celu, smuga miecza i dwadzieścia cztery sceny fatality po śmierci gracza.
+- **Świat:** osiem nieb nocy i osiem dnia z płynnym przejściem, deszcz z kałużami, śnieg, mgła, szary świat, animacje stawiania bloków.
+- **Muzyka:** odtwarzacz własnych plików, karta piosenki, tekst 3D w rytmie i Edit na żywo.
+- **Ekran:** celowniki, kompas, stan zbroi, mikstury, klawisze, przybliżenie i animacje uderzenia.
+- **Menu gry:** nowy ekran startowy, lista serwerów, światy i opcje, panel z podglądem na postaci.
+
+[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/commits/develop

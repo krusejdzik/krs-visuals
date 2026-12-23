@@ -1,0 +1,107 @@
+package pl.krs.visuals;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
+import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import pl.krs.visuals.config.ConfigManager;
+import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.effect.Effects;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.minecraft.client.render.VertexConsumerProvider;
+import pl.krs.visuals.gui.PlayerScreen;
+import pl.krs.visuals.gui.SettingsScreen;
+import pl.krs.visuals.hud.Hud;
+import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.music.Player;
+
+public class KrsVisuals implements ClientModInitializer {
+    public static final String MOD_ID = "krsvisuals";
+    public static final String NAME = "KRS Visuals";
+    public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID).map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
+    public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
+
+    private static KeyBinding guiKey, playerKey, petKey, rideKey, knifeKey;
+
+    @Override
+    public void onInitializeClient() {
+        Effects.register();
+        LOGGER.info("{} loaded {} effects", NAME, ModuleManager.getModules().size());
+
+        ConfigManager.load();
+        // the tools for testing move, attack and type commands; they are not in the built jar at all (build.gradle)
+        boolean dev = net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment();
+        if (dev) {
+            pl.krs.visuals.dev.SelfTest.init();
+            pl.krs.visuals.dev.Showcase.init();
+        }
+
+        KeyBinding.Category category = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
+        guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.krsvisuals.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+        playerKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.krsvisuals.player", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, category));
+        petKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.krsvisuals.pet", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
+        rideKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.krsvisuals.ride", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
+        if (pl.krs.visuals.effect.Knives.READY) knifeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.krsvisuals.knife", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
+        Player.load();
+        pl.krs.visuals.gui.OptionsMenu.register();
+        pl.krs.visuals.preview.Preview.init();
+        if (dev) pl.krs.visuals.dev.MenuShow.init();
+
+
+        WorldRenderEvents.END_MAIN.register(context -> {
+            var client = net.minecraft.client.MinecraftClient.getInstance();
+            if (client.player == null) return;
+            float td = client.getRenderTickCounter().getTickProgress(true);
+            VertexConsumerProvider.Immediate buffers = Render3D.buffers();
+            Render3D.Ctx ctx = new Render3D.Ctx(context.matrices(), buffers, td, Render3D.cameraPos());
+            ModuleManager.worldRender(ctx);
+            buffers.draw();
+        });
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            ModuleManager.tick(client);
+            Player.tick();
+            while (playerKey.wasPressed()) {
+                if (client.currentScreen == null) client.setScreen(new PlayerScreen(null));
+            }
+            while (petKey.wasPressed()) pl.krs.visuals.effect.Companion.call();
+            while (rideKey.wasPressed()) pl.krs.visuals.effect.Ride.call();
+            while (knifeKey != null && knifeKey.wasPressed()) pl.krs.visuals.effect.Knives.look();
+            while (guiKey.wasPressed()) {
+                if (client.currentScreen == null) client.setScreen(new SettingsScreen());
+            }
+        });
+
+        HudElementRegistry.addLast(Identifier.of(MOD_ID, "hud"),
+                (context, tickCounter) -> {
+                    Hud.render(context, tickCounter.getTickProgress(true));
+                    pl.krs.visuals.gui.JoinShow.arrive();
+                });
+
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ConfigManager.save());
+
+        // Dev check: ./gradlew runClient with -Dkrs.audit=true loads every mixin target, then exits.
+        if (Boolean.getBoolean("krs.audit")) {
+            try {
+                org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit();
+                LOGGER.info("KRS AUDIT OK");
+                Runtime.getRuntime().halt(0);
+            } catch (Throwable t) {
+                LOGGER.error("KRS AUDIT FAILED", t);
+                Runtime.getRuntime().halt(1);
+            }
+        }
+    }
+}

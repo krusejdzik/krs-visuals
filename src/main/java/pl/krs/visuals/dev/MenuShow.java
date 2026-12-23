@@ -1,0 +1,171 @@
+package pl.krs.visuals.dev;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.GameMenuScreen;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.screen.multiplayer.AddServerScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerWarningScreen;
+import net.minecraft.client.gui.screen.option.KeybindsScreen;
+import net.minecraft.client.gui.screen.option.OptionsScreen;
+import net.minecraft.client.gui.screen.world.CreateWorldScreen;
+import net.minecraft.client.gui.screen.world.SelectWorldScreen;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.input.MouseInput;
+import net.minecraft.client.network.ServerInfo;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.text.Text;
+import net.minecraft.util.Util;
+import org.lwjgl.glfw.GLFW;
+import pl.krs.visuals.KrsVisuals;
+import pl.krs.visuals.effect.GameMenu;
+import pl.krs.visuals.effect.Theme;
+import pl.krs.visuals.gui.OptionsMenu;
+import pl.krs.visuals.gui.SettingsScreen;
+import pl.krs.visuals.gui.SkinScreen;
+import pl.krs.visuals.module.Module;
+import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.setting.ModeSetting;
+
+import java.io.File;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/** -Dkrs.menu=true (world: the pause menu and "go back to" as well) goes through the menus outside a world and saves what they look like to run/menu/; with -Dkrs.menu.still=true it only writes the fps, which saving pictures spoils. */
+public final class MenuShow {
+    private static final Map<Integer, Consumer<MinecraftClient>> STEPS = new LinkedHashMap<>();
+    private static int t = -1;
+    private static String name = "tytul";
+
+    private MenuShow() {}
+
+    private static void step(int at, String name, Consumer<MinecraftClient> what) { STEPS.put(at, mc -> { MenuShow.name = name; what.accept(mc); }); }
+
+    public static void init() {
+        String what = System.getProperty("krs.menu", "");
+        if (what.isEmpty() || !FabricLoader.getInstance().isDevelopmentEnvironment()) return;
+        if (what.equals("world")) { world(); return; }
+        if (what.equals("join")) { join(); return; }
+        if (what.startsWith("stage")) { stage(what); return; }
+        step(45, "aurora", mc -> sky("Aurora"));
+        step(72, "mglawica", mc -> sky("Nebula"));
+        step(99, "dziura", mc -> sky("Black hole"));
+        step(126, "planety", mc -> sky("Planets"));
+        step(153, "gwiazdozbiory", mc -> sky("Constellations"));
+        step(180, "burza", mc -> sky("Storm"));
+        step(207, "jedwab", mc -> { sky("Silk"); for (int i = 0; i < 3; i++) mc.currentScreen.keyPressed(new KeyInput(GLFW.GLFW_KEY_DOWN, 0, 0)); });
+        step(232, "serwery0", mc -> sky("Galaxy"));
+        step(235, "serwery", mc -> mc.setScreen(new MultiplayerScreen(new TitleScreen())));
+        step(295, "opcje", mc -> mc.setScreen(new OptionsScreen(new TitleScreen(), mc.options)));
+        step(320, "obraz", mc -> OptionsMenu.open(1));
+        step(340, "dzwiek", mc -> OptionsMenu.open(2));
+        step(360, "sterowanie", mc -> OptionsMenu.open(3));
+        step(380, "klawisze", mc -> mc.setScreen(new KeybindsScreen(mc.currentScreen, mc.options)));
+        step(400, "postac", mc -> OptionsMenu.open(5));
+        step(420, "jezyk", mc -> OptionsMenu.open(7));
+        step(440, "paczki", mc -> { mc.setScreen(new OptionsScreen(null, mc.options)); OptionsMenu.open(8); });
+        step(460, "reszta", mc -> { mc.setScreen(new OptionsScreen(null, mc.options)); OptionsMenu.open(10); });
+        step(480, "swiaty", mc -> mc.setScreen(new SelectWorldScreen(new TitleScreen())));
+        step(505, "panel", mc -> mc.setScreen(new SettingsScreen()));
+        step(535, "skorka", mc -> mc.setScreen(new SkinScreen(new TitleScreen())));
+        step(575, "uklad-ekranu", mc -> {
+            for (var m : ModuleManager.getModules()) if (m instanceof pl.krs.visuals.hud.HudWidget) { m.setEnabled(true); for (var s : m.getSettings()) if (s instanceof pl.krs.visuals.setting.BoolSetting b) b.set(true); }
+            mc.setScreen(new pl.krs.visuals.hud.HudEditor(new SettingsScreen()));
+        });
+        step(605, "", mc -> { mc.currentScreen.close(); });
+        step(615, "", MinecraftClient::scheduleStop);
+        ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);
+    }
+
+    /** -Dkrs.menu=stage: every effect on the stage of the panel; stage:Trails,Wings only these; stage+world:... inside the last world. */
+    private static void stage(String what) {
+        boolean in = what.startsWith("stage+world");
+        String[] only = what.contains(":") ? what.substring(what.indexOf(':') + 1).split(",") : ModuleManager.getModules().stream().map(Module::getName).toArray(String[]::new);
+        int at = 45, each = Integer.getInteger("krs.menu.each", 60);
+        if (in) {
+            step(45, "", mc -> { mc.currentScreen.keyPressed(new KeyInput(GLFW.GLFW_KEY_DOWN, 0, 0)); mc.currentScreen.keyPressed(new KeyInput(GLFW.GLFW_KEY_ENTER, 0, 0)); });
+            at = 220;
+        }
+        for (String n : only) {
+            step(at, "e-" + n, mc -> { SettingsScreen.openForTest(null, n); });
+            at += each;
+        }
+        if (Boolean.getBoolean("krs.menu.mouse")) {
+            // the same way a hand does it: press beside the panel, drag, wheel, then switch the preview off and close
+            Click press = new Click(120, 120, new MouseInput(0, 0));
+            step(at, "mysz", mc -> mc.currentScreen.mouseClicked(press, false));
+            for (int i = 1; i <= 20; i++) { int k = i; step(at + i, "mysz", mc -> { mc.currentScreen.mouseDragged(new Click(120 + k * 8, 120 + k, new MouseInput(0, 0)), 8, 1); if (k % 4 == 0) mc.currentScreen.mouseScrolled(150, 120, 0, 1); }); }
+            step(at + 40, "bez", mc -> { mc.currentScreen.mouseReleased(press); Theme.togglePreview(); });
+            step(at + 60, "zamkniete", mc -> { Theme.togglePreview(); mc.currentScreen.close(); });
+            // every arrangement right after another one, with an effect open and closed: this once broke the columns
+            int k = 0;
+            for (String look : new String[]{"Columns", "Side", "Window", "Columns"}) for (String n : new String[]{"Trails", null, "Rain"}) {
+                step(at + 65 + k++ * 6, "uklad", mc -> { Theme.togglePreview(); SettingsScreen.openForTest(null, n); });
+                step(at + 65 + k++ * 6, "uklad", mc -> { for (int i = 0; i < 4 && !Theme.panelLayout().equals(look); i++) Theme.nextPanelLayout(); if (Theme.preview()) Theme.togglePreview(); });
+            }
+            at += 70 + k * 6;
+            // a double click on a row in the columns: opened and closed before it has finished opening
+            step(at, "dwuklik", mc -> toggle(mc, "Trails"));
+            step(at + 2, "dwuklik", mc -> toggle(mc, "Trails"));
+            at += 30;
+        }
+        step(at, "", MinecraftClient::scheduleStop);
+        ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);
+    }
+
+    private static void sky(String s) { GameMenu.get().getSettings().stream().filter(x -> x instanceof ModeSetting && x.getName().equals("Menu sky")).forEach(x -> ((ModeSetting) x).set(s)); }
+
+    /** Expects the last game in the config, as the button "Kontynuuj" does. */
+    private static void world() {
+        step(60, "kontynuuj", mc -> { mc.currentScreen.keyPressed(new KeyInput(GLFW.GLFW_KEY_DOWN, 0, 0)); mc.currentScreen.keyPressed(new KeyInput(GLFW.GLFW_KEY_ENTER, 0, 0)); });
+        step(200, "pauza", mc -> mc.setScreen(new GameMenuScreen(true)));
+        step(215, "w-opcje", mc -> mc.setScreen(new OptionsScreen(new GameMenuScreen(true), mc.options)));
+        step(230, "w-obraz", mc -> OptionsMenu.open(1));
+        step(245, "w-skorka", mc -> mc.setScreen(new SkinScreen(null)));
+        step(260, "w-plecak", mc -> mc.setScreen(new InventoryScreen(mc.player)));
+        step(275, "w-stare", mc -> { GameMenu.get().setEnabled(false); mc.setScreen(new OptionsScreen(new GameMenuScreen(true), mc.options)); });
+        step(290, "wyjscie", mc -> { GameMenu.get().setEnabled(true); mc.world.disconnect(Text.literal("KRS")); mc.disconnectWithProgressScreen(); mc.setScreen(new TitleScreen()); });
+        step(340, "nowy-swiat", mc -> CreateWorldScreen.show(mc, () -> mc.setScreen(new TitleScreen())));
+        step(380, "dodaj", mc -> mc.setScreen(new AddServerScreen(new TitleScreen(), Text.translatable("manageServer.add.title"), b -> {}, new ServerInfo("", "", ServerInfo.ServerType.OTHER))));
+        step(395, "ostrzezenie", mc -> mc.setScreen(new MultiplayerWarningScreen(new TitleScreen())));
+        step(410, "wylaczone", mc -> { GameMenu.get().setEnabled(false); mc.setScreen(new TitleScreen()); });
+        step(440, "", mc -> { GameMenu.get().setEnabled(true); mc.scheduleStop(); });
+        ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);
+    }
+
+    /** The list of servers used by a mouse and a server that never lets anybody in, so the flight can be watched. */
+    private static void join() {
+        step(40, "serwery", mc -> mc.setScreen(new MultiplayerScreen(new TitleScreen())));
+        for (int i = 0; i < 4; i++) { int key = i < 2 ? GLFW.GLFW_KEY_DOWN : GLFW.GLFW_KEY_UP; step(75 + i * 22, "serwery", mc -> mc.currentScreen.keyPressed(new KeyInput(key, 0, 0))); }
+        step(165, "dolacz", mc -> mc.currentScreen.keyPressed(new KeyInput(GLFW.GLFW_KEY_ENTER, 0, 0)));
+        step(265, "", MinecraftClient::scheduleStop);
+        ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);
+    }
+
+    private static void toggle(MinecraftClient mc, String name) {
+        try {
+            var m = SettingsScreen.class.getDeclaredMethod("toggleExpand", pl.krs.visuals.module.Module.class);
+            m.setAccessible(true);
+            m.invoke(mc.currentScreen, pl.krs.visuals.module.ModuleManager.getByName(name));
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    private static void tick(MinecraftClient mc) {
+        if (mc.getOverlay() != null || mc.currentScreen == null && t < 0 || t > 60 && t < 199 && mc.world == null && System.getProperty("krs.menu").contains("world") && t > 64) return;
+        t++;
+        var s = STEPS.get(t);
+        if (s != null) s.accept(mc);
+        if (t % 20 == 10) KrsVisuals.LOGGER.info("KRS MENU {} {} {} fps", name, mc.currentScreen == null ? "-" : mc.currentScreen.getClass().getSimpleName(), mc.getCurrentFps());
+        File dir = new File(mc.runDirectory, "menu/" + name);
+        dir.mkdirs();
+        int n = t;
+        if (!name.isEmpty() && !Boolean.getBoolean("krs.menu.still")) ScreenshotRecorder.takeScreenshot(mc.getFramebuffer(), img -> Util.getIoWorkerExecutor().execute(() -> {
+            try (img) { img.writeTo(new File(dir, String.format("%03d.png", n))); } catch (Exception e) { KrsVisuals.LOGGER.error("menu", e); }
+        }));
+    }
+}

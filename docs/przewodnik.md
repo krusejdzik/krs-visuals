@@ -1,0 +1,104 @@
+# Przewodnik po KRS Visuals
+
+[Wróć do README](../README.md)
+
+## Sterowanie
+
+- **Prawy Shift** – otwiera menu; ponowne naciśnięcie je zamyka. Klawisz zmienisz w *Opcje → Sterowanie*.
+- Kliknij efekt, żeby rozwinąć jego ustawienia. Przełącznik po prawej włącza go i wyłącza.
+- W ustawieniach efektu możesz przypisać **skrót klawiszowy** i **przywrócić domyślne** wartości.
+- **Zestawy** – zapisz do czterech kompletów ustawień i wczytuj je jednym kliknięciem.
+- **Układ ekranu** – przeciągaj elementy ekranu myszą; kółko zmienia wielkość, prawy przycisk przywraca miejsce.
+- **M** otwiera odtwarzacz, **J** przywołuje pojazd, **B** towarzysza.
+- **C** (przytrzymaj) – przybliżenie, gdy efekt jest włączony.
+- **Ctrl+F** przechodzi do wyszukiwania, **ESC** zamyka panel.
+
+## Efekty
+
+| Kategoria | Efekty |
+|---|---|
+| Postać | Fala przy skoku, Czapki i Skrzydła (każde w wersji modelowej, z klocków jak w grze, i laserowej, ze światła), Smuga w trzynastu wersjach, Aureola i Aura (każda laserowa albo z klocków Minecrafta), Peleryna, Towarzysz (szesnaście stworków z własnymi sztuczkami), Ślady stóp (inne na piasku, ziemi, trawie, glinie i śniegu, żadnych na twardym) |
+| Trafienia | Znacznik celu, Efekt trafienia i Efekt pokonania (każdy laserowy albo modelowy, Efekt trafienia także z bąbelkami), Kolor trafienia, Smuga miecza (osiem wersji), Fatality (dwadzieścia cztery krótkie sceny w miejscu ciała pokonanego gracza, w tym sześć w stylu bijatyk: Piekielny ogień, Wirujące ostrze, Paszcza smoka, Dwa cienie, Dół z kolcami, Łamacz kości, oraz cztery największe: Wielka pięść, Maszynka, Kraken, Gilotyna) |
+| Świat | Szary świat z kolorem wokół gracza, Żywe niebo (osiem nieb nocy: galaktyka, zorza, mgławica, czarna dziura, planety, gwiazdozbiory, kosmiczna burza, świetlny jedwab, i osiem nieb dnia), Deszcz i kałuże, Śnieg, Mgła, Obrys bloku, Stawianie bloków (czternaście płynnych animacji samego bloku), Pełna jasność, Pora dnia i pogoda, Świecące drobinki (blask, świetliki, śnieg, płatki), Rytm muzyki, Edit na żywo |
+| Ekran | Celownik, Pozycja dłoni, Animacja uderzenia, Przybliżenie, Podgląd klawiszy, Panel informacji, Kompas, Stan zbroi z zaklęciami, Efekty mikstur, Niższy ogień, Motyw, Rozmycie w ruchu |
+
+Wszystko rysuje się tylko na Twoim komputerze. Inni gracze z tym modem nie widzą Twoich ustawień. Fatality odtwarza się u każdego, kto ma mod i włączony ten efekt, bo jego gra sama widzi tę samą śmierć; w trybie „Losowo” zwykle jest to ta sama scena.
+
+Mod nie pokazuje niczego, co gra normalnie ukrywa, i nie steruje za Ciebie. Wyjątki włączasz sam: Pełna jasność rozjaśnia ciemne miejsca mocniej niż suwak w grze, a Przybliżenie w trakcie trzymania klawisza używa kółka myszy i spowalnia obrót, jak luneta. O tym, jakie mody są dozwolone, decyduje regulamin serwera.
+
+## Podgląd na postaci
+
+Gdy otworzysz panel KRS Visuals, obok niego stoi Twoja postać na kawałku lądu pod wybranym niebem. Działa też z ekranu startowego, bez wchodzenia do świata.
+
+- Postać nosi wszystko, co masz włączone, i pokazuje otwarty efekt, nawet gdy jest jeszcze wyłączony: ze smugą biega i skacze, przy trafieniach bije przeciwnika, przy fatality go pokonuje, przy animacji uderzenia widać Twoją dłoń.
+- Zmiana suwaka lub koloru jest widoczna od razu.
+- Przeciągnięcie myszą obraca postać, kółko przybliża, dwa kliknięcia wracają do początku.
+- Pogoda, mgła i inne efekty świata są w świecie pokazywane w prawdziwej grze. Pełnej jasności, tekstu 3D, pory dnia i edita na żywo nie widać bez świata.
+- Ikona oka w panelu (albo Motyw → Podgląd na postaci) wyłącza podgląd i przywraca Twój układ panelu. Scena jest cicha i nic nie wysyła.
+
+## Układ panelu
+
+Ekran → Motyw → Układ panelu: z boku, kolumny albo okno na środku. Kolumny przesuwa się za nagłówek, a prawy przycisk myszy na nagłówku przywraca miejsce.
+
+## Pojazd
+
+Włącz „Pojazd” w dziale Postać i wybierz jeden z dwunastu: hulajnogę elektryczną, motocykl, samochód, coupé do driftu, quad, trójkołowiec do driftu, BMX, deskorolkę, koło elektryczne, latającą deskę, motocykl ze światła albo snowboard. Klawisz **J** chowa go i przywołuje: spod ziemi wysuwa się garaż i pojazd z niego wyjeżdża („Wyjazd z garażu”). Zatrzymuje się przed postacią, a ona wsiada: obiega auto i otwiera drzwi, wskakuje do kabrioletu, przekłada nogę przez siodełko albo wskakuje na deskę. Pojazd widzisz tylko Ty: chodzisz i skaczesz z normalną prędkością, a mod niczego nie wysyła na serwer.
+
+| Pojazd | Krótka spacja | Przytrzymana spacja |
+|---|---|---|
+| Hulajnoga | jedenaście trików, między innymi obrót podestu, superman, salto w przód i w tył, flair, obrót pojazdu pod postacią | to samo przy każdym skoku |
+| Motocykl | jedenaście trików, między innymi salta, podwójne salto, nac-nac, heel clicker, tail whip, flair | świeca, a na postoju palenie gumy |
+| Samochód i coupé | beczka, beczka z obrotem, pętla, salto w przód, obroty | drift, a na postoju kręcenie bączków |
+
+Każdy z pozostałych pojazdów też ma swoje triki na spacji, a trzy ostatnie nigdy się nie powtarzają.
+
+- **Wygląd:** malowanie, felgi, światło pod spodem, światła, głośność silnika (słyszysz go tylko Ty).
+- **Ślady:** na piasku, ziemi, trawie i śniegu zostają odciski kół, na twardym przypalona guma. „Ślady kół” ustawia, jak długo; 0 je wyłącza.
+- **Przedmioty w dłoniach:** miecz, tarcza czy blok zostają widoczne w czasie jazdy („Trzymane przedmioty”), a skrzydła składają się przy wsiadaniu.
+- **Teren:** na wodzie pojazd zamienia się w skuter wodny, na śniegu może w snowboard, a w locie na elytrze w lotnię albo plecak odrzutowy.
+- **Inne efekty:** aura, skrzydła, aureola i towarzysz odsuwają się od pojazdu, żeby nic w siebie nie wchodziło.
+- **Edit na żywo:** gdy zaczyna się w czasie jazdy, postać najpierw wyskakuje z pojazdu, a on odjeżdża sam.
+
+## Niebo i pogoda
+
+- **Żywe niebo** ma osiem wersji na noc („Tryb”) i osiem na dzień („Niebo w dzień”). O zmierzchu i o świcie jedno przechodzi w drugie przez około półtorej minuty, najpierw po stronie przeciwnej do słońca. „Zwykłe” zostawia w dzień niebo z gry, a „Kiedy: zawsze” pokazuje nocne niebo przez całą dobę.
+- **Śnieg** zastępuje płaty śniegu z gry pojedynczymi płatkami na wietrze. Na ziemi, dachach, schodach i liściach rośnie w około minutę biała warstwa, która potem topnieje. To tylko obraz: bloki się nie zmieniają. „Kiedy: zawsze” zamienia każdą pogodę w śnieg na Twoim ekranie.
+- **Deszcz i kałuże** mają ustawienie „Jakość”: „Automatyczna” sama wybiera lżejszy sposób liczenia, gdy gra działa wolno, „Pełna” i „Lekka” ustawiają go na stałe.
+
+## Muzyka
+
+- **Teraz gra** (Ekran): okładka, tytuł i postęp piosenki z YouTube Music, Spotify i innych odtwarzaczy, które widzi Windows. Bez logowania. Działa tylko na Windowsie.
+- **Tekst piosenki 3D** (Świat): słowa jako litery z klocków, równo z muzyką. Każda sylaba uderza osobno, a literowane słowa (CK, M A T A) litera po literze, równo z bitem („Sylaby równo z bitem”). Teksty pobierają się same z YouTube Music, a gdy tam ich nie ma, z bazy lrclib.net. Wysyłane są tam tytuł i wykonawca, i tylko gdy efekt jest włączony. Gdy tekst się spóźnia albo wyprzedza, użyj „Przesunięcie w czasie”. Gdy tekstu nigdzie nie ma, gra o tym powie. Możesz wtedy dodać własny: plik `Wykonawca - Tytuł.lrc` w folderze `config/krsvisuals-teksty/`. „Miejsce tekstu”: „Inteligentnie” szuka wolnej przestrzeni (w ciasnych miejscach łamie i zmniejsza tekst), poza tym „Na ścianach i ziemi”, „Na niebie”, „Zawsze na wprost” i „Zostaje w świecie”. „Ruch tekstu”: „Dynamicznie” wyrzuca po kilka słów w tempie śpiewu, „Spokojnie” pokazuje całe linijki. „Miejsce tekstu: Na live (z boku)” kładzie mały tekst na ścianach i ziemi z boku ekranu (po lewej lub po prawej), a gdy nic tam nie ma, w powietrzu; nigdy na celowniku – do grania i streamów.
+
+- **Odtwarzacz** (klawisz **M** albo „Odtwarzacz” w panelu): gra Twoje własne pliki MP3 (także m4a, aac, flac, wav, wma). Przeciągnij pliki lub cały folder na okno, kliknij „Dodaj” albo wrzuć je do `config/krsvisuals-mp3/`; mod je kopiuje, oryginały zostają. Tytuł, wykonawcę i okładkę bierze z pliku, a gdy ich brak, z nazwy `Wykonawca - Tytuł.mp3`. Spacja: pauza, ←/→: 5 sekund. Muzyka gra dalej po zamknięciu okna, a karta, tekst 3D i Edit na żywo działają z nią tak samo. Własny tekst `.lrc` możesz położyć obok piosenki. Działa tylko na Windowsie; dźwięk słyszysz tylko Ty.
+- **Źródło muzyki** (w oknie odtwarzacza): „Moje pliki”, „YouTube Music” albo „Spotify”. Po przełączeniu muzyka gra dalej w nowym źródle, a poprzednie się zatrzymuje. Mod nie prosi o logowanie: steruje tym, co i tak gra w aplikacji albo w przeglądarce. Windows nie mówi, która strona gra w przeglądarce, więc Spotify w przeglądarce i YouTube Music mod traktuje tak samo.
+- **Celownik** (Ekran): 14 kształtów, wielkość, obrót, grubość, kropka, obrys, kolor odwrotny do tła, inny kolor na celu, znak trafienia i ładowanie ciosu jako pasek lub pierścień. „Gotowe celowniki i rysowanie” otwiera okno z 24 wzorami, Twoimi zapisanymi (do 24, w `config/krsvisuals-celowniki.json`) i siatką 15×15 do rysowania. „Kopiuj kod” i „Wklej kod” służą do wymiany z innymi.
+- **Własna skórka** (Postać): skórka z pliku PNG 64×64 (także stare 64×32), działa też bez konta premium. Pliki leżą w `config/krsvisuals-skiny`; można je przeciągnąć na okno albo pobrać po nicku (Ely.by, potem oficjalne). Serwer i gracze bez moda widzą zwykłą skórkę.
+  - Kolega z modem zobaczy Twoją skórkę, gdy włączy „Własną skórkę” i ma w swoim folderze jej plik nazwany Twoim nickiem, np. `Nick.png`.
+  - Druga droga: darmowe konto Ely.by z tym samym nickiem, a u kolegi włączone „Skórki innych z Ely.by”. Ta opcja jest domyślnie wyłączona; włączona wysyła do Ely.by nicki graczy ze zwykłą skórką i nic więcej.
+- **Przyciski na karcie**: otwórz czat (T) i kliknij „wstecz”, „pauza” albo „dalej”. Poleceniem steruje Windows, nic nie trafia na serwer.
+- **Towarzysz** w widoku z oczu przylatuje na klawisz B (do zmiany w Sterowaniu); „Kiedy się pokazuje” ma też „Gdy stoisz” i „Zawsze”. Z zewnątrz zawsze leci przy ramieniu.
+- **Rytm muzyki** (Świat): niebo, aura, aureola, skrzydła, towarzysz i kręgi na ziemi pulsują z basem. Mod mierzy wtedy głośność basu w dźwięku komputera (bez dźwięku gry), niczego nie nagrywa i nie zapisuje.
+- **Czasy słów**: dla części znanych piosenek mod dostaje dokładny czas każdego słowa z otwartej usługi lyrics-api.boidu.dev (wysyła tam tytuł i wykonawcę). Dla pozostałych czas słów w linijce jest wyliczany.
+
+- **Edit na żywo** (Świat): tryb bezdotykowy. Postać tańczy, kamera tnie i przyspiesza z muzyką, a światło biega po ziemi, ścianach i niebie. Gdy ruszysz, skręcisz albo ktoś Cię uderzy, wraca zwykły widok, a po chwili spokoju edit rusza dalej. Mod słucha melodii, tempa i bębnów: w smutnej piosence ruchy są powolne, kamera płynie, a światło oddycha z nutami, w tanecznej wszystko tnie w rytm. „Styl ruchów” może to wybrać na stałe: emocjonalny, hip-hop, ostry rap, przekaz z ulicy, król popu. Twoja postać naprawdę stoi w miejscu: ruch widzisz tylko Ty. Efekt zawiera błyski; suwak „Błyski” na 0 wyłącza je.
+
+## Menu gry
+
+**Menu gry** (Ekran, domyślnie włączone) zmienia ekran startowy, listę serwerów i opcje. W tle jest jedno z ośmiu nieb z modułu „Żywe niebo”, w Twoich kolorach.
+
+Na ekranie startowym Twoja postać stoi na wyspie z włączonymi efektami: kliknij ją, przeciągnij, żeby obrócić, a kółkiem przybliż („Postać na starcie”: Wyspa, Prosta, Brak). Serwery ułożysz przeciąganiem albo posortujesz po graczach i pingu. Światy mają własną listę z czasem gry i rozmiarem. Przejścia między ekranami wyłączysz w „Płynne przejścia menu”.
+
+- Ekran startowy: „Kontynuuj” wraca do ostatniego serwera lub świata, strzałki i Enter też działają, kliknięcie postaci zmienia skórkę, a „Niebo: …” na dole przełącza niebo. „Niebo w menu” może też być takie jak w świecie albo losowe.
+- Serwery: kto gra, opóźnienie i wersja; pole na górze szuka na liście albo przyjmuje adres, F5 odświeża.
+- Opcje: najpierw najważniejsze, po lewej wszystkie działy. Żadna opcja gry nie zniknęła, rzadkie są w „Reszta opcji”.
+- Każdą część można wyłączyć osobno. Ostatnia gra jest zapisana w `config/krsvisuals-menu.properties`.
+
+## Własne skrzydła
+
+Wrzuć obrazek PNG do folderu `config/krsvisuals-skrzydla/` i uruchom grę ponownie. Pojawi się na końcu listy skrzydeł modelowych pod nazwą pliku.
+Obrazek pokazuje jedno skrzydło (najlepiej 32×32, najwyżej 64×64, tło przezroczyste): nasada na dole, czubek u góry, przednia krawędź po prawej. Drugie skrzydło powstaje z odbicia.
+
+## Konfiguracja
+
+Ustawienia zapisują się w `config/krsvisuals.json` w folderze gry. Plik zawiera stan każdego modułu (włączony, klawisz, widoczność, ustawienia) oraz układ okien GUI. Zestawy są w `config/krsvisuals-zestawy/`. Zapis następuje przy zamykaniu gry, a wczytanie przy starcie. Ręczną edycję rób przy zamkniętej grze, bo gra nadpisze plik przy wyjściu.

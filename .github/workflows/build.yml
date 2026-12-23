@@ -1,0 +1,87 @@
+# Wspólna budowa: używają jej CI, nightly i wydania, więc wszędzie sprawdza się to samo.
+name: Budowa
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Co zbudować (gałąź, tag albo commit)
+        type: string
+        required: true
+      version:
+        description: Numer wersji; pusty = z gradle.properties
+        type: string
+        default: ''
+      cache:
+        description: Pamięć podręczna Gradle (wydania budują się od zera)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  jar:
+    name: Testy i plik moda
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: ${{ inputs.cache && 'gradle' || '' }}
+      - name: Testy skryptu wersji
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Budowa i testy
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          args=()
+          if [ -n "$VERSION" ]; then args+=("-Pmod_version=$VERSION"); fi
+          ./gradlew build --no-daemon "${args[@]}"
+      - name: Suma kontrolna w podsumowaniu
+        run: |
+          cd build/libs
+          { echo '### Plik moda'; echo '```'; sha256sum ./*.jar; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jar
+          path: build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 14
+      - name: Raport testów
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raport-testow
+          path: build/reports/tests
+          retention-days: 7
+
+  mixiny:
+    name: Start z grą (kontrola podpięć)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: ${{ inputs.cache && 'gradle' || '' }}
+      - name: Biblioteki do okna bez ekranu
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1
+      - name: Gra wczytuje mod i sprawdza każde podpięcie
+        env:
+          JAVA_TOOL_OPTIONS: -Dkrs.audit=true
+        run: |
+          timeout 20m xvfb-run -a ./gradlew runClient --no-daemon 2>&1 | tee start.log || true
+          grep -q 'KRS AUDIT OK' start.log

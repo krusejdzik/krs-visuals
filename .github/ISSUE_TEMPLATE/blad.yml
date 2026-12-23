@@ -1,0 +1,21 @@
+name: Błąd
+description: Coś nie działa albo źle wygląda
+labels: [bug]
+body:
+  - type: textarea
+    id: opis
+    attributes: { label: Co się dzieje, description: Co robisz po kolei i co widzisz. Zrzut ekranu bardzo pomaga. }
+    validations: { required: true }
+  - type: input
+    id: wersja
+    attributes: { label: Wersja moda, placeholder: 1.0.0 }
+    validations: { required: true }
+  - type: input
+    id: mody
+    attributes: { label: Inne mody, placeholder: 'Sodium, Iris, Essential...' }
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Plik logs/latest.log albo raport z crash-reports. Usuń z niego adresy serwerów i inne dane, których nie chcesz pokazać.
+      render: text

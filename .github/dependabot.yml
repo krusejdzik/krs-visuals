@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule: { interval: monthly }
+    commit-message: { prefix: ci }
+    groups:
+      akcje: { patterns: ['*'] }
+  - package-ecosystem: gradle
+    directory: /
+    target-branch: develop
+    schedule: { interval: monthly }
+    commit-message: { prefix: build }
+    ignore:
+      # wersja gry i mapowania zmieniają się ręcznie, razem z kodem
+      - dependency-name: 'com.mojang:*'
+      - dependency-name: 'net.fabricmc:yarn'
+      - dependency-name: 'net.fabricmc.fabric-api:*'

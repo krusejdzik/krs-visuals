@@ -1,0 +1,460 @@
+package pl.krs.visuals.dev;
+
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.OtherClientPlayerEntity;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.Vec3d;
+import pl.krs.visuals.effect.Companion;
+import pl.krs.visuals.effect.CombatEffects;
+import pl.krs.visuals.effect.Dance;
+import pl.krs.visuals.effect.LiveEdit;
+import pl.krs.visuals.effect.Rain;
+import pl.krs.visuals.effect.Ride;
+import pl.krs.visuals.gui.CrosshairScreen;
+import pl.krs.visuals.gui.PlayerScreen;
+import pl.krs.visuals.gui.SettingsScreen;
+import pl.krs.visuals.module.Category;
+import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.music.Lyrics;
+import pl.krs.visuals.music.NowPlaying;
+import pl.krs.visuals.music.Player;
+import pl.krs.visuals.music.Rhythm;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static pl.krs.visuals.dev.Film.*;
+
+/** Every take of the film. Those named xx-... are cells of a wider picture, put together afterwards. */
+final class FilmTakes {
+    private static final double TAU = Math.PI * 2;
+
+    private FilmTakes() {}
+
+    private static Take take(String id, int w, int h, double s) { Take t = new Take(id, w, h, s); TAKES.add(t); return t; }
+    private static String id(String s) { return s.toLowerCase().replace(' ', '-'); }
+    private static void on(String module, boolean on) { ModuleManager.getByName(module).setEnabled(on); }
+
+    static void keys(MinecraftClient mc) {
+        var o = mc.options;
+        for (var k : List.of(o.forwardKey, o.leftKey, o.backKey, o.rightKey, o.jumpKey, o.useKey, o.sprintKey)) k.setPressed(false);
+    }
+
+    static void all() {
+        if ("2".equals(System.getProperty("krs.film.menu"))) { tour(); return; }
+        if (System.getProperty("krs.film.menu") != null) { menus(); return; }
+        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); soils();
+    }
+
+    // ---- the player and what they wear ----
+
+    private static void wings() {
+        String[][] all = {{"w1", "Model", "Stained glass"}, {"w2", "Model", "Sakura"}, {"w3", "Model", "Magma"}, {"w4", "Laser", "Phoenix"}, {"w5", "Laser", "Mechanical"}, {"w6", "Laser", "Bolts"}, {"t-w1", "Model", "Stained glass"}, {"t-w3", "Model", "Magma"}, {"t-w4", "Laser", "Phoenix"}, {"t-w6", "Laser", "Bolts"}};
+        for (String[] m : all) {
+            boolean laser = m[1].equals("Laser");
+            Take t = take(m[0], m[0].startsWith("t") ? 1920 : 1296, 1080, 5.5).time(1200).at(0.5, -59, -2.5, 0).pitch(2).on("Wings").set("Wings.Kind=" + m[1], laser ? "Wings.Mode=" + m[2] : "Wings.Model wings=" + m[2])
+                    .tick((mc, n) -> { if (n == 34) mc.player.jump(); })
+                    .cam((s, p) -> orbit(p.add(0, 1.2, 0), 26 * Math.sin(s / 5 * TAU), 4 + 5 * Math.cos(s / 5 * TAU), 3.6, 46));
+            if (laser) t.night();
+        }
+        // one long shot for the trailer: running through the clearing with wings
+        take("t-bieg", 1920, 1080, 5).time(800).at(0.5, -59, -24, 0).pitch(2).on("Wings", "Trails", "Companion").set("Wings.Kind=Model", "Wings.Model wings=Sakura", "Trails.Mode=Blossom", "Trails.Length=30", "Companion.Pet=Dragon")
+                .tick((mc, n) -> { boolean go = n > -20; mc.options.forwardKey.setPressed(go); mc.player.setSprinting(go); if (n == 40 || n == 78) mc.player.jump(); })
+                .cam((s, p) -> orbit(p.add(0, 1.3, 0), 60 - 50 * ease(0, 5, s), 5, 4.6, 55));
+    }
+
+    private static Take portrait(String id, int w, int h, double head, double dist, boolean night) {
+        Take t = take(id, w, h, 4.5).time(1200).at(0.5, -59, 0.5, 0).pitch(0).cam((s, p) -> orbit(p.add(0, head, 0), 180 + 30 * Math.sin(s / 4 * TAU), 4 + 3 * Math.cos(s / 4 * TAU), dist, 34));
+        return night ? t.night() : t;
+    }
+
+    private static void cells() {
+        for (String m : List.of("Royal crown", "Witch", "Propeller", "TNT")) portrait("xx-czapki-" + id(m), 512, 480, 1.95, 2.7, false).on("ConeHat").set("ConeHat.Hat=" + m);
+        for (String m : List.of("Saturn", "Neon cat", "Fire", "Hologram")) portrait("xx-czapki-" + id(m), 512, 480, 1.95, 2.7, true).on("ConeHat").set("ConeHat.Kind=Laser", "ConeHat.Laser hat=" + m);
+        for (String m : List.of("Golden halo", "Blaze rods", "Amethyst", "Enchanted books", "Ender eyes", "Flower wreath", "Rain cloud", "Block planets"))
+            portrait("xx-aureole-" + id(m), 512, 440, 2.0, 2.9, false).on("Halo").set("Halo.Kind=Minecraft", "Halo.Halo model=" + m);
+        for (String m : List.of("Creeper", "Lava", "Portal", "Underwater"))
+            take("xx-peleryny-" + id(m), 480, 568, 4.5).time(1200).at(0.5, -59, 0.5, 0).pitch(0).on("Cape").set("Cape.Design=" + m)
+                    .cam((s, p) -> orbit(p.add(0, 0.98, 0), 32 * Math.sin(s / 4 * TAU), 3, 3.0, 40));
+        for (String m : List.of("Cherry petals", "Ore orbit", "Souls", "Music notes", "Hearts", "Redstone", "Bubbles", "Snowstorm"))
+            take("xx-aury-" + id(m), 480, 552, 4.5).time(1200).at(0.5, -59, 0.5, 0).pitch(0).on("Aura").set("Aura.Kind=Minecraft", "Aura.Aura model=" + m)
+                    .cam((s, p) -> orbit(p.add(0, 1.0, 0), 180 + 25 * Math.sin(s / 4 * TAU), 9, 4.6, 40));
+        for (String m : Companion.names())
+            take("xx-towarzysze-" + id(m), 256, 300, 5).time(List.of("Light orb", "Jellyfish", "Phoenix", "Ghost").contains(m) ? 18000 : 1200).at(0.5, -59, 0.5, 0).pitch(0).warm(70).on("Companion").set("Companion.Size=2", "Companion.Pet=" + m)
+                    .tick((mc, n) -> Companion.demo = n < 60 ? null : "own")
+                    .cam((s, p) -> orbit(p.add(-0.62, 1.6, 0), 180, 2, 4.3, 34));
+        for (String m : List.of("Blossom", "Rainbow", "Crystals", "Fire", "Lightning", "Comet")) {
+            Take t = take("xx-smugi-" + id(m), 640, 405, 4.5).time(1200).at(6.5, -59, 0.5, 0).pitch(2).warm(90).on("Trails").set("Trails.Length=30", "Trails.Mode=" + m)
+                    .tick((mc, n) -> { mc.options.forwardKey.setPressed(true); mc.player.setSprinting(true); })
+                    .frame((mc, s) -> turn(mc, mc.player.getYaw() + 48 / 60.0, 2))
+                    .cam((s, p) -> { double y = MinecraftClient.getInstance().player.getYaw(); return orbit(p.add(0, 0.8, 0).subtract(dir(y, 0).multiply(2.0)), y + 74, 9, 5.0, 42); });
+            if (List.of("Fire", "Lightning", "Comet").contains(m)) t.night();
+        }
+    }
+
+    // ---- vehicles ----
+
+    private static void cars() {
+        for (String[] m : new String[][]{{"garaz", "Drift coupe"}, {"kabrio", "Car"}, {"t-moto-garaz", "Motorcycle"}})
+            take(m[0], 1920, 1080, 8.5).time(12800).clear().at(0.5, -59, -6, 0).on("Ride").set("Ride.Garage=true", "Ride.Vehicle=" + m[1])
+                    .tick((mc, n) -> {
+                        if (n == -40) on("Ride", false);
+                        if (n == 2) on("Ride", true);
+                        mc.options.forwardKey.setPressed(n > 122);
+                        mc.player.setSprinting(n > 128);
+                    })
+                    .cam((s, p) -> { double k = ease(1.2, 5.2, s), go = ease(5.8, 8.5, s); double yaw = 62 - 28 * k - 14 * go, side = 1.1 * ease(1.6, 2.8, s) * (1 - ease(3.6, 5.4, s)); return orbit(new Vec3d(0.5, -57.9, 0.2 - 4.6 * k).add(dir(yaw + 90, 0).multiply(side)).lerp(p.add(0, 1.1, 0), go), yaw, 8 + 2 * k, 7.8 - 1.2 * k + 2 * go, 55); });
+    }
+
+    private static final Vec3d ROAD = new Vec3d(72.5, -59, -70);
+
+    /** Along the road, the camera beside it. */
+    private static Take ride(String id, int w, int h, double s, String v, double yaw, double dist, double fov) {
+        return take(id, w, h, s).time(12600).clear().at(ROAD.x, ROAD.y, ROAD.z, 0).pitch(4).warm(60).on("Ride").set("Ride.Garage=false", "Ride.Snowboard on snow=false", "Ride.Vehicle=" + v)
+                .tick((mc, n) -> { mc.options.forwardKey.setPressed(true); mc.player.setSprinting(true); if (n == -60) Ride.demoTrick = 100; })
+                .cam((q, p) -> orbit(new Vec3d(ROAD.x, ROAD.y + 0.95, p.z), yaw + 10 * Math.sin(q / (s - 0.5) * TAU), 6, dist, fov));
+    }
+
+    private static void drives() {
+        ride("moto", 1920, 1080, 6, "Motorcycle", 72, 4.4, 52)
+                .tick((mc, n) -> { mc.options.forwardKey.setPressed(true); mc.player.setSprinting(true); Ride.demoHold = n > 34 && n < 90; });
+        for (String v : List.of("Quad", "Drift trike", "BMX", "Skateboard", "Electric wheel", "Hoverboard", "Light bike", "Electric scooter"))
+            ride("xx-osiem-" + id(v), 480, 380, 5.5, v, 66, 4.7, 46)
+                    .frame((mc, s) -> turn(mc, 16 * Math.sin(s / 2.5 * TAU), 4));
+        // the later tricks, with a sword in the hand to show that it stays there
+        tricks("k1", "BMX", 62, 4.3, 17, 12, 18, 13);
+        tricks("k2", "Drift coupe", -58, 7.0, 22, 25, 23, 22);
+        tricks("k3", "Skateboard", 112, 4.1, 20, 21, 7, 23);
+        tricks("k4", "Motorcycle", 70, 4.9, 13, 16, 12, 14);
+        tricks("k5", "Electric scooter", -68, 4.2, 12, 18, 5, 23);
+        tricks("k6", "Quad", 118, 5.0, 22, 15, 11, 18);
+        tricks("k7", "Hoverboard", 64, 4.2, 20, 12, 21, 19);
+        tricks("k8", "Light bike", -62, 5.2, 22, 13, 9, 14);
+        // drifts round the clearing
+        take("drift", 1920, 1080, 7).time(12600).clear().at(7.5, -59, 0.5, 0).warm(80).on("Ride").set("Ride.Garage=false", "Ride.Vehicle=Drift coupe")
+                .tick((mc, n) -> { mc.options.forwardKey.setPressed(true); mc.player.setSprinting(true); Ride.demoHold = n > -30 && n < 139; })
+                .frame((mc, s) -> turn(mc, mc.player.getYaw() + 50 / 60.0, 4))
+                .cam((s, p) -> orbit(p.add(0, 0.9, 0), 40 * s + 20, 13, 7.4, 52));
+        take("xx-lot-1", 640, 432, 5.5).time(1200).at(-62, -60, -24, 0).warm(70).on("Ride").set("Ride.Garage=false")
+                .tick((mc, n) -> { mc.options.forwardKey.setPressed(n > -40); mc.options.jumpKey.setPressed(true); })
+                .frame((mc, s) -> turn(mc, 18 * Math.sin(s / 2.5 * TAU), 4))
+                .cam((s, p) -> orbit(new Vec3d(p.x, -58.3, p.z), 58, 10, 4.3, 48));
+        for (String v : List.of("Hang glider", "Jet pack"))
+            take(v.startsWith("H") ? "xx-lot-2" : "xx-lot-3", 640, 432, 5.5).time(1200).at(20, 20, -120, 0).pitch(6).warm(60).cmd("item replace entity @a armor.chest with elytra").on("Ride").set("Ride.Garage=false", "Ride.In flight=" + v)
+                    .tick((mc, n) -> fly(mc, n))
+                    .frame((mc, s) -> turn(mc, 22 * Math.sin(s / 5 * TAU), 5))
+                    .cam((s, p) -> orbit(p.add(0, 0.4, 0), 28 * Math.sin(s / 5 * TAU) + 14, 16, v.startsWith("H") ? 8 : 5, 52));
+        take("t-lot", 1920, 1080, 6).time(1000).at(20, 26, -120, 0).pitch(8).warm(60).cmd("item replace entity @a armor.chest with elytra").on("Ride", "Trails").set("Ride.Garage=false", "Ride.In flight=Jet pack", "Trails.Mode=Comet", "Trails.Length=40")
+                .tick((mc, n) -> fly(mc, n))
+                .frame((mc, s) -> turn(mc, 26 * Math.sin(s / 6 * TAU), 9))
+                .cam((s, p) -> orbit(p.add(0, 0.4, 0), 40 - 60 * ease(0, 6, s), 14, 5.5, 62));
+    }
+
+    /** One jump after another, each with the next trick of the list. */
+    private static void tricks(String id, String v, double yaw, double dist, int... list) {
+        take(id, 1920, 1080, 3).time(1500).clear().at(ROAD.x, ROAD.y, ROAD.z, 0).pitch(4).warm(60).item("diamond_sword").on("Ride", "LivingSky")
+                .set("Ride.Garage=false", "Ride.Snowboard on snow=false", "Ride.Vehicle=" + v, "LivingSky.Day sky=Summer clouds")
+                .tick((mc, n) -> {
+                    mc.options.forwardKey.setPressed(true); mc.player.setSprinting(true);
+                    int m = Math.floorMod(n, 15);
+                    Ride.demoTrick = n > 58 ? -1 : list[Math.floorMod(Math.floorDiv(n, 15), list.length)];
+                    mc.options.jumpKey.setPressed(n > -32 && m < 3);
+                })
+                .cam((s, p) -> orbit(new Vec3d(ROAD.x, ROAD.y + 1.65, p.z), yaw + 6 * s, 5, dist * 1.22, 54));
+    }
+
+    /** Lifted once more right before the take, because the player falls while the chunks are drawn. */
+    private static void fly(MinecraftClient mc, int n) {
+        if (n == -60) commands(mc, "tp @a 20 " + 14 + " -120 0 6");
+        mc.options.jumpKey.setPressed(n == -48 || n == -47 || n == -44 || n == -43);
+    }
+
+    // ---- fights: the stand-in exists only on this screen ----
+
+    private static OtherClientPlayerEntity dummy;
+
+    private static void stand(MinecraftClient mc, double x, double z) {
+        dummy = new OtherClientPlayerEntity(mc.world, new com.mojang.authlib.GameProfile(new java.util.UUID(4, 8), "Cel"));
+        dummy.setId(-777_000);
+        dummy.refreshPositionAndAngles(x, -59, z, 180, 0);
+        dummy.setBodyYaw(180);
+        dummy.setHeadYaw(180);
+        mc.world.addEntity(dummy);
+    }
+    private static void gone(MinecraftClient mc) { if (dummy != null) mc.world.removeEntity(dummy.getId(), net.minecraft.entity.Entity.RemovalReason.KILLED); dummy = null; }
+
+    private static void victim(MinecraftClient mc, int n) {
+        if (n == -20) stand(mc, 0.5, 1.5);
+        if (dummy == null) return;
+        if (n == 8) { CombatEffects.onAttack(dummy, false); mc.player.swingHand(Hand.MAIN_HAND); dummy.setHealth(0); }
+        if (n == 28) gone(mc);
+    }
+
+    private static void fatal() {
+        // name, scene, height of the aim, distance, how far the aim lies towards the other figure
+        Object[][] all = {{"f0", "Giant fist", -56.35, 7.0, 0.0}, {"f1", "Meat grinder", -57.5, 4.7, 0.0}, {"f2", "Kraken", -56.2, 7.4, 0.0}, {"f3", "Guillotine", -57.45, 4.9, 0.0}, {"smok", "Dragon bite", -57.2, 6.6, 1.5}, {"ogien", "Hellfire", -57.5, 5.8, 1.5}, {"t-f0", "Giant fist", -56.35, 7.0, 0.0}, {"t-f2", "Kraken", -56.2, 7.4, 0.0}, {"t-smok", "Dragon bite", -57.2, 6.6, 1.5}};
+        for (Object[] m : all) {
+            double y = (double) m[2], far = (double) m[3], side = (double) m[4];
+            take((String) m[0], ((String) m[0]).startsWith("t") ? 1920 : 1350, 1080, 5.2).time(m[1].equals("Hellfire") ? 12900 : 1200).at(far > 6.8 ? -8 : 0.5, -59, -3.6, 0).item("diamond_sword").on("Fatality").set("Fatality.Volume=0", "Fatality.Fatality=" + m[1])
+                    .tick((mc, n) -> victim(mc, n))
+                    .cam((s, p) -> { double yaw = 17 + 16 * ease(0, 5.2, s); return orbit(new Vec3d(0.5, y, 1.4).add(dir(yaw - 90, 0).multiply(side)), yaw, 4, far * (1.04 - 0.09 * ease(0, 5.2, s)), 52); });
+        }
+    }
+
+    private static Take fight(String id, int w, int h, double s, boolean night, int every) {
+        Take t = take(id, w, h, s).time(1200).at(0.5, -59, -1.6, 0).item("diamond_axe")
+                .tick((mc, n) -> {
+                    if (n == -45) stand(mc, 0.5, 1.5);
+                    if (n >= -10 && (n + 10) % every == 0 && dummy != null) { CombatEffects.onAttack(dummy, false); mc.player.swingHand(Hand.MAIN_HAND); }
+                    if (n == (int) (s * 20) - 1) gone(mc);
+                });
+        return night ? t.night() : t;
+    }
+
+    private static void hits() {
+        for (String m : List.of("Slash", "Hexagons")) fight("xx-trafienia-" + id(m), 512, 392, 4.5, true, 20).on("HitEffect").set("HitEffect.Mode=" + m).cam((s, p) -> orbit(new Vec3d(0.5, -57.9, 1.5), 28, 5, 3.4, 48));
+        for (String m : List.of("Hearts", "Emeralds")) fight("xx-trafienia-" + id(m), 512, 392, 4.5, false, 20).on("HitEffect").set("HitEffect.Kind=Model", "HitEffect.Model effect=" + m).cam((s, p) -> orbit(new Vec3d(0.5, -57.9, 1.5), 28, 5, 3.4, 48));
+        for (String m : List.of("Fireworks", "Coin fountain", "Soul", "Pixels")) {
+            boolean laser = m.equals("Fireworks");
+            Take t = take("xx-trafienia-" + id(m), 512, 392, 4.5).time(1200).at(0.5, -59, -3.6, 0).item("diamond_axe").on("DefeatEffect").set(laser ? "DefeatEffect.Mode=" + m : "DefeatEffect.Kind=Model", laser ? "" : "DefeatEffect.Model defeat=" + m)
+                    .tick((mc, n) -> victim(mc, n)).cam((s, p) -> orbit(new Vec3d(0.5, -57.6, 1.5), 28, 5, 4.4, 48));
+            if (laser) t.night();
+        }
+        for (String m : List.of("Magic circle", "Orbits", "Lightning cage", "Flame ring", "Diamond", "Crown")) {
+            boolean model = m.equals("Diamond") || m.equals("Crown");
+            fight("xx-cele-" + id(m), 640, 579, 4.5, !model, 20).on("TargetMarker").set(model ? "TargetMarker.Kind=Model" : "", model ? "TargetMarker.Model marker=" + m : "TargetMarker.Mode=" + m)
+                    .cam((s, p) -> orbit(new Vec3d(0.5, -57.5, 1.5), 32 + 14 * Math.sin(s / 4 * TAU), 7, 4.5, 46));
+        }
+        for (String m : List.of("Sweep", "Chop", "Spin", "Flip", "Whirlwind", "Hammer", "Meteor", "Katana"))
+            take("xx-uderz-" + id(m), 480, 320, 4.5).time(1200).at(0.5, -59, 0.5, 0).pitch(2).hand().item("diamond_sword").on("SwingAnimation").set("SwingAnimation.Mode=" + m)
+                    .tick((mc, n) -> { if (Math.floorMod(n, 20) == 4) mc.player.swingHand(Hand.MAIN_HAND); });
+        for (String m : List.of("Fire", "Petals", "Frost")) {
+            Take t = take("xx-miecz-" + id(m), 960, 432, 4.7).time(1200).at(0.5, -59, 0.5, 0).pitch(0).item("diamond_sword").on("SwordTrail").set("SwordTrail.Trail style=" + m)
+                    .tick((mc, n) -> { if (Math.floorMod(n, 14) == 2) mc.player.swingHand(Hand.MAIN_HAND); })
+                    .cam((s, p) -> orbit(p.add(-0.15, 1.5, 0.3), 215, 3, 2.75, 46));
+            if (!m.equals("Petals")) t.night();
+        }
+        take("blur", 1920, 1080, 5.5).time(1200).at(0.5, -59, 0.5, 0).pitch(3).hand().item("diamond_sword").on("MotionBlur").set("MotionBlur.Strength=0.7")
+                .frame((mc, s) -> turn(mc, 70 * Math.sin(s / 2.5 * TAU), 3 + 3 * Math.sin(s / 1.25 * TAU)));
+    }
+
+    // ---- the sky and the world ----
+
+    private static void skies() {
+        for (String[] m : new String[][]{{"n1", "Galaxy"}, {"n2", "Aurora"}, {"n3", "Black hole"}, {"n4", "Planets"}})
+            take(m[0], 1920, 1080, 7).night().at(0.5, -59, -6, 0).pitch(-12).on("LivingSky").set("LivingSky.Speed=2", "LivingSky.Mode=" + m[1])
+                    .cam((s, p) -> { Vec3d eye = new Vec3d(0.5 - 1.2 * Math.sin(s / 6.5 * TAU), -58.3, -11); return new Cam(eye, eye.add(dir(-6 + 9 * Math.sin(s / 6.5 * TAU), -17)), 74, 0); });
+        // the eight skies of the day, one after another in one film
+        Object[][] days = {{"Summer clouds", 1500, -20}, {"Feather clouds", 3000, -20}, {"Little lambs", 1500, -20}, {"Rainbow", 1500, 160}, {"Sun halo", 2400, -105}, {"Pearl clouds", 3000, 60}, {"Planets by day", 1500, -20}, {"Silk ribbons", 3000, -20}};
+        for (int i = 0; i < days.length; i++) {
+            int yaw = (int) days[i][2];
+            take("d" + (i + 1), 1920, 1080, 3).time((int) days[i][1]).clear().at(0.5, -59, 0.5, yaw).pitch(-10).on("LivingSky").set("LivingSky.Speed=3", "LivingSky.Day sky=" + days[i][0])
+                    .tick((mc, n) -> { if (n == -49) skyTime(yaw == 60 ? 90 : 0); })
+                    .cam((s, p) -> { double y = yaw - 5 + 10 * s / 3; Vec3d eye = p.add(0, 0.55, 0).subtract(dir(y, 0).multiply(5.2)).add(dir(y + 90, 0).multiply(1.1)); return new Cam(eye, eye.add(dir(y, -20)), 76, 0); });
+        }
+        // a whole day and night in one shot; after 17 s it is where it began, the rest is for the fade of the loop
+        take("doba", 1920, 1080, 17.6).time((long) hour(0)).clear().at(0.5, -59, -2, 0).pitch(-6).on("LivingSky").set("LivingSky.Speed=2", "LivingSky.Mode=Galaxy", "LivingSky.Day sky=Summer clouds")
+                .tick((mc, n) -> {
+                    if (n == -49) skyTime(-12);
+                    long t = Math.round(hour(Math.max(0, n) / 20.0));
+                    mc.getServer().execute(() -> mc.getServer().getOverworld().setTimeOfDay(t));
+                    mc.world.setTime(mc.world.getTime(), t, false);
+                })
+                .cam((s, p) -> { double y = look(s); Vec3d eye = p.add(0, 0.55, 0).subtract(dir(y, 0).multiply(5.2)).add(dir(y + 90, 0).multiply(1.1)); return new Cam(eye, eye.add(dir(y, -17)), 76, 0); });
+    }
+
+    /** The clouds and the turn of the sky depend on how long the effect has been on, so every take starts at the same moment. */
+    private static void skyTime(double t) {
+        try { var f = pl.krs.visuals.effect.LivingSky.class.getDeclaredField("time"); f.setAccessible(true); f.setDouble(ModuleManager.getByName("LivingSky"), t); }
+        catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    /** The time of day in "doba": slow while the sky changes, quick at noon and at midnight. */
+    private static double hour(double s) { return s > 17 ? hour(s - 17) + 24000 : along(s, new double[]{0, 2.5, 8, 11, 14.5, 17}, new double[]{7000, 11200, 14200, 22300, 23900, 31000}); }
+    /** Where the camera of "doba" looks: after the sun when it sets, back for the night, to the east for the morning. */
+    private static double look(double s) { return along(s % 17, new double[]{0, 4.5, 9, 12.8, 17}, new double[]{-6, 48, -6, -52, -6}); }
+    private static double along(double s, double[] at, double[] v) {
+        int i = 0;
+        while (i < at.length - 2 && s > at[i + 1]) i++;
+        double h = at[i + 1] - at[i], k = Math.max(0, Math.min(1, (s - at[i]) / h)), a = slope(i, at, v) * h, b = slope(i + 1, at, v) * h, q = k * k, c = q * k;
+        return (2 * c - 3 * q + 1) * v[i] + (c - 2 * q + k) * a + (3 * q - 2 * c) * v[i + 1] + (c - q) * b;
+    }
+    private static double slope(int i, double[] at, double[] v) {
+        int n = at.length - 1;
+        double before = i > 0 ? (v[i] - v[i - 1]) / (at[i] - at[i - 1]) : (v[n] - v[n - 1]) / (at[n] - at[n - 1]), after = i < n ? (v[i + 1] - v[i]) / (at[i + 1] - at[i]) : (v[1] - v[0]) / (at[1] - at[0]);
+        return before * after <= 0 ? 0 : 2 * before * after / (before + after);
+    }
+
+    private static void world() {
+        take("mgla", 1920, 1080, 7).time(12700).clear().at(0.5, -59, -8, 0).pitch(0).on("Fog").set("Fog.Ground mist=1", "Fog.Distance=80")
+                .tick((mc, n) -> mc.options.forwardKey.setPressed(n > -10))
+                .cam((s, p) -> orbit(p.add(0, 1.2, 0), 20 - 5 * s, 5, 5.5, 60));
+        take("deszcz", 1920, 1080, 7).night().at(72.5, -59, -40, 0).pitch(2).warm(80).on("Rain", "LivingSky").set("Rain.When=Always", "Rain.Puddles=0.9", "LivingSky.Mode=Galaxy", "LivingSky.Speed=2")
+                .tick((mc, n) -> { Rain.demo = n < 138; mc.options.forwardKey.setPressed(n > -30); })
+                .cam((s, p) -> new Cam(p.add(-1.6, 1.0, -4.6), p.add(-1.0, 1.35, 4), 62, 0));
+        take("snieg", 1920, 1080, 8).time(12000).clear().at(72.5, -59, -40, 0).pitch(2).warm(80).on("Snow", "Footprints").set("Snow.When=Always")
+                .tick((mc, n) -> { pl.krs.visuals.effect.Snow.demo = n < 158; mc.options.forwardKey.setPressed(n > -30); })
+                .cam((s, p) -> orbit(p.add(0, 1.25, 0), 24 - 6 * s, 7, 5.6, 62));
+        take("platki", 1920, 1080, 6).time(800).at(0.5, -59, -3, 0).pitch(0).on("GlowMotes").set("GlowMotes.Mode=Petals", "GlowMotes.Amount=300", "GlowMotes.Range=9")
+                .cam((s, p) -> orbit(p.add(0, 1.3, 0), 150 + 60 * Math.sin(s / 5.5 * TAU / 2), 3, 4.6, 58));
+        take("szary", 1920, 1080, 6).time(1200).at(-3.5, -59, -24, 0).pitch(0).on("GreyWorld").set("GreyWorld.Colour radius=6")
+                .tick((mc, n) -> { mc.options.forwardKey.setPressed(n > -10); mc.player.setSprinting(n > -10); })
+                .cam((s, p) -> orbit(p.add(0, 1.2, 0), -26 + 9 * s, 14, 7.0, 62));
+        String[] blocks = {"bookshelf", "amethyst_block", "gold_block", "cherry_planks", "sea_lantern", "diamond_block"};
+        int k = 0;
+        for (String m : List.of("From pixels", "Assemble", "Vortex", "Unfold", "Jelly wave", "From light")) {
+            take("xx-stawianie-" + id(m), 640, 472, 4.2).time(1200).at(0.5, -59, 100.5, 0).pitch(33).cmd("fill -6 -59 94 6 -56 108 air").end("fill -6 -59 94 6 -56 108 air").item(blocks[k++] + " 64").on("PlaceAnimation").set("PlaceAnimation.Duration=0.9", "PlaceAnimation.Mode=" + m)
+                    .tick((mc, n) -> {
+                        int i = Math.floorDiv(n, 15);
+                        turn(mc, i * 24 - 48 + 12, 33);
+                        if (n >= 0 && n % 15 == 6 && mc.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult h) mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, h);
+                    })
+                    .cam((s, p) -> orbit(new Vec3d(0.5, -58.6, 102.4), 152, 24, 4.6, 46));
+        }
+    }
+
+    private static void soils() {
+        for (String b : List.of("sand", "snow_block", "mud"))
+            take("xx-slady-" + id(b), 960, 432, 4.5).time(1200).at(0.5, -59, 91, 0).pitch(4).warm(60).cmd("fill -11 -59 86 11 -57 114 air", "fill -11 -60 86 11 -60 114 " + b).end("fill -11 -60 86 11 -60 114 grass_block").on("Footprints")
+                    .tick((mc, n) -> { mc.options.forwardKey.setPressed(n > -30); })
+                    .cam((s, p) -> orbit(p.add(0, 0.35, -0.9), 32, 24, 4.4, 46));
+    }
+
+    // ---- music ----
+
+    private static void film(int n, int length) {
+        if (n == -49) NowPlaying.demo("Poranek z klocków", "Przykładowy zespół", 185);
+        Rhythm.demo(n < length - 1 ? 0.46 : 0, n < 30 ? 0.5 : 0.95, n == 60);
+    }
+
+    private static void music() {
+        take("edit", 1920, 1080, 9).night().at(0.5, -59, 0.5, 0).on("LiveEdit").set("LiveEdit.Stop when you play=false", "LiveEdit.Song card=false", "LiveEdit.Film bars=false").tick((mc, n) -> film(n, 180));
+        take("t-edit2", 1920, 1080, 9).night().at(0.5, -59, 0.5, 0).on("LiveEdit", "Wings").set("Wings.Kind=Laser", "Wings.Mode=Mechanical", "LiveEdit.Stop when you play=false", "LiveEdit.Song card=false", "LiveEdit.Film bars=false", "LiveEdit.Dance style=Hard rap").tick((mc, n) -> film(n, 180));
+        for (int i = 0; i < 2; i++) {
+            int move = i == 0 ? 98 : 101; // two whole phrases of eight beats
+            take("xx-pop-" + (i + 1), 960, 954, 7.22).night().at(0.5, -59, 0.5, 0).on("LiveEdit").set("LiveEdit.Stop when you play=false", "LiveEdit.Camera shake=0", "LiveEdit.Picture effects=0", "LiveEdit.Afterimages=false", "LiveEdit.Film bars=false", "LiveEdit.Song card=false")
+                    .tick((mc, n) -> {
+                        boolean end = n >= 144;
+                        LiveEdit.demoStill = !end;
+                        Dance.demoMove = end ? -1 : move;
+                        Rhythm.demoClub(end ? 1 : 0);
+                        Rhythm.demo(end ? 0 : 0.42, 0.6, false);
+                    })
+                    .cam((s, p) -> orbit(p.add(0, 0.95, 0), 180 + 22 * Math.sin(s / 6.72 * TAU), 5, 4.2, 40));
+        }
+        String words = "[00:03.00]Klocek po klocku rośnie ten świt\n[00:05.60]źdźbła trawy drżą, gdy ruszam przez noc\n[00:08.40]Hej, hej!\n[00:09.80]\n";
+        take("tekst", 1920, 1080, 7).night().at(0.5, -59, -9, 0).pitch(0).first().warm(50).on("SongText", "LivingSky").set("LivingSky.Mode=Nebula", "SongText.Song title=false", "SongText.Letter style=Colour", "SongText.Size=1.5")
+                .tick((mc, n) -> {
+                    if (n == -50) { NowPlaying.demo("Poranek z klocków", "Film", 185); Lyrics.demo(NowPlaying.song(), words); }
+                    mc.options.forwardKey.setPressed(n > 70 && n < 130);
+                })
+                .frame((mc, s) -> turn(mc, 12 * Math.sin(s / 6.5 * TAU), -1));
+    }
+
+    // ---- windows of the mod ----
+
+    private static void panels() {
+        take("panel", 1920, 1080, 8).night().at(0.5, -59, -6, 0).gui(5).hud().on("LivingSky", "Wings").set("LivingSky.Mode=Black hole", "Wings.Kind=Model", "Wings.Model wings=Feather")
+                .tick((mc, n) -> {
+                    if (n == -30) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+                    String[] w = {"Sakura", "Magma", "Stained glass", "Shadow"};
+                    if (n >= 20 && n % 34 == 20) set("Wings.Model wings=" + w[n / 34 % w.length]);
+                    if (n == 159) mc.setScreen(null);
+                });
+        take("celowniki", 1920, 1080, 7).time(12300).clear().at(0.5, -59, -6, 0).gui(5).on("Crosshair")
+                .tick((mc, n) -> {
+                    if (n == -20) { CrosshairScreen.show(0); mc.setScreen(new CrosshairScreen(null)); }
+                    int[] pick = {1, 5, 9, 14, 17};
+                    if (n >= 8 && n < 78 && (n - 8) % 14 == 0) pl.krs.visuals.effect.Crosshair.get().apply(pl.krs.visuals.effect.CrosshairStyle.READY.get(pick[(n - 8) / 14]).style());
+                    if (n == 84) { CrosshairScreen.show(2); pl.krs.visuals.effect.Crosshair.get().apply(pl.krs.visuals.effect.CrosshairStyle.READY.get(20).style()); }
+                    if (n == 139) { CrosshairScreen.show(0); mc.setScreen(null); }
+                });
+        take("mp3", 1920, 1080, 7).night().at(0.5, -59, -6, 0).pitch(-14).gui(5).on("LivingSky").set("LivingSky.Mode=Nebula", "LivingSky.Speed=2")
+                .tick((mc, n) -> {
+                    if (n == -45) {
+                        List<Player.Track> list = new ArrayList<>();
+                        String[] names = {"Poranek z klocków|Przykładowy zespół", "Szary poranek|Przykładowy zespół", "Deszcz na dachu|Kwadraty", "Pixelowa noc|Kwadraty", "Droga do kopalni|Redstone Trio", "Ostatnia pochodnia|Redstone Trio", "Śnieg w tundrze|Biomy", "Pod lodem|Biomy", "Rym z klocków|MC Kilof", "Zachód nad wioską|MC Kilof"};
+                        for (int i = 0; i < names.length; i++) { String[] q = names[i].split("\\|"); list.add(new Player.Track(java.nio.file.Path.of(i + ".mp3"), q[0], q[1], 140 + i * 17 % 90)); }
+                        Player.demo(list, 3);
+                        NowPlaying.demo("Pixelowa noc", "Kwadraty", 191);
+                    }
+                    if (n == -40) mc.setScreen(new PlayerScreen(null));
+                    if (n == 139) mc.setScreen(null);
+                });
+    }
+
+    private static void menuSky(String s) { set("GameMenu.Menu sky=" + s); }
+    private static void press(MinecraftClient mc, int key) { mc.currentScreen.keyPressed(new net.minecraft.client.input.KeyInput(key, 0, 0)); }
+
+    /** Outside a world; fakeservers.py answers for the invented servers. */
+    private static void menus() {
+        int down = org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN, up = org.lwjgl.glfw.GLFW.GLFW_KEY_UP;
+        take("t-pusty", 1920, 1080, 0.2).menu().gui(5).warm(20);
+        take("menu", 1920, 1080, 8).menu().gui(5).warm(40)
+                .tick((mc, n) -> {
+                    if (n == -40) { pl.krs.visuals.effect.CustomSkin.get().choose("krs-film"); menuSky("Black hole"); mc.setScreen(new net.minecraft.client.gui.screen.TitleScreen()); }
+                    if (n == 50 || n == 72 || n == 94) press(mc, down);
+                    if (n == 120 || n == 138) press(mc, up);
+                });
+        take("t-menu2", 1920, 1080, 5).menu().gui(5).warm(40)
+                .tick((mc, n) -> { if (n == -40) { pl.krs.visuals.effect.CustomSkin.get().choose("krs-film"); menuSky("Planets"); mc.setScreen(new net.minecraft.client.gui.screen.TitleScreen()); } });
+        take("serwery", 1920, 1080, 7.5).menu().gui(5).warm(60)
+                .tick((mc, n) -> {
+                    if (n == -60) { menuSky("Galaxy"); mc.setScreen(new net.minecraft.client.gui.screen.TitleScreen()); }
+                    if (n == -36) mc.setScreen(new net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen(new net.minecraft.client.gui.screen.TitleScreen()));
+                    if (n == 60 || n == 84 || n == 104) press(mc, down);
+                    if (n == 126) press(mc, up);
+                });
+        take("laczenie", 1920, 1080, 6).menu().gui(5).warm(60)
+                .tick((mc, n) -> {
+                    if (n == -60) { menuSky("Galaxy"); mc.setScreen(new net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen(new net.minecraft.client.gui.screen.TitleScreen())); }
+                    if (n == -20) press(mc, down);
+                    if (n == 12) press(mc, org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER);
+                });
+    }
+
+    /** A stream of the new menus with real servers; -Dkrs.film.menu=2. Nobody is joined: the last picture is made with an address on this computer that never answers. */
+    private static void tour() {
+        String[] worn = {"Wings.Kind=Model", "Wings.Model wings=Sakura", "Companion.Pet=Dragon", "Trails.Mode=Blossom", "Trails.Length=26"};
+        Runnable dress = () -> { for (String m : List.of("Wings", "Companion", "Trails", "Halo")) on(m, true); for (String w : worn) set(w); pl.krs.visuals.effect.CustomSkin.get().choose("krs-film"); MinecraftClient.getInstance().options.skipMultiplayerWarning = true; };
+        var title = (java.util.function.Supplier<net.minecraft.client.gui.screen.Screen>) net.minecraft.client.gui.screen.TitleScreen::new;
+        Cursor a = new Cursor();
+        a.go(4.2, 0.9, 0.20, 0.36).go(5.0, 0.5, 0.12, 0.52).go(5.6, 0.45, 0.13, 0.60).go(6.2, 0.45, 0.13, 0.68).go(6.8, 0.45, 0.14, 0.76).go(7.9, 0.8, 0.70, 0.56).click(8.1).go(8.9, 0.3, 0.74, 0.6).press(9.0).go(10.6, 1.5, 0.92, 0.55).go(12.2, 1.5, 0.66, 0.62).release(12.3);
+        take("t-pusty", 1920, 1080, 0.2).menu().gui(5).warm(20); // the window takes its size and scale
+        take("n-start", 1920, 1080, 16).menu().gui(5).warm(1).tick((mc, n) -> { if (n == -1) { dress.run(); menuSky("Aurora"); try { var f = pl.krs.visuals.render.MenuScene.class.getDeclaredField("shown"); f.setAccessible(true); f.setDouble(null, 0); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); } mc.setScreen(title.get()); } }).frame(a::frame);
+
+        Cursor b = new Cursor();
+        b.go(0.9, 0.7, 0.12, 0.60).click(1.05).go(2.4, 0.8, 0.30, 0.37).go(3.2, 0.5, 0.34, 0.50).click(3.3).go(4.3, 0.6, 0.30, 0.765).click(4.4)
+                .go(5.6, 0.8, 0.672, 0.097).click(5.75).go(7.4, 0.5, 0.727, 0.097).click(7.5).go(9.1, 0.6, 0.59, 0.097).click(9.2)
+                .go(10.4, 0.7, 0.36, 0.765).press(10.6).go(11.8, 1.1, 0.36, 0.36).release(12.0).go(12.8, 0.6, 0.30, 0.6).wheel(13.0, -2).wheel(13.12, -2).wheel(13.24, -2).go(14.9, 0.5, 0.33, 0.52).click(15.0);
+        take("n-serwery", 1920, 1080, 17).menu().gui(5).warm(110).tick((mc, n) -> { if (n == -110) { dress.run(); menuSky("Galaxy"); mc.setScreen(title.get()); } }).frame(b::frame);
+
+        Cursor c = new Cursor();
+        c.go(1.2, 0.8, 0.80, 0.88).at(1.5, () -> join(MinecraftClient.getInstance()));
+        take("n-laczenie", 1920, 1080, 6.5).menu().gui(5).warm(160).tick((mc, n) -> { if (n == -160) { dress.run(); menuSky("Galaxy"); mc.setScreen(new net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen(title.get())); } }).frame(c::frame);
+
+        Cursor e = new Cursor();
+        e.go(0.9, 0.7, 0.13, 0.68).click(1.05).go(2.2, 0.7, 0.08, 0.203).click(2.35).go(3.4, 0.7, 0.60, 0.45).wheel(3.6, -2).wheel(3.75, -2).wheel(3.9, -2).wheel(5.0, 4).wheel(5.1, 3).go(6.1, 0.7, 0.08, 0.26).click(6.25).go(7.2, 0.6, 0.45, 0.42).go(8.2, 0.7, 0.75, 0.5).go(9.0, 0.6, 0.08, 0.434).click(9.15).go(10.3, 0.8, 0.06, 0.948).click(10.5).click(11.7);
+        take("n-opcje", 1920, 1080, 14).menu().gui(5).warm(110).tick((mc, n) -> { if (n == -110) { dress.run(); menuSky("Nebula"); mc.setScreen(title.get()); } }).frame(e::frame);
+
+        Cursor d = new Cursor();
+        d.go(0.9, 0.7, 0.13, 0.52).click(1.05).go(2.3, 0.8, 0.30, 0.36).go(3.0, 0.5, 0.33, 0.47).click(3.1).go(4.2, 0.6, 0.31, 0.25).click(4.3).go(5.4, 0.7, 0.80, 0.88).click(5.7);
+        take("n-swiaty", 1920, 1080, 10).menu().gui(5).warm(110).tick((mc, n) -> { if (n == -110) { dress.run(); menuSky("Aurora"); mc.setScreen(title.get()); } }).frame(d::frame);
+    }
+
+    /** The picture, name and light of the chosen server, but the address of this computer. */
+    private static void join(MinecraftClient mc) {
+        try {
+            var menu = mc.currentScreen;
+            Class<?> cards = menu.getClass().getSuperclass();
+            var chosen = cards.getDeclaredField("chosen"); chosen.setAccessible(true);
+            var picture = menu.getClass().getDeclaredField("picture"); picture.setAccessible(true);
+            var color = menu.getClass().getDeclaredMethod("color", net.minecraft.client.network.ServerInfo.class); color.setAccessible(true);
+            var from = pl.krs.visuals.gui.JoinShow.class.getDeclaredMethod("from", float.class, float.class, float.class, int.class); from.setAccessible(true);
+            var s = (net.minecraft.client.network.ServerInfo) chosen.get(menu);
+            float[] p = (float[]) picture.get(menu);
+            from.invoke(null, p[0], p[1], p[2], color.invoke(menu, s));
+            net.minecraft.client.gui.screen.multiplayer.ConnectScreen.connect(menu, mc, net.minecraft.client.network.ServerAddress.parse("127.0.0.1:25701"), s, false, null);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+}
