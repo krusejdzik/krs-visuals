@@ -46,7 +46,7 @@ public class BlockOutline extends Module {
         Box to = wanted;
         wanted = null;
         double k = smooth.get() <= 0 ? 1 : 1 - Math.exp(-(42 - 32 * smooth.get()) * dt);
-        alpha += ((to != null ? 1 : 0) - alpha) * (1 - Math.exp(-16 * dt));
+        alpha += (float) (((to != null ? 1 : 0) - alpha) * (1 - Math.exp(-16 * dt)));
         if (to != null) {
             // far jumps start at the new block, otherwise the box would fly across the view
             boolean jump = shown == null || alpha < 0.05f || shown.getCenter().squaredDistanceTo(to.getCenter()) > 16;
