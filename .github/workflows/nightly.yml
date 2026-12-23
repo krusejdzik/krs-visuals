@@ -80,7 +80,7 @@ jobs:
         run: |
           {
             echo '> [!WARNING]'
-            echo '> To automatyczna wersja testowa z gałęzi `develop`. Może mieć błędy. Do zwykłej gry pobierz [ostatnie wydanie](../../releases/latest).'
+            echo '> To automatyczna wersja testowa z gałęzi `develop`. Może mieć błędy. Do zwykłej gry pobierz [ostatnie wydanie](https://github.com/krusejdzik/krs-visuals/releases).'
             echo
             echo "Zbudowano z commita $SHA."
             echo
