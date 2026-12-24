@@ -82,7 +82,14 @@ def footer(version, p):
     return f'''
 ---
 
-**Instalacja:** potrzebujesz Minecrafta {p['minecraft_version']}, Fabric Loadera {p['loader_version']} lub nowszego i [Fabric API](https://modrinth.com/mod/fabric-api). Plik `krs-visuals-{version}.jar` wrzuć do folderu `mods`.
+**Który plik pobrać?**
+
+| Grasz przez | Pobierz | Co dalej |
+|---|---|---|
+| zwykły launcher Minecrafta (Windows) | `KRS-Visuals.exe` | uruchom i kliknij „Zainstaluj” |
+| zwykły launcher, bez instalatora | `KRS-Visuals-{version}-wersja.zip` | rozpakuj do `.minecraft/versions`, dalej według `CZYTAJ.txt` |
+| Modrinth App lub Prism Launcher | `KRS-Visuals-{version}.mrpack` | otwórz plik |
+| własny zestaw modów | `krs-visuals-{version}.jar` | wrzuć do `mods`; potrzebujesz Minecrafta {p['minecraft_version']}, Fabric Loadera {p['loader_version']} lub nowszego i [Fabric API](https://modrinth.com/mod/fabric-api) |
 
 **Sprawdzenie pliku:** suma SHA-256 jest w `SHA256SUMS.txt`. Że plik powstał z tego kodu na serwerach GitHuba, potwierdzi:
 
@@ -97,6 +104,8 @@ def entry(release):
     if not jar:
         return None
     digest = jar.get('digest') or ''
+    packs = {kind: next((a['browser_download_url'] for a in release['assets'] if a['name'].endswith(end)), None)
+             for kind, end in (('installer', '.exe'), ('modrinth', '.mrpack'), ('folder', '-wersja.zip'))}
     name = re.fullmatch(r'krs-visuals-(.+)\.jar', jar['name'])
     return {
         'version': name.group(1) if name else release['tag_name'].removeprefix('v'),
@@ -107,6 +116,7 @@ def entry(release):
         'download': jar['browser_download_url'],
         'size': jar['size'],
         'sha256': digest.removeprefix('sha256:') if digest.startswith('sha256:') else None,
+        'packs': packs,
         'notes': release.get('body') or '',
     }
 

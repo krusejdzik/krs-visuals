@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Składa z pliku moda gotowe paczki dla graczy. Tylko biblioteka standardowa.
 
-paczka.py wersja <krs-visuals.jar> <folder>   ZIP z folderem do .minecraft/versions (zwykły launcher)
+paczka.py wersja <krs-visuals.jar> <folder>     ZIP z folderem do .minecraft/versions (zwykły launcher)
+paczka.py modrinth <krs-visuals.jar> <folder>   paczka .mrpack (Modrinth App, Prism Launcher)
+paczka.py instalator <krs-visuals.jar> <folder> KRS-Visuals.exe, który sam dodaje wersję do launchera (tylko na Windowsie)
 
 Nie ma w nich plików Minecrafta: grę i Fabric pobiera launcher gracza.
 """
 import hashlib
 import json
 import pathlib
+import re
+import subprocess
 import sys
 import urllib.request
 import zipfile
@@ -67,12 +71,13 @@ INSTALACJA
 1. Naciśnij Windows + R, wpisz %appdata%\\.minecraft\\versions i kliknij OK.
 2. Przeciągnij tam cały folder „{title(s)}”. Nie zmieniaj jego nazwy.
 3. Zamknij launcher i otwórz go od nowa. Wejdź w Instalacje > Nowa instalacja.
-4. W polu Wersja wybierz „{title(s)}” i kliknij Utwórz.
+4. W polu Wersja wybierz „{title(s)}”. W polu Katalog gry wskaż nowy, pusty folder, na przykład „KRS Visuals”:
+   światy z nowszej wersji Minecrafta mogłyby się w tej popsuć. Kliknij Utwórz.
 5. Wybierz tę pozycję obok przycisku Graj. Pierwsze uruchomienie trwa dłużej, bo launcher pobiera grę.
 
 W grze prawy Shift otwiera menu KRS Visuals.
 
-NOWA WERSJA: podmień ten folder na nowy. Ustawienia zostają, bo są w .minecraft\\config.
+NOWA WERSJA: podmień ten folder na nowy. Światy i ustawienia zostają, bo są w katalogu gry.
 WŁASNE MODY: wrzuć je do folderu mods w tym folderze, nie do .minecraft\\mods.
 BEZ SODIUM: usuń plik mods\\sodium.jar.
 
@@ -109,18 +114,66 @@ def version_files(jar, s):
     return files
 
 
+def modrinth_files(jar, s, version):
+    """Fabric API and Sodium are only links: the launcher takes them from Modrinth."""
+    index = {
+        'formatVersion': 1,
+        'game': 'minecraft',
+        'versionId': version,
+        'name': 'KRS Visuals',
+        'summary': 'Kosmetyczny mod: skrzydła, pojazdy, żywe niebo, efekty walki i taniec w rytm muzyki.',
+        'files': [{
+            'path': f'mods/{m["name"]}',
+            'hashes': {'sha1': m['sha1'], 'sha512': m['sha512']},
+            'env': {'client': 'required', 'server': 'unsupported'},
+            'downloads': [m['url']],
+            'fileSize': m['size'],
+        } for m in s['mods']],
+        'dependencies': {'minecraft': s['minecraft'], 'fabric-loader': s['loader']},
+    }
+    return {
+        'modrinth.index.json': json.dumps(index, ensure_ascii=False, indent=2) + '\n',
+        f'overrides/mods/krs-visuals-{version}.jar': pathlib.Path(jar).read_bytes(),
+        'overrides/icon.png': (ROOT / 'src/main/resources/assets/krsvisuals/icon.png').read_bytes(),
+    }
+
+
+def installer(jar, s, version, out):
+    """The same folder inside a program with one window; see instalator/."""
+    CACHE.mkdir(parents=True, exist_ok=True)
+    pack, meta, info = CACHE / 'instalator.zip', CACHE / 'wersja.txt', CACHE / 'Info.cs'
+    write(pack, version_files(jar, s))
+    meta.write_text(f'wersja={title(s)}\nmod={version}\ndane={s["dataVersion"]}\n', encoding='utf8')
+    number = re.match(r'\d+\.\d+\.\d+', version)[0]
+    info.write_text('using System.Reflection;\n'
+                    '[assembly: AssemblyTitle("KRS Visuals - instalator")]\n[assembly: AssemblyProduct("KRS Visuals")]\n'
+                    '[assembly: AssemblyCompany("krusejd")]\n[assembly: AssemblyCopyright("Apache-2.0")]\n'
+                    f'[assembly: AssemblyVersion("{number}.0")]\n[assembly: AssemblyInformationalVersion("{version}")]\n', encoding='utf8')
+    subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(HERE / 'instalator' / 'zbuduj.ps1'),
+                    '-Zip', str(pack), '-Meta', str(meta), '-Info', str(info), '-Out', str(out.resolve())], check=True)
+
+
 def mod_version(jar):
     with zipfile.ZipFile(jar) as z:
         return json.loads(z.read('fabric.mod.json'))['version']
 
 
 def main(args):
-    if len(args) != 3 or args[0] != 'wersja':
+    if len(args) != 3 or args[0] not in ('wersja', 'modrinth', 'instalator'):
         sys.exit(__doc__)
-    jar, out = args[1], pathlib.Path(args[2])
+    jar, out, s = args[1], pathlib.Path(args[2]), sources()
     out.mkdir(parents=True, exist_ok=True)
-    f = out / f'KRS-Visuals-{mod_version(jar)}-wersja.zip'
-    write(f, version_files(jar, sources()))
+    version = mod_version(jar)
+    if args[0] == 'instalator':
+        f = out / 'KRS-Visuals.exe'
+        installer(jar, s, version, f)
+        print(f, f.stat().st_size)
+        return
+    if args[0] == 'wersja':
+        f, files = out / f'KRS-Visuals-{version}-wersja.zip', version_files(jar, s)
+    else:
+        f, files = out / f'KRS-Visuals-{version}.mrpack', modrinth_files(jar, s, version)
+    write(f, files)
     print(f, f.stat().st_size)
 
 

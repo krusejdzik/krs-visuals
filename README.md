@@ -43,10 +43,16 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 
 ## Instalacja
 
-1. Zainstaluj [Fabric Loader](https://fabricmc.net/use/installer/) 0.17.3 lub nowszy dla Minecrafta 1.21.11.
-2. Pobierz [Fabric API](https://modrinth.com/mod/fabric-api) dla 1.21.11.
-3. Pobierz `krs-visuals-X.Y.Z.jar` z [ostatniego wydania](https://github.com/krusejdzik/krs-visuals/releases/latest).
-4. Wrzuć oba pliki do folderu `mods` i uruchom grę.
+Potrzebujesz kupionego Minecrafta Java. Pliki są przy [ostatnim wydaniu](https://github.com/krusejdzik/krs-visuals/releases/latest).
+
+| Grasz przez | Pobierz | Co dalej |
+|---|---|---|
+| **zwykły launcher** (Windows) | `KRS-Visuals.exe` | Kliknij „Zainstaluj”. „KRS Visuals” pojawi się na liście obok przycisku Graj. |
+| zwykły launcher, bez instalatora | `KRS-Visuals-X.Y.Z-wersja.zip` | Rozpakuj do `.minecraft/versions`, dalej według `CZYTAJ.txt`. |
+| **Modrinth App**, Prism Launcher | `KRS-Visuals-X.Y.Z.mrpack` | Otwórz plik. |
+| własny zestaw modów | `krs-visuals-X.Y.Z.jar` | Wrzuć do `mods` razem z [Fabric API](https://modrinth.com/mod/fabric-api). Potrzebny [Fabric Loader](https://fabricmc.net/use/installer/) 0.17.3 lub nowszy dla 1.21.11. |
+
+Trzy pierwsze mają w środku Fabric API i [Sodium](https://modrinth.com/mod/sodium), a Fabric i samą grę pobiera launcher. Instalator nie ma płatnego podpisu, więc Windows może pokazać „Nieznany wydawca”: *Więcej informacji → Uruchom mimo to*. [Co dokładnie robi](SECURITY.md#instalator).
 
 W grze naciśnij **prawy Shift**. Resztę opisuje [przewodnik](docs/przewodnik.md).
 

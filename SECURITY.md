@@ -47,6 +47,17 @@ Funkcje muzyczne uruchamiają jeden proces: `powershell.exe` ze skryptem [`music
 
 Proces startuje dopiero, gdy włączysz funkcję muzyczną albo odtwarzacz. Uruchamiany jest z `-ExecutionPolicy Bypass`, bo Windows domyślnie blokuje wszystkie skrypty; ustawienie dotyczy tylko tego procesu i nie zmienia systemu.
 
+### Instalator
+
+`KRS-Visuals.exe` powstaje z kodu w [`scripts/paczka/instalator`](scripts/paczka/instalator). Nie łączy się z internetem, nie prosi o uprawnienia administratora i nie czyta plików z kontami. Robi tylko to:
+
+- dodaje folder `.minecraft/versions/KRS Visuals 1.21.11` z plikiem wersji i modami,
+- dopisuje jedną pozycję do `launcher_profiles.json` (poprzednia treść zostaje obok w pliku `.krs-kopia`); jeśli launcher jest otwarty, prosi o zgodę na zamknięcie,
+- zakłada folder gry `%appdata%\KRS Visuals`, a gdy się zgodzisz, kopiuje do niego listę serwerów i podstawowe ustawienia,
+- zapisuje czcionkę okna w folderze tymczasowym.
+
+„Odinstaluj” w tym samym programie usuwa folder wersji i pozycję z listy. Światy i ustawienia zostają.
+
 ### Pliki
 
 Mod zapisuje tylko w folderze `config` gry (pliki `krsvisuals*`). Nie czyta tokenów, haseł ani plików kont.

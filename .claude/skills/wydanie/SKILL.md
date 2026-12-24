@@ -15,6 +15,7 @@ Wydanie jest publiczne i nieodwracalne: tagu `v*` nie da się przesunąć. Rób 
 6. **Sprawdź to, co dostanie gracz**:
    - `gh release download vX.Y.Z -D <pusty folder>` i `sha256sum -c SHA256SUMS.txt`,
    - `gh attestation verify krs-visuals-X.Y.Z.jar --repo krusejdzik/krs-visuals`,
+   - `KRS-Visuals.exe`, `.mrpack` i ZIP z tego wydania: instalacja i start gry z launchera,
    - `https://krusejdzik.github.io/krs-visuals/api/latest.json` pokazuje nowy numer (do 10 minut).
 7. **Przenieś `main` na `develop`** pull requestem łączonym zwykłym merge.
 8. Podaj autorowi link do wydania i to, co sprawdziłeś.

@@ -1,0 +1,252 @@
+// Praca instalatora bez okna: pliki wersji, pozycja na liście launchera, odinstalowanie.
+// Nie łączy się z internetem i nie dotyka plików z kontami.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using System.Threading;
+using System.Web.Script.Serialization;
+
+namespace KrsVisuals
+{
+    /// <summary>Komunikat dla gracza, nie błąd programu.</summary>
+    public class Problem : Exception
+    {
+        public Problem(string text) : base(text) { }
+    }
+
+    public class Instalacja
+    {
+        const string Entry = "krs-visuals";
+        const string Sodium = "sodium.jar";
+        const string InUse = "Pliki KRS Visuals są w użyciu. Zamknij Minecrafta i spróbuj ponownie.";
+        // pliki, które sami wkładamy do folderu mods; inne należą do gracza
+        static readonly string[] Ours = { "krs-visuals.jar", "fabric-api.jar", Sodium };
+        static readonly string[] ProfileFiles = { "launcher_profiles.json", "launcher_profiles_microsoft_store.json" };
+        // ustawienia, które znaczą to samo w każdej wersji gry
+        static readonly string[] Safe = { "lang:", "fov:", "mouseSensitivity:", "guiScale:", "renderDistance:", "maxFps:", "enableVsync:", "fullscreen:", "gamma:",
+            "autoJump:", "toggleCrouch:", "toggleSprint:", "invertYMouse:", "mainHand:", "narrator:", "onboardAccessibility:", "tutorialStep:", "soundCategory_", "key_key." };
+
+        readonly string minecraft, game;
+        public bool AddSodium = true, CopySettings = true;
+        public Action<double> Progress = delegate { };
+
+        public Instalacja(string minecraft, string game)
+        {
+            this.minecraft = minecraft;
+            this.game = game;
+        }
+
+        public static Instalacja Default()
+        {
+            string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            return new Instalacja(Path.Combine(roaming, ".minecraft"), Path.Combine(roaming, "KRS Visuals"));
+        }
+
+        public static string Id { get { return Meta("wersja"); } }
+        public static string ModVersion { get { return Meta("mod"); } }
+        string Folder { get { return Path.Combine(minecraft, "versions", Id); } }
+        public bool Installed { get { return File.Exists(Path.Combine(Folder, Id + ".json")); } }
+        public bool HasSodium { get { return File.Exists(Path.Combine(Folder, "mods", Sodium)); } }
+        public bool HasLauncher { get { return Profiles().Any(); } }
+
+        /// <summary>Pierwsza instalacja: jest skąd skopiować ustawienia i jeszcze ich nie mamy.</summary>
+        public bool CanCopy
+        {
+            get { return !Directory.Exists(game) && (File.Exists(Path.Combine(minecraft, "options.txt")) || File.Exists(Path.Combine(minecraft, "servers.dat"))); }
+        }
+
+        static string Meta(string name)
+        {
+            using (var r = new StreamReader(Resource("wersja.txt")))
+                foreach (string row in r.ReadToEnd().Split('\n'))
+                    if (row.StartsWith(name + "=")) return row.Substring(name.Length + 1).Trim();
+            throw new InvalidOperationException(name);
+        }
+
+        public static Stream Resource(string name)
+        {
+            return Assembly.GetExecutingAssembly().GetManifestResourceStream(name);
+        }
+
+        IEnumerable<string> Profiles()
+        {
+            return ProfileFiles.Select(f => Path.Combine(minecraft, f)).Where(File.Exists);
+        }
+
+        // ---- launcher ----
+
+        /// <summary>Launcher zapisuje swoją listę także przy zamykaniu, więc musi być zamknięty, zanim coś do niej dopiszemy.</summary>
+        public static List<Process> Launchers()
+        {
+            return Process.GetProcesses().Where(p => p.ProcessName == "Minecraft" || p.ProcessName == "MinecraftLauncher").ToList();
+        }
+
+        public static bool CloseLauncher()
+        {
+            foreach (var p in Launchers())
+                try { if (p.MainWindowHandle != IntPtr.Zero) p.CloseMainWindow(); }
+                catch (InvalidOperationException) { } // zdążył się zamknąć
+            for (int i = 0; i < 50 && Launchers().Count > 0; i++) Thread.Sleep(200);
+            return Launchers().Count == 0;
+        }
+
+        public static bool OpenLauncher()
+        {
+            string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Minecraft Launcher", "MinecraftLauncher.exe");
+            try
+            {
+                if (File.Exists(old)) Process.Start(old);
+                else Process.Start("explorer.exe", @"shell:AppsFolder\Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft");
+                return true;
+            }
+            catch (System.ComponentModel.Win32Exception) { return false; }
+        }
+
+        // ---- instalacja ----
+
+        public void Install()
+        {
+            if (!HasLauncher)
+                throw new Problem("Nie widzę launchera Minecrafta. Zainstaluj go z minecraft.net, włącz raz, zaloguj się i spróbuj ponownie.");
+            string fresh = Folder + ".nowy", old = Folder + ".stary";
+            Clear(fresh);
+            Clear(old);
+            Unpack(fresh);
+            if (!AddSodium) File.Delete(Path.Combine(fresh, "mods", Sodium));
+            if (Directory.Exists(Folder))
+            {
+                foreach (string f in OwnMods()) File.Copy(f, Path.Combine(fresh, "mods", Path.GetFileName(f)), true);
+                Move(Folder, old);
+            }
+            try { Move(fresh, Folder); }
+            catch
+            {
+                if (Directory.Exists(old) && !Directory.Exists(Folder)) Directory.Move(old, Folder);
+                throw;
+            }
+            Clear(old);
+            Progress(0.8);
+            bool first = !Directory.Exists(game);
+            Directory.CreateDirectory(game);
+            if (first && CopySettings) CopyFromGame();
+            foreach (string f in Profiles().ToList()) Edit(f, AddEntry);
+            Progress(1);
+        }
+
+        void Unpack(string to)
+        {
+            using (var zip = new ZipArchive(Resource("wersja.zip"), ZipArchiveMode.Read))
+            {
+                int done = 0;
+                string top = Id + "/";
+                foreach (var e in zip.Entries)
+                {
+                    if (!e.FullName.StartsWith(top) || e.FullName.Contains("..")) throw new InvalidDataException(e.FullName);
+                    string f = Path.Combine(to, e.FullName.Substring(top.Length).Replace('/', '\\'));
+                    Directory.CreateDirectory(Path.GetDirectoryName(f));
+                    e.ExtractToFile(f, true);
+                    Progress(0.7 * ++done / zip.Entries.Count);
+                }
+            }
+        }
+
+        /// <summary>Mody dołożone przez gracza.</summary>
+        List<string> OwnMods()
+        {
+            string mods = Path.Combine(Folder, "mods");
+            if (!Directory.Exists(mods)) return new List<string>();
+            return Directory.GetFiles(mods).Where(f => !Ours.Contains(Path.GetFileName(f), StringComparer.OrdinalIgnoreCase)).ToList();
+        }
+
+        void CopyFromGame()
+        {
+            string servers = Path.Combine(minecraft, "servers.dat"), options = Path.Combine(minecraft, "options.txt");
+            if (File.Exists(servers)) File.Copy(servers, Path.Combine(game, "servers.dat"));
+            if (File.Exists(options))
+            {
+                // bez numeru wersji gra uznaje plik za bardzo stary i odrzuca cały; klawisze zapisane liczbami są sprzed 1.13
+                var rows = File.ReadAllLines(options).Where(r => Safe.Any(r.StartsWith) && (!r.StartsWith("key_") || r.Contains(":key.")));
+                File.WriteAllLines(Path.Combine(game, "options.txt"), new[] { "version:" + Meta("dane") }.Concat(rows), new UTF8Encoding(false));
+            }
+        }
+
+        public void Uninstall()
+        {
+            foreach (string f in Profiles().ToList()) Edit(f, p => p.Remove(Entry));
+            Progress(0.4);
+            var own = OwnMods();
+            if (own.Count > 0)
+            {
+                string keep = Path.Combine(game, "twoje-mody");
+                Directory.CreateDirectory(keep);
+                foreach (string f in own) File.Copy(f, Path.Combine(keep, Path.GetFileName(f)), true);
+            }
+            Clear(Folder);
+            Progress(1);
+        }
+
+        static void Move(string from, string to)
+        {
+            // antywirus potrafi chwilę trzymać świeże pliki
+            for (int i = 0; ; i++)
+            {
+                try { Directory.Move(from, to); return; }
+                catch (IOException) { if (i == 15) throw new Problem(InUse); }
+                catch (UnauthorizedAccessException) { if (i == 15) throw new Problem(InUse); }
+                Thread.Sleep(200);
+            }
+        }
+
+        static void Clear(string dir)
+        {
+            if (!Directory.Exists(dir)) return;
+            try { Directory.Delete(dir, true); }
+            catch (IOException) { throw new Problem(InUse); }
+            catch (UnauthorizedAccessException) { throw new Problem(InUse); }
+        }
+
+        // ---- lista launchera ----
+
+        void AddEntry(IDictionary<string, object> profiles)
+        {
+            string now = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", System.Globalization.CultureInfo.InvariantCulture);
+            object known;
+            var p = profiles.TryGetValue(Entry, out known) ? known as Dictionary<string, object> : null;
+            if (p == null) p = new Dictionary<string, object> { { "created", now } };
+            p["name"] = "KRS Visuals";
+            p["type"] = "custom";
+            p["lastUsed"] = now; // launcher pokazuje ostatnio używaną
+            p["lastVersionId"] = Id;
+            p["gameDir"] = game;
+            using (var m = new MemoryStream())
+            {
+                using (var s = Resource("ikona.png")) s.CopyTo(m);
+                p["icon"] = "data:image/png;base64," + Convert.ToBase64String(m.ToArray());
+            }
+            profiles[Entry] = p;
+        }
+
+        static void Edit(string file, Action<IDictionary<string, object>> change)
+        {
+            var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            Dictionary<string, object> root;
+            try { root = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(file, Encoding.UTF8)); }
+            catch (ArgumentException) { root = null; }
+            catch (InvalidOperationException) { root = null; }
+            if (root == null) throw new Problem("Lista launchera (" + Path.GetFileName(file) + ") jest uszkodzona. Włącz launcher, zamknij go i spróbuj ponownie.");
+            object list;
+            var profiles = root.TryGetValue("profiles", out list) ? list as Dictionary<string, object> : null;
+            if (profiles == null) root["profiles"] = profiles = new Dictionary<string, object>();
+            change(profiles);
+            // najpierw obok, potem podmiana z kopią poprzedniej: przerwany zapis niczego nie psuje
+            string fresh = file + ".krs-nowy";
+            File.WriteAllText(fresh, json.Serialize(root), new UTF8Encoding(false));
+            File.Replace(fresh, file, file + ".krs-kopia");
+        }
+    }
+}

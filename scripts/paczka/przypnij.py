@@ -4,10 +4,12 @@
 przypnij.py <wersja Fabric Loadera> <wersja Fabric API> <wersja Sodium>
 """
 import hashlib
+import io
 import json
 import pathlib
 import sys
 import urllib.request
+import zipfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -23,6 +25,14 @@ def maven(name):
     """Path of a library in a Maven repository."""
     group, artifact, version = name.split(':')
     return f'{group.replace(".", "/")}/{artifact}/{version}/{artifact}-{version}.jar'
+
+
+def data_version(game):
+    """The number the game writes in options.txt; without it the installer's copy of the settings would be refused."""
+    versions = json.loads(get('https://piston-meta.mojang.com/mc/game/version_manifest_v2.json'))['versions']
+    client = json.loads(get(next(v['url'] for v in versions if v['id'] == game)))['downloads']['client']['url']
+    with zipfile.ZipFile(io.BytesIO(get(client))) as z:
+        return json.loads(z.read('version.json'))['world_version']
 
 
 def main(loader, api, sodium):
@@ -44,7 +54,7 @@ def main(loader, api, sodium):
         f = next(f for f in version['files'] if f['primary'])
         mods.append({'file': file, 'project': slug, 'version': number, 'name': f['filename'], 'url': f['url'],
                      'sha1': f['hashes']['sha1'], 'sha512': f['hashes']['sha512'], 'size': f['size'], 'optional': optional})
-    out = {'minecraft': game, 'loader': loader, 'mainClass': profile['mainClass'], 'arguments': profile['arguments'], 'libraries': libraries, 'mods': mods}
+    out = {'minecraft': game, 'dataVersion': data_version(game), 'loader': loader, 'mainClass': profile['mainClass'], 'arguments': profile['arguments'], 'libraries': libraries, 'mods': mods}
     (HERE / 'zrodla.json').write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf8', newline='\n')
     print('Zapisane:', loader, api, sodium)
 

@@ -1,5 +1,6 @@
 {
   "minecraft": "1.21.11",
+  "dataVersion": 4671,
   "loader": "0.20.1",
   "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
   "arguments": {

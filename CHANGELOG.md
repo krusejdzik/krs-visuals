@@ -13,6 +13,6 @@ Pierwsze publiczne wydanie.
 - **Muzyka:** odtwarzacz własnych plików, karta piosenki, tekst 3D w rytmie i Edit na żywo.
 - **Ekran:** celowniki, kompas, stan zbroi, mikstury, klawisze, przybliżenie i animacje uderzenia.
 - **Menu gry:** nowy ekran startowy, lista serwerów, światy i opcje, panel z podglądem na postaci.
-- **Zwykły launcher Minecrafta:** gotowy folder do `.minecraft/versions`, z którym KRS Visuals jest osobną wersją do wyboru.
+- **Instalacja bez grzebania w plikach:** instalator dodaje KRS Visuals do listy wersji w zwykłym launcherze, a paczka `.mrpack` robi to samo w Modrinth App. Jest też gotowy folder do `.minecraft/versions`.
 
 [Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/commits/develop

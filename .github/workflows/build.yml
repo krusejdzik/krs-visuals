@@ -80,3 +80,33 @@ jobs:
         run: |
           timeout 20m xvfb-run -a ./gradlew runClient --no-daemon 2>&1 | tee start.log || true
           grep -q 'KRS AUDIT OK' start.log
+
+  paczki:
+    name: Instalator i paczki do launcherów
+    needs: jar
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: jar
+          path: jar
+      - name: Składanie
+        run: |
+          rm jar/*-sources.jar
+          for what in wersja modrinth instalator; do python scripts/paczka/paczka.py "$what" jar/krs-visuals-*.jar paczki; done
+      - name: Próby instalatora
+        run: python scripts/paczka/sprawdz_instalator.py paczki/KRS-Visuals.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paczki
+          path: paczki/*
+          if-no-files-found: error
+          retention-days: 14

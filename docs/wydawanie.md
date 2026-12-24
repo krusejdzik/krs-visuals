@@ -56,6 +56,16 @@ git switch -c chore/po-1.1.0 origin/develop && git merge origin/main
 git push -u origin chore/po-1.1.0 && gh pr create --base develop --fill
 ```
 
+## Instalator i paczki
+
+Budowa sama składa z pliku moda `KRS-Visuals.exe`, folder do `.minecraft/versions` i paczkę `.mrpack`. Wersje Fabric Loadera, Fabric API i Sodium są przypięte z sumami kontrolnymi w `scripts/paczka/zrodla.json`. Nowsze ustawia:
+
+```sh
+python scripts/paczka/przypnij.py 0.20.1 0.141.7+1.21.11 mc1.21.11-0.8.15-fabric
+```
+
+Po takiej zmianie zainstaluj paczkę i wejdź do gry z prawdziwego launchera. Próbę na sucho robi `python scripts/paczka/sprawdz_instalator.py KRS-Visuals.exe` (Windows).
+
 ## Gdy coś pójdzie nie tak
 
 - **Budowa się nie powiodła**: wydanie nie powstało. Tagów `v*` nie da się przesunąć ani usunąć, więc popraw kod i wydaj kolejny numer `Z`. Awarię samego GitHuba załatwia „Re-run failed jobs”.
