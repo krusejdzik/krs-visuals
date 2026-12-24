@@ -36,7 +36,6 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       ref: ${{ github.sha }}
-      cache: false
 
   wydanie:
     name: Publikacja

@@ -1,4 +1,5 @@
 # Wspólna budowa: używają jej CI, nightly i wydania, więc wszędzie sprawdza się to samo.
+# Bez pamięci podręcznej: gałąź testowa nie może podrzucić niczego budowie wydania.
 name: Budowa
 
 on:
@@ -12,10 +13,6 @@ on:
         description: Numer wersji; pusty = z gradle.properties
         type: string
         default: ''
-      cache:
-        description: Pamięć podręczna Gradle (wydania budują się od zera)
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -35,7 +32,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-          cache: ${{ inputs.cache && 'gradle' || '' }}
       - name: Testy skryptu wersji
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Budowa i testy
@@ -76,7 +72,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-          cache: ${{ inputs.cache && 'gradle' || '' }}
       - name: Biblioteki do okna bez ekranu
         run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1
       - name: Gra wczytuje mod i sprawdza każde podpięcie
