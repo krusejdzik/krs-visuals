@@ -3,6 +3,10 @@ package pl.krs.visuals.effect;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.model.ModelPart;
 import org.joml.Matrix4f;
+import org.joml.Vector3d;
+
+import pl.krs.visuals.render.Bendy;
+import pl.krs.visuals.render.Joints;
 
 import java.util.List;
 
@@ -26,9 +30,9 @@ public final class EmoteMoves {
     public static final List<Emote> ALL = List.of(
             e("Wave", 2.6, true, 0.35, 1), e("Bow", 2.4, false, 1.1, 1), e("Salute", 2.3, true, 0.8, 1), e("Clap", 3.2, true, 0.16, 1),
             e("Yes", 1.9, true, 0.15, 1), e("No", 2.1, true, 0.3, 1), e("Point", 2.6, true, 0.9, 1), e("Come here", 2.6, true, 0.3, 1),
-            e("Cheer", 3.5, false, 0.22, 0.86), e("Laugh", 3.4, false, 0.7, 1), e("Victory", 3.2, false, 1.6, 0.92), e("Flex", 3.5, false, 0.4, 1),
+            e("Cheer", 3.5, false, 0.22, 0.86), e("Laugh", 3.4, false, 0.7, 1), e("Victory", 3.2, false, 1.6, 0.92), e("Flex", 3.5, false, 0.65, 1),
             e("Love", 3.0, true, 0.6, 1), e("Blow a kiss", 2.6, true, 1.35, 1), e("Hug", 3.2, false, 0.45, 1), e("Backflip", 1.45, false, 0.66, 0.74),
-            e("Cry", 4.2, false, 1.0, 1), e("Sad", 0, false, 1.0, 1), e("Angry", 3.2, false, 0.2, 1), e("Facepalm", 2.8, true, 1.2, 1),
+            e("Cry", 4.2, false, 1.0, 1), e("Sad", 0, false, 2.6, 1.25), e("Angry", 3.2, false, 0.2, 1), e("Facepalm", 2.8, true, 1.2, 1),
             e("Scared", 3.6, false, 0.7, 1), e("Shrug", 1.9, true, 0.8, 1), e("Shy", 3.4, false, 0.8, 1), e("Yawn", 3.6, false, 1.3, 0.92),
             e("Sit", 0, false, 1.0, 1.35), e("Lie down", 0, false, 1.0, 0.95), e("Sleep", 0, false, 1.0, 0.95), e("Meditate", 0, false, 1.0, 1.25),
             e("Push-ups", 0, false, 0.0, 0.95), e("Jumping jacks", 0, false, 0.36, 0.86), e("Zombie", 0, true, 0.4, 1), e("Disco", 0, false, 0.1, 0.95));
@@ -58,6 +62,51 @@ public final class EmoteMoves {
     }
     private static void legs(DancePose p, double right, double left, double wide) { leg(p, 1, right, wide); leg(p, -1, left, wide); }
     private static void arms(DancePose p, double lift, double in, double out) { arm(p, 1, lift, in, out); arm(p, -1, lift, in, out); }
+    /**
+     * Brings a hand to a point and bends the elbow as far as that needs. Pixels of the game's model: x to the left of the figure, y down from the neck, the front at -z;
+     * the shoulders are at (-5, 2, 0) and (5, 2, 0). The elbow goes to the side given by ex, ey, ez.
+     */
+    static void reach(DancePose p, int side, double x, double y, double z, double ex, double ey, double ez) {
+        int hand = side > 0 ? 0 : 1;
+        Vector3d to = new Vector3d(x + 5 * side, y - 2 + p.lift[hand], z + p.fore[hand]), local = new Vector3d();
+        double low = 0, high = 2.35, far = to.length();
+        for (int i = 0; i < 24; i++) {
+            double b = (low + high) / 2;
+            if (palm(side, b, local).length() > far) low = b; else high = b;
+        }
+        double b = (low + high) / 2;
+        palm(side, b, local);
+        // the arm as it is made and as it should stand: along the hand, towards the elbow, across both
+        Vector3d a1 = new Vector3d(local).normalize(), a2 = across(new Vector3d(0, 4, 2), a1), a3 = new Vector3d(a1).cross(a2);
+        Vector3d b1 = to.normalize(), b2 = across(new Vector3d(ex, ey, ez), b1), b3 = new Vector3d(b1).cross(b2);
+        double m20 = b1.z * a1.x + b2.z * a2.x + b3.z * a3.x, m21 = b1.z * a1.y + b2.z * a2.y + b3.z * a3.y, m22 = b1.z * a1.z + b2.z * a2.z + b3.z * a3.z;
+        double m00 = b1.x * a1.x + b2.x * a2.x + b3.x * a3.x, m10 = b1.y * a1.x + b2.y * a2.x + b3.y * a3.x;
+        double yaw = Math.asin(Math.max(-1, Math.min(1, -m20))), pitch = Math.atan2(m21, m22), roll = Math.atan2(m10, m00);
+        // the same turn written the other way, if that is the shorter road from the hanging arm
+        double pitch2 = pitch > 0 ? pitch - Math.PI : pitch + Math.PI, yaw2 = (yaw > 0 ? Math.PI : -Math.PI) - yaw, roll2 = roll > 0 ? roll - Math.PI : roll + Math.PI;
+        if (Math.abs(pitch2) + Math.abs(yaw2) + Math.abs(roll2) < Math.abs(pitch) + Math.abs(yaw) + Math.abs(roll)) { pitch = pitch2; yaw = yaw2; roll = roll2; }
+        int part = side > 0 ? RIGHT_ARM : LEFT_ARM;
+        p.set(part, pitch, yaw, roll);
+        p.bend[part] = (float) b;
+    }
+    /** The middle of the hand of an arm that hangs down with this elbow. */
+    private static Vector3d palm(int side, double b, Vector3d out) { return out.set(-side, 4 + 5 * Math.cos(b) - 2 * Math.sin(b), 2 - 5 * Math.sin(b) - 2 * Math.cos(b)); }
+    private static Vector3d across(Vector3d v, Vector3d axis) { return v.sub(new Vector3d(axis).mul(v.dot(axis))).normalize(); }
+
+    private static void shoulder(DancePose p, int side, double lift, double fore) { p.lift[side > 0 ? 0 : 1] = (float) lift; p.fore[side > 0 ? 0 : 1] = (float) fore; }
+
+    /** From the hanging arm (k 0) to a point (k 1). */
+    private static void raise(DancePose p, int side, double k, double x, double y, double z, double ex, double ey, double ez) {
+        reach(p, side, mix(-6 * side, x, k), mix(10.6, y, k), mix(-0.6, z, k), mix(-0.2 * side, ex, k), mix(0, ey, k), mix(1, ez, k));
+    }
+    /** The same with a point given on the head, which has been posed before: the hand stays on it when it nods. */
+    private static void face(DancePose p, int side, double k, double x, double y, double z, double ex, double ey, double ez) {
+        Vector3d v = new Vector3d(x, y, z).rotateX(p.pitch[HEAD]).rotateY(p.yaw[HEAD]).rotateZ(p.roll[HEAD]);
+        raise(p, side, k, v.x, v.y, v.z, ex, ey, ez);
+    }
+    /** Emotes with hands at the head or a head that tells the story: it does not follow the look of the player meanwhile. */
+    static boolean nearFace(int which) { return which == SALUTE || which == FLEX || which == SAD || which == FACEPALM || which == CRY || which == KISS || which == SCARED; }
+
     /** Up between a and b, down between c and d. */
     private static double held(double t, double a, double b, double c, double d) { return smooth((t - a) / (b - a)) * (1 - smooth((t - c) / (d - c))); }
 
@@ -80,9 +129,12 @@ public final class EmoteMoves {
             }
             case SALUTE -> {
                 double off = smooth((t - 1.75) / 0.22), snap = Fx.pop(t / 0.28);
-                arm(p, 1, mix(2.30 * Math.min(1.04, snap), 1.45, off), mix(0.62, 0, off), mix(0.32, 0.1, off));
+                // the fingers touch the brow from the side, the elbow points away: the face stays free
+                double go = Math.min(1.03, snap) * (1 - off);
+                p.set(HEAD, -0.02, 0.12 * go, 0); p.set(BODY, -0.04, 0, 0);
+                shoulder(p, 1, 1.6 * go, 0.6 * go);
+                face(p, 1, go, -6.0, -4.9, -5.2, -1, -0.10, 0.45);
                 arm(p, -1, 0, 0, 0.02);
-                p.set(HEAD, -0.10, 0, 0); p.set(BODY, -0.05, 0, 0);
             }
             case CLAP -> {
                 double c = 0.5 + 0.5 * Math.cos(t * TAU * 3.1);
@@ -134,13 +186,17 @@ public final class EmoteMoves {
                 p.set(HEAD, -0.32 * Fx.clamp(done), 0, 0); p.set(BODY, -0.04 * done, 0, 0);
             }
             case FLEX -> {
-                double n = Math.floor(t / 1.15), f = t / 1.15 - n, s = n % 2 == 0 ? 1 : -1, q = Fx.pop(f / 0.28), pump = Math.max(0, Math.sin(f * TAU * 2)) * 0.10;
-                if (n % 3 != 2) { // one arm up, the other shows it
-                    arm(p, s, 0, 0, (2.12 + pump) * Math.min(1.05, q)); arm(p, -s, 1.30 * q, 0.95 * q, 0.06);
-                    p.set(HEAD, -0.05, 0.75 * s * Fx.clamp(q), 0); p.set(BODY, 0, 0.16 * s * q, 0);
-                    p.lean = (float) (0.07 * s * q);
-                } else { arms(p, 0.95 + pump, 0.72 * q, 0.30); bend(p, 0.20 * q); p.set(HEAD, 0.05, 0, 0); }
-                p.pitch[s > 0 ? RIGHT_LEG : LEFT_LEG] -= 0.12f; p.roll[RIGHT_LEG] += 0.12f; p.roll[LEFT_LEG] -= 0.12f;
+                // both arms up and tensed twice, then one alone with the other hand on the hip and an admiring look
+                double up = Fx.pop(t / 0.34), one = smooth((t - 1.75) / 0.35);
+                double tense = Math.pow(Math.max(0, Math.sin((t - 0.45) * TAU * 1.25)), 0.7) * smooth((t - 0.4) / 0.1);
+                p.set(HEAD, mix(-0.10, 0.02, one), 0.72 * one, 0.10 * one); p.set(BODY, -0.05 * up, 0, 0);
+                shoulder(p, 1, 0.9 * Math.min(1, up), 0); shoulder(p, -1, 0.9 * Math.min(1, up) * (1 - one), 0);
+                raise(p, 1, up, -9.6 + 1.0 * tense, -3.0 + 0.7 * tense, -0.8, -1, 0.25, 0);
+                raise(p, -1, up, mix(9.6 - 1.0 * tense, 5.2, one), mix(-3.0 + 0.7 * tense, 8.4, one), mix(-0.8, -1.6, one), 1, mix(0.25, 0.1, one), mix(0, 0.55, one));
+                p.swell[0] = (float) (0.05 + 0.24 * tense); p.swell[1] = (float) ((0.05 + 0.24 * tense) * (1 - one));
+                p.lean = (float) (0.05 * one);
+                p.up += (float) (-0.012 + 0.012 * tense);
+                legs(p, 0, 0, 0.17);
             }
             case LOVE -> {
                 double go = smooth((t - 1.35) / 0.55), beat = Math.pow(Math.max(0, Math.sin(t * TAU * 1.25)), 6);
@@ -149,8 +205,9 @@ public final class EmoteMoves {
             }
             case KISS -> {
                 double go = smooth((t - 0.95) / 0.28);
-                arm(p, 1, mix(2.12, 1.52, go), mix(0.66, -0.12, go), 0.04);
                 p.set(HEAD, mix(0.10, -0.06, go), 0, 0.10 + 0.08 * go); p.set(BODY, 0.04, -0.10 * go, 0);
+                shoulder(p, 1, 0.8 * smooth(t / 0.32), 1.6 * smooth(t / 0.32));
+                face(p, 1, smooth(t / 0.32), mix(-0.9, -3.4, go), mix(-0.6, 2.6, go), mix(-7.8, -10.6, go), -1, 0.7, 0);
             }
             case HUG -> {
                 double shut = smooth((t - 0.75) / 0.45), sway = Math.sin((t - 1.1) * 3.4) * shut;
@@ -170,16 +227,22 @@ public final class EmoteMoves {
             case CRY -> {
                 double sob = Math.sin(t * 15) * (0.6 + 0.4 * Math.sin(t * 2.3)), w = Math.sin(t * 5.2);
                 bend(p, 0.24 + 0.02 * sob);
-                arm(p, 1, 2.12 + 0.10 * w, 0.62, 0.02); arm(p, -1, 2.12 - 0.10 * w, 0.62, 0.02);
                 p.set(HEAD, 0.38 + 0.04 * sob, 0.10 * Math.sin(t * 1.7), 0);
+                for (int s = 1; s >= -1; s -= 2) shoulder(p, s, 1.6, 2.0);
+                for (int s = 1; s >= -1; s -= 2) face(p, s, smooth(t / 0.3), -2.4 * s + 0.4 * w, -3.6 + 0.6 * w * s, -8.7, -s, 0.7, 0);
                 p.up += (float) (0.010 * sob);
             }
             case SAD -> {
-                double kick = held(t % 3.6, 1.4, 1.75, 1.8, 2.3);
-                bend(p, 0.16 + 0.02 * breath);
-                arms(p, 0.14 + 0.05 * Math.sin(t * 1.3), 0.05, 0.02);
-                p.set(HEAD, 0.55 + 0.04 * breath, 0.18 * Math.sin(t * 0.8), 0.06);
-                p.pitch[RIGHT_LEG] -= (float) (0.45 * kick - 0.25 * held(t % 3.6, 1.1, 1.4, 1.42, 1.7));
+                // the head drops, the legs give way, then he sits holding his knees and cries quietly
+                double drop = smooth(t / 0.7), down = smooth((t - 0.45) / 1.0), slow = Math.sin(t * 1.5), hug = smooth((t - 1.0) / 0.6);
+                double cycle = t % 5.2, sob = Math.pow(Math.max(0, Math.sin((cycle - 2.6) * TAU * 1.6)), 2) * held(cycle, 2.6, 2.7, 4.3, 4.5) * down, sigh = held(cycle, 0.3, 1.2, 1.5, 2.4) * hug;
+                double a = 0.14 * drop + 0.26 * down + 0.02 * slow + 0.05 * sob - 0.06 * sigh;
+                bend(p, a);
+                p.up += (float) (-0.52 * down + 0.012 * sob); p.ahead -= (float) (0.10 * down);
+                p.set(HEAD, 0.42 * drop + 0.22 * down + 0.03 * slow + 0.07 * sob - 0.24 * sigh, 0.10 * Math.sin(t * 0.7) * hug, 0.05 * drop);
+                for (int i = RIGHT_LEG; i <= LEFT_LEG; i++) { p.pitch[i] = (float) (-a - 2.02 * down); p.bend[i] = (float) (2.05 * down); p.roll[i] = (i == RIGHT_LEG ? 1 : -1) * 0.03f; }
+                raise(p, 1, 0.12 * drop + 0.88 * hug, -1.2, 9.0 - 0.4 * sob, -8.6, -1, 0.5, 0.2);
+                raise(p, -1, 0.12 * drop + 0.88 * hug, 2.4, 7.8 - 0.4 * sob, -9.0, 1, 0.5, 0.2);
             }
             case ANGRY -> {
                 double s = t * 2.6, f = s - Math.floor(s), up = Math.sin(Math.PI * Math.min(1, f * 1.25));
@@ -192,17 +255,23 @@ public final class EmoteMoves {
                 p.set(HEAD, 0.05, 0.22 * Math.sin(t * 8), rage);
             }
             case FACEPALM -> {
-                double hit = smooth((t - 0.22) / 0.14), after = Math.sin(Math.max(0, t - 0.36) * 16) * Math.exp(-Math.max(0, t - 0.36) * 6);
-                arm(p, 1, mix(2.6, 2.10, hit), mix(0.15, 0.68, hit), mix(0.35, 0.02, hit));
-                p.set(HEAD, 0.42 * hit + 0.12 * after, 0.22 * Math.sin(t * 3.2) * smooth((t - 0.9) / 0.4), 0);
-                p.set(BODY, 0.08 * hit, 0, 0);
+                // the hand swings out, the palm lands on the face, the head sinks into it and shakes; the other arm holds the elbow
+                double swing = smooth(t / 0.24), hit = smooth((t - 0.26) / 0.13), after = Math.sin(Math.max(0, t - 0.39) * 15) * Math.exp(-Math.max(0, t - 0.39) * 6), rest = smooth((t - 0.5) / 0.35);
+                p.set(HEAD, -0.12 * swing * (1 - hit) + 0.38 * hit + 0.16 * rest + 0.10 * after, 0.38 * hit + 0.14 * Math.sin((t - 0.9) * 3.6) * smooth((t - 0.9) / 0.4), 0);
+                p.set(BODY, 0.07 * hit, 0, 0);
+                shoulder(p, 1, 1.4 * hit, 1.6 * hit);
+                face(p, 1, swing, mix(-8.5, -0.5, hit), mix(-5.0, -3.4, hit), mix(-10.0, -7.6, hit), -0.8, 1, -0.2);
+                raise(p, -1, rest, -1.6, 8.6, -4.6, 1, 0.6, 0.2);
             }
             case SCARED -> {
                 double shiver = Math.sin(t * 46) * 0.018, look = Math.sin(t * 2.4);
                 bend(p, 0.22);
-                arms(p, 1.98 + shiver, 0.60, 0.02);
                 p.side = (float) shiver;
                 p.set(HEAD, 0.02 + shiver, 0.62 * Math.signum(look) * smooth(Math.abs(look) * 2.2), 0);
+                double fright = smooth(t / 0.25), turned = p.yaw[HEAD];
+                for (int s = 1; s >= -1; s -= 2) shoulder(p, s, 1.6 * fright, 1.2 * fright);
+                // the hands stay before the chin while the eyes search
+                for (int s = 1; s >= -1; s -= 2) raise(p, s, fright, -2.2 * s + 3 * turned * -1, 0.6 + 14 * shiver * s, -8.2, -s, 0.8, 0);
                 p.roll[RIGHT_LEG] = -0.03f; p.roll[LEFT_LEG] = 0.03f;
                 p.pitch[RIGHT_LEG] += (float) (2 * shiver); p.pitch[LEFT_LEG] -= (float) (2 * shiver);
             }
@@ -241,15 +310,15 @@ public final class EmoteMoves {
             }
             case LIE -> { // on the back, hands under the head, one leg over the other
                 p.flip = (float) -HALF; p.up = -0.77f;
-                arms(p, 2.92, 0, 0.42);
                 leg(p, 1, 0.34 + 0.07 * Math.sin(t * 3.2), -0.13); leg(p, -1, 0.02, 0.03);
                 p.set(HEAD, 0.16, 0, 0);
+                for (int s = 1; s >= -1; s -= 2) face(p, s, 1, -3.0 * s, -4.2, 7.4, -s, 0, 0.25);
             }
             case SLEEP -> { // on the side, drawn up a little
                 p.lean = (float) HALF; p.up = 0.25f; p.side = -0.9f;
                 legs(p, 0.62, 0.42, 0.02);
-                arm(p, 1, 2.62, 0.25, 0.12); arm(p, -1, 1.25 + 0.03 * breath, 0.30, 0);
-                p.set(HEAD, 0.18 + 0.03 * breath, 0, -0.20); p.set(BODY, 0.02 * breath, 0, 0);
+                p.set(HEAD, 0.18 + 0.03 * breath, 0, -0.10);
+                face(p, 1, 1, -6.6, -3.2, -1.2, 0, 0.3, -1); reach(p, -1, -1.0, 5.5 + 0.2 * breath, -6.5, 0.6, 1, -0.4); p.set(BODY, 0.02 * breath, 0, 0);
             }
             case PUSH_UPS -> {
                 double low = 0.5 - 0.5 * Math.cos(t * TAU * 0.75), a = mix(0.40, 0.10, low);
@@ -289,7 +358,7 @@ public final class EmoteMoves {
 
     /** How high the middle of the figure is in the picture on the wheel, in blocks. */
     public static float middle(int which) {
-        return switch (which) { case SIT -> 0.52f; case MEDITATE -> 0.62f; case LIE, SLEEP, PUSH_UPS -> 0.28f; case CHEER, VICTORY, YAWN, JACKS -> 1.12f; case BACKFLIP -> 1.45f; default -> 0.98f; };
+        return switch (which) { case SIT, SAD -> 0.52f; case MEDITATE -> 0.62f; case LIE, SLEEP, PUSH_UPS -> 0.28f; case CHEER, VICTORY, YAWN, JACKS -> 1.12f; case BACKFLIP -> 1.45f; default -> 0.98f; };
     }
 
     // ------------------------------------------------------------------ the same figure on a screen
@@ -301,8 +370,11 @@ public final class EmoteMoves {
         pose(which, t, SHOWN);
         DancePose p = SHOWN;
         m.resetTransforms();
+        m.rightArm.originY -= p.lift[0]; m.rightArm.originZ -= p.fore[0]; m.leftArm.originY -= p.lift[1]; m.leftArm.originZ -= p.fore[1];
         ModelPart[] parts = {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
         for (int i = 0; i < 6; i++) { parts[i].pitch = p.pitch[i]; parts[i].yaw = p.yaw[i]; parts[i].roll = p.roll[i]; }
+        Joints j = ((Bendy) m).krs$joints(true);
+        for (int i = 0; i < 4; i++) j.bend(i, p.bend[i + 2], i < 2 ? p.swell[i] : 0);
         // Dance.whole in the space of the model, which hangs upside down from the neck
         Matrix4f all = new Matrix4f().translation(0, 1.5f, 0).scale(-1, -1, 1)
                 .translate(p.side, p.up, -p.ahead).rotateZ(-p.lean).rotateY(p.turn).translate(0, 0.9f, 0).rotateX(-p.flip).translate(0, -0.9f, 0)

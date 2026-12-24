@@ -605,6 +605,11 @@ public final class Showcase {
             scene("67-emotka-" + String.format("%02d", from) + "-" + id(emotes.get(from).name()), "Emotka: " + pl.krs.visuals.util.Pl.t(emotes.get(from).name()).toLowerCase(), "Koło emotek pod klawiszem H", ticks, View.FRONT, false, "", "", "",
                     (mc, t) -> pl.krs.visuals.effect.Emotes.demo(t >= ticks - 1 ? -1 : which, t / 20.0), "Emotes", "LivingSky");
         }
+        for (int which : new int[]{2, 11, 17, 19})
+            scene("67-zbroja-" + which, "Emotka w zbroi", "Zbroja i miecz zginają się razem z ręką", 70, View.FRONT, false, "", "", "Emotes.Put items away=false", (mc, t) -> {
+                if (t == 0) commands(mc, "item replace entity @a armor.chest with diamond_chestplate", "item replace entity @a armor.legs with iron_leggings", "item replace entity @a armor.feet with golden_boots", "item replace entity @a weapon.mainhand with diamond_sword");
+                pl.krs.visuals.effect.Emotes.demo(t >= 69 ? -1 : which, t / 20.0);
+            }, "Emotes", "LivingSky");
         scene("67-kolo", "Koło emotek", "Przytrzymaj H i wskaż", 150, View.FIRST, true, "", "diamond_sword", "", (mc, t) -> {
             if (t == 2) { pl.krs.visuals.gui.EmoteWheel.show(0); mc.setScreen(new pl.krs.visuals.gui.EmoteWheel()); }
             if (mc.currentScreen instanceof pl.krs.visuals.gui.EmoteWheel w) {

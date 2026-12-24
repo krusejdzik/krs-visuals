@@ -46,6 +46,8 @@
     "OptionsParentAccessor",
     "OverlayTextureAccessor",
     "OwnBodyMixin",
+    "BendyHandMixin",
+    "ModelPartChildrenAccessor",
     "OwnBodyModelMixin",
     "PanelBlurMixin",
     "PlaceBlockMixin",
