@@ -13,5 +13,6 @@ Pierwsze publiczne wydanie.
 - **Muzyka:** odtwarzacz własnych plików, karta piosenki, tekst 3D w rytmie i Edit na żywo.
 - **Ekran:** celowniki, kompas, stan zbroi, mikstury, klawisze, przybliżenie i animacje uderzenia.
 - **Menu gry:** nowy ekran startowy, lista serwerów, światy i opcje, panel z podglądem na postaci.
+- **Zwykły launcher Minecrafta:** gotowy folder do `.minecraft/versions`, z którym KRS Visuals jest osobną wersją do wyboru.
 
 [Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/commits/develop
