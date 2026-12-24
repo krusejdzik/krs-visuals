@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pl.krs.visuals.effect.Dance;
+import pl.krs.visuals.effect.Emotes;
 import pl.krs.visuals.effect.Ride;
 
 /** Jumps, turns and flips of the dancing player. The player itself stands still. */
@@ -16,6 +17,7 @@ public abstract class DanceBodyMixin {
     @Inject(method = "setupTransforms(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;FF)V", at = @At("TAIL"))
     private void krs$dance(PlayerEntityRenderState state, MatrixStack matrices, float bodyYaw, float height, CallbackInfo ci) {
         Ride.before(state);
+        Emotes.before(state);
         if (!Dance.dances(state)) return;
         matrices.multiplyPositionMatrix(Dance.whole(1));
         state.light = Dance.light(state.light);

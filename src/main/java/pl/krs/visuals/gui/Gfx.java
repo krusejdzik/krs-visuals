@@ -212,6 +212,51 @@ final class Gfx {
         rrect(x + t, y + t, w - 2 * t, h - 2 * t, Math.max(0f, r - t), fill);
     }
 
+    /** Only the edge of a rounded rectangle, t thick, so what lies inside stays seen; the colour runs from the upper edge to the lower one. */
+    void outline(float x, float y, float w, float h, float r, float t, int top, int bottom) {
+        int x1 = p(x), y1 = p(y), x2 = p(x + w), y2 = p(y + h), pr = Math.min(Math.round(r * F), Math.min(x2 - x1, y2 - y1) / 2), pt = Math.max(1, Math.round(t * F));
+        Identifier d = ring(pr, pt);
+        if (d == null) return;
+        int a = ma(top), b = ma(bottom);
+        fillP(x1 + pr, y1, x2 - pr, y1 + pt, a);
+        fillP(x1 + pr, y2 - pt, x2 - pr, y2, b);
+        ctx.fillGradient(x1, y1 + pr, x1 + pt, y2 - pr, a, b);
+        ctx.fillGradient(x2 - pt, y1 + pr, x2, y2 - pr, a, b);
+        quad(d, x1, y1, 0, 0, pr, a);
+        quad(d, x2 - pr, y1, pr, 0, pr, a);
+        quad(d, x1, y2 - pr, 0, pr, pr, b);
+        quad(d, x2 - pr, y2 - pr, pr, pr, pr, b);
+    }
+
+    /** The left and the right end of such an edge, each in its own colour. */
+    void ends(float x, float y, float w, float h, float r, float t, int left, int right) {
+        int x1 = p(x), y1 = p(y), x2 = p(x + w), y2 = p(y + h), pr = Math.round(r * F), pt = Math.max(1, Math.round(t * F));
+        Identifier d = ring(pr, pt);
+        if (d == null) return;
+        int a = ma(left), b = ma(right);
+        fillP(x1, y1 + pr, x1 + pt, y2 - pr, a);
+        fillP(x2 - pt, y1 + pr, x2, y2 - pr, b);
+        quad(d, x1, y1, 0, 0, pr, a);
+        quad(d, x1, y2 - pr, 0, pr, pr, a);
+        quad(d, x2 - pr, y1, pr, 0, pr, b);
+        quad(d, x2 - pr, y2 - pr, pr, pr, pr, b);
+    }
+
+    private static final Map<Integer, Identifier> RINGS = new HashMap<>();
+    private static Identifier ring(int r, int t) {
+        if (r <= 0 || r > MAX_R || texturesBroken) return null;
+        return RINGS.computeIfAbsent(r * 256 + t, k -> {
+            NativeImage img = new NativeImage(NativeImage.Format.RGBA, 2 * r, 2 * r, false);
+            for (int y = 0; y < 2 * r; y++) for (int x = 0; x < 2 * r; x++) {
+                double d = Math.hypot(x + 0.5 - r, y + 0.5 - r), a = Math.clamp(r - d + 0.5, 0, 1) * Math.clamp(d - (r - t) + 0.5, 0, 1);
+                img.setColorArgb(x, y, (int) Math.round(255 * a) << 24 | 0xFFFFFF);
+            }
+            Identifier id = Identifier.of(KrsVisuals.MOD_ID, "gen/ring_" + r + "_" + t);
+            MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(() -> "krsvisuals ring", img));
+            return id;
+        });
+    }
+
     /** Paints the area outside a rounded rectangle's corners (over content that was drawn as a plain rectangle). */
     void maskCorners(float x, float y, float w, float h, float r, int bg) {
         bg = ma(bg);

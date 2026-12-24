@@ -60,6 +60,21 @@ public final class Dance {
         pose.copy(p);
     }
     static boolean riding() { return seat != null; }
+
+    // an emote uses it too: the pose comes from {@link Emotes}
+    private static boolean emote, upper;
+
+    /** The pose of an emote; hands leaves the legs to the game, so it works while running. Null ends it. */
+    static void emote(DancePose p, double how, boolean hands) {
+        if (p == null) { if (emote) { emote = false; amount = 0; } return; }
+        emote = true;
+        upper = hands;
+        seat = null;
+        amount = (float) how;
+        pose.copy(p);
+    }
+    /** The head still looks where the player looks. */
+    static boolean looks() { return seat != null || emote; }
     static DancePose pose() { return pose; }
 
     public static boolean dances(BipedEntityRenderState s) {
@@ -77,6 +92,8 @@ public final class Dance {
             part.roll = MathHelper.lerp(k, part.roll, pose.roll[i]);
             return;
         }
+        if (emote && (i == 0 || upper && i == 1)) { part.pitch += pose.pitch[i] * amount; part.yaw += pose.yaw[i] * amount; part.roll += pose.roll[i] * amount; return; }
+        if (emote && upper && i > 3) return;
         part.pitch = MathHelper.lerp(amount, part.pitch, pose.pitch[i]);
         part.yaw = MathHelper.lerp(amount, part.yaw, pose.yaw[i]);
         part.roll = MathHelper.lerp(amount, part.roll, pose.roll[i]);
@@ -92,9 +109,9 @@ public final class Dance {
     }
 
     /** A lamp of the film crew: the dancer can be seen at night too. */
-    public static int light(int packed) { return seat != null ? packed : packed & 0xFFFF0000 | Math.max(packed & 0xFFFF, (int) (13 * amount) << 4); }
+    public static int light(int packed) { return seat != null || emote ? packed : packed & 0xFFFF0000 | Math.max(packed & 0xFFFF, (int) (13 * amount) << 4); }
 
-    static void stop() { on = false; amount = 0; move = -1; trickFrom = -100; gesture = -1; laid = 0; }
+    static void stop() { on = emote = false; amount = 0; move = -1; trickFrom = -100; gesture = -1; laid = 0; }
 
     /** Light at the hand that shoots, 0-1. Nothing leaves it. */
     static double muzzle(int side) { return amount * laid * (Gestures.shoots(gesture) ? side == 0 ? right : left : 0) * (gesture == Gestures.PISTOLS || (side == 0) == (gestureSide > 0) ? 1 : 0); }
@@ -126,6 +143,7 @@ public final class Dance {
         boolean rode = seat != null;
         if (rode) Ride.leap();
         seat = null;
+        emote = false;
         if (!on) { on = true; since = -100; amount = rode ? 1 : 0; }
         amount += (float) ((1 - amount) * (1 - Math.exp(-dt * 8)));
         listen(beat, dt);

@@ -29,6 +29,11 @@ public abstract class InGameHudMixin {
         if (PotionTimers.replacesVanilla()) ci.cancel();
     }
 
+    @Inject(method = "renderHotbar", at = @At("HEAD"), cancellable = true)
+    private void krs$ownHotbar(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        if (pl.krs.visuals.effect.Hotbar.replaces()) ci.cancel();
+    }
+
     @Inject(method = "renderMainHud", at = @At("HEAD"), cancellable = true)
     private void krs$filmView(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         if (pl.krs.visuals.effect.LiveEdit.hidesHotbar()) ci.cancel();
