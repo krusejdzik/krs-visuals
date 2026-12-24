@@ -37,6 +37,7 @@ public class KrsVisuals implements ClientModInitializer {
         LOGGER.info("{} loaded {} effects", NAME, ModuleManager.getModules().size());
 
         ConfigManager.load();
+        pl.krs.visuals.gui.EmoteDolls.init();
         // the tools for testing move, attack and type commands; they are not in the built jar at all (build.gradle)
         boolean dev = net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment();
         if (dev) {

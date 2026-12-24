@@ -10,6 +10,7 @@ import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import org.lwjgl.glfw.GLFW;
 import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.effect.EmoteMoves;
@@ -18,13 +19,15 @@ import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.util.Pl;
 
+import java.util.concurrent.CompletableFuture;
+
 /** The wheel of emotes: hold the key, point, let go. A short press leaves it open for a click. Five pages: the player's own and all the others. */
 public class EmoteWheel extends Screen {
     private static final int SLOTS = EmoteMoves.EACH, PAGES = EmoteMoves.PAGES.length + 1;
     private static int page;
     private static final Identifier[] WEDGES = new Identifier[SLOTS];
     private static int made;
-    private static final EmoteDolls DOLLS = new EmoteDolls();
+    private static final EmoteWedge[] PARTS = new EmoteWedge[SLOTS];
 
     private final long opened = System.nanoTime();
     private final float[] hot = new float[SLOTS];
@@ -47,12 +50,14 @@ public class EmoteWheel extends Screen {
 
     /** On a large screen the writing grows with the wheel. */
     private float unit() { return Math.clamp(outer() / 118, 0.9f, 2.4f); }
-    private float outer() { return Math.min(height * 0.44f, width * 0.36f); }
+    private float outer() { return outer(width, height); }
+    private static float outer(int width, int height) { return Math.min(height * 0.44f, width * 0.36f); }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null) return;
+        if (!wedges()) { last = System.nanoTime(); return; }
         long now = System.nanoTime();
         float dt = Math.min(0.1f, (now - last) / 1e9f);
         last = now;
@@ -73,7 +78,6 @@ public class EmoteWheel extends Screen {
         g.rect(0, 0, width, height, 0x66080910);
         g.glow(cx, cy, out * 1.55f, out * 1.55f, 0x70060710);
         float r = out * k;
-        wedges(Math.round(outer() * g.F));
         int accent = Ui.accent();
         for (int i = 0; i < SLOTS; i++) {
             hot[i] = Ui.approach(hot[i], i == pointed ? 1 : 0, 18, dt);
@@ -86,7 +90,6 @@ public class EmoteWheel extends Screen {
         g.end();
 
         SkinTextures skin = mc.player.getSkin();
-        DOLLS.frame();
         float mid = (r + in) / 2, box = (r - in) * 0.86f;
         for (int i = 0; i < SLOTS; i++) {
             int e = emote(i);
@@ -96,7 +99,7 @@ public class EmoteWheel extends Screen {
             EmoteMoves.Emote q = EmoteMoves.ALL.get(e);
             double t = hot[i] > 0.02 && i == pointed ? (now - since) / 1e9 : q.still();
             if (q.lasts() > 0) t %= q.lasts() + 0.25;
-            if (open > 0.35f) DOLLS.draw(ctx, skin, e, t, x - box / 2, y - box / 2, box, box, box * 0.70f * (float) q.size() * k * (1 + 0.10f * hot[i]), 0);
+            if (open > 0.35f) EmoteDolls.draw(ctx, skin, e, t, x - box / 2, y - box / 2, box, box, box * 0.70f * (float) q.size() * k * (1 + 0.10f * hot[i]), 0);
         }
         // the names lie over the figures
         ctx.createNewRootLayer();
@@ -106,8 +109,8 @@ public class EmoteWheel extends Screen {
             double a = i * Math.PI * 2 / SLOTS;
             float at = mid + hot[i] * 4, x = cx + (float) Math.sin(a) * at, y = cy - (float) Math.cos(a) * at;
             if (e < 0) { g.icon(Icon.PLUS, x, y, 12 * u, 0x60FFFFFF); continue; }
-            String name = g.fit(Pl.t(EmoteMoves.ALL.get(e).name()), Weight.MEDIUM, 0.72f * u, (r - in) * 1.02f);
-            g.textMid(name, x - g.textWidth(name, Weight.MEDIUM, 0.72f * u) / 2 + slide * 14, y + box * 0.39f, Weight.MEDIUM, 0.72f * u, Ui.mix(0xFFC9CBD4, Ui.WHITE, hot[i]));
+            Name name = name(g, e, 0.72f * u, (r - in) * 1.02f);
+            g.textMid(name.text, x - name.wide / 2 + slide * 14, y + box * 0.39f, Weight.MEDIUM, 0.72f * u, Ui.mix(0xFFC9CBD4, Ui.WHITE, hot[i]));
         }
         String head = page == 0 ? "Moje emotki" : EmoteMoves.PAGES[page - 1];
         middle(g, head, cx, cy - 7 * u, 1.12f * u, Weight.SEMIBOLD, Ui.TEXT);
@@ -124,6 +127,16 @@ public class EmoteWheel extends Screen {
         g.end();
     }
 
+    /** A name cut to its room, measured again only when the size changes. */
+    private record Name(String text, float wide, float size, float room) {}
+    private final Name[] names = new Name[EmoteMoves.ALL.size()];
+    private Name name(Gfx g, int e, float size, float room) {
+        Name n = names[e];
+        if (n != null && n.size == size && n.room == room) return n;
+        String s = g.fit(Pl.t(EmoteMoves.ALL.get(e).name()), Weight.MEDIUM, size, room);
+        return names[e] = new Name(s, g.textWidth(s, Weight.MEDIUM, size), size, room);
+    }
+
     private static void middle(Gfx g, String s, float x, float y, float size, Weight w, int color) { g.textMid(s, x - g.textWidth(s, w, size) / 2, y, w, size, color); }
 
     // ------------------------------------------------------------------ the parts of the ring, painted once per size
@@ -131,32 +144,54 @@ public class EmoteWheel extends Screen {
     private void wedge(DrawContext ctx, Gfx g, int i, float cx, float cy, float r, int color) {
         if (WEDGES[i] == null) return;
         int s = Math.round(2 * r * g.F), a = Math.round((color >>> 24) * g.alpha());
-        ctx.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, WEDGES[i], Math.round((cx - r) * g.F), Math.round((cy - r) * g.F), 0f, 0f, s, s, s, s, color & 0xFFFFFF | a << 24);
+        // the picture holds only its own corner of the ring; the matrix puts it where the whole square would lie
+        EmoteWedge p = PARTS[i];
+        var m = ctx.getMatrices();
+        m.pushMatrix();
+        m.translate(Math.round((cx - r) * g.F), Math.round((cy - r) * g.F));
+        m.scale(s / (2f * made), s / (2f * made));
+        ctx.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, WEDGES[i], p.x(), p.y(), 0f, 0f, p.w(), p.h(), p.w(), p.h(), color & 0xFFFFFF | a << 24);
+        m.popMatrix();
     }
 
-    private static void wedges(int r) {
-        r = Math.min(r, 700);
-        if (made == r) return;
-        made = r;
-        MinecraftClient mc = MinecraftClient.getInstance();
-        double in = r * 0.44, gap = r * 0.012, round = r * 0.055, half = Math.PI / SLOTS, mid = (r + in) / 2, wide = (r - in) / 2 - 1;
-        for (int n = 0; n < SLOTS; n++) {
-            NativeImage img = new NativeImage(NativeImage.Format.RGBA, 2 * r, 2 * r, true);
-            for (int y = 0; y < 2 * r; y++) for (int x = 0; x < 2 * r; x++) {
-                double dx = x + 0.5 - r, dy = r - y - 0.5, d = Math.hypot(dx, dy);
-                if (d > r || d < in - 1) continue;
-                double a = Math.atan2(dx, dy) - n * 2 * half;
-                a = Math.abs(a - Math.rint(a / (2 * Math.PI)) * 2 * Math.PI);
-                if (a > half * 1.05) continue;
-                double qx = gap - d * Math.sin(half - a) + round, qy = Math.abs(d - mid) - wide + round;
-                double sd = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - round;
-                int al = (int) Math.round(255 * Math.max(0, Math.min(1, 0.5 - sd)));
-                if (al > 0) img.setColorArgb(x, y, al << 24 | 0xFFFFFF);
+    /** The pictures of all parts for one size, made aside so that the game never waits for them. */
+    private record Ring(int r, EmoteWedge[] parts, NativeImage[] images) {
+        static Ring of(int r) {
+            Ring q = new Ring(r, new EmoteWedge[SLOTS], new NativeImage[SLOTS]);
+            for (int n = 0; n < SLOTS; n++) {
+                EmoteWedge p = q.parts[n] = EmoteWedge.of(r, n, SLOTS);
+                NativeImage img = q.images[n] = new NativeImage(NativeImage.Format.RGBA, p.w(), p.h(), true);
+                for (int y = 0, i = 0; y < p.h(); y++) for (int x = 0; x < p.w(); x++, i++) if (p.alpha()[i] != 0) img.setColorArgb(x, y, p.alpha()[i] << 24 | 0xFFFFFF);
             }
-            Identifier id = Identifier.of(KrsVisuals.MOD_ID, "gen/wedge_" + n);
-            mc.getTextureManager().registerTexture(id, new NativeImageBackedTexture(() -> "krsvisuals wedge", img));
-            WEDGES[n] = id;
+            return q;
         }
+    }
+    private static CompletableFuture<Ring> coming;
+
+    /** Asks for the parts in the size the wheel has in this window; called also before anybody opens it. */
+    public static void prepare() {
+        var w = MinecraftClient.getInstance().getWindow();
+        int r = Math.min(Math.round(outer(w.getScaledWidth(), w.getScaledHeight()) * Math.max(1, w.getScaleFactor())), 700);
+        if (coming != null || made == r || r < 8) return;
+        coming = CompletableFuture.supplyAsync(() -> Ring.of(r), Util.getMainWorkerExecutor());
+    }
+
+    /** False until there is something to draw. A wheel of the former size serves until the new one is ready. */
+    private static boolean wedges() {
+        if (coming == null) prepare();
+        if (coming != null && coming.isDone()) {
+            Ring q = coming.join();
+            coming = null;
+            made = q.r;
+            for (int n = 0; n < SLOTS; n++) {
+                Identifier id = Identifier.of(KrsVisuals.MOD_ID, "gen/wedge_" + n);
+                NativeImage img = q.images[n];
+                MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(() -> "krsvisuals wedge", img));
+                WEDGES[n] = id;
+                PARTS[n] = q.parts[n];
+            }
+        }
+        return made > 0;
     }
 
     // ------------------------------------------------------------------ hands

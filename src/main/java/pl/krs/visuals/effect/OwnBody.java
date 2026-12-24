@@ -33,7 +33,27 @@ public class OwnBody extends Module {
         var p = mc.player;
         if (m == null || !m.isEnabled() || p == null || ModuleManager.onStage() || !VisualUtil.firstPerson() || mc.getCameraEntity() != p) return false;
         if (p.isSpectator() || p.isSleeping() || p.isDead() || p.isGliding() || p.isUsingRiptide() || p.isInvisible() || p.hasVehicle() && !m.vehicle.isOn()) return false;
-        return (p.getPose() == EntityPose.STANDING || p.getPose() == EntityPose.CROUCHING) && !Ride.steady() && !Dance.riding() && !LiveEdit.active() && Dance.of(p) == null;
+        return (p.getPose() == EntityPose.STANDING || p.getPose() == EntityPose.CROUCHING) && !Ride.steady() && !Dance.riding() && !LiveEdit.active() && Dance.of(p) == null && !above(m, p);
+    }
+
+    /**
+     * Whether the lower edge of the picture lies above everything the body can show. It hangs under the eyes and behind them: the furthest
+     * a hand or a foot reaches in a run is 0.42 before the eyes and 0.50 under them, whatever its place to the side; standing, it is behind them. Only for the plain
+     * pose with a steady view; in every other case the body is drawn.
+     */
+    private static boolean above(OwnBody m, net.minecraft.client.network.ClientPlayerEntity p) {
+        if (p.hasVehicle() || p.getPose() != EntityPose.STANDING || p.isInSneakingPose() || p.hurtTime > 0 || p.nauseaIntensity > 0 || p.getScale() != 1) return false;
+        var c = mc.gameRenderer.getCamera();
+        double td = mc.getRenderTickCounter().getTickProgress(false);
+        if (c.getCameraPos().y - MathHelper.lerp(td, p.lastY, p.getY()) < 1.55) return false; // still getting up
+        double half = ((pl.krs.visuals.mixin.GameRendererAccessor) mc.gameRenderer).krs$fov(c, (float) td, true) / 2;
+        return hidden(c.getPitch(), half, m.back.get(), p.limbAnimator.getAmplitude((float) td));
+    }
+
+    /** Degrees; swing is 1 in a run and 0 at rest. The limbs and the shoulders each set a limit; three degrees are left for the sway of the view. */
+    static boolean hidden(double pitch, double half, double back, double swing) {
+        double limbs = Math.atan2(0.50, 0.36 + 0.36 * Math.min(1, swing) - back), shoulders = Math.atan2(0.15, 0.24 - back);
+        return pitch + half + 3 < Math.min(88, Math.toDegrees(Math.min(limbs, shoulders)));
     }
 
     /** Called when the game has read how an entity looks this frame. */

@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.Identifier;
+import org.lwjgl.system.MemoryUtil;
 import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
@@ -28,8 +29,9 @@ public class EnchantGlint extends Module {
 
     private static final Picture[] PICTURES = {new Picture(ItemRenderer.ITEM_ENCHANTMENT_GLINT), new Picture(ItemRenderer.ENTITY_ENCHANTMENT_GLINT)};
     private static final int STEPS = 64;
-    private static final int[] table = new int[STEPS], painted = new int[STEPS];
+    private static final int[] table = new int[STEPS];
     private static long asked, drawn;
+    private static int turn;
     private static String shape = "";
     private static boolean over, broken;
 
@@ -48,7 +50,7 @@ public class EnchantGlint extends Module {
     public void onWorldRender(Render3D.Ctx c) {
         long now = System.nanoTime();
         asked = now;
-        if (broken || over && now - drawn < 33_000_000L) return;
+        if (broken || over && now - drawn < 16_500_000L) return;
         drawn = now;
         // the game multiplies the picture by itself, hence the root
         float k = strength.getFloat() / 100f;
@@ -59,11 +61,11 @@ public class EnchantGlint extends Module {
         }
         boolean fresh = !over || !shape.equals(pattern.get());
         for (Picture p : PICTURES) fresh |= p.changed();
-        if (!fresh && Arrays.equals(table, painted)) return;
-        System.arraycopy(table, 0, painted, 0, STEPS);
         shape = pattern.get();
         over = true;
-        try { for (Picture p : PICTURES) p.paint(shape); } catch (Throwable t) {
+        turn ^= 1;
+        // each picture thirty times a second, in turns, so no single frame has the work of both
+        try { for (int i = 0; i < PICTURES.length; i++) if (fresh || i == turn) PICTURES[i].paint(shape); } catch (Throwable t) {
             broken = true;
             KrsVisuals.LOGGER.error("The colour of the enchantment shine is off", t);
         }
@@ -71,12 +73,17 @@ public class EnchantGlint extends Module {
 
     private static int root(int v, float k) { return Math.min(255, Math.round(255 * (float) Math.sqrt(v / 255f * k))); }
 
+    /** A colour at a brightness of 0-255, with red in the lowest byte, as the pictures of the game keep it. */
+    static int tint(int rgb, int b) { return 0xFF000000 | (rgb & 255) * b / 255 << 16 | (rgb >> 8 & 255) * b / 255 << 8 | (rgb >> 16 & 255) * b / 255; }
+
     /** One of the two pictures: how bright each point of it is, and the original to give back. */
     private static final class Picture {
         final Identifier id;
         GpuTexture on;
         NativeImage was, out;
-        byte[] bright;
+        /** Of every point: its place in the table and how bright it is. */
+        short[] points;
+        final int[] painted = new int[STEPS];
         String made = "";
 
         Picture(Identifier id) { this.id = id; }
@@ -97,11 +104,16 @@ public class EnchantGlint extends Module {
             if (was == null) return;
             int w = was.getWidth(), h = was.getHeight();
             if (out == null) out = new NativeImage(NativeImage.Format.RGBA, w, h, false);
-            if (!made.equals(shape)) { bright = shape(shape, was); made = shape; }
-            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
-                int b = bright[y * w + x] & 255, t = table[(x * STEPS * 3 / w + y * STEPS * 2 / h) % STEPS];
-                out.setColorArgb(x, y, 0xFF000000 | (t >> 16 & 255) * b / 255 << 16 | (t >> 8 & 255) * b / 255 << 8 | (t & 255) * b / 255);
+            if (made.equals(shape) && Arrays.equals(table, painted)) return;
+            System.arraycopy(table, 0, painted, 0, STEPS);
+            if (!made.equals(shape)) {
+                byte[] bright = shape(shape, was);
+                points = new short[w * h];
+                for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) points[y * w + x] = (short) ((x * STEPS * 3 / w + y * STEPS * 2 / h) % STEPS << 8 | bright[y * w + x] & 255);
+                made = shape;
             }
+            long to = out.imageId();
+            for (int i = 0; i < points.length; i++, to += 4) MemoryUtil.memPutInt(to, tint(table[points[i] >> 8], points[i] & 255));
             RenderSystem.getDevice().createCommandEncoder().writeToTexture(on, out);
         }
 
