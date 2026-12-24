@@ -22,7 +22,8 @@ class InstallerTest(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory(prefix='krs ąę ')
         self.addCleanup(self.dir.cleanup)
-        self.mc, self.game = pathlib.Path(self.dir.name, '.minecraft'), pathlib.Path(self.dir.name, 'KRS Visuals')
+        top = pathlib.Path(self.dir.name).resolve()  # full names instead of RUNNER~1
+        self.mc, self.game = top / '.minecraft', top / 'KRS Visuals'
         self.mc.mkdir()
         self.list = self.mc / 'launcher_profiles.json'
         self.list.write_text(json.dumps(PROFILES, ensure_ascii=False), encoding='utf8')
