@@ -106,7 +106,7 @@ public class Emotes extends Module {
         now = last = -1;
         k = 0;
         bits.clear();
-        Dance.emote(null, 0, false);
+        Dance.emote(null, 0, false, false);
     }
 
     // ------------------------------------------------------------------ playing
@@ -123,7 +123,7 @@ public class Emotes extends Module {
             } else if (shown == 10) now = -1;
             return;
         }
-        if (now < 0) { if (k <= 0) Dance.emote(null, 0, false); return; }
+        if (now < 0) { if (k <= 0) Dance.emote(null, 0, false, false); return; }
         var p = mc.player;
         var o = mc.options;
         // the figure turns to where the player looks, so the view from the front shows its front; the game never sends this angle
@@ -153,14 +153,14 @@ public class Emotes extends Module {
         double at = time(), lasts = ALL.get(last).lasts();
         if (now >= 0 && demo < 0 && lasts > 0 && at > lasts) { if (ModuleManager.onStage()) now = -1; else end(); }
         k = MathHelper.clamp(k + (now >= 0 ? dt / 0.22 : -dt / 0.30), 0, 1);
-        if (k <= 0 && now < 0) { last = -1; Dance.emote(null, 0, false); return; }
+        if (k <= 0 && now < 0) { last = -1; Dance.emote(null, 0, false, false); return; }
         pose(last, at, pose);
         if (blend < 1) {
             blend = Math.min(1, blend + dt / 0.30);
             old.mix(pose, (float) RapMoves.smooth(blend));
             pose.copy(old);
         }
-        Dance.emote(pose, RapMoves.smooth(k), ALL.get(last).walk());
+        Dance.emote(pose, RapMoves.smooth(k), ALL.get(last).walk(), nearFace(last));
         if (extras.isOn() && now >= 0) extras(at, dt);
     }
 
@@ -241,6 +241,9 @@ public class Emotes extends Module {
                     for (int i = 0; i < 6; i++) bit(DUST, place(side, 0.05, 0.1), new Vec3d(some(1.3), 0.7 + RND.nextDouble(), some(1.3)), 0.5, 0.026, 6);
                     for (int s = -1; s <= 1; s += 2) { Vec3d out = place(s, 0.25, 0).subtract(place(0, 0, 0)); bit(PUFF, world(s * 0.30, 1.72, 0.0), out.multiply(1.1), 0.6, 0.030, -0.8); }
                 }
+            }
+            case SAD -> { // now and then a tear that only falls
+                if (Math.floor(t / 2.3) != Math.floor(burst / 2.3) && t > 2) { Bit b = bit(TEAR, world(RND.nextBoolean() ? 0.11 : -0.11, 1.42, 0.36), Vec3d.ZERO, 0.6, 0.020, 3.2); b.turn.identity(); }
             }
             case SCARED -> { if (drop && RND.nextInt(3) == 0) { Bit b = bit(TEAR, world(some(0.26), 1.95, some(0.1)), new Vec3d(some(0.7), 1.0, some(0.7)), 0.7, 0.018, 5); b.turn.identity(); } }
             case VICTORY, CHEER -> {

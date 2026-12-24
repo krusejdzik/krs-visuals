@@ -62,19 +62,24 @@ public final class Dance {
     static boolean riding() { return seat != null; }
 
     // an emote uses it too: the pose comes from {@link Emotes}
-    private static boolean emote, upper;
+    private static boolean emote, upper, face;
 
-    /** The pose of an emote; hands leaves the legs to the game, so it works while running. Null ends it. */
-    static void emote(DancePose p, double how, boolean hands) {
+    /** The pose of an emote; hands leaves the legs to the game, so it works while running; near holds the head where the hands expect it. Null ends it. */
+    static void emote(DancePose p, double how, boolean hands, boolean near) {
         if (p == null) { if (emote) { emote = false; amount = 0; } return; }
         emote = true;
         upper = hands;
+        face = near;
         seat = null;
         amount = (float) how;
         pose.copy(p);
     }
     /** The head still looks where the player looks. */
-    static boolean looks() { return seat != null || emote; }
+    static boolean looks() { return seat != null || emote && !face; }
+
+    public static boolean bends() { for (int i = 2; i < 6; i++) if (pose.bend[i] > 0) return true; return false; }
+    public static float bend(int i) { return emote && upper && i > 3 ? 0 : pose.bend[i] * amount; }
+    public static float swell(int arm) { return pose.swell[arm] * amount; }
     static DancePose pose() { return pose; }
 
     public static boolean dances(BipedEntityRenderState s) {
@@ -92,8 +97,9 @@ public final class Dance {
             part.roll = MathHelper.lerp(k, part.roll, pose.roll[i]);
             return;
         }
-        if (emote && (i == 0 || upper && i == 1)) { part.pitch += pose.pitch[i] * amount; part.yaw += pose.yaw[i] * amount; part.roll += pose.roll[i] * amount; return; }
+        if (emote && (i == 0 && !face || upper && i == 1)) { part.pitch += pose.pitch[i] * amount; part.yaw += pose.yaw[i] * amount; part.roll += pose.roll[i] * amount; return; }
         if (emote && upper && i > 3) return;
+        if (i == 2 || i == 3) { part.originY -= pose.lift[i - 2] * amount; part.originZ -= pose.fore[i - 2] * amount; }
         part.pitch = MathHelper.lerp(amount, part.pitch, pose.pitch[i]);
         part.yaw = MathHelper.lerp(amount, part.yaw, pose.yaw[i]);
         part.roll = MathHelper.lerp(amount, part.roll, pose.roll[i]);
@@ -119,10 +125,10 @@ public final class Dance {
     /** Where the fingers of a hand are: to the right, up, ahead, from the feet. */
     static Vector3f hand(int side) {
         int i = side == 0 ? DancePose.RIGHT_ARM : DancePose.LEFT_ARM;
-        double out = pose.roll[i], reach = 0.68;
+        double out = pose.roll[i], b = pose.bend[i], reach = 0.068;
         // the arm hangs down, then roll, yaw and pitch of the model turn it
-        Vector3f v = new Vector3f(0, (float) -reach, 0).rotateX(-pose.pitch[i]).rotateY(-pose.yaw[i]).rotateZ((float) out);
-        v.add(side == 0 ? 0.29f : -0.29f, 1.29f, 0);
+        Vector3f v = new Vector3f(0, (float) (-reach * (4 + 6 * Math.cos(b) - 2 * Math.sin(b))), (float) (reach * (2 - 6 * Math.sin(b) - 2 * Math.cos(b)))).rotateX(-pose.pitch[i]).rotateY(-pose.yaw[i]).rotateZ((float) out);
+        v.add(side == 0 ? 0.29f : -0.29f, 1.29f + pose.lift[i - 2] * 0.0586f, -pose.fore[i - 2] * 0.0586f);
         whole(1).transformPosition(v);
         return new Vector3f(v.x, v.y, -v.z);
     }
