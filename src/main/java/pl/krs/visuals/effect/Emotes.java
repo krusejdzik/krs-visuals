@@ -59,8 +59,15 @@ public class Emotes extends Module {
 
     /** The eight emotes of the player's own page; -1 is an empty slot. */
     public static int[] own() {
+        String all = get().wheel.get();
+        if (!all.equals(read)) { read = all; slots = read(all); }
+        return slots.clone();
+    }
+    private static String read;
+    private static int[] slots;
+    private static int[] read(String all) {
         int[] out = new int[EACH];
-        String[] names = get().wheel.get().split(",", -1);
+        String[] names = all.split(",", -1);
         for (int i = 0; i < EACH; i++) out[i] = i < names.length ? find(names[i]) : -1;
         return out;
     }
@@ -113,6 +120,7 @@ public class Emotes extends Module {
 
     @Override
     public void onTick() {
+        if (!ModuleManager.onStage()) EmoteWheel.prepare();
         if (ModuleManager.onStage()) { // the preview goes through the wheel
             if (shown-- <= 0) {
                 int[] own = own();
