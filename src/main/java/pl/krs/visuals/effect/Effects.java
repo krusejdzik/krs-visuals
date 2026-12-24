@@ -17,15 +17,19 @@ public final class Effects {
         ModuleManager.register(new Aura());
         ModuleManager.register(new Cape());
         ModuleManager.register(new CustomSkin());
+        ModuleManager.register(new Emotes());
+        ModuleManager.register(new OwnBody());
         ModuleManager.register(new HitEffect());
         ModuleManager.register(new HitColor());
         ModuleManager.register(new SwingAnimation());
+        ModuleManager.register(new EnchantGlint());
         ModuleManager.register(new GlowMotes());
         ModuleManager.register(new BlockOutline());
         ModuleManager.register(new PlaceAnimation());
         ModuleManager.register(new GameMenu());
         ModuleManager.register(new Crosshair());
         ModuleManager.register(new Zoom());
+        ModuleManager.register(new Hotbar());
         ModuleManager.register(new Keystrokes());
         ModuleManager.register(new InfoPanel());
         ModuleManager.register(new MusicPanel());
@@ -53,5 +57,6 @@ public final class Effects {
         ModuleManager.register(new MusicPulse());
         ModuleManager.register(new LiveEdit());
         Deaths.init();
+        EnchantGlint.init();
     }
 }

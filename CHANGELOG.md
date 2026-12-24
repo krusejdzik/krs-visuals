@@ -8,6 +8,10 @@ Pierwsze publiczne wydanie.
 
 ### Dodane
 - **Postać:** skrzydła, czapki, aureole, aury, peleryny, towarzysze, smugi, ślady stóp, własna skórka i dwanaście pojazdów z trikami.
+- **Koło emotek (klawisz H):** trzydzieści dwie emotki, od machania po salto i siad. Osiem ulubionych masz na pierwszej stronie. Widzisz je tylko Ty.
+- **Ciało z widoku z oczu:** patrzysz w dół i widzisz tułów, nogi i zbroję, także w łodzi i na koniu.
+- **Połysk zaklęć:** własny kolor, siła i trzy wzory zamiast fioletu z gry.
+- **Pasek ekwipunku:** pięć wyglądów i płynne zaznaczenie wybranego miejsca.
 - **Walka:** efekty trafienia i pokonania, znacznik celu, smuga miecza i dwadzieścia cztery sceny fatality po śmierci gracza.
 - **Świat:** osiem nieb nocy i osiem dnia z płynnym przejściem, deszcz z kałużami, śnieg, mgła, szary świat, animacje stawiania bloków.
 - **Muzyka:** odtwarzacz własnych plików, karta piosenki, tekst 3D w rytmie i Edit na żywo.

@@ -28,7 +28,8 @@ public class KrsVisuals implements ClientModInitializer {
     public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID).map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
     public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
 
-    private static KeyBinding guiKey, playerKey, petKey, rideKey, knifeKey;
+    private static KeyBinding guiKey, playerKey, petKey, rideKey, knifeKey, emoteKey;
+    public static KeyBinding emoteKey() { return emoteKey; }
 
     @Override
     public void onInitializeClient() {
@@ -52,6 +53,8 @@ public class KrsVisuals implements ClientModInitializer {
                 "key.krsvisuals.pet", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
         rideKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.ride", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
+        emoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.krsvisuals.emotes", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
         if (pl.krs.visuals.effect.Knives.READY) knifeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.knife", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
         Player.load();
@@ -78,6 +81,7 @@ public class KrsVisuals implements ClientModInitializer {
             }
             while (petKey.wasPressed()) pl.krs.visuals.effect.Companion.call();
             while (rideKey.wasPressed()) pl.krs.visuals.effect.Ride.call();
+            while (emoteKey.wasPressed()) pl.krs.visuals.effect.Emotes.open();
             while (knifeKey != null && knifeKey.wasPressed()) pl.krs.visuals.effect.Knives.look();
             while (guiKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new SettingsScreen());

@@ -45,6 +45,8 @@
     "MenuLanguageMixin",
     "OptionsParentAccessor",
     "OverlayTextureAccessor",
+    "OwnBodyMixin",
+    "OwnBodyModelMixin",
     "PanelBlurMixin",
     "PlaceBlockMixin",
     "PlayerSkinMixin",

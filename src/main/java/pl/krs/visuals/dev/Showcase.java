@@ -597,6 +597,75 @@ public final class Showcase {
             if (t == 35) pl.krs.visuals.music.NowPlaying.press("TOGGLE");
             if (t == 58) { pl.krs.visuals.music.NowPlaying.press("TOGGLE"); mc.setScreen(null); }
         }, "MusicPanel");
+        var emotes = pl.krs.visuals.effect.EmoteMoves.ALL;
+        for (int from = 0; from < emotes.size(); from++) {
+            int which = from;
+            double lasts = emotes.get(from).lasts();
+            int ticks = (int) Math.round((lasts > 0 ? lasts : 3) * 20);
+            scene("67-emotka-" + String.format("%02d", from) + "-" + id(emotes.get(from).name()), "Emotka: " + pl.krs.visuals.util.Pl.t(emotes.get(from).name()).toLowerCase(), "Koło emotek pod klawiszem H", ticks, View.FRONT, false, "", "", "",
+                    (mc, t) -> pl.krs.visuals.effect.Emotes.demo(t >= ticks - 1 ? -1 : which, t / 20.0), "Emotes", "LivingSky");
+        }
+        scene("67-kolo", "Koło emotek", "Przytrzymaj H i wskaż", 150, View.FIRST, true, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 2) { pl.krs.visuals.gui.EmoteWheel.show(0); mc.setScreen(new pl.krs.visuals.gui.EmoteWheel()); }
+            if (mc.currentScreen instanceof pl.krs.visuals.gui.EmoteWheel w) {
+                double a = t * 0.11, r = Math.min(mc.getWindow().getScaledWidth(), mc.getWindow().getScaledHeight()) * 0.32;
+                w.demoX = mc.getWindow().getScaledWidth() / 2.0 + Math.sin(a) * r;
+                w.demoY = mc.getWindow().getScaledHeight() / 2.0 - Math.cos(a) * r;
+                if (t % 28 == 27) w.mouseScrolled(0, 0, 0, -1);
+            }
+            if (t == 0) mc.player.setPitch(-14);
+            if (t == 149) mc.setScreen(null);
+        }, "Emotes", "LivingSky", "Hotbar");
+        scene("67-kolo-wybor", "Wybór emotek", "Osiem na pierwszą stronę koła", 60, View.FIRST, false, "", "", "", (mc, t) -> {
+            if (t == 2) mc.setScreen(new pl.krs.visuals.gui.EmoteScreen(null));
+            if (t % 14 == 13) pl.krs.visuals.gui.EmoteScreen.show(t / 14 % 4);
+            if (t == 59) mc.setScreen(null);
+        }, "Emotes");
+        // as a player does it: the emote is chosen, plays, and a step ends it
+        scene("67-przerwanie", "Emotka kończy się od ruchu", "Widok wraca sam", 90, View.FIRST, false, "", "", "", (mc, t) -> {
+            if (t == 4) pl.krs.visuals.effect.Emotes.play(pl.krs.visuals.effect.EmoteMoves.find("Sit"));
+            mc.options.forwardKey.setPressed(t > 40 && t < 52);
+            if (t == 62) pl.krs.visuals.effect.Emotes.play(pl.krs.visuals.effect.EmoteMoves.find("Wave"));
+            mc.options.backKey.setPressed(t > 72 && t < 80);
+        }, "Emotes");
+        // the key held and let go over an emote, then pressed shortly and clicked away
+        scene("67-klawisz", "Koło pod klawiszem", "Przytrzymaj, wskaż, puść", 110, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            var h = new net.minecraft.client.input.KeyInput(org.lwjgl.glfw.GLFW.GLFW_KEY_H, 0, 0);
+            if (t == 4 || t == 70) pl.krs.visuals.effect.Emotes.open();
+            if (mc.currentScreen instanceof pl.krs.visuals.gui.EmoteWheel w) {
+                w.demoX = mc.getWindow().getScaledWidth() * 0.5;
+                w.demoY = mc.getWindow().getScaledHeight() * 0.2;
+                if (t > 6 && t < 20) w.keyPressed(h); // the system repeats a held key
+                if (t == 20 || t == 72) w.keyReleased(h);
+                else if (t == 95) w.keyPressed(h);
+            }
+            if (t == 19 || t == 24 || t == 80 || t == 98) KrsVisuals.LOGGER.info("KRS WHEEL t={} open={} view={} (expected: true/false/true/false)", t, mc.currentScreen != null, mc.options.getPerspective());
+        }, "Emotes");
+        String[] bag = {"item replace entity @a hotbar.1 with diamond_pickaxe[enchantments={efficiency:5}]", "item replace entity @a hotbar.2 with bow", "item replace entity @a hotbar.3 with golden_apple 12", "item replace entity @a hotbar.4 with oak_planks 64", "item replace entity @a hotbar.6 with water_bucket", "item replace entity @a hotbar.8 with torch 32"};
+        for (String m : List.of("Glass", "Islands", "Neon", "Minimal", "Pixel"))
+            scene("68-pasek-" + id(m), "Pasek ekwipunku: " + pl.krs.visuals.util.Pl.t(m).toLowerCase(), "Zaznaczenie płynie między polami", 50, View.FIRST, false, "", "diamond_sword", "Hotbar.Look=" + m, (mc, t) -> {
+                if (t == 0) { commands(mc, bag); if (!m.equals("Neon")) commands(mc, "item replace entity @a weapon.offhand with shield"); mc.options.getAttackIndicator().setValue(net.minecraft.client.option.AttackIndicator.HOTBAR); }
+                if (t % 6 == 5) mc.player.getInventory().setSelectedSlot((mc.player.getInventory().getSelectedSlot() + 1) % 9);
+                if (t == 30) mc.player.swingHand(Hand.MAIN_HAND);
+                if (t == 49) { mc.player.getInventory().setSelectedSlot(0); mc.options.getAttackIndicator().setValue(net.minecraft.client.option.AttackIndicator.CROSSHAIR); }
+            }, "Hotbar");
+        String[] dress = {"item replace entity @a armor.head with diamond_helmet[enchantments={protection:4}]", "item replace entity @a armor.chest with diamond_chestplate[enchantments={protection:4}]", "item replace entity @a armor.legs with diamond_leggings[enchantments={protection:4}]", "item replace entity @a armor.feet with diamond_boots[enchantments={protection:4}]", "item replace entity @a weapon.mainhand with diamond_sword[enchantments={sharpness:5}]"};
+        for (String m : List.of("As in the pack", "Soft silk", "Tiny stars", "wylaczony")) for (View v : List.of(View.FRONT, View.FIRST))
+            scene("69-polysk-" + id(m) + (v == View.FIRST ? "-dlon" : ""), "Połysk zaklęć", "W kolorach motywu", 40, v, false, "", "", m.equals("wylaczony") ? "" : "EnchantGlint.Shine pattern=" + m, (mc, t) -> { if (t == 0) commands(mc, dress); }, m.equals("wylaczony") ? "Hotbar" : "EnchantGlint");
+        for (String m : List.of("stoi", "biegnie", "skrada", "zbroja", "puste", "lodz", "kon"))
+            scene("70-cialo-" + m, "Ciało z widoku z oczu", "Spójrz w dół", 60, View.FIRST, false, "", m.equals("puste") ? "" : "diamond_sword", "", (mc, t) -> {
+                if (t == 0 && m.equals("zbroja")) { commands(mc, dress); commands(mc, "item replace entity @a weapon.offhand with shield"); }
+                if (t == 0 && m.equals("lodz")) commands(mc, "summon oak_boat 0.5 -59 0.5 {Tags:[\"krs\"]}", "ride @p mount @e[tag=krs,limit=1]");
+                if (t == 0 && m.equals("kon")) commands(mc, "summon horse 0.5 -59 0.5 {Tame:1b,NoAI:1b,Tags:[\"krs\"],equipment:{saddle:{id:\"saddle\",count:1}}}", "ride @p mount @e[tag=krs,limit=1]");
+                if (t == 0) mc.player.setPitch(m.equals("biegnie") ? 45 : 62);
+                mc.options.forwardKey.setPressed(m.equals("biegnie") && t > 4 && t < 50);
+                mc.options.sneakKey.setPressed(m.equals("skrada") && t > 4 && t < 55);
+                if (t > 30 && t < 58) mc.player.setYaw((t - 30) * 5);
+                if (m.equals("biegnie")) mc.player.setPitch(t < 30 ? 55 : 70);
+                if (m.equals("kon")) mc.player.setPitch(t < 30 ? 50 : 75);
+                if (m.equals("stoi") && t > 12 && t < 30) mc.player.setPitch(62 + (t - 12) * 1.6f);
+                if (t == 59 && (m.equals("lodz") || m.equals("kon"))) commands(mc, "ride @p dismount", "kill @e[tag=krs]");
+            }, "OwnBody");
         scene("21-motyw", "Motyw", "Jedne kolory dla wszystkich efektów", 66, View.BACK, true, "", "", "ConeHat.Kind=Laser", (mc, t) -> {
             set("Theme.Style=" + (t < 22 ? "Gradient" : t < 44 ? "Static" : "Rainbow"));
             if (t % 22 == 2) mc.player.jump();

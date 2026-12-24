@@ -23,17 +23,19 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 
 | | |
 |---|---|
-| **Postać** | skrzydła, czapki, aureole, aury, peleryny, szesnaście towarzyszy, trzynaście smug, ślady stóp, własna skórka |
+| **Postać** | skrzydła, czapki, aureole, aury, peleryny, szesnaście towarzyszy, trzynaście smug, ślady stóp, własna skórka, ciało z widoku z oczu, połysk zaklęć |
+| **Emotki** | koło pod klawiszem H, trzydzieści dwie: gesty, radość, emocje i zabawa |
 | **Pojazdy** | dwanaście, od hulajnogi po samochód: wyjeżdżają z garażu spod ziemi i mają triki na spacji |
 | **Walka** | efekty trafień, znacznik celu, smuga miecza i dwadzieścia cztery sceny fatality po śmierci gracza |
 | **Świat** | osiem nieb nocy i osiem dnia, deszcz z kałużami, śnieg, mgła, szary świat, animacje stawiania bloków |
 | **Muzyka** | odtwarzacz MP3, tekst piosenki 3D w rytmie, taniec z kamerą do muzyki |
-| **Ekran i menu** | celowniki z edytorem, kompas, stan zbroi, nowy ekran startowy, lista serwerów i opcje |
+| **Ekran i menu** | celowniki z edytorem, pasek ekwipunku w pięciu wyglądach, kompas, stan zbroi, nowy ekran startowy, lista serwerów i opcje |
 
 <img src="docs/img/skrzydla.jpg" alt="Trzy z wielu par skrzydeł">
 
 | | |
 |---|---|
+| <img src="docs/img/kolo.jpg" alt="Koło emotek"> | <img src="docs/img/emotki.jpg" alt="Osiemnaście z trzydziestu dwóch emotek"> |
 | <img src="docs/img/niebo-noc.jpg" alt="Niebo z czarną dziurą"> | <img src="docs/img/niebo-dzien.jpg" alt="Niebo w dzień z tęczą"> |
 | <img src="docs/img/garaz.jpg" alt="Samochód wyjeżdża z garażu"> | <img src="docs/img/triki.jpg" alt="Trik samochodem"> |
 | <img src="docs/img/snieg.jpg" alt="Śnieg na ziemi i drzewach"> | <img src="docs/img/deszcz.jpg" alt="Deszcz i kałuże"> |
@@ -88,7 +90,7 @@ Plik moda: `build/libs/krs-visuals-X.Y.Z.jar`. Jak pracować z kodem: [CONTRIBUT
 
 ## In English
 
-KRS Visuals is a purely cosmetic, client-side Fabric mod for Minecraft 1.21.11: wings, vehicles, animated skies, combat effects, weather and music visuals. The interface is in Polish. It sends no packets of its own to game servers, has no telemetry, and every release is built from this repository by GitHub Actions with a signed provenance attestation. Report vulnerabilities [privately](https://github.com/krusejdzik/krs-visuals/security/advisories/new).
+KRS Visuals is a purely cosmetic, client-side Fabric mod for Minecraft 1.21.11: wings, vehicles, an emote wheel, animated skies, combat effects, weather and music visuals. The interface is in Polish. It sends no packets of its own to game servers, has no telemetry, and every release is built from this repository by GitHub Actions with a signed provenance attestation. Report vulnerabilities [privately](https://github.com/krusejdzik/krs-visuals/security/advisories/new).
 
 ## Licencja
 

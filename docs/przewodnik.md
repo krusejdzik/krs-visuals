@@ -10,6 +10,7 @@
 - **Zestawy** – zapisz do czterech kompletów ustawień i wczytuj je jednym kliknięciem.
 - **Układ ekranu** – przeciągaj elementy ekranu myszą; kółko zmienia wielkość, prawy przycisk przywraca miejsce.
 - **M** otwiera odtwarzacz, **J** przywołuje pojazd, **B** towarzysza.
+- **H** (przytrzymaj) – koło emotek.
 - **C** (przytrzymaj) – przybliżenie, gdy efekt jest włączony.
 - **Ctrl+F** przechodzi do wyszukiwania, **ESC** zamyka panel.
 
@@ -17,10 +18,10 @@
 
 | Kategoria | Efekty |
 |---|---|
-| Postać | Fala przy skoku, Czapki i Skrzydła (każde w wersji modelowej, z klocków jak w grze, i laserowej, ze światła), Smuga w trzynastu wersjach, Aureola i Aura (każda laserowa albo z klocków Minecrafta), Peleryna, Towarzysz (szesnaście stworków z własnymi sztuczkami), Ślady stóp (inne na piasku, ziemi, trawie, glinie i śniegu, żadnych na twardym) |
+| Postać | Fala przy skoku, Czapki i Skrzydła (każde w wersji modelowej, z klocków jak w grze, i laserowej, ze światła), Smuga w trzynastu wersjach, Aureola i Aura (każda laserowa albo z klocków Minecrafta), Peleryna, Towarzysz (szesnaście stworków z własnymi sztuczkami), Ślady stóp (inne na piasku, ziemi, trawie, glinie i śniegu, żadnych na twardym), Emotki, Połysk zaklęć, Ciało z widoku z oczu |
 | Trafienia | Znacznik celu, Efekt trafienia i Efekt pokonania (każdy laserowy albo modelowy, Efekt trafienia także z bąbelkami), Kolor trafienia, Smuga miecza (osiem wersji), Fatality (dwadzieścia cztery krótkie sceny w miejscu ciała pokonanego gracza, w tym sześć w stylu bijatyk: Piekielny ogień, Wirujące ostrze, Paszcza smoka, Dwa cienie, Dół z kolcami, Łamacz kości, oraz cztery największe: Wielka pięść, Maszynka, Kraken, Gilotyna) |
 | Świat | Szary świat z kolorem wokół gracza, Żywe niebo (osiem nieb nocy: galaktyka, zorza, mgławica, czarna dziura, planety, gwiazdozbiory, kosmiczna burza, świetlny jedwab, i osiem nieb dnia), Deszcz i kałuże, Śnieg, Mgła, Obrys bloku, Stawianie bloków (czternaście płynnych animacji samego bloku), Pełna jasność, Pora dnia i pogoda, Świecące drobinki (blask, świetliki, śnieg, płatki), Rytm muzyki, Edit na żywo |
-| Ekran | Celownik, Pozycja dłoni, Animacja uderzenia, Przybliżenie, Podgląd klawiszy, Panel informacji, Kompas, Stan zbroi z zaklęciami, Efekty mikstur, Niższy ogień, Motyw, Rozmycie w ruchu |
+| Ekran | Celownik, Pasek ekwipunku, Pozycja dłoni, Animacja uderzenia, Przybliżenie, Podgląd klawiszy, Panel informacji, Kompas, Stan zbroi z zaklęciami, Efekty mikstur, Niższy ogień, Motyw, Rozmycie w ruchu |
 
 Wszystko rysuje się tylko na Twoim komputerze. Inni gracze z tym modem nie widzą Twoich ustawień. Fatality odtwarza się u każdego, kto ma mod i włączony ten efekt, bo jego gra sama widzi tę samą śmierć; w trybie „Losowo” zwykle jest to ta sama scena.
 
@@ -39,6 +40,24 @@ Gdy otworzysz panel KRS Visuals, obok niego stoi Twoja postać na kawałku lądu
 ## Układ panelu
 
 Ekran → Motyw → Układ panelu: z boku, kolumny albo okno na środku. Kolumny przesuwa się za nagłówek, a prawy przycisk myszy na nagłówku przywraca miejsce.
+
+## Emotki
+
+Przytrzymaj **H**, wskaż myszą i puść klawisz. Po krótkim naciśnięciu koło zostaje otwarte: wtedy klikasz albo naciskasz cyfrę od 1 do 8. Kółko myszy zmienia stronę: Moje emotki, Gesty, Radość, Emocje, Zabawa. Koło zębate w środku otwiera wybór ośmiu ulubionych.
+
+- Kamera na czas emotki pokazuje postać, a potem wraca. Ruch, cios albo skok przerywa ją; machanie, kiwanie głową i inne gesty rąk działają także w marszu.
+- Siad, leżenie, sen, medytacja, pompki, pajacyki, zombie, disco i smutek trwają, aż się ruszysz.
+- Emotki widzisz tylko Ty. Serwer i inni gracze widzą, że stoisz.
+
+## Pasek, połysk i ciało
+
+- **Pasek ekwipunku** (Ekran): Szkło, Osobne pola, Neon, Minimalny albo Piksele. Zaznaczenie płynie między miejscami. Położenie i wielkość zmienisz w „Układzie ekranu”.
+- **Połysk zaklęć** (Postać): kolor, siła i wzór na zbroi, broni i w ekwipunku. Po wyłączeniu wraca wygląd z gry.
+- **Ciało z widoku z oczu** (Postać): gdy spojrzysz w dół, widzisz tułów, nogi i zbroję, także w łodzi i na koniu. Gdy przeszkadza, zwiększ „Odsunięcie od oczu”.
+
+![Pięć wyglądów paska ekwipunku](img/pasek.jpg)
+
+![Ciało widziane z oczu na koniu i w łodzi](img/cialo.jpg)
 
 ## Pojazd
 

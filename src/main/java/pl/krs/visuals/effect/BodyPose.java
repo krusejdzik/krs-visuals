@@ -34,7 +34,7 @@ final class BodyPose {
         Vec3d n = new Vec3d(0, sneaking ? 1.10 : 1.406, 0);
 
         double hy = Math.toRadians(MathHelper.lerpAngleDegrees(td, p.lastHeadYaw, p.headYaw)), hp = Math.toRadians(p.getLerpedPitch(td));
-        if (d != null && Dance.riding()) { hp += d.pitch[DancePose.HEAD] * k; hy += d.yaw[DancePose.HEAD] * k; }
+        if (d != null && Dance.looks()) { hp += d.pitch[DancePose.HEAD] * k; hy += d.yaw[DancePose.HEAD] * k; }
         else if (d != null) {
             hy = yaw + MathHelper.wrapDegrees(Math.toDegrees(hy - yaw)) * Math.PI / 180 * (1 - k) + d.yaw[DancePose.HEAD] * k;
             hp = hp * (1 - k) + d.pitch[DancePose.HEAD] * k;
