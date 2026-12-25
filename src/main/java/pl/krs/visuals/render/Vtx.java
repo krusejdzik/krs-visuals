@@ -21,10 +21,26 @@ public final class Vtx {
     /** The picture sways a little with every step, and that is not in the matrices: only faces clearly turned away are left out. */
     public static final float SLACK = 0.25f;
 
+    /** Where the eye looks while {@link #world} is true. */
+    private static float lookX, lookY, lookZ;
+
+    public static void look(Vector3f to) { lookX = to.x; lookY = to.y; lookZ = to.z; }
+
+    /** Whether something of this radius lies wholly behind the eye; the place is measured from the eye. Nobody can see it, so it need not be sent. */
+    public static boolean behind(double x, double y, double z, double r) { return world && x * lookX + y * lookY + z * lookZ < -r - SLACK; }
+
+    /** The matrix of the world effects changes nothing most of the time. */
+    private static boolean same(Matrix4f m) { return (m.properties() & Matrix4f.PROPERTY_IDENTITY) != 0; }
+
     private Vtx() {}
 
     public static void put(VertexConsumer vc, MatrixStack.Entry m, float x, float y, float z, int color, float u, float v, int overlay, int light, float nx, float ny, float nz) {
-        m.getPositionMatrix().transformPosition(x, y, z, P);
+        Matrix4f p = m.getPositionMatrix();
+        if (same(p)) {
+            vc.vertex(x, y, z, color, u, v, overlay, light, nx, ny, nz);
+            return;
+        }
+        p.transformPosition(x, y, z, P);
         m.transformNormal(nx, ny, nz, N);
         vc.vertex(P.x, P.y, P.z, color, u, v, overlay, light, N.x, N.y, N.z);
     }
@@ -35,6 +51,10 @@ public final class Vtx {
     }
 
     public static void put(VertexConsumer vc, Matrix4f m, float x, float y, float z, int color) {
+        if (same(m)) {
+            vc.vertex(x, y, z).color(color);
+            return;
+        }
         m.transformPosition(x, y, z, P);
         vc.vertex(P.x, P.y, P.z).color(color);
     }

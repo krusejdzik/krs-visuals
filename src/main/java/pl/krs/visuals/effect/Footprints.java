@@ -385,6 +385,8 @@ public class Footprints extends Module {
             float env = ss(0f, 0.1f, p.age) * (1f - ss(0.85f, 1f, t));
             float base = Math.min(0.92f, p.alpha * p.deep * str) * env;
             if (base <= 0.004f) continue;
+            // no print is longer than this
+            if (Vtx.behind(dx, p.y - c.camera.y, dz, falling == null ? 1.5 * size.getFloat() : 1000)) continue;
             if (natural) {
                 for (Run r : p.runs) {
                     float a = base * keep(p, r.rank(), t);
@@ -396,6 +398,14 @@ public class Footprints extends Module {
                     double x01 = p.x + p.sx * r.u0() + p.fx * r.v1(), z01 = p.z + p.sz * r.u0() + p.fz * r.v1();
                     double x11 = p.x + p.sx * r.u1() + p.fx * r.v1(), z11 = p.z + p.sz * r.u1() + p.fz * r.v1();
                     double x10 = p.x + p.sx * r.u1() + p.fx * r.v0(), z10 = p.z + p.sz * r.u1() + p.fz * r.v0();
+                    if (g == FIRM) {
+                        double y = p.y - c.camera.y, cx = c.camera.x, cz = c.camera.z;
+                        Vtx.put(vc, m, (float) (x00 - cx), (float) y, (float) (z00 - cz), argb, p.light, 0f, 1f, 0f);
+                        Vtx.put(vc, m, (float) (x01 - cx), (float) y, (float) (z01 - cz), argb, p.light, 0f, 1f, 0f);
+                        Vtx.put(vc, m, (float) (x11 - cx), (float) y, (float) (z11 - cz), argb, p.light, 0f, 1f, 0f);
+                        Vtx.put(vc, m, (float) (x10 - cx), (float) y, (float) (z10 - cz), argb, p.light, 0f, 1f, 0f);
+                        continue;
+                    }
                     vertex(vc, m, sunk(x00, p.y, z00, g), c, argb, p.light);
                     vertex(vc, m, sunk(x01, p.y, z01, g), c, argb, p.light);
                     vertex(vc, m, sunk(x11, p.y, z11, g), c, argb, p.light);

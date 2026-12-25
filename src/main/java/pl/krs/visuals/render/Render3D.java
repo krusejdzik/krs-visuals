@@ -228,6 +228,7 @@ public final class Render3D {
 
     /** Camera-facing soft round glow: full colour in the centre, transparent at the edge. */
     public static void glowDot(Ctx c, double x, double y, double z, double r, int argb) {
+        if (Vtx.behind(x - c.camera.x, y - c.camera.y, z - c.camera.z, r)) return;
         float d = c.daylight;
         int tip = argb & 0xFFFFFF;
         if (d > 0f) {
@@ -242,6 +243,7 @@ public final class Render3D {
 
     /** Camera-facing neon ring. */
     public static void glowRingFacing(Ctx c, double x, double y, double z, double r, double core, double glow, int argb) {
+        if (Vtx.behind(x - c.camera.x, y - c.camera.y, z - c.camera.z, r + core + glow)) return;
         int half = fade(argb, 0.45f), none = argb & 0xFFFFFF;
         double r0 = Math.max(0, r - core - glow), r1 = Math.max(0, r - core), r2 = r + core, r3 = r + core + glow;
         float d = c.daylight;

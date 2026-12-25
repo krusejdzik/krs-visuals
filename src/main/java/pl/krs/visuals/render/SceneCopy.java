@@ -63,7 +63,9 @@ public final class SceneCopy {
 
     public static void bindSmall(RenderPass pass, int which) { pass.bindTexture("SmallDepth", small[which].getDepthAttachmentView(), RenderSystem.getSamplerCache().get(FilterMode.NEAREST)); }
 
-    public static void update(boolean withColor) {
+    public static void update(boolean withColor) { update(withColor, true); }
+
+    static void update(boolean withColor, boolean withDepth) {
         Framebuffer f = MinecraftClient.getInstance().getFramebuffer();
         int w = f.textureWidth, h = f.textureHeight;
         if (depth == null || depth.getWidth(0) != w || depth.getHeight(0) != h) {
@@ -81,12 +83,14 @@ public final class SceneCopy {
         }
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         if (withColor) encoder.copyTextureToTexture(f.getColorAttachment(), color, 0, 0, 0, 0, 0, w, h);
-        encoder.copyTextureToTexture(f.getDepthAttachment(), depth, 0, 0, 0, 0, 0, w, h);
+        if (withDepth) encoder.copyTextureToTexture(f.getDepthAttachment(), depth, 0, 0, 0, 0, 0, w, h);
     }
 
     public static void bind(RenderPass pass, boolean withColor) {
         var samplers = RenderSystem.getSamplerCache();
-        if (withColor) pass.bindTexture("SceneColor", colorView, samplers.get(FilterMode.LINEAR));
+        if (withColor) bindColor(pass);
         pass.bindTexture("SceneDepth", depthView, samplers.get(FilterMode.NEAREST));
     }
+
+    static void bindColor(RenderPass pass) { pass.bindTexture("SceneColor", colorView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR)); }
 }

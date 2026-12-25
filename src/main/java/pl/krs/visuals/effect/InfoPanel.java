@@ -45,12 +45,22 @@ public class InfoPanel extends HudWidget {
         speed += (Math.sqrt(dx * dx + dz * dz) * 20 - speed) * 0.35;
     }
 
+    private List<Row> rows = List.of();
+    private long second = -1;
+    private String clock = "";
+
+    private String clock() {
+        long now = System.currentTimeMillis() / 1000;
+        if (now != second) { second = now; clock = LocalTime.now().format(CLOCK); }
+        return clock;
+    }
+
     private List<Row> rows() {
         TextRenderer tr = mc.textRenderer;
         List<Row> rows = new ArrayList<>(4);
         if (showFps.isOn()) rows.add(row(tr, "FPS", String.valueOf(mc.getCurrentFps())));
         if (showPing.isOn()) rows.add(row(tr, "Ping", ping()));
-        if (showClock.isOn()) rows.add(row(tr, Lang.t("Godzina", "Clock"), LocalTime.now().format(CLOCK)));
+        if (showClock.isOn()) rows.add(row(tr, Lang.t("Godzina", "Clock"), clock()));
         if (showCoords.isOn()) {
             var bp = mc.player == null ? net.minecraft.util.math.BlockPos.ORIGIN : mc.player.getBlockPos();
             rows.add(row(tr, Lang.t("Pozycja", "Coordinates"), bp.getX() + " / " + bp.getY() + " / " + bp.getZ()));
@@ -61,7 +71,7 @@ public class InfoPanel extends HudWidget {
 
     @Override
     protected int[] measure() {
-        List<Row> rows = rows();
+        rows = rows();
         if (rows.isEmpty()) return null;
         int labelW = 0, valueW = 0;
         for (Row r : rows) {
@@ -84,7 +94,7 @@ public class InfoPanel extends HudWidget {
         TextRenderer tr = mc.textRenderer;
         HudDraw.tile(context, 0, 0, w, h, RADIUS, TILE);
         int rowY = PAD_Y;
-        for (Row r : rows()) {
+        for (Row r : rows) {
             context.drawText(tr, r.label(), PAD_X, rowY, LABEL, false);
             context.drawText(tr, r.value(), w - PAD_X - r.valueW(), rowY, VALUE, false);
             rowY += tr.fontHeight + ROW_GAP;

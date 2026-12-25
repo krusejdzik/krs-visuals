@@ -1,0 +1,5 @@
+accessWidener v2 named
+# the list of shapes of one frame, so that a rounded tile can be added as one shape (gui/Quads)
+accessible field net/minecraft/client/gui/DrawContext state Lnet/minecraft/client/gui/render/state/GuiRenderState;
+accessible field net/minecraft/client/gui/DrawContext scissorStack Lnet/minecraft/client/gui/DrawContext$ScissorStack;
+accessible class net/minecraft/client/gui/DrawContext$ScissorStack

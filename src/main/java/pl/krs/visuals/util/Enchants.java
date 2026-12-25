@@ -29,7 +29,21 @@ public final class Enchants {
 
     private Enchants() {}
 
+    /** By the very object the item carries: it never changes, a changed item gets another one. */
+    private static final Map<Object, List<Short>> READY = new java.util.IdentityHashMap<>();
+
+    /** Render thread only. */
     public static List<Short> of(ItemStack stack) {
+        var all = stack.getEnchantments();
+        if (all.isEmpty()) return List.of();
+        List<Short> ready = READY.get(all);
+        if (ready != null) return ready;
+        if (READY.size() >= 64) READY.clear();
+        READY.put(all, ready = List.copyOf(read(stack)));
+        return ready;
+    }
+
+    private static List<Short> read(ItemStack stack) {
         List<Short> out = new ArrayList<>();
         for (var e : stack.getEnchantments().getEnchantmentEntries()) {
             RegistryEntry<Enchantment> entry = e.getKey();

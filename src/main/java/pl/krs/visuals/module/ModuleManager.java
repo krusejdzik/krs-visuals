@@ -38,6 +38,7 @@ public final class ModuleManager {
     static void fireToggle(Module m) { for (Consumer<Module> l : TOGGLE_LISTENERS) l.accept(m); }
 
     public static void worldRender(Render3D.Ctx ctx) {
+        pl.krs.visuals.render.Vtx.look(new org.joml.Vector3f(net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getHorizontalPlane()));
         pl.krs.visuals.render.Vtx.world = true;
         for (Module m : MODULES) {
             if (!m.isEnabled()) continue;

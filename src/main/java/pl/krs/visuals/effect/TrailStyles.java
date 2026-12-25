@@ -74,6 +74,11 @@ final class TrailStyles {
         return t * t * (3 - 2 * t);
     }
 
+    /** Whether the style is drawn along the smoothed path; the others stand on single places. */
+    static boolean path(String mode) {
+        return switch (mode) { case "Fire", "Cubes", "Blossom", "Crystals", "Clouds" -> false; default -> true; };
+    }
+
     static List<Trails.Point> smooth(List<Trails.Point> raw) {
         int n = raw.size();
         List<Trails.Point> out = new ArrayList<>();
