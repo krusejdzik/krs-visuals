@@ -9,6 +9,7 @@ import pl.krs.visuals.module.ModuleManager;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ModeSetting;
 import pl.krs.visuals.util.Fonts;
+import pl.krs.visuals.util.Lang;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -49,12 +50,12 @@ public class InfoPanel extends HudWidget {
         List<Row> rows = new ArrayList<>(4);
         if (showFps.isOn()) rows.add(row(tr, "FPS", String.valueOf(mc.getCurrentFps())));
         if (showPing.isOn()) rows.add(row(tr, "Ping", ping()));
-        if (showClock.isOn()) rows.add(row(tr, "Godzina", LocalTime.now().format(CLOCK)));
+        if (showClock.isOn()) rows.add(row(tr, Lang.t("Godzina", "Clock"), LocalTime.now().format(CLOCK)));
         if (showCoords.isOn()) {
             var bp = mc.player == null ? net.minecraft.util.math.BlockPos.ORIGIN : mc.player.getBlockPos();
-            rows.add(row(tr, "Pozycja", bp.getX() + " / " + bp.getY() + " / " + bp.getZ()));
+            rows.add(row(tr, Lang.t("Pozycja", "Coordinates"), bp.getX() + " / " + bp.getY() + " / " + bp.getZ()));
         }
-        if (showSpeed.isOn()) rows.add(row(tr, "Prędkość", String.format(java.util.Locale.ROOT, "%.1f", speed).replace('.', ',') + " bl/s"));
+        if (showSpeed.isOn()) rows.add(row(tr, Lang.t("Prędkość", "Speed"), Lang.number(speed, 1) + Lang.t(" bl/s", " b/s")));
         return rows;
     }
 

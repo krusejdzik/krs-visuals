@@ -51,6 +51,7 @@ public final class MenuShow {
         if (what.isEmpty() || !FabricLoader.getInstance().isDevelopmentEnvironment()) return;
         if (what.equals("world")) { world(); return; }
         if (what.equals("join")) { join(); return; }
+        if (what.equals("lang")) { languages(); return; }
         if (what.startsWith("stage")) { stage(what); return; }
         step(45, "aurora", mc -> sky("Aurora"));
         step(72, "mglawica", mc -> sky("Nebula"));
@@ -113,6 +114,35 @@ public final class MenuShow {
             step(at, "dwuklik", mc -> toggle(mc, "Trails"));
             step(at + 2, "dwuklik", mc -> toggle(mc, "Trails"));
             at += 30;
+        }
+        step(at, "", MinecraftClient::scheduleStop);
+        ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);
+    }
+
+    /** Every screen of ours in English and then, without opening it again, in Polish; -Dkrs.menu.small=true in a low window. */
+    private static void languages() {
+        Map<String, Consumer<MinecraftClient>> all = new LinkedHashMap<>();
+        all.put("tytul", mc -> mc.setScreen(new TitleScreen()));
+        all.put("serwery", mc -> mc.setScreen(new MultiplayerScreen(new TitleScreen())));
+        all.put("swiaty", mc -> mc.setScreen(new SelectWorldScreen(new TitleScreen())));
+        all.put("opcje", mc -> mc.setScreen(new OptionsScreen(new TitleScreen(), mc.options)));
+        all.put("obraz", mc -> OptionsMenu.open(1));
+        for (String look : new String[]{"Window", "Columns", "Side"}) all.put("panel-" + look, mc -> { for (int i = 0; i < 4 && !Theme.panelLayout().equals(look); i++) Theme.nextPanelLayout(); mc.setScreen(new SettingsScreen()); });
+        for (String n : new String[]{"SongText", "Ride", "Crosshair", "Companion", "LivingSky", "Fatality"}) all.put("e-" + n, mc -> SettingsScreen.openForTest(null, n));
+        all.put("skorka", mc -> mc.setScreen(new SkinScreen(new TitleScreen())));
+        all.put("celowniki", mc -> mc.setScreen(new pl.krs.visuals.gui.CrosshairScreen(new TitleScreen())));
+        all.put("odtwarzacz", mc -> mc.setScreen(new pl.krs.visuals.gui.PlayerScreen(new TitleScreen())));
+        all.put("emotki", mc -> mc.setScreen(new pl.krs.visuals.gui.EmoteScreen(new TitleScreen())));
+        all.put("uklad", mc -> mc.setScreen(new pl.krs.visuals.hud.HudEditor(new TitleScreen())));
+        if (Boolean.getBoolean("krs.menu.small")) step(20, "", mc -> { mc.getWindow().setWindowedSize(854, 480); mc.options.getGuiScale().setValue(2); mc.onResolutionChanged(); });
+        int at = 45;
+        for (var e : all.entrySet()) {
+            step(at, "", mc -> { pl.krs.visuals.util.Lang.choose(false); e.getValue().accept(mc); });
+            step(at + 28, "l-" + e.getKey() + "-en", mc -> {});
+            step(at + 29, "", mc -> pl.krs.visuals.util.Lang.choose(true));
+            step(at + 36, "l-" + e.getKey() + "-pl", mc -> {});
+            step(at + 37, "", mc -> {});
+            at += 40;
         }
         step(at, "", MinecraftClient::scheduleStop);
         ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);

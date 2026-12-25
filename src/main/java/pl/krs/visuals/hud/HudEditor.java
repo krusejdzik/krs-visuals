@@ -11,6 +11,7 @@ import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
 import pl.krs.visuals.util.ColorUtil;
 import pl.krs.visuals.util.Fonts;
+import pl.krs.visuals.util.Lang;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +26,7 @@ public class HudEditor extends Screen {
     private int guideX = -1, guideY = -1;
 
     public HudEditor(Screen parent) {
-        super(Text.literal("Układ ekranu"));
+        super(Text.literal(Lang.t("Układ ekranu", "Screen layout")));
         this.parent = parent;
     }
 
@@ -72,8 +73,8 @@ public class HudEditor extends Screen {
 
     private void help(DrawContext ctx, boolean empty) {
         String[] lines = empty
-                ? new String[]{"Brak elementów do przesunięcia", "Włącz je w zakładce Ekran, np. Kompas albo Stan zbroi"}
-                : new String[]{"Przeciągnij, aby przesunąć", "Kółko myszy: wielkość    Prawy przycisk: przywróć    Esc: gotowe"};
+                ? new String[]{Lang.t("Brak elementów do przesunięcia", "No elements to move"), Lang.t("Włącz je w zakładce Ekran, np. Kompas albo Stan zbroi", "Turn them on in the Screen tab, like Compass or Armor status")}
+                : new String[]{Lang.t("Przeciągnij, aby przesunąć", "Drag to move"), Lang.t("Kółko myszy: wielkość    Prawy przycisk: przywróć    Esc: gotowe", "Wheel: size    Right click: reset    Esc: done")};
         var a = Fonts.semibold(lines[0]);
         var b = Fonts.medium(lines[1]);
         int w = Math.max(textRenderer.getWidth(a), textRenderer.getWidth(b)) + 24, x = (width - w) / 2, y = height / 2 - 18;

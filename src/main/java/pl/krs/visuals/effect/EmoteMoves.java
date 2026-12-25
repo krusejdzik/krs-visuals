@@ -7,6 +7,7 @@ import org.joml.Vector3d;
 
 import pl.krs.visuals.render.Bendy;
 import pl.krs.visuals.render.Joints;
+import pl.krs.visuals.util.Lang;
 
 import java.util.List;
 
@@ -36,7 +37,8 @@ public final class EmoteMoves {
             e("Scared", 3.6, false, 0.7, 1), e("Shrug", 1.9, true, 0.8, 1), e("Shy", 3.4, false, 0.8, 1), e("Yawn", 3.6, false, 1.3, 0.92),
             e("Sit", 0, false, 1.0, 1.35), e("Lie down", 0, false, 1.0, 0.95), e("Sleep", 0, false, 1.0, 0.95), e("Meditate", 0, false, 1.0, 1.25),
             e("Push-ups", 0, false, 0.0, 0.95), e("Jumping jacks", 0, false, 0.36, 0.86), e("Zombie", 0, true, 0.4, 1), e("Disco", 0, false, 0.1, 0.95));
-    public static final String[] PAGES = {"Gesty", "Radość", "Emocje", "Zabawa"};
+    public static final String[][] PAGES = {{"Gesty", "Gestures"}, {"Radość", "Joy"}, {"Emocje", "Emotions"}, {"Zabawa", "Fun"}};
+    public static String page(int i) { return Lang.t(PAGES[i][0], PAGES[i][1]); }
     public static final int EACH = 8;
 
     static final int WAVE = 0, BOW = 1, SALUTE = 2, CLAP = 3, YES = 4, NO = 5, POINT = 6, COME = 7, CHEER = 8, LAUGH = 9, VICTORY = 10, FLEX = 11, LOVE = 12, KISS = 13, HUG = 14, BACKFLIP = 15,

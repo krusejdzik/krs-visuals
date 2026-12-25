@@ -14,6 +14,7 @@ import org.lwjgl.glfw.GLFW;
 import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
+import pl.krs.visuals.util.Lang;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -27,7 +28,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
@@ -37,7 +37,6 @@ public class WorldsMenu extends CardsMenu<LevelSummary> {
     private record More(long bytes, long ticks) {}
     private static final class Face { WorldIcon icon; int color; }
 
-    private static final Locale PL = Locale.forLanguageTag("pl");
     private static final Map<String, More> MORE = new HashMap<>();
     private final Map<String, Face> faces = new HashMap<>();
     private final Map<String, CompletableFuture<More>> asked = new HashMap<>();
@@ -46,7 +45,7 @@ public class WorldsMenu extends CardsMenu<LevelSummary> {
     private float[] picture;
     private String keep;
 
-    public WorldsMenu(Screen parent) { super(parent, "Twoje światy"); }
+    public WorldsMenu(Screen parent) { super(parent, Lang.t("Twoje światy", "Your worlds")); }
 
     private static MinecraftClient mc() { return MinecraftClient.getInstance(); }
 
@@ -140,24 +139,30 @@ public class WorldsMenu extends CardsMenu<LevelSummary> {
 
     private static String mode(LevelSummary w) {
         if (w.isHardcore()) return "Hardcore";
-        return switch (w.getGameMode()) { case SURVIVAL -> "Przetrwanie"; case CREATIVE -> "Kreatywny"; case ADVENTURE -> "Przygodowy"; case SPECTATOR -> "Widz"; };
+        return switch (w.getGameMode()) { case SURVIVAL -> Lang.t("Przetrwanie", "Survival"); case CREATIVE -> Lang.t("Kreatywny", "Creative"); case ADVENTURE -> Lang.t("Przygodowy", "Adventure"); case SPECTATOR -> Lang.t("Widz", "Spectator"); };
     }
 
     private static String version(LevelSummary w) { String v = w.getVersionInfo().getVersionName(); return v == null || v.isBlank() ? "—" : v; }
 
     private static String when(long ms, boolean hour) {
-        if (ms <= 0) return "jeszcze nie grane";
+        if (ms <= 0) return Lang.t("jeszcze nie grane", "never played");
         LocalDateTime t = LocalDateTime.ofInstant(Instant.ofEpochMilli(ms), ZoneId.systemDefault());
         long days = ChronoUnit.DAYS.between(t.toLocalDate(), LocalDate.now());
         String at = hour ? ", " + t.format(DateTimeFormatter.ofPattern("HH:mm")) : "";
-        return days <= 0 ? "dzisiaj" + at : days == 1 ? "wczoraj" + at : days < 7 ? days + " dni temu" : t.format(DateTimeFormatter.ofPattern(t.getYear() == LocalDate.now().getYear() ? "d MMMM" : "d MMM yyyy", PL));
+        if (days <= 0) return Lang.t("dzisiaj", "today") + at;
+        if (days == 1) return Lang.t("wczoraj", "yesterday") + at;
+        if (days < 7) return days + (Lang.polish() ? " dni temu" : " days ago");
+        return t.format(DateTimeFormatter.ofPattern(Lang.polish() ? (t.getYear() == LocalDate.now().getYear() ? "d MMMM" : "d MMM yyyy") : t.getYear() == LocalDate.now().getYear() ? "MMMM d" : "MMM d, yyyy", Lang.locale()));
     }
 
-    private static String size(long b) { return b < 1L << 20 ? Math.max(1, b >> 10) + " kB" : b < 1L << 30 ? (b >> 20) + " MB" : String.format(PL, "%.1f GB", b / 1073741824.0); }
+    private static String size(long b) { return b < 1L << 20 ? Math.max(1, b >> 10) + " kB" : b < 1L << 30 ? (b >> 20) + " MB" : String.format(Lang.locale(), "%.1f GB", b / 1073741824.0); }
 
     private static String time(long ticks) {
         long min = ticks / 1200;
-        return min < 1 ? "chwila" : min < 60 ? min + " min" : min < 600 ? min / 60 + " h " + min % 60 + " min" : min / 60 + " h";
+        if (min < 1) return Lang.t("chwila", "a moment");
+        if (min < 60) return min + " min";
+        if (min < 600) return min / 60 + " h " + min % 60 + " min";
+        return min / 60 + " h";
     }
 
     // ------------------------------------------------------------------ drawing
@@ -170,10 +175,10 @@ public class WorldsMenu extends CardsMenu<LevelSummary> {
         return worlds.stream().filter(w -> UiText.fold(w.getDisplayName() + " " + w.getName()).contains(q)).toList();
     }
 
-    @Override protected String hint() { return "Szukaj świata"; }
-    @Override protected String summary(List<LevelSummary> all) { return loading != null ? "Wczytuję…" : all.isEmpty() ? "Czas stworzyć pierwszy świat" : many(all.size(), "świat", "światy", "światów"); }
-    @Override protected String[] nothing() { return loading != null ? new String[]{"Wczytuję światy", ""} : worlds.isEmpty() ? new String[]{"Nie masz jeszcze żadnego świata", "Kliknij „Nowy świat” u góry"} : new String[]{"Nic nie pasuje", "Sprawdź nazwę świata"}; }
-    @Override protected float buttons(float right) { return button(Icon.PLUS, "Nowy świat", right, y + 7, true, this::fresh) - 6; }
+    @Override protected String hint() { return Lang.t("Szukaj świata", "Search worlds"); }
+    @Override protected String summary(List<LevelSummary> all) { return loading != null ? Lang.t("Wczytuję…", "Loading…") : all.isEmpty() ? Lang.t("Czas stworzyć pierwszy świat", "Time to create your first world") : many(all.size(), Lang.t("świat", "world"), Lang.t("światy", "worlds"), Lang.t("światów", "worlds")); }
+    @Override protected String[] nothing() { return loading != null ? new String[]{Lang.t("Wczytuję światy", "Loading worlds"), ""} : worlds.isEmpty() ? new String[]{Lang.t("Nie masz jeszcze żadnego świata", "You have no worlds yet"), Lang.t("Kliknij „Nowy świat” u góry", "Click “New world” above")} : new String[]{Lang.t("Nic nie pasuje", "Nothing matches"), Lang.t("Sprawdź nazwę świata", "Check the world's name")}; }
+    @Override protected float buttons(float right) { return button(Icon.PLUS, Lang.t("Nowy świat", "New world"), right, y + 7, true, this::fresh) - 6; }
 
     @Override
     protected void card(LevelSummary w, Life l, float cx, float cy, float cw, float ch, boolean start) {
@@ -183,7 +188,7 @@ public class WorldsMenu extends CardsMenu<LevelSummary> {
         float dw = g.textWidth(day, Weight.MEDIUM, 0.9f);
         g.textMid(g.fit(w.getDisplayName().isBlank() ? w.getName() : w.getDisplayName(), Weight.SEMIBOLD, 1.15f, room - dw - 14), tx, cy + 15, Weight.SEMIBOLD, 1.15f, usable ? Ui.WHITE : Ui.TEXT2);
         g.textRight(day, right, cy + 15, Weight.MEDIUM, 0.9f, SOFT);
-        g.textMid(g.fit(usable ? mode(w) + "  ·  " + version(w) : w.isLocked() ? "Świat jest otwarty w innym oknie" : "Nie da się go otworzyć w tej wersji", Weight.MEDIUM, 0.95f, room), tx, cy + 33, Weight.MEDIUM, 0.95f, usable ? 0xFFB6B8C2 : 0xFFD98B80);
+        g.textMid(g.fit(usable ? mode(w) + "  ·  " + version(w) : w.isLocked() ? Lang.t("Świat jest otwarty w innym oknie", "The world is open in another window") : Lang.t("Nie da się go otworzyć w tej wersji", "It cannot be opened in this version"), Weight.MEDIUM, 0.95f, room), tx, cy + 33, Weight.MEDIUM, 0.95f, usable ? 0xFFB6B8C2 : 0xFFD98B80);
         Face f = face(w);
         picture(f.color == 0 ? null : f.icon.getTextureId(), cx + 9, cy + 6, pic, 1, start && usable);
     }
@@ -197,18 +202,21 @@ public class WorldsMenu extends CardsMenu<LevelSummary> {
         head(face(w).color == 0 ? null : face(w).icon.getTextureId(), w.getDisplayName().isBlank() ? w.getName() : w.getDisplayName(), when(w.getLastPlayed(), true), tx, cy, pic, tw, hue);
         cy += pic + 14;
         More m = more(w);
-        tile(1, tx, cy, part, mode(w), "tryb gry", Ui.WHITE);
-        tile(2, tx + part + 6, cy, part, version(w), "wersja", w.isVersionAvailable() ? Ui.WHITE : SO_SO);
+        // the row of the card on a low window says the same, the buttons need the place
+        if (cy + 34 < bottom - 66) {
+            tile(1, tx, cy, part, mode(w), Lang.t("tryb gry", "game mode"), Ui.WHITE);
+            tile(2, tx + part + 6, cy, part, version(w), Lang.t("wersja", "version"), w.isVersionAvailable() ? Ui.WHITE : SO_SO);
+        }
         cy += 40;
         if (cy + 34 < bottom - 70) {
-            tile(3, tx, cy, part, m == null ? "…" : time(m.ticks), "czas gry", Ui.WHITE);
-            tile(4, tx + part + 6, cy, part, m == null ? "…" : size(m.bytes), "na dysku", Ui.WHITE);
+            tile(3, tx, cy, part, m == null ? "…" : time(m.ticks), Lang.t("czas gry", "time played"), Ui.WHITE);
+            tile(4, tx + part + 6, cy, part, m == null ? "…" : size(m.bytes), Lang.t("na dysku", "on disk"), Ui.WHITE);
             cy += 44;
         }
         if (cy + 14 < bottom - 70) {
             float px = tx, was = g.alpha();
             g.setAlpha(was * part(5));
-            for (String s : new String[]{w.hasCheats() ? "Komendy włączone" : "", w.isExperimental() ? "Eksperymentalny" : "", w.getName().equals(w.getDisplayName()) ? "" : "Folder: " + w.getName()}) {
+            for (String s : new String[]{w.hasCheats() ? Lang.t("Komendy włączone", "Cheats on") : "", w.isExperimental() ? Lang.t("Eksperymentalny", "Experimental") : "", w.getName().equals(w.getDisplayName()) ? "" : Lang.t("Folder", "Folder") + ": " + w.getName()}) {
                 if (s.isEmpty()) continue;
                 String t = g.fit(s, Weight.MEDIUM, 0.88f, tx + tw - px - 12);
                 float pw = g.textWidth(t, Weight.MEDIUM, 0.88f) + 12;
@@ -219,11 +227,11 @@ public class WorldsMenu extends CardsMenu<LevelSummary> {
             }
             g.setAlpha(was);
         }
-        main("Graj", tx, bottom - 36, tw, () -> open(w));
+        main(Lang.t("Graj", "Play"), tx, bottom - 36, tw, () -> open(w));
         float row = bottom - 64, left = tx + tw;
-        if (w.isDeletable()) left = button(Icon.TRASH, "Usuń", left, row, false, () -> entry(w).deleteIfConfirmed()) - 6;
-        if (w.isEditable()) left = button(Icon.EDIT, "Edytuj", left, row, false, () -> entry(w).edit()) - 6;
-        if (w.isRecreatable() && left - tx > g.textWidth("Odtwórz", Weight.MEDIUM, 1) + 30) button(Icon.REFRESH, "Odtwórz", left, row, false, () -> entry(w).recreate());
+        if (w.isDeletable()) left = button(Icon.TRASH, Lang.t("Usuń", "Delete"), left, row, false, () -> entry(w).deleteIfConfirmed()) - 6;
+        if (w.isEditable()) left = button(Icon.EDIT, Lang.t("Edytuj", "Edit"), left, row, false, () -> entry(w).edit()) - 6;
+        if (w.isRecreatable() && left - tx > g.textWidth(Lang.t("Odtwórz", "Recreate"), Weight.MEDIUM, 1) + 30) button(Icon.REFRESH, Lang.t("Odtwórz", "Recreate"), left, row, false, () -> entry(w).recreate());
     }
 
     @Override

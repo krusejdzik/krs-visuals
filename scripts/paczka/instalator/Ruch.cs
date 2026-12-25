@@ -115,14 +115,15 @@ namespace KrsVisuals
     class Pokaz
     {
         const double Shot = 3.8, Fade = 0.6; // jak w film.py
+        // nazwa i opis po polsku, potem po angielsku
         static readonly string[,] Scenes =
         {
-            { "Skrzydła", "Ze światła albo z bloków" },
-            { "Żywe niebo", "Czarna dziura, zorza i galaktyki nad Twoim światem" },
-            { "Pojazdy", "Wyjeżdżają z garażu, driftują i robią triki" },
-            { "Fatality", "Filmowy koniec wygranej walki" },
-            { "Edit na żywo", "Postać tańczy w rytm Twojej muzyki" },
-            { "Deszcz i kałuże", "Krople, odbicia i mokra ziemia" },
+            { "Skrzydła", "Ze światła albo z bloków", "Wings", "Made of light or of blocks" },
+            { "Żywe niebo", "Czarna dziura, zorza i galaktyki nad Twoim światem", "Living sky", "A black hole, auroras and galaxies above your world" },
+            { "Pojazdy", "Wyjeżdżają z garażu, driftują i robią triki", "Vehicles", "They leave a garage, drift and do tricks" },
+            { "Fatality", "Filmowy koniec wygranej walki", "Fatality", "A movie ending to a fight you won" },
+            { "Edit na żywo", "Postać tańczy w rytm Twojej muzyki", "Live edit", "Your character dances to your music" },
+            { "Deszcz i kałuże", "Krople, odbicia i mokra ziemia", "Rain and puddles", "Drops, reflections and wet ground" },
         };
         readonly MediaElement film;
         readonly TextBlock name, text;
@@ -173,6 +174,14 @@ namespace KrsVisuals
             film.Play();
         }
 
+        /// <summary>Podpis bieżącego ujęcia w wybranym języku.</summary>
+        public void Words()
+        {
+            if (now < 0) return;
+            name.Text = Jezyk.T(Scenes[now, 0], Scenes[now, 2]);
+            text.Text = Jezyk.T(Scenes[now, 1], Scenes[now, 3]);
+        }
+
         void Tick(object sender, EventArgs e)
         {
             // podpis zmienia się w połowie przenikania obrazów
@@ -181,8 +190,7 @@ namespace KrsVisuals
             for (int i = 0; i < fills.Length; i++) fills[i].ScaleX = i < scene ? 1 : i == scene ? Math.Min(1, at - scene) : 0;
             if (scene == now) return;
             now = scene;
-            name.Text = Scenes[scene, 0];
-            text.Text = Scenes[scene, 1];
+            Words();
             double wait = 0.02;
             foreach (var line in new[] { name, text })
             {

@@ -5,7 +5,7 @@ Błędy i pomysły zgłaszaj w [Issues](https://github.com/krusejdzik/krs-visual
 ## Zasady moda
 
 - **Tylko wygląd.** Zmiana nie może dawać przewagi, wysyłać czegokolwiek na serwer, sterować postacią ani pokazywać tego, co gra ukrywa (gracze za ścianą, niewidzialni, życie przeciwnika).
-- Teksty dla gracza są po polsku. Nazwy w kodzie i komentarze po angielsku. Nazwa efektu i ustawienia to klucz w pliku konfiguracji: nie zmieniaj jej po wydaniu.
+- Teksty dla gracza są po polsku i po angielsku (`Lang.t`). Nazwy w kodzie i komentarze po angielsku. Nazwa efektu i ustawienia to klucz w pliku konfiguracji: nie zmieniaj jej po wydaniu.
 - Grafiki, modele i dźwięki muszą być Twoje albo na wolnej licencji.
 - Nowe połączenie z internetem wymaga wpisu w `SECURITY.md` i osobnej rozmowy.
 

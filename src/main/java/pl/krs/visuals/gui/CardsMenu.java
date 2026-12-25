@@ -9,9 +9,11 @@ import org.lwjgl.glfw.GLFW;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.util.Lang;
 
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** A list of cards with everything about the chosen one beside it (servers, worlds). Cards glide to their places, so sorting, searching and dragging can be followed with the eye. */
@@ -60,12 +62,15 @@ public abstract class CardsMenu<T> extends PlainWindow {
 
     @Override protected boolean bare() { return true; }
 
-    static String many(long n, String one, String few, String lot) { return number(n) + " " + (n == 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : lot); }
+    /** The callers pass the words of both languages; English needs only the one and the many. */
+    static String many(long n, String one, String few, String lot) { return number(n) + " " + (n == 1 ? one : !Lang.polish() ? lot : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : lot); }
 
-    /** 32619 as 32 619. */
+    /** 32619 as 32 619 in Polish, 32,619 in English. */
     static String number(long n) {
+        if (n <= 9999) return Long.toString(n);
+        if (!Lang.polish()) return String.format(Locale.ENGLISH, "%,d", n);
         StringBuilder b = new StringBuilder(Long.toString(n));
-        if (n > 9999) for (int i = b.length() - 3; i > 0; i -= 3) b.insert(i, ' ');
+        for (int i = b.length() - 3; i > 0; i -= 3) b.insert(i, ' ');
         return b.toString();
     }
 
@@ -151,7 +156,7 @@ public abstract class CardsMenu<T> extends PlainWindow {
         g.rrectC(dx, top, side, 16, 14, Gfx.TL | Gfx.TR, lit);
         g.gradV(dx, top + 14, side, 92, lit, PANEL);
         g.rrectC(dx, top + 104, side, lh - 104, 14, Gfx.BL | Gfx.BR, PANEL);
-        if (chosen == null) centred("Wybierz z listy", dx, side, top + lh / 2, 1, Ui.TEXT2);
+        if (chosen == null) centred(Lang.t("Wybierz z listy", "Pick from the list"), dx, side, top + lh / 2, 1, Ui.TEXT2);
         else details(chosen, dx, top, side, lh, hue);
         g.setAlpha(1);
     }

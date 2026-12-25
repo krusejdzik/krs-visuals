@@ -3,6 +3,7 @@ package pl.krs.visuals.music;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import pl.krs.visuals.KrsVisuals;
+import pl.krs.visuals.util.Lang;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -137,7 +138,7 @@ public final class Player {
                         int dot = name.lastIndexOf('.');
                         for (int n = 2; Files.exists(to) && Files.size(to) != Files.size(f); n++) to = DIR.resolve(name.substring(0, dot) + " (" + n + ")" + name.substring(dot));
                         if (Files.exists(to)) { known++; continue; }
-                        say("Kopiuję: " + name);
+                        say(Lang.t("Kopiuję: ", "Copying: ") + name);
                         Files.copy(f, to);
                         added++;
                     } catch (IOException | RuntimeException e) {
@@ -147,7 +148,7 @@ public final class Player {
                 }
             }
             scan();
-            say(added > 0 ? "Dodano: " + added + (other > 0 ? ", pominięto: " + other : "") : known > 0 ? "Te piosenki już tu są" : "To nie są pliki z muzyką");
+            say(added > 0 ? Lang.t("Dodano: ", "Added: ") + added + (other > 0 ? Lang.t(", pominięto: ", ", skipped: ") + other : "") : known > 0 ? Lang.t("Te piosenki już tu są", "These songs are already here") : Lang.t("To nie są pliki z muzyką", "These are not music files"));
         });
     }
 
@@ -206,7 +207,7 @@ public final class Player {
             carryOn = false;
         }
         if (current == null) return;
-        if (!NowPlaying.supported()) { say("Odtwarzacz działa tylko w systemie Windows"); current = null; return; }
+        if (!NowPlaying.supported()) { say(Lang.t("Odtwarzacz działa tylko w systemie Windows", "The player only works on Windows")); current = null; return; }
         NowPlaying.want();
         if (!NowPlaying.ready()) return;
         if (volume != sentVolume) { sentVolume = volume; NowPlaying.tell("VOLUME " + volume); }
@@ -278,7 +279,7 @@ public final class Player {
     static void failed() {
         MinecraftClient.getInstance().execute(() -> {
             if (current == null) return;
-            say("Nie da się odtworzyć: " + current.title);
+            say(Lang.t("Nie da się odtworzyć: ", "Can't play: ") + current.title);
             if (++failures >= Math.min(5, tracks.size())) { failures = 0; stop(); } else step(1, false);
         });
     }

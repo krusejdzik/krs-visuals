@@ -16,6 +16,7 @@ import net.minecraft.text.Text;
 import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
+import pl.krs.visuals.util.Lang;
 
 import java.util.List;
 import java.util.function.Function;
@@ -25,24 +26,26 @@ import java.util.function.Function;
  * The screens themselves stay the game's own, so nothing they can do is lost.
  */
 public class OptionsMenu extends GameOptionsScreen {
-    private record Part(String name, Icon icon, Function<Screen, Screen> open, List<Class<?>> screens) {
-        Part(String name, Icon icon, Function<Screen, Screen> open, Class<?>... screens) { this(name, icon, open, List.of(screens)); }
+    /** One part of the column: its name in both languages and where it leads. */
+    private record Part(String pl, String en, Icon icon, Function<Screen, Screen> open, List<Class<?>> screens) {
+        Part(String pl, String en, Icon icon, Function<Screen, Screen> open, Class<?>... screens) { this(pl, en, icon, open, List.of(screens)); }
+        String name() { return Lang.t(pl, en); }
     }
 
     private static final int RAIL = 138, ROW = 25;
     private static final MinecraftClient mc = MinecraftClient.getInstance();
     private static final List<Part> PARTS = List.of(
-            new Part("Najważniejsze", Icon.SPARK, home -> home, OptionsMenu.class),
-            new Part("Obraz", Icon.MONITOR, home -> new VideoOptionsScreen(home, mc, mc.options), VideoOptionsScreen.class),
-            new Part("Dźwięk", Icon.VOLUME, home -> new SoundOptionsScreen(home, mc.options), SoundOptionsScreen.class),
-            new Part("Sterowanie", Icon.KEYBOARD, home -> new ControlsOptionsScreen(home, mc.options), ControlsOptionsScreen.class, MouseOptionsScreen.class, KeybindsScreen.class),
-            new Part("Czat", Icon.CHAT, home -> new ChatOptionsScreen(home, mc.options), ChatOptionsScreen.class),
-            new Part("Postać", Icon.PERSON, home -> new SkinOptionsScreen(home, mc.options), SkinOptionsScreen.class),
-            new Part("Dostępność", Icon.EYE, home -> new AccessibilityOptionsScreen(home, mc.options), AccessibilityOptionsScreen.class),
-            new Part("Język", Icon.GLOBE, home -> new LanguageOptionsScreen(home, mc.options, mc.getLanguageManager()), LanguageOptionsScreen.class),
-            new Part("Paczki zasobów", Icon.BOX, home -> new PackScreen(mc.getResourcePackManager(), m -> { mc.options.refreshResourcePacks(m); mc.setScreen(home); }, mc.getResourcePackDir(), Text.translatable("resourcePack.title"))),
-            new Part("KRS Visuals", Icon.LAYERS, home -> new SettingsScreen()),
-            new Part("Reszta opcji", Icon.GEAR, home -> new OptionsScreen(home, mc.options)));
+            new Part("Najważniejsze", "Essentials", Icon.SPARK, home -> home, OptionsMenu.class),
+            new Part("Obraz", "Video", Icon.MONITOR, home -> new VideoOptionsScreen(home, mc, mc.options), VideoOptionsScreen.class),
+            new Part("Dźwięk", "Sound", Icon.VOLUME, home -> new SoundOptionsScreen(home, mc.options), SoundOptionsScreen.class),
+            new Part("Sterowanie", "Controls", Icon.KEYBOARD, home -> new ControlsOptionsScreen(home, mc.options), ControlsOptionsScreen.class, MouseOptionsScreen.class, KeybindsScreen.class),
+            new Part("Czat", "Chat", Icon.CHAT, home -> new ChatOptionsScreen(home, mc.options), ChatOptionsScreen.class),
+            new Part("Postać", "Skin", Icon.PERSON, home -> new SkinOptionsScreen(home, mc.options), SkinOptionsScreen.class),
+            new Part("Dostępność", "Accessibility", Icon.EYE, home -> new AccessibilityOptionsScreen(home, mc.options), AccessibilityOptionsScreen.class),
+            new Part("Język", "Language", Icon.GLOBE, home -> new LanguageOptionsScreen(home, mc.options, mc.getLanguageManager()), LanguageOptionsScreen.class),
+            new Part("Paczki zasobów", "Resource packs", Icon.BOX, home -> new PackScreen(mc.getResourcePackManager(), m -> { mc.options.refreshResourcePacks(m); mc.setScreen(home); }, mc.getResourcePackDir(), Text.translatable("resourcePack.title"))),
+            new Part("KRS Visuals", "KRS Visuals", Icon.LAYERS, home -> new SettingsScreen()),
+            new Part("Reszta opcji", "More options", Icon.GEAR, home -> new OptionsScreen(home, mc.options)));
 
     private static OptionsMenu home;
     private static boolean wantsOld;
@@ -105,7 +108,7 @@ public class OptionsMenu extends GameOptionsScreen {
         g.begin();
         g.rect(0, 0, RAIL, s.height, 0xD8121319);
         g.vline(RAIL - g.hair(), 0, s.height, 0x2EFFFFFF);
-        g.textMid("Opcje", 16, top - 20, Weight.SEMIBOLD, 1.5f, Ui.TEXT);
+        g.textMid(Lang.t("Opcje", "Options"), 16, top - 20, Weight.SEMIBOLD, 1.5f, Ui.TEXT);
         // one light slides to the part that is open
         int at = -1;
         for (int i = 0; i < PARTS.size(); i++) if (PARTS.get(i).screens.contains(s.getClass())) at = i;
@@ -124,7 +127,7 @@ public class OptionsMenu extends GameOptionsScreen {
             if (k > 0.01f && !on) g.rrect(7, y + 1, RAIL - 14, ROW - 2, 7, Ui.fade(Ui.RAISED, 0.7f * k));
             int ink = Ui.mix(Ui.TEXT2, Ui.WHITE, k);
             g.icon(back ? Icon.BACK : PARTS.get(i).icon, 22 + 2 * k, y + ROW / 2f, 13, on ? Ui.mix(Ui.accent(), Ui.WHITE, 0.35f) : ink);
-            g.textMid(back ? "Wróć" : PARTS.get(i).name, 36 + 2 * k, y + ROW / 2f, Weight.MEDIUM, 1.05f, ink);
+            g.textMid(back ? Lang.t("Wróć", "Back") : PARTS.get(i).name(), 36 + 2 * k, y + ROW / 2f, Weight.MEDIUM, 1.05f, ink);
         }
         g.end();
         c.getMatrices().popMatrix();

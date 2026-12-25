@@ -15,6 +15,7 @@ import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Identifier;
 import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.util.Lang;
 
 import java.util.List;
 import java.util.Map;
@@ -31,7 +32,8 @@ public final class MenuSkin {
     private static float dt;
     private static Screen shown;
     private static long born;
-    private static TranslationStorage polish;
+    private static TranslationStorage words;
+    static { Lang.whenChanged(() -> words = null); }
 
     private MenuSkin() {}
 
@@ -156,10 +158,10 @@ public final class MenuSkin {
 
     // ------------------------------------------------------------------ texts
 
-    /** The same text in our typeface, and in Polish when the player wants the menus so. */
+    /** The same text in our typeface, and in the language of the mod when the player wants the menus so. */
     public static Text text(Text t) {
         if (t == null || !GameMenu.buttons()) return t;
-        Text p = GameMenu.polish() ? polish(t) : t;
+        Text p = GameMenu.polish() ? translated(t) : t;
         // pictures and rare alphabets have typefaces of their own
         return StyleSpriteSource.DEFAULT.equals(p.getStyle().getFont()) ? p.copy().styled(s -> s.withFont(FONT)) : p;
     }
@@ -170,22 +172,22 @@ public final class MenuSkin {
     public static Text label(Text t) { return labels ? text(t) : t; }
     public static void after() { labels = false; }
 
-    private static Text polish(Text t) {
+    private static Text translated(Text t) {
         if (!(t.getContent() instanceof TranslatableTextContent c)) {
             if (t.getSiblings().stream().noneMatch(s -> s.getContent() instanceof TranslatableTextContent)) return t;
             MutableText out = t.copyContentOnly().setStyle(t.getStyle());
-            t.getSiblings().forEach(s -> out.append(polish(s)));
+            t.getSiblings().forEach(s -> out.append(translated(s)));
             return out;
         }
-        if (polish == null) {
+        if (words == null) {
             var r = MinecraftClient.getInstance().getResourceManager();
             if (r == null) return t;
-            TranslationStorage s = TranslationStorage.load(r, List.of("pl_pl"), false);
+            TranslationStorage s = TranslationStorage.load(r, List.of(Lang.game()), false);
             if (!s.hasTranslation("gui.done")) return t;
-            polish = s;
+            words = s;
         }
-        if (!polish.hasTranslation(c.getKey())) return t;
-        String p = polish.get(c.getKey(), c.getKey());
+        if (!words.hasTranslation(c.getKey())) return t;
+        String p = words.get(c.getKey(), c.getKey());
         MutableText out = Text.empty().setStyle(t.getStyle());
         Matcher m = HOLE.matcher(p);
         int at = 0, n = 0;
@@ -194,10 +196,10 @@ public final class MenuSkin {
             at = m.end();
             if (m.group(2).equals("%")) { out.append("%"); continue; }
             int i = m.group(1) != null ? Integer.parseInt(m.group(1)) - 1 : n++;
-            if (i >= 0 && i < c.getArgs().length) out.append(c.getArgs()[i] instanceof Text a ? polish(a) : Text.literal(String.valueOf(c.getArgs()[i])));
+            if (i >= 0 && i < c.getArgs().length) out.append(c.getArgs()[i] instanceof Text a ? translated(a) : Text.literal(String.valueOf(c.getArgs()[i])));
         }
         if (at < p.length()) out.append(p.substring(at));
-        t.getSiblings().forEach(s -> out.append(polish(s)));
+        t.getSiblings().forEach(s -> out.append(translated(s)));
         return out;
     }
 }
