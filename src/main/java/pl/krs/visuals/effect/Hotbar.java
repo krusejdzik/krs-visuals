@@ -52,6 +52,9 @@ public class Hotbar extends HudWidget {
     protected int[] measure() { return editing || holder() != null && !LiveEdit.hidesHotbar() ? new int[]{182, 22} : null; }
 
     @Override
+    protected boolean makesRoom() { return false; }
+
+    @Override
     protected int[] home(int screenW, int screenH, int w, int h) { return new int[]{screenW / 2 - w / 2, screenH - h}; }
 
     private int tone(float offset) { return VisualUtil.color(theme.isOn(), color, offset, 1); }

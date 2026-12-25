@@ -28,6 +28,7 @@ Pierwsze publiczne wydanie.
 - **Czat głosowy:** instalator, folder do `versions` i paczka `.mrpack` mają w środku Simple Voice Chat (autor: henkelmax). W instalatorze możesz go odznaczyć. Klawisze emotek (U) i odtwarzacza (K) są dobrane tak, żeby się z nim nie pokrywały.
 - **Płynność od razu po instalacji:** instalator, folder do `versions` i paczka `.mrpack` mają w środku obok Sodium także Lithium, FerriteCore i ImmediatelyFast, a `.mrpack` dodatkowo EntityCulling. W instalatorze wyłączysz je jednym przełącznikiem.
 - **Pamięć dla gry:** na komputerze z co najmniej 12 GB instalator od razu daje grze 4 GB zamiast 2 GB. Potem zmienisz to w launcherze.
+- **Elementy ekranu:** karta piosenki i panel zbroi nie nachodzą już na siebie ani na pasek ekwipunku. Te, których nie przesunąłeś ręcznie, same robią sobie miejsce, także na małym ekranie.
 - **Menu gry:** na małym ekranie (np. laptop) kolumna w opcjach nie zasłania już ustawień, mieści się cała, a na bardzo wąskim zostają z niej same ikony z nazwą pod kursorem.
 - **Płynność:** koło emotek otwiera się bez szarpnięcia i kosztuje ułamek tego co wcześniej, a ciało z widoku z oczu nie jest liczone, gdy go nie widać. Wygląd jest ten sam.
 
