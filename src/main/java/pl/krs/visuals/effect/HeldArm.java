@@ -97,11 +97,11 @@ public class HeldArm extends Module {
     /** The totem stands on the fist with its legs in it, leaning a little towards the eyes. */
     private static final Pose TOTEM = new Pose(.773f, -.617f, -.926f, .699f, -.714f, -.338f, .124f, .956f, .267f, -.045f, -.263f, .964f);
     private static final Pose CARRY_BLOCK = new Pose(.74f, -.64f, -.98f, .67f, -.74f, -.40f, .05f, .99f, .08f, 0, 0, 1);
-    private static final Pose BOW_REST = new Pose(.75f, -.54f, -.96f, .69f, -.67f, -.37f, .04f, .99f, -.05f, 0, .05f, -.99f);
+    private static final Pose BOW_REST = new Pose(.70f, -.52f, -.96f, 1.02f, -.72f, -.36f, .04f, .99f, -.05f, 0, .05f, -.99f);
     private static final Pose BOW_DRAWN = new Pose(.24f, -.27f, -1.28f, 1.20f, -.84f, -.28f, .02f, .99f, .13f, -.10f, .13f, -.98f);
     private static final Pose CROSSBOW_REST = new Pose(.58f, -.48f, -.78f, .84f, -.94f, -.24f, -.08f, .20f, -.98f, 0, .98f, .20f);
     private static final Pose CROSSBOW_AIM = new Pose(.16f, -.44f, -.76f, .74f, -.88f, -.26f, -.12f, .24f, -.96f, -.06f, .96f, .24f);
-    private static final Pose CROSSBOW_LOAD = new Pose(.40f, -.48f, -.84f, .86f, -.94f, -.26f, -.34f, .34f, -.87f, 0, .92f, .38f);
+    private static final Pose CROSSBOW_LOAD = new Pose(.42f, -.50f, -.80f, .90f, -.96f, -.24f, -.30f, .46f, -.84f, 0, .86f, .50f);
     private static final Pose EAT = new Pose(.22f, -.48f, -.74f, .56f, -.86f, -.20f, -.20f, .93f, .30f, .05f, -.30f, .95f);
     private static final Pose DRINK = new Pose(.20f, -.46f, -.76f, .56f, -.88f, -.22f, -.28f, .80f, .53f, .05f, -.55f, .83f);
     private static final Pose GUARD = new Pose(.32f, -.42f, -.74f, .88f, -.92f, -.28f, -.72f, .66f, -.20f, -.3f, .4f, -.8f);
@@ -203,7 +203,12 @@ public class HeldArm extends Module {
         // a loaded crossbow is held in both hands before the eyes, like in the game seen from outside
         s.both = Math.clamp(s.both + (kind == Kind.CROSSBOW && main && CrossbowItem.isCharged(stack) ? dt / 0.22f : -dt / 0.2f), 0, 1);
         float both = s.both * s.both * (3 - 2 * s.both);
-        if (kind == Kind.CROSSBOW && both > 0) now.mix(CROSSBOW_AIM, both);
+        if (kind == Kind.CROSSBOW && both > 0) {
+            now.mix(CROSSBOW_AIM, both);
+            // it settles in the hands after loading and jumps up after the shot
+            float kick = (float) Math.sin(s.both * Math.PI);
+            if (CrossbowItem.isCharged(stack)) now.fist.y -= 0.035f * kick; else if (main) { now.fist.z += 0.07f * kick; now.up.y += 0.16f * kick; now.up.normalize(); }
+        }
 
         // what the hand does while the use key is held
         boolean using = p.isUsingItem() && p.getItemUseTimeLeft() > 0 && p.getActiveHand() == hand;
@@ -226,7 +231,14 @@ public class HeldArm extends Module {
                 case EAT, DRINK -> { if (held > 4) s.use.fist.y += Math.abs((float) Math.cos(held / 4 * Math.PI)) * 0.045f; }
                 case BRUSH -> { float w = (float) Math.sin(held / 5 * Math.PI); s.use.fist.x += w * 0.09f; s.use.up.x += w * 0.35f; }
                 case BOW -> { pull = BowItem.getPullProgress((int) held); shiver(s.use.fist, held, pull); }
-                case CROSSBOW -> pull = Math.clamp(held / CrossbowItem.getPullTime(stack, p), 0, 1);
+                case CROSSBOW -> {
+                    // the harder the string is, the more the crossbow gives way to the hand that pulls it
+                    pull = Math.clamp(held / CrossbowItem.getPullTime(stack, p), 0, 1);
+                    s.use.fist.add(0.03f * pull, -0.05f * pull, 0.07f * pull);
+                    s.use.up.y += 0.16f * pull;
+                    s.use.up.normalize();
+                    if (pull < 1) s.use.fist.y += (float) Math.sin(held * 1.9f) * 0.004f * pull;
+                }
                 case TRIDENT -> { pull = Math.min(1, held / 10); s.use.fist.z += pull * 0.10f; shiver(s.use.fist, held, pull); }
                 default -> { }
             }
@@ -364,7 +376,10 @@ public class HeldArm extends Module {
 
     /** The other hand pulls the string of the crossbow back, then holds the loaded one from below. */
     private static void load(ClientPlayerEntity p, Arm held, float side, float pull, float below, float way, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
-        Vector3f at = new Vector3f(now.up).mul(0.30f - 0.24f * pull).add(now.fist).add(side * -0.17f, 0.15f, 0.06f), from = new Vector3f(side * (-0.95f + 0.37f * below), -0.80f - 0.12f * below, -0.60f + 0.14f * below);
+        // the fist follows the string from the bow to the catch, the elbow goes back with it
+        float string = 0.29f - 0.27f * pull;
+        Vector3f at = new Vector3f(now.up).mul(string).add(now.fist).fma(0.18f, now.side).add(side * -0.20f, 0, 0);
+        Vector3f from = new Vector3f(side * (-0.72f - 0.06f * pull), -0.96f, -0.62f + 0.24f * pull).lerp(new Vector3f(side * -0.58f, -0.92f, -0.46f), below);
         at.lerp(new Vector3f(now.up).mul(0.42f).add(now.fist).fma(0.03f, now.side).add(side * -0.13f, 0, 0), below).lerp(from, (1 - way) * 0.9f);
         forearm(p, held.getOpposite(), -side, at, from, v.set(0, 1, -0.2f), matrices, queue, light);
     }
