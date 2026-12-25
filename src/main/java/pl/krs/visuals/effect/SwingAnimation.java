@@ -62,15 +62,12 @@ public class SwingAnimation extends Module {
     private final NumberSetting strength = add(new NumberSetting("Strength", 1.0, 0.2, 2.0, 0.1));
     private final NumberSetting duration = add(new NumberSetting("Duration", 0.40, 0.2, 1.0, 0.05));
 
-    private float lastSwing;
-    private double progress = 1;
-    private boolean queued;
-    private long last;
+    private final SwingClock clock = new SwingClock();
 
     public SwingAnimation() { super("SwingAnimation", "Other styles for the hand swing.", Category.SCREEN); }
 
     @Override
-    protected void onDisable() { progress = 1; queued = false; lastSwing = 0; }
+    protected void onDisable() { clock.reset(); }
 
     /** The swing of a held item. False leaves the vanilla swing alone. */
     public static boolean item(MatrixStack matrices, float swing, Arm arm) {
@@ -102,25 +99,31 @@ public class SwingAnimation extends Module {
 
     /** How far the swing on the screen is, whichever clock it runs on; 0 at rest. */
     static double progress(float swing) {
-        SwingAnimation m = mc.player == null ? null : active(mc.player.getMainArm());
-        return m == null ? swing : m.progress >= 1 ? 0 : m.progress;
+        if (mc.player == null) return swing;
+        double arm = HeldArm.progress(mc.player.getMainHandStack());
+        if (arm >= 0) return arm;
+        SwingAnimation m = active(mc.player.getMainArm());
+        return m == null ? swing : m.clock.progress >= 1 ? 0 : m.clock.progress;
     }
 
-    private float clock(float swing) {
-        long now = System.nanoTime();
-        double dt = Math.min(0.1, (now - last) / 1e9);
-        last = now;
-        // the vanilla progress jumps back whenever a new swing starts
-        boolean started = swing > 0 && (lastSwing == 0 || swing < lastSwing - 0.02f);
-        lastSwing = swing;
+    private float clock(float swing) { return clock.step(swing, length()); }
+
+    private double length() {
         boolean longer = mode.is("Hammer") || mode.is("Thrust combo") || mode.is("Double slash") || mode.is("Meteor");
-        if (progress < 1) progress += dt / (duration.get() * (longer ? 1.35 : 1));
-        if (started && progress > 0.5) queued = true;
-        if (progress >= 1) {
-            progress = 1;
-            if (queued) { progress = 0; queued = false; }
-        }
-        return (float) progress;
+        return duration.get() * (longer ? 1.35 : 1);
+    }
+
+    /** For the visible arm, which has its own movements: the chosen style, or null when the game swings. */
+    static String style() {
+        SwingAnimation m = active(mc.player.getMainArm());
+        return m == null ? null : m.mode.get();
+    }
+
+    static double seconds() { return ModuleManager.get(SwingAnimation.class).length(); }
+
+    static float reach() {
+        float s = ModuleManager.get(SwingAnimation.class).strength.getFloat();
+        return s > 1 ? 1 + (s - 1) * 0.25f : s;
     }
 
     private void pose(MatrixStack matrices, float t, Arm arm, Map<String, float[][]> poses) {

@@ -105,7 +105,7 @@ The panel has **52 effects** in four categories. They are all listed below, with
 | **Hand position** | Provides 7 sliders: translation and rotation on three axes plus scale for the first-person hand. |
 | **Visible arm** | In first person, shows the arm that holds your sword, totem and other items and moves with every swing animation. |
 | **Chat position** | Moves and scales the chat anywhere on the screen; links and tooltips keep working. |
-| **Skip packs** | Declines server resource packs without asking. If a server requires its pack, the game still asks. |
+| **Skip packs** | Declines server resource packs without asking. A required pack is loaded, but your textures stay on top. |
 
 </details>
 

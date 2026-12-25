@@ -56,9 +56,9 @@ Hold **U**, point with the mouse and release the key. After a short press, the w
 
 - **Hotbar** (Screen): Glass, Separate slots, Neon, Minimal or Pixel. The selection slides between slots. Change its position and size in Screen layout.
 - **Inventory windows** (Screen): backpack, chests, furnaces, anvil, trading and the other windows with items. By default they match your hotbar; you can also pick one of nine looks, among them Frost, Slate, Night sky and Old map. Only the picture changes: slots, clicks and shortcuts stay the same. Windows drawn by a server or a resource pack are left as they were made.
-- **Visible arm** (Screen): in first person you see the arm that holds the item. Turn it on separately for weapons and tools, the totem, other items and the off hand. It works with every swing animation; when off, the view is the same as in the game.
+- **Visible arm** (Screen): in first person you see the arm that holds the item. Turn it on separately for weapons and tools, the totem, other items and the off hand. It has its own movement for every swing animation, and a bow is held with both hands like an archer does; when off, the view is the same as in the game.
 - **Chat position** (Screen): turn it on, then drag the chat in Screen layout; the wheel changes its size and right click restores its place.
-- **Skip packs** (Screen): the game does not download server textures or ask about them. The server gets the true answer that the pack was declined. If it requires the pack, the game asks, and declining ends the connection. Your own choice for a server on the list comes first.
+- **Skip packs** (Screen): the game does not download server textures or ask about them. The server gets the true answer that the pack was declined. If the server requires it, accept the game's question: the pack really is loaded, but the game's textures and yours stay on top. The server's own items and signs still show. Your own choice for a server on the list comes first.
 
 ![The looks of inventory windows](img/okna.jpg)
 

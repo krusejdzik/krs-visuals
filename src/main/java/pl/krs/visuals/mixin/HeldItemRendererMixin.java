@@ -4,8 +4,6 @@ import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import org.spongepowered.asm.mixin.Mixin;
@@ -28,19 +26,16 @@ public abstract class HeldItemRendererMixin {
             ci.cancel();
             return;
         }
-        HeldArm.before(player, item, hand == Hand.MAIN_HAND, matrices);
-    }
-
-    @Inject(method = "renderItem(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemDisplayContext;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;I)V", at = @At("HEAD"))
-    private void krs$arm(LivingEntity entity, ItemStack stack, ItemDisplayContext context, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
-        HeldArm.draw(entity, stack, context, matrices, queue, light);
+        if (HeldArm.render((HeldItemRenderer) (Object) this, player, hand, tickDelta, swingProgress, item, equipProgress, matrices, queue, light)) {
+            ViewModel.afterRender(matrices);
+            ci.cancel();
+        }
     }
 
     @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
     private void krs$afterRenderItem(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand,
                                      float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
                                      OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
-        HeldArm.after(matrices);
         ViewModel.afterRender(matrices);
     }
 }

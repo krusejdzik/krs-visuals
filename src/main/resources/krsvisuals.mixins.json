@@ -60,6 +60,7 @@
     "RenderPipelinesAccessor",
     "ServerPacksMixin",
     "ServerPacksJoinMixin",
+    "ServerPacksOrderMixin",
     "ServersParentAccessor",
     "SkinRemapInvoker",
     "SkyRenderingMixin",

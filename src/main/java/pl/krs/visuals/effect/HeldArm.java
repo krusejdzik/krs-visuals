@@ -2,18 +2,27 @@ package pl.krs.visuals.effect;
 
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
+import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerModelPart;
 import net.minecraft.entity.player.PlayerSkinType;
+import net.minecraft.item.BowItem;
+import net.minecraft.item.CrossbowItem;
+import net.minecraft.item.FishingRodItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.RangedWeaponItem;
+import net.minecraft.item.OnAStickItem;
+import net.minecraft.item.consume.UseAction;
+import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.util.Arm;
+import net.minecraft.util.Hand;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
@@ -25,88 +34,321 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * The arm that holds the item in first person; the game draws the item alone. The fist is where the item is gripped, the arm runs from there to a
- * shoulder outside the picture. So it goes with every swing, meal and drawn bow, and when the blade turns in the hand, only the blade turns.
+ * The arm that holds the item in first person; the game draws the item alone. Here the hand comes first: a pose says where the fist and the elbow are
+ * and where the item points, the forearm runs from the elbow to the fist and the item grows out of the fist by its handle. Swings move all of it
+ * ({@link ArmSwings}). The place the game gives the item is undone with the numbers of its model files, so the item lies exactly in the hand.
  */
 public class HeldArm extends Module {
     private final BoolSetting weapons = add(new BoolSetting("Weapons and tools", true));
     private final BoolSetting totem = add(new BoolSetting("Totem", true));
     private final BoolSetting rest = add(new BoolSetting("Other items", true));
     private final BoolSetting offHand = add(new BoolSetting("Off hand", true));
+    private final NumberSetting height = add(new NumberSetting("Hand height", 0, -0.15, 0.2, 0.01));
 
-    /** How much higher and further the item is held, otherwise the hand would lie under the edge of the picture. */
-    private final NumberSetting raise = add(new NumberSetting("Hand height", 0.18, 0, 0.35, 0.01));
+    /** Where the game puts most items of the right hand, as in their model files. */
+    private static final Matrix4f USUAL = place(1.13f, 3.2f, 1.13f, 0, -90, 25, 0.68f);
 
-    private static boolean pushed;
-    private static final float SCALE = 0.72f, TILT = 0.1f;
-    /** The view before the game moves the item. */
-    private static final Matrix4f base = new Matrix4f(), rel = new Matrix4f(), arm = new Matrix4f();
-    private static final Vector3f grip = new Vector3f(), to = new Vector3f(), x = new Vector3f(), z = new Vector3f();
+    /** How things are held. Up and edge are directions in the picture of the item, grip is where the fist closes (in pixels from the middle). */
+    private enum Kind {
+        BLADE(1, 1, -1, 1, -5, -5, 0, 0.68f, USUAL),
+        TOOL(1, 1, -1, 1, -4.2f, -4.2f, 0, 0.68f, USUAL),
+        MACE(1, 1, -1, 1, -5, -5, 0, 0.70f, place(0, 3, 0.8f, 0, -90, 25, 0.9f)),
+        ROD(1, 1, -1, 1, -4.6f, -4.6f, 0, 0.72f, place(0, 1.6f, 0.8f, 0, 90, 25, 0.68f)),
+        FLAT(0, 1, -1, 0, 0, -6.2f, 0, 0.50f, USUAL),
+        BOW(1, 1, -1, 1, -2.6f, 2.6f, 0, 0.78f, USUAL),
+        CROSSBOW(-1, 1, -1, -1, 3.4f, -3.4f, 0, 0.74f, place(1.13f, 3.2f, 1.13f, -90, 0, -55, 0.68f)),
+        SPEAR(-1, 1, -1, -1, 0.8f, -0.8f, 0, 1.30f, place(3.13f, 2, 0.13f, -20, 90, -35, 1.36f)),
+        TRIDENT(0, 1, -1, 0, -8, -24, -8, 0.80f, place(-3, 17, 1, 0, -90, 25, 1)),
+        SHIELD(0, 1, -1, 0, -8, -8, -10, 0.74f, place(-10, 2, -10, 0, 180, 5, 1.25f)),
+        BLOCK(0, 1, -1, 0, 0, 0, 0, 1, USUAL);
+
+        final Matrix4f model = new Matrix4f(), game;
+
+        Kind(float ux, float uy, float ex, float ey, float gx, float gy, float gz, float size, Matrix4f game) {
+            this.game = game;
+            Vector3f u = new Vector3f(ux, uy, 0).normalize(), e = new Vector3f(ex, ey, 0).normalize(), n = new Vector3f(u).cross(e);
+            // from the picture to the hand: x along the item, y its edge, z its face
+            model.set(u.x, e.x, n.x, 0, u.y, e.y, n.y, 0, u.z, e.z, n.z, 0, 0, 0, 0, 1).scale(size).translate(-gx / 16, -gy / 16, -gz / 16);
+        }
+    }
+
+    private static Matrix4f place(float x, float y, float z, float rx, float ry, float rz, float scale) {
+        return new Matrix4f().translate(x / 16, y / 16, z / 16).rotate(new Quaternionf().rotationXYZ((float) Math.toRadians(rx), (float) Math.toRadians(ry), (float) Math.toRadians(rz))).scale(scale);
+    }
+
+    /** Fist, elbow, direction of the item, and where its face (of bows: the arrow) looks; for the right hand, seen from the eyes. */
+    private static final class Pose {
+        final Vector3f fist = new Vector3f(), elbow = new Vector3f(), up = new Vector3f(), side = new Vector3f();
+
+        Pose() {}
+        Pose(float... v) { fist.set(v[0], v[1], v[2]); elbow.set(v[3], v[4], v[5]); up.set(v[6], v[7], v[8]).normalize(); side.set(v[9], v[10], v[11]).normalize(); }
+
+        void set(Pose p) { fist.set(p.fist); elbow.set(p.elbow); up.set(p.up); side.set(p.side); }
+        void mix(Pose p, float t) { fist.lerp(p.fist, t); elbow.lerp(p.elbow, t); up.lerp(p.up, t).normalize(); side.lerp(p.side, t).normalize(); }
+    }
+
+    private static final Pose HOLD = new Pose(.50f, -.50f, -.78f, 1.02f, -.92f, -.30f, .30f, .92f, -.26f, -.6f, .4f, -.6f);
+    private static final Pose CARRY = new Pose(.52f, -.53f, -.80f, .98f, -1.0f, -.30f, .06f, .99f, -.10f, -.34f, .10f, .94f);
+    private static final Pose CARRY_BLOCK = new Pose(.56f, -.62f, -.86f, .98f, -1.08f, -.34f, 0, 1, 0, 0, 0, 1);
+    private static final Pose BOW_REST = new Pose(.52f, -.40f, -.88f, 1.0f, -.90f, -.28f, -.10f, .97f, -.22f, -.80f, -.10f, -.60f);
+    private static final Pose BOW_DRAWN = new Pose(-.10f, -.24f, -1.02f, .74f, -.86f, -.26f, .34f, .94f, -.02f, -.50f, .12f, -.86f);
+    private static final Pose CROSSBOW_REST = new Pose(.44f, -.50f, -.70f, .90f, -1.0f, -.26f, -.22f, .30f, -.93f, -.10f, .85f, .50f);
+    private static final Pose CROSSBOW_AIM = new Pose(.30f, -.46f, -.64f, .74f, -1.0f, -.20f, -.20f, .24f, -.95f, 0, .90f, .40f);
+    private static final Pose CROSSBOW_LOAD = new Pose(.34f, -.46f, -.76f, .82f, -.98f, -.28f, -.62f, .34f, -.70f, .05f, .85f, .50f);
+    private static final Pose EAT = new Pose(.16f, -.50f, -.60f, .62f, -.96f, -.28f, -.28f, .92f, .26f, .10f, -.25f, .96f);
+    private static final Pose DRINK = new Pose(.12f, -.36f, -.62f, .62f, -.92f, -.28f, -.25f, .55f, .80f, .20f, .80f, -.55f);
+    private static final Pose GUARD = new Pose(.32f, -.42f, -.74f, .88f, -.92f, -.28f, -.72f, .66f, -.20f, -.3f, .4f, -.8f);
+    private static final Pose SHIELD_REST = new Pose(.62f, -.62f, -.82f, 1.02f, -1.05f, -.30f, .10f, .99f, -.06f, .40f, .05f, -.92f);
+    private static final Pose SHIELD_UP = new Pose(.24f, -.40f, -.78f, .78f, -.92f, -.30f, -.10f, .98f, .10f, -.12f, .08f, -.99f);
+    private static final Pose SPEAR_REST = new Pose(.50f, -.50f, -.78f, 1.02f, -.92f, -.30f, .02f, .80f, -.60f, -.34f, .40f, .85f);
+    private static final Pose SPEAR_AIM = new Pose(.38f, -.36f, -.66f, .86f, -.80f, -.14f, -.14f, .16f, -.98f, -.30f, .95f, .1f);
+    private static final Pose TRIDENT_THROW = new Pose(.46f, -.10f, -.62f, .82f, -.76f, -.22f, -.16f, .10f, -.98f, 0, 1, 0);
+    private static final Pose BRUSH = new Pose(.24f, -.40f, -.78f, .74f, -.92f, -.28f, -.35f, .40f, -.85f, -.6f, .4f, -.6f);
+
+    /** The movement of one hand. */
+    private static final class Side {
+        final SwingClock clock = new SwingClock();
+        final Pose use = new Pose();
+        float used, down;
+        long last;
+        /** The item last seen, and whether it has already been taken out. */
+        Item taken;
+        boolean ready;
+    }
+
+    private static final Side[] sides = {new Side(), new Side()};
+    private static final Pose now = new Pose();
+    private static final Matrix4f item = new Matrix4f(), arm = new Matrix4f();
+    private static final Vector3f a = new Vector3f(), x = new Vector3f(), y = new Vector3f(), z = new Vector3f(), v = new Vector3f();
+    private static final float[] key = new float[6], still = new float[3];
     private static final Map<Item, Boolean> blocks = new HashMap<>();
+    private static final Matrix4f[][] UNDO = new Matrix4f[Kind.values().length][2];
 
     public HeldArm() { super("HeldArm", "See the arm that holds your sword, totem or any other item.", Category.SCREEN); }
 
-    private static HeldArm active(LivingEntity who) {
+    @Override
+    protected void onDisable() { for (Side s : sides) { s.clock.reset(); s.used = 0; } }
+
+    private static HeldArm active() {
         HeldArm m = ModuleManager.get(HeldArm.class);
-        return m == null || !m.isEnabled() || who.isInvisible() ? null : m;
+        return m == null || !m.isEnabled() ? null : m;
     }
 
-    public static void before(LivingEntity who, ItemStack stack, boolean main, MatrixStack matrices) {
-        pushed = false;
-        if (!(who instanceof ClientPlayerEntity p)) return;
-        HeldArm m = active(p);
-        if (m == null || !m.wants(stack, main)) return;
-        matrices.push();
-        pushed = true;
-        matrices.translate(0, m.raise.getFloat(), -0.6f * m.raise.getFloat());
-        base.set(matrices.peek().getPositionMatrix());
-    }
-
-    public static void after(MatrixStack matrices) {
-        if (pushed) matrices.pop();
-        pushed = false;
+    /** How far the swing on the screen is, 0 at rest; below 0 when this effect does not hold the item. */
+    static double progress(ItemStack stack) {
+        HeldArm m = active();
+        return m == null || !m.wants(stack, true) ? -1 : sides[0].clock.progress >= 1 ? 0 : sides[0].clock.progress;
     }
 
     private boolean wants(ItemStack stack, boolean main) {
         if (stack.isEmpty() || !main && !offHand.isOn() || stack.contains(DataComponentTypes.MAP_ID)) return false;
         if (stack.isOf(Items.TOTEM_OF_UNDYING)) return totem.isOn();
-        boolean weapon = stack.contains(DataComponentTypes.WEAPON) || stack.contains(DataComponentTypes.TOOL) || stack.contains(DataComponentTypes.BLOCKS_ATTACKS) || stack.getItem() instanceof RangedWeaponItem;
-        return (weapon ? weapons : rest).isOn();
+        Kind k = kind(stack);
+        return (k == Kind.FLAT || k == Kind.BLOCK ? rest : weapons).isOn();
     }
 
-    /** Whether the item is a block held on the palm, not something flat held by its lower end. */
-    private static boolean block(ItemStack stack, LivingEntity who) {
-        return blocks.computeIfAbsent(stack.getItem(), i -> {
-            ItemRenderState s = new ItemRenderState();
-            mc.getItemModelManager().updateForLivingEntity(s, stack, ItemDisplayContext.GUI, who);
-            return s.isSideLit() && !stack.contains(DataComponentTypes.BLOCKS_ATTACKS) && !stack.contains(DataComponentTypes.WEAPON);
+    private static Kind kind(ItemStack s) {
+        if (s.getItem() instanceof BowItem) return Kind.BOW;
+        if (s.getItem() instanceof CrossbowItem) return Kind.CROSSBOW;
+        if (s.isOf(Items.SHIELD)) return Kind.SHIELD;
+        if (s.isOf(Items.TRIDENT)) return Kind.TRIDENT;
+        if (s.isOf(Items.MACE)) return Kind.MACE;
+        if (s.isIn(ItemTags.SPEARS)) return Kind.SPEAR;
+        if (s.getItem() instanceof FishingRodItem || s.getItem() instanceof OnAStickItem) return Kind.ROD;
+        if (s.isIn(ItemTags.SWORDS)) return Kind.BLADE;
+        if (s.contains(DataComponentTypes.TOOL) && !s.isOf(Items.SHEARS) || s.contains(DataComponentTypes.WEAPON) || s.isOf(Items.STICK) || s.isOf(Items.BLAZE_ROD)
+                || s.isOf(Items.BREEZE_ROD) || s.isOf(Items.BONE) || s.isOf(Items.BRUSH)) return Kind.TOOL;
+        return blocks.computeIfAbsent(s.getItem(), i -> {
+            ItemRenderState r = new ItemRenderState();
+            mc.getItemModelManager().updateForLivingEntity(r, s, ItemDisplayContext.GUI, mc.player);
+            return r.isSideLit();
+        }) ? Kind.BLOCK : Kind.FLAT;
+    }
+
+    /** Draws the hand with its item instead of the game; false leaves it to the game. */
+    public static boolean render(HeldItemRenderer game, PlayerEntity who, Hand hand, float tick, float swing, ItemStack stack, float equip, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
+        HeldArm m = active();
+        boolean main = hand == Hand.MAIN_HAND;
+        if (m == null || !(who instanceof ClientPlayerEntity p) || p.isInvisible() || p.isUsingSpyglass() || p.isUsingRiptide() || !m.wants(stack, main)) return false;
+        Kind kind = kind(stack);
+        Arm which = main ? p.getMainArm() : p.getMainArm().getOpposite();
+        float side = which == Arm.RIGHT ? 1 : -1;
+        Side s = sides[main ? 0 : 1];
+        long time = System.nanoTime();
+        float dt = Math.min(0.1f, (time - s.last) / 1e9f), lift = 0, turn = 0, pull = 0;
+        s.last = time;
+
+        now.set(switch (kind) {
+            case FLAT -> CARRY;
+            case BLOCK -> CARRY_BLOCK;
+            case BOW -> BOW_REST;
+            case CROSSBOW -> CrossbowItem.isCharged(stack) ? CROSSBOW_AIM : CROSSBOW_REST;
+            case SHIELD -> SHIELD_REST;
+            case SPEAR, TRIDENT -> SPEAR_REST;
+            default -> HOLD;
         });
+
+        // what the hand does while the use key is held
+        boolean using = p.isUsingItem() && p.getItemUseTimeLeft() > 0 && p.getActiveHand() == hand;
+        float held = using ? stack.getMaxUseTime(p) - (p.getItemUseTimeLeft() - tick + 1) : 0;
+        UseAction action = using ? stack.getUseAction() : UseAction.NONE;
+        Pose use = switch (action) {
+            case EAT -> EAT;
+            case DRINK, TOOT_HORN -> DRINK;
+            case BLOCK -> kind == Kind.SHIELD ? SHIELD_UP : GUARD;
+            case BOW -> BOW_DRAWN;
+            case CROSSBOW -> CROSSBOW_LOAD;
+            case TRIDENT -> TRIDENT_THROW;
+            case SPEAR -> SPEAR_AIM;
+            case BRUSH -> BRUSH;
+            default -> null;
+        };
+        if (use != null) {
+            s.use.set(use);
+            switch (action) {
+                case EAT, DRINK -> { if (held > 4) s.use.fist.y += Math.abs((float) Math.cos(held / 4 * Math.PI)) * 0.045f; }
+                case BRUSH -> { float w = (float) Math.sin(held / 5 * Math.PI); s.use.fist.x += w * 0.09f; s.use.up.x += w * 0.35f; }
+                case BOW -> { pull = BowItem.getPullProgress((int) held); shiver(s.use.fist, held, pull); }
+                case CROSSBOW -> pull = Math.clamp(held / CrossbowItem.getPullTime(stack, p), 0, 1);
+                case TRIDENT -> { pull = Math.min(1, held / 10); s.use.fist.z += pull * 0.14f; shiver(s.use.fist, held, pull); }
+                default -> { }
+            }
+        }
+        s.used = Math.clamp(s.used + (use != null ? dt / 0.14f : -dt / 0.18f), 0, 1);
+        if (s.used > 0) now.mix(s.use, s.used * s.used * (3 - 2 * s.used));
+
+        // the swing
+        boolean blade = kind == Kind.BLADE || kind == Kind.TOOL || kind == Kind.MACE;
+        String style = main && blade ? SwingAnimation.style() : null;
+        float t = s.clock.step(swing, style != null ? SwingAnimation.seconds() : 0.34);
+        String name = style != null ? style : switch (kind) {
+            case BLADE, MACE -> "cut";
+            case TOOL, ROD -> "dig";
+            case SPEAR, TRIDENT -> "jab";
+            default -> "nudge";
+        };
+        if (t < 1 && use == null) {
+            still[0] = now.up.x; still[1] = now.up.y; still[2] = now.up.z;
+            ArmSwings.at(name, t, style != null ? SwingAnimation.reach() : 1, still, key);
+            now.fist.add(key[0], key[1], key[2]);
+            // the elbow follows the fist only a little, so the forearm turns with the blow
+            now.elbow.add(key[0] * 0.42f, key[1] * 0.35f, key[2] * 0.45f);
+            now.up.set(key[3], key[4], key[5]).normalize();
+            // pointing straight away the blade would hide behind the fist
+            float away = Math.max(0, -now.up.z - 0.55f);
+            now.up.y += away * 0.95f;
+            now.up.normalize();
+            now.fist.y -= away * 0.20f;
+            turn = ArmSwings.turn(name, t);
+            if (name.equals("Flip")) lift = 0.34f * (float) Math.sin(turn * Math.PI);
+        }
+
+        // the game also drops the item after every blow until the next one is ready, which would hide the swing
+        if (s.taken != stack.getItem()) { s.taken = stack.getItem(); s.ready = false; }
+        if (equip < 0.02f) s.ready = true;
+        boolean waits = main && s.ready && p.getMainHandStack().isOf(stack.getItem());
+        s.down += ((waits ? 0 : equip) - s.down) * Math.min(1, dt * 22);
+        matrices.push();
+        matrices.translate(0, m.height.getFloat() - s.down * 0.75f, 0);
+        now.fist.x *= side; now.elbow.x *= side; now.up.x *= side; now.side.x *= side;
+
+        // the item: x along it, y its edge, z its face
+        x.set(now.up);
+        if (blade || kind == Kind.ROD || kind == Kind.BOW) {
+            // the edge lies in the plane of the forearm, as a wrist holds it; a bow looks where it shoots
+            if (kind == Kind.BOW) y.set(now.side); else y.set(now.fist).sub(now.elbow).normalize();
+            y.fma(-y.dot(x), x).normalize();
+            x.cross(y, z);
+        } else {
+            z.set(now.side);
+            z.fma(-z.dot(x), x).normalize();
+            z.cross(x, y);
+        }
+        item.set(x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, now.fist.x, now.fist.y + lift, now.fist.z, 1);
+        if (turn > 0 && name.equals("Whirlwind")) {
+            item.setTranslation(0, 0, 0).rotateLocalY(side * turn * 2 * (float) Math.PI).setTranslation(now.fist);
+        } else if (turn > 0) item.rotateZ((name.equals("Spin") ? 1 : -1) * side * turn * 2 * (float) Math.PI);
+
+        if (kind != Kind.BOW) forearm(p, which, side, now.fist, now.elbow, now.up, matrices, queue, light);
+        matrices.push();
+        // the fist closes round the lower end, the rest stands above it
+        float above = switch (kind) { case FLAT -> 0.12f; case BOW, SHIELD -> 0; case CROSSBOW -> 0.03f; case BLOCK -> 0.30f; default -> 0.06f; };
+        item.setTranslation(item.m30() + x.x * above, item.m31() + x.y * above, item.m32() + x.z * above);
+        if (kind == Kind.CROSSBOW) item.translate(0, 0, 0.15f);
+        if (kind == Kind.BLOCK) {
+            matrices.translate(item.m30(), item.m31(), item.m32());
+            matrices.multiply(new Quaternionf().rotationTo(0, 1, 0, now.up.x, now.up.y, now.up.z).rotateY(side * -0.45f));
+        } else {
+            item.mul(kind.model);
+            if (kind == Kind.BOW) archer(p, which, side, pull, s.used * s.used * (3 - 2 * s.used), matrices, queue, light);
+            matrices.multiplyPositionMatrix(item.mul(undo(kind, side, action == UseAction.BLOCK)));
+        }
+        game.renderItem(p, stack, side > 0 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, matrices, queue, light);
+        matrices.pop();
+        if (action == UseAction.CROSSBOW) load(p, which, side, pull, matrices, queue, light);
+        matrices.pop();
+        return true;
     }
 
-    /** Called where the item is drawn, with the matrix of the item. */
-    public static void draw(LivingEntity who, ItemStack stack, ItemDisplayContext context, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
-        if (!pushed || !(who instanceof ClientPlayerEntity p) || context != ItemDisplayContext.FIRST_PERSON_LEFT_HAND && context != ItemDisplayContext.FIRST_PERSON_RIGHT_HAND) return;
-        boolean right = context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
-        float side = right ? 1 : -1;
-        rel.set(base).invert().mul(matrices.peek().getPositionMatrix());
-        if (block(stack, who)) grip.set(side * 0.19f, -0.13f, 0.10f); else grip.set(side * 0.02f, -0.04f, 0);
-        rel.transformPosition(grip);
-        // from the shoulder to the fist
-        to.set(grip).sub(side * 0.95f, -1.25f, 0.42f).normalize();
-        // far from the eyes the arm gets longer, so that its end never comes into the picture
-        float longer = Math.clamp((-0.2f - grip.z) / Math.max(0.2f, -to.z) / (0.75f * SCALE), 1, 1.9f);
-        // the back of the hand looks up and a little outwards
-        z.set(side * 0.25f, 1, 0);
-        z.fma(-z.dot(to), to).normalize().negate();
-        to.cross(z, x);
+    private static void shiver(Vector3f at, float held, float pull) {
+        if (pull > 0.9f) at.y += (float) Math.sin(held * 1.3f) * 0.0035f;
+    }
+
+    /** Takes back what the game does with the item before drawing it. In the left hand only the way to the side is the other way round. */
+    private static Matrix4f undo(Kind k, float side, boolean blocking) {
+        boolean left = side < 0;
+        if (k == Kind.SHIELD) return SHIELD[(left ? 1 : 0) + (blocking ? 2 : 0)];
+        int i = left ? 1 : 0;
+        Matrix4f u = UNDO[k.ordinal()][i];
+        if (u != null) return u;
+        Matrix4f g = new Matrix4f(k.game);
+        if (left) {
+            if (k == Kind.CROSSBOW) g = place(1.13f, 3.2f, 1.13f, -90, 0, -35, 0.68f);
+            g.setTranslation(k == Kind.TRIDENT ? -13 / 16f : -g.m30(), g.m31(), g.m32());
+        }
+        return UNDO[k.ordinal()][i] = g.invert();
+    }
+
+    /** Right, left, and both while blocking. */
+    private static final Matrix4f[] SHIELD = {place(-10, 2, -10, 0, 180, 5, 1.25f).invert(), place(-10, 0, -10, 0, -180, -5, 1.25f).invert(),
+            place(-15, 5, -11, 0, 180, -5, 1.25f).invert(), place(-5, 5, -11, 0, -180, 5, 1.25f).invert()};
+
+    /** An archer: the hand that carried the bow goes to the string, the other one holds the bow out. Way is 0 while it is only carried, 1 when drawn. */
+    private static void archer(ClientPlayerEntity p, Arm main, float side, float pull, float way, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
+        float back = (1.4f + 2.6f * pull) / 16;
+        Vector3f string = item.transformPosition(new Vector3f(back, -back, 0)), at = new Vector3f(now.fist).lerp(string, way);
+        // only the tips of the fingers reach the string
+        at.lerp(now.elbow, 0.13f * way);
+        forearm(p, main, side, at, now.elbow, now.up, matrices, queue, light);
+        Vector3f from = new Vector3f(side * -0.78f, -0.80f, -0.44f);
+        if (way > 0) forearm(p, main.getOpposite(), -side, new Vector3f(now.fist).lerp(from, (1 - way) * 0.9f), from, v.set(now.up), matrices, queue, light);
+    }
+
+    /** The other hand pulls the string of the crossbow back. */
+    private static void load(ClientPlayerEntity p, Arm held, float side, float pull, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
+        Vector3f at = new Vector3f(now.up).mul(0.30f - 0.24f * pull).add(now.fist).add(side * -0.15f, 0.05f, 0.04f), from = new Vector3f(side * -0.62f, -0.92f, -0.32f);
+        forearm(p, held.getOpposite(), -side, at, from, v.set(0, 1, -0.2f), matrices, queue, light);
+    }
+
+    /** The arm of the player's skin from the elbow to the fist; the knuckles look where the item points. */
+    private static void forearm(ClientPlayerEntity p, Arm which, float side, Vector3f fist, Vector3f elbow, Vector3f front, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
+        a.set(fist).sub(elbow).normalize();
+        Vector3f back = new Vector3f(front);
+        back.fma(-back.dot(a), a).normalize().negate();
+        Vector3f across = new Vector3f(a).cross(back);
         boolean slim = p.getSkin().model() == PlayerSkinType.SLIM;
-        arm.set(x.x, x.y, x.z, 0, to.x, to.y, to.z, 0, z.x, z.y, z.z, 0, grip.x, grip.y, grip.z, 1)
-                .scale(SCALE, SCALE * longer, SCALE).translate(side * (slim ? 0.5f : 1) / 16, -8.2f / 16, 0).rotateZ(-side * TILT).translate(side * 5 / 16f, -2 / 16f, 0);
+        // far from the eyes the arm gets longer, so that its cut end never comes into the picture
+        float longer = Math.clamp((-0.16f - fist.z) / Math.max(0.25f, -a.z) / 0.62f, 1, 1.8f);
+        arm.set(across.x, across.y, across.z, 0, a.x, a.y, a.z, 0, back.x, back.y, back.z, 0, fist.x, fist.y, fist.z, 1)
+                .scale(1, longer, 1).translate(side * (slim ? 0.5f : 1) / 16, -8.2f / 16, 0);
         matrices.push();
-        matrices.multiplyPositionMatrix(rel.invert().mul(arm));
+        matrices.multiplyPositionMatrix(arm);
+        // the game turns the arm a little and starts at its place on the body
+        matrices.multiply(new Quaternionf().rotationZ(-side * 0.1f));
+        matrices.translate(side * 5 / 16f, -2 / 16f, 0);
         var renderer = mc.getEntityRenderDispatcher().getPlayerRenderer(p);
         var skin = p.getSkin().body().texturePath();
-        if (right) renderer.renderRightArm(matrices, queue, light, skin, p.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE));
+        if (which == Arm.RIGHT) renderer.renderRightArm(matrices, queue, light, skin, p.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE));
         else renderer.renderLeftArm(matrices, queue, light, skin, p.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE));
         matrices.pop();
     }

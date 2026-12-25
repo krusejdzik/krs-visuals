@@ -23,7 +23,7 @@ gh attestation verify krs-visuals-1.0.0.jar --repo krusejdzik/krs-visuals
 
 ### Serwer gry
 
-Mod nie wysyła na serwer własnych pakietów, nie zmienia ruchu ani ataków i nie steruje postacią. Gdy włączysz „Pomiń paczki”, gra sama odpowiada serwerowi, że paczka tekstur została odrzucona, tak jak po ustawieniu „Wyłączone” przy serwerze.
+Mod nie wysyła na serwer własnych pakietów, nie zmienia ruchu ani ataków i nie steruje postacią. Gdy włączysz „Pomiń paczki”, gra sama odpowiada serwerowi, że paczka tekstur została odrzucona, tak jak po ustawieniu „Wyłączone” przy serwerze. Paczkę wymaganą gra pobiera i wczytuje zwyczajnie, a mod zmienia tylko kolejność tekstur na Twoim ekranie; serwer nigdy nie dostaje nieprawdziwej odpowiedzi.
 
 ### Internet
 

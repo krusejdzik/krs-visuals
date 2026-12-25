@@ -105,7 +105,7 @@ Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | **Pozycja dłoni** | Daje 7 suwaków: przesunięcie i obrót w trzech osiach oraz skalę dłoni z widoku z oczu. |
 | **Widoczna ręka** | W widoku z oczu pokazuje rękę, która trzyma miecz, totem i inne przedmioty i rusza się z każdą animacją uderzenia. |
 | **Miejsce czatu** | Przesuwa i skaluje czat w dowolne miejsce ekranu; linki i podpowiedzi dalej działają. |
-| **Pomiń paczki** | Odmawia paczek tekstur serwera bez pytania. Gdy serwer paczki wymaga, gra nadal pyta. |
+| **Pomiń paczki** | Odmawia paczek tekstur serwera bez pytania. Wymagana paczka się wczyta, ale na wierzchu zostaną Twoje tekstury. |
 
 </details>
 

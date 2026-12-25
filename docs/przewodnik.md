@@ -56,9 +56,9 @@ Przytrzymaj **U**, wskaż myszą i puść klawisz. Po krótkim naciśnięciu ko�
 
 - **Pasek ekwipunku** (Ekran): Szkło, Osobne pola, Neon, Minimalny albo Piksele. Zaznaczenie płynie między miejscami. Położenie i wielkość zmienisz w „Układzie ekranu”.
 - **Okna ekwipunku** (Ekran): plecak, skrzynie, piece, kowadło, handel i inne okna z przedmiotami. Domyślnie wyglądają jak Twój pasek ekwipunku; możesz też wybrać jeden z dziewięciu wyglądów, w tym Lodowe, Łupek, Nocne niebo i Starą mapę. Zmienia się tylko rysunek: miejsca, kliknięcia i skróty zostają te same. Okna narysowane przez serwer albo paczkę zasobów zostają takie, jak je zrobiono.
-- **Widoczna ręka** (Ekran): w widoku z oczu widać rękę, która trzyma przedmiot. Osobno włączysz ją dla broni i narzędzi, totemu, innych przedmiotów i drugiej ręki. Działa z każdą animacją uderzenia; po wyłączeniu widok jest taki jak w grze.
+- **Widoczna ręka** (Ekran): w widoku z oczu widać rękę, która trzyma przedmiot. Osobno włączysz ją dla broni i narzędzi, totemu, innych przedmiotów i drugiej ręki. Ma własny ruch dla każdej animacji uderzenia, a łuk trzymasz obiema rękami jak łucznik; po wyłączeniu widok jest taki jak w grze.
 - **Miejsce czatu** (Ekran): włącz, a potem przeciągnij czat w Układzie ekranu; kółko zmienia rozmiar, prawy przycisk przywraca miejsce.
-- **Pomiń paczki** (Ekran): gra nie pobiera tekstur serwera i nie pyta o nie. Serwer dostaje prawdziwą odpowiedź, że paczka została odrzucona. Jeśli jej wymaga, gra zapyta, a odmowa kończy połączenie. Własny wybór przy serwerze na liście ma pierwszeństwo.
+- **Pomiń paczki** (Ekran): gra nie pobiera tekstur serwera i nie pyta o nie. Serwer dostaje prawdziwą odpowiedź, że paczka została odrzucona. Jeśli serwer jej wymaga, zgódź się w pytaniu gry: paczka naprawdę się wczyta, ale tekstury gry i Twoje zostaną na wierzchu. Własne przedmioty i znaki serwera nadal widać. Własny wybór przy serwerze na liście ma pierwszeństwo.
 
 ![Wyglądy okien ekwipunku](img/okna.jpg)
 
