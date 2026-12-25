@@ -103,7 +103,7 @@ public class GameMenu extends Module {
         if (s instanceof TitleMenu && !(on && m.start.isOn())) return new TitleScreen();
         if (s.getClass() == MultiplayerScreen.class && on && m.servers.isOn()) return new ServersMenu(((ServersParentAccessor) s).krs$parent());
         if (s.getClass() == SelectWorldScreen.class && on && m.worlds.isOn()) return new WorldsMenu(((WorldsParentAccessor) s).krs$parent());
-        if (s.getClass() == OptionsScreen.class && on && m.options.isOn() && !OptionsMenu.wantsOld()) return new OptionsMenu(((OptionsParentAccessor) s).krs$parent());
+        if (s.getClass() == OptionsScreen.class && on && m.options.isOn() && !OptionsMenu.wantsOld() && OptionsMenu.fits()) return new OptionsMenu(((OptionsParentAccessor) s).krs$parent());
         return s;
     }
 

@@ -23,6 +23,7 @@ Pierwsze publiczne wydanie.
 - **Polski i angielski:** język wybierasz w instalatorze albo w panelu KRS Visuals (przycisk z globusem), zmiana działa od razu. Bez wyboru mod zaczyna po polsku na polskim komputerze, a na innym po angielsku.
 - **Aktualizacje:** mod sam sprawdza, czy jest nowsza wersja, pobiera ją w tle i wgrywa po zamknięciu gry. Plik musi mieć podpis autora. W *Ekran → Motyw → Aktualizacje* możesz zostawić samo powiadomienie albo wszystko wyłączyć.
 - **Czat głosowy:** instalator, folder do `versions` i paczka `.mrpack` mają w środku Simple Voice Chat (autor: henkelmax). W instalatorze możesz go odznaczyć. Klawisze emotek (U) i odtwarzacza (K) są dobrane tak, żeby się z nim nie pokrywały.
+- **Menu gry:** na małym ekranie (np. laptop) kolumna w opcjach nie zasłania już ustawień, mieści się cała, a na bardzo wąskim zostają z niej same ikony z nazwą pod kursorem.
 - **Płynność:** koło emotek otwiera się bez szarpnięcia i kosztuje ułamek tego co wcześniej, a ciało z widoku z oczu nie jest liczone, gdy go nie widać. Wygląd jest ten sam.
 
 [Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/commits/develop
