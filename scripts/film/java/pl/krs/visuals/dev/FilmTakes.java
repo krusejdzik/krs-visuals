@@ -27,6 +27,18 @@ import static pl.krs.visuals.dev.Film.*;
 
 /** Every take of the film. Those named xx-... are cells of a wider picture, put together afterwards. */
 final class FilmTakes {
+    private static long tickAt;
+
+    /** The film goes slower or faster than the server, which would load a crossbow at once or never; here the server keeps the pace of the film. */
+    private static void pace(MinecraftClient mc, int n, int end) {
+        long now = System.nanoTime();
+        var server = mc.getServer();
+        float rate = n >= end || n <= 0 ? 20 : Math.clamp(1e9f / Math.max(1, now - tickAt), 1, 200);
+        tickAt = now;
+        server.execute(() -> server.getTickManager().setTickRate(rate));
+        mc.world.getTickManager().setTickRate(20);
+    }
+
     private static final double TAU = Math.PI * 2;
 
     private FilmTakes() {}
@@ -67,10 +79,7 @@ final class FilmTakes {
         held("p-tarcza", 4, "diamond_sword", "shield").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 14 && n < 40); if (n == 54) mc.player.swingHand(Hand.MAIN_HAND); });
         held("p-kilof", 3.5, "diamond_pickaxe", "torch").tick((mc, n) -> { if (n > 8 && n < 56 && n % 6 == 0) mc.player.swingHand(Hand.MAIN_HAND); });
         held("p-kusza", 5.5, "crossbow", "").cmd("give @a arrow 16").tick((mc, n) -> {
-            // the server runs faster than the film and would load the crossbow at once
-            if (n == 0) mc.getServer().execute(() -> mc.getServer().getTickManager().setTickRate(3));
-            if (n > 0) mc.world.getTickManager().setTickRate(20);
-            if (n == 66) mc.getServer().execute(() -> mc.getServer().getTickManager().setTickRate(20));
+            pace(mc, n, 108);
             mc.options.useKey.setPressed(n >= 14 && n < 56 || n >= 78 && n < 81); });
         held("p-wlocznia", 4, "iron_spear", "").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 40 && n < 66); if (n == 12 || n == 26) mc.player.swingHand(Hand.MAIN_HAND); });
         held("p-trojzab", 4, "trident", "").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 34 && n < 62); if (n == 12) mc.player.swingHand(Hand.MAIN_HAND); });
