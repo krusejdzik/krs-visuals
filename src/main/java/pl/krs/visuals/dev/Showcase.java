@@ -311,10 +311,10 @@ public final class Showcase {
             if (t == 38) mc.options.useKey.setPressed(false);
             if (t == 49) commands(mc, "clear @a", "gamemode creative @a");
         }, "HeldArm");
-        scene("73-reka-tarcza", "Widoczna ręka", "Zasłona tarczą", 30, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+        scene("73-reka-tarcza", "Widoczna ręka", "Zasłona tarczą", 44, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
             if (t == 0) commands(mc, "item replace entity @a weapon.offhand with shield");
-            if (t == 10) mc.options.useKey.setPressed(true);
-            if (t == 29) { mc.options.useKey.setPressed(false); commands(mc, "clear @a"); }
+            if (t == 24) mc.options.useKey.setPressed(true);
+            if (t == 43) { mc.options.useKey.setPressed(false); commands(mc, "clear @a"); }
         }, "HeldArm");
         for (String m : List.of("Smooth", "Slide", "Sweep", "Chop", "Uppercut", "Push", "Spin", "Flip", "Double slash", "Whirlwind", "Hammer", "Reverse grip", "Thrust combo", "Backhand", "Meteor", "Katana"))
             scene("74-reka-" + id(m), "Widoczna ręka: " + pl.krs.visuals.util.Pl.t(m).toLowerCase(), "Miecz w dłoni i animacja uderzenia", 24, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=" + m, swing, "SwingAnimation", "HeldArm");

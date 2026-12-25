@@ -60,7 +60,7 @@ public class HeldArm extends Module {
         CROSSBOW(-1, 1, -1, -1, 4.2f, -4.2f, 0, 0.74f, place(1.13f, 3.2f, 1.13f, -90, 0, -55, 0.68f)),
         SPEAR(-1, 1, -1, -1, 0.8f, -0.8f, 0, 1.30f, place(3.13f, 2, 0.13f, -20, 90, -35, 1.36f)),
         TRIDENT(0, 1, -1, 0, -8, -23, -8, 1.0f, place(-3, 17, 1, 0, -90, 25, 1)),
-        SHIELD(0, 1, -1, 0, -8, -8, -10, 0.74f, place(-10, 2, -10, 0, 180, 5, 1.25f)),
+        SHIELD(0, 1, -1, 0, -8, -8, -11, 0.90f, place(-10, 2, -10, 0, 180, 5, 1.25f)),
         BLOCK(0, 1, -1, 0, 0, 0, 0, 1, USUAL);
 
         final Matrix4f model = new Matrix4f(), game;
@@ -97,7 +97,7 @@ public class HeldArm extends Module {
     /** The totem stands on the fist with its legs in it, leaning a little towards the eyes. */
     private static final Pose TOTEM = new Pose(.773f, -.617f, -.926f, .699f, -.714f, -.338f, .124f, .956f, .267f, -.045f, -.263f, .964f);
     private static final Pose CARRY_BLOCK = new Pose(.74f, -.64f, -.98f, .67f, -.74f, -.40f, .05f, .99f, .08f, 0, 0, 1);
-    private static final Pose BOW_REST = new Pose(.52f, -.36f, -1.06f, 1.20f, -1.02f, -.94f, .02f, .98f, -.16f, -.94f, .06f, -.32f);
+    private static final Pose BOW_REST = new Pose(.68f, -.45f, -1.02f, .68f, -.66f, -.42f, -.12f, .92f, -.38f, -.75f, .15f, -.64f);
     private static final Pose BOW_DRAWN = new Pose(.24f, -.27f, -1.28f, 1.20f, -.84f, -.28f, .02f, .99f, .13f, -.10f, .13f, -.98f);
     private static final Pose CROSSBOW_REST = new Pose(.54f, -.44f, -.90f, 1.16f, -.92f, -.34f, -.14f, .46f, -.88f, -.15f, .74f, .65f);
     private static final Pose CROSSBOW_AIM = new Pose(.38f, -.44f, -.82f, 1.06f, -.88f, -.24f, -.16f, .24f, -.95f, 0, .82f, .57f);
@@ -105,8 +105,8 @@ public class HeldArm extends Module {
     private static final Pose EAT = new Pose(.22f, -.48f, -.74f, .56f, -.86f, -.20f, -.20f, .93f, .30f, .05f, -.30f, .95f);
     private static final Pose DRINK = new Pose(.20f, -.46f, -.76f, .56f, -.88f, -.22f, -.28f, .80f, .53f, .05f, -.55f, .83f);
     private static final Pose GUARD = new Pose(.32f, -.42f, -.74f, .88f, -.92f, -.28f, -.72f, .66f, -.20f, -.3f, .4f, -.8f);
-    private static final Pose SHIELD_REST = new Pose(.62f, -.62f, -.82f, 1.02f, -1.05f, -.30f, .10f, .99f, -.06f, .40f, .05f, -.92f);
-    private static final Pose SHIELD_UP = new Pose(.24f, -.40f, -.78f, .78f, -.92f, -.30f, -.10f, .98f, .10f, -.12f, .08f, -.99f);
+    private static final Pose SHIELD_REST = new Pose(.76f, -.60f, -.92f, .69f, -.70f, -.33f, .28f, .95f, .02f, .93f, -.27f, -.35f);
+    private static final Pose SHIELD_UP = new Pose(.20f, -.46f, -.76f, .86f, -.78f, -.42f, -.04f, .99f, .05f, .10f, .05f, -.99f);
     private static final Pose SPEAR_REST = new Pose(.50f, -.50f, -.78f, 1.02f, -.92f, -.30f, .02f, .80f, -.60f, -.34f, .40f, .85f);
     private static final Pose SPEAR_AIM = new Pose(.38f, -.36f, -.66f, .86f, -.80f, -.14f, -.14f, .16f, -.98f, -.30f, .95f, .1f);
     private static final Pose TRIDENT_REST = new Pose(.60f, -.46f, -.90f, 1.08f, -1.0f, -.36f, .14f, .92f, -.36f, -.40f, .25f, .88f);
@@ -284,7 +284,7 @@ public class HeldArm extends Module {
         } else if (turn > 0) item.rotateZ((name.equals("Spin") ? 1 : -1) * side * turn * 2 * (float) Math.PI);
 
         // at rest the handle lies in the upper, inner part of the fist, in a blow in its middle
-        float calm = kind == Kind.FLAT || kind == Kind.BLOCK || kind == Kind.TOTEM ? 1 - s.used : blade || kind == Kind.ROD ? (1 - 4 * t * (1 - t)) * (1 - s.used) : 0;
+        float calm = kind == Kind.FLAT || kind == Kind.BLOCK || kind == Kind.TOTEM || kind == Kind.BOW ? 1 - s.used : kind == Kind.SHIELD ? 1 : blade || kind == Kind.ROD ? (1 - 4 * t * (1 - t)) * (1 - s.used) : 0;
         thick = THIN + (1 - THIN) * calm;
         if (kind != Kind.BOW) forearm(p, which, side, now.fist, now.elbow, now.up, matrices, queue, light);
         matrices.push();
@@ -296,7 +296,10 @@ public class HeldArm extends Module {
         if (kind == Kind.CROSSBOW) item.translate(0, 0, 0.17f);
         // at rest the handle lies in front of the fist, in use it goes through it
         if (kind == Kind.TRIDENT) item.translate(0, 0, 0.10f * (1 - s.used));
-        if (kind == Kind.BOW) item.setTranslation(item.m30() - side * 0.08f * (1 - s.used), item.m31() + 0.07f * (1 - s.used), item.m32() + 0.14f * (1 - s.used));
+        // carried, the bow goes through the fist like a sword
+        if (kind == Kind.BOW) item.setTranslation(item.m30() - side * 0.075f * calm, item.m31(), item.m32() - 0.02f * calm);
+        // the shield sits on the forearm: its handle goes round the wrist and the fist stays free before it
+        if (kind == Kind.SHIELD) { v.set(now.elbow).sub(now.fist).normalize(0.20f); item.setTranslation(item.m30() + v.x, item.m31() + v.y, item.m32() + v.z); }
         if (kind == Kind.BLOCK) {
             matrices.translate(item.m30(), item.m31(), item.m32());
             matrices.multiply(new Quaternionf().rotationTo(0, 1, 0, now.up.x, now.up.y, now.up.z).rotateY(side * -0.45f));
