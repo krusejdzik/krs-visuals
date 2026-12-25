@@ -23,7 +23,7 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 
 ## Co potrafi
 
-Panel ma **49 efektów** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
+Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
 
 <details>
 <summary><strong>Postać — 14 efektów</strong></summary>
@@ -83,7 +83,7 @@ Panel ma **49 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 </details>
 
 <details>
-<summary><strong>Ekran — 15 efektów</strong></summary>
+<summary><strong>Ekran — 19 efektów</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -103,6 +103,9 @@ Panel ma **49 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 | **Niższy ogień** | Obniża płomienie na ekranie do wybranej wysokości od 20 do 100 procent, nie usuwając ich całkiem. |
 | **Rozmycie w ruchu** | Rozmywa obraz według ruchu kamery z regulowaną siłą od 0,1 do 1, niezależnie od liczby klatek. |
 | **Pozycja dłoni** | Daje 7 suwaków: przesunięcie i obrót w trzech osiach oraz skalę dłoni z widoku z oczu. |
+| **Widoczna ręka** | W widoku z oczu pokazuje rękę, która trzyma miecz, totem i inne przedmioty i rusza się z każdą animacją uderzenia. |
+| **Miejsce czatu** | Przesuwa i skaluje czat w dowolne miejsce ekranu; linki i podpowiedzi dalej działają. |
+| **Pomiń paczki** | Odmawia paczek tekstur serwera bez pytania. Gdy serwer paczki wymaga, gra nadal pyta. |
 
 </details>
 

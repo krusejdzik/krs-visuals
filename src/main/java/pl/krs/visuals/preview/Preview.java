@@ -103,6 +103,7 @@ public final class Preview {
         SCENES.put(Snow.class, new Scene(Act.SHOW, 140, 14, 7.0, 1.2));
         SCENES.put(Fog.class, new Scene(Act.SHOW, 140, 12, 7.5, 1.2));
         SCENES.put(Zoom.class, new Scene(Act.FIGHT, 62, 10, 11, 1.1));
+        SCENES.put(HeldArm.class, new Scene(Act.HAND, 0, 8, 0, 1.62));
         SCENES.put(ViewModel.class, new Scene(Act.HAND, 0, 8, 0, 1.62));
 
         PARTS.put(JumpCircles.class, JumpCircles::new);
@@ -118,6 +119,7 @@ public final class Preview {
         PARTS.put(Aura.class, Aura::new);
         PARTS.put(HitEffect.class, HitEffect::new);
         PARTS.put(HitColor.class, HitColor::new);
+        PARTS.put(HeldArm.class, HeldArm::new);
         PARTS.put(SwingAnimation.class, SwingAnimation::new);
         if (Knives.READY) PARTS.put(Knives.class, Knives::new);
         PARTS.put(GlowMotes.class, GlowMotes::new);

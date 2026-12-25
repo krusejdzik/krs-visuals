@@ -23,7 +23,7 @@ A **Fabric** mod for **Minecraft 1.21.11**. Purely cosmetic: it does not fight, 
 
 ## What it does
 
-The panel has **49 effects** in four categories. They are all listed below, with the names used in the game.
+The panel has **52 effects** in four categories. They are all listed below, with the names used in the game.
 
 <details>
 <summary><strong>Player — 14 effects</strong></summary>
@@ -83,7 +83,7 @@ The panel has **49 effects** in four categories. They are all listed below, with
 </details>
 
 <details>
-<summary><strong>Screen — 15 effects</strong></summary>
+<summary><strong>Screen — 19 effects</strong></summary>
 
 | Effect | What it does |
 |---|---|
@@ -103,6 +103,9 @@ The panel has **49 effects** in four categories. They are all listed below, with
 | **Low fire** | Lowers the flames on the screen to a chosen height of 20 to 100 percent without removing them completely. |
 | **Motion blur** | Blurs the picture according to camera movement with adjustable strength from 0.1 to 1, independently of the frame rate. |
 | **Hand position** | Provides 7 sliders: translation and rotation on three axes plus scale for the first-person hand. |
+| **Visible arm** | In first person, shows the arm that holds your sword, totem and other items and moves with every swing animation. |
+| **Chat position** | Moves and scales the chat anywhere on the screen; links and tooltips keep working. |
+| **Skip packs** | Declines server resource packs without asking. If a server requires its pack, the game still asks. |
 
 </details>
 

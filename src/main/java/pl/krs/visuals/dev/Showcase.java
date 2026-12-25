@@ -256,6 +256,39 @@ public final class Showcase {
         }, "ViewModel");
         for (String[] m : new String[][]{{"Smooth", "płynna"}, {"Slide", "cięcie"}, {"Sweep", "szeroki zamach"}, {"Chop", "rąbnięcie z góry"}, {"Uppercut", "cios od dołu"}, {"Push", "pchnięcie"}, {"Spin", "obrót"}, {"Flip", "salto"}, {"Double slash", "podwójne cięcie"}, {"Whirlwind", "wir"}, {"Hammer", "młot"}, {"Reverse grip", "odwrócony chwyt"}, {"Thrust combo", "seria pchnięć"}, {"Backhand", "z bekhendu"}, {"Meteor", "meteor"}, {"Katana", "katana"}})
             scene("18-" + id(m[0]), "Animacja uderzenia: " + m[1], "Inny zamach ręką, sam cios bez zmian", 38, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=" + m[0], swing, "SwingAnimation");
+        scene("75-czat", "Miejsce czatu", "Czat tam, gdzie chcesz, a linki dalej działają", 60, View.FIRST, false, "", "", "", (mc, t) -> {
+            var w = pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.ChatPlace.class);
+            int sw = mc.getWindow().getScaledWidth(), sh = mc.getWindow().getScaledHeight();
+            int[] b = w.bounds(sw, sh);
+            var hud = mc.inGameHud.getChatHud();
+            if (t == 0) { w.clearPlace(); hud.clear(false); for (int i = 1; i < 5; i++) hud.addMessage(net.minecraft.text.Text.literal("Wiadomość numer " + i)); hud.addMessage(net.minecraft.text.Text.literal("[kliknij tutaj]").styled(s -> s.withClickEvent(new net.minecraft.text.ClickEvent.SuggestCommand("trafione")))); }
+            if (t == 12) w.moveTo(sw - b[2] - 6, 6, sw, sh, b[2], b[3]);
+            if (t == 24) mc.setScreen(new net.minecraft.client.gui.screen.ChatScreen("", false));
+            if (t == 34) mc.currentScreen.mouseClicked(new net.minecraft.client.gui.Click(b[0] + 20, b[1] + b[3] - 5, new net.minecraft.client.input.MouseInput(0, 0)), false);
+            if (t == 44) mc.setScreen(new pl.krs.visuals.hud.HudEditor(null));
+            if (t == 59) { mc.setScreen(null); w.clearPlace(); hud.clear(false); }
+        }, "ChatPlace");
+        for (String i : List.of("diamond_sword", "totem_of_undying", "diamond_pickaxe", "stone", "bow", "shield", "torch", "cooked_beef", "trident", "mace"))
+            scene("73-reka-" + i.replace('_', '-'), "Widoczna ręka", "Ręka trzyma przedmiot i rusza się razem z nim", 24, View.FIRST, false, "", i, "", swing, "HeldArm");
+        scene("73-reka-obie", "Widoczna ręka", "Totem w drugiej ręce, jedzenie i łuk", 70, View.FIRST, false, "", "bow", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a", "item replace entity @a weapon.offhand with totem_of_undying", "give @a arrow 5", "effect give @a hunger 5 200 true");
+            if (t == 8) mc.options.useKey.setPressed(true);
+            if (t == 30) { mc.options.useKey.setPressed(false); commands(mc, "item replace entity @a weapon.mainhand with golden_apple"); }
+            if (t == 40) mc.options.useKey.setPressed(true);
+            if (t == 69) { mc.options.useKey.setPressed(false); commands(mc, "clear @a", "gamemode creative @a"); }
+        }, "HeldArm");
+        for (String m : List.of("Smooth", "Slide", "Sweep", "Chop", "Uppercut", "Push", "Spin", "Flip", "Double slash", "Whirlwind", "Hammer", "Reverse grip", "Thrust combo", "Backhand", "Meteor", "Katana"))
+            scene("74-reka-" + id(m), "Widoczna ręka: " + pl.krs.visuals.util.Pl.t(m).toLowerCase(), "Miecz w dłoni i animacja uderzenia", 24, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=" + m, swing, "SwingAnimation", "HeldArm");
+        for (String e : List.of("SwordTrail", "ViewModel", "OwnBody", "Ride"))
+            scene("73-razem-" + id(e), "Widoczna ręka i " + pl.krs.visuals.util.Pl.t(e), "Dwie opcje naraz", 38, View.FIRST, false, "", "diamond_sword", "", swing, "HeldArm", "SwingAnimation", e);
+        for (String way : List.of("bez", "opcja", "wymagana"))
+            scene("76-paczka-" + way, "Pomiń paczki", "Propozycja paczki serwera bez pytania", 30, View.FIRST, false, "", "", "", (mc, t) -> {
+                if (t == 2) offerPack(mc, way.equals("wymagana"));
+                if (t == 20) {
+                    pl.krs.visuals.KrsVisuals.LOGGER.info("KRS PACZKA {}: odpowiedź {}, {}", way, packAnswer, mc.currentScreen == null ? "bez pytania" : mc.currentScreen.getClass().getSimpleName());
+                    mc.setScreen(null);
+                }
+            }, way.equals("bez") ? new String[0] : new String[]{"ServerPacks"});
         scene("18-szybko", "Animacja uderzenia: szybkie klikanie", "Każdy zamach dochodzi do końca", 38, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=Sweep", (mc, t) -> { if (t % 3 == 0) mc.player.swingHand(Hand.MAIN_HAND); }, "SwingAnimation");
         scene("18-dlon", "Animacja uderzenia: pusta dłoń", "Działa też bez przedmiotu", 38, View.FIRST, false, "", "", "SwingAnimation.Mode=Uppercut", swing, "SwingAnimation");
         scene("19-klawisze", "Podgląd klawiszy", "Podświetla to, co wciskasz", 56, View.FIRST, false, "", "", "Keystrokes.Scale=1.5", (mc, t) -> {
@@ -780,6 +813,23 @@ public final class Showcase {
                 // leftovers from earlier visits
                 "fill 17 -59 -12 40 -55 20 air", "fill -16 -59 -11 16 -55 18 air",
                 "setworldspawn 0 -59 0", "tp @a 0.5 -59 0.5 0 10");
+    }
+
+    private static volatile String packAnswer = "";
+
+    /** The network handler gets a pack offer as from a server that was joined before the option was switched on; nothing leaves the computer. */
+    private static void offerPack(MinecraftClient mc, boolean required) {
+        try {
+            packAnswer = "brak";
+            var info = new net.minecraft.client.network.ServerInfo("KRS", "127.0.0.1", net.minecraft.client.network.ServerInfo.ServerType.OTHER);
+            for (var f : net.minecraft.client.network.ClientCommonNetworkHandler.class.getDeclaredFields())
+                if (f.getType() == net.minecraft.client.network.ServerInfo.class) { f.setAccessible(true); f.set(mc.getNetworkHandler(), info); }
+            var loader = mc.getServerResourcePackProvider();
+            loader.init(mc.getNetworkHandler().getConnection(), net.minecraft.client.resource.server.ServerResourcePackManager.AcceptanceStatus.PENDING);
+            var id = java.util.UUID.randomUUID();
+            loader.getPackLoadFuture(id).whenComplete((ok, no) -> packAnswer = no == null ? "wczytana" : "odrzucona");
+            mc.getNetworkHandler().onResourcePackSend(new net.minecraft.network.packet.s2c.common.ResourcePackSendS2CPacket(id, "http://127.0.0.1:1/krs.zip", "", required, java.util.Optional.empty()));
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
     private static void commands(MinecraftClient mc, String... list) {

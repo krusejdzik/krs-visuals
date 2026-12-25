@@ -35,6 +35,7 @@ public final class Effects {
         ModuleManager.register(new InfoPanel());
         ModuleManager.register(new MusicPanel());
         ModuleManager.register(new Compass());
+        ModuleManager.register(new ChatPlace());
         ModuleManager.register(new ArmorStatus());
         ModuleManager.register(new PotionTimers());
         ModuleManager.register(new LowFire());
@@ -48,6 +49,7 @@ public final class Effects {
         ModuleManager.register(new SongText());
         ModuleManager.register(new Ambience());
         ModuleManager.register(new ViewModel());
+        ModuleManager.register(new HeldArm());
         ModuleManager.register(new DefeatEffect());
         ModuleManager.register(new Fatality());
         ModuleManager.register(new SwordTrail());
@@ -57,6 +59,7 @@ public final class Effects {
         ModuleManager.register(new Ride());
         ModuleManager.register(new MusicPulse());
         ModuleManager.register(new LiveEdit());
+        ModuleManager.register(new ServerPacks());
         Deaths.init();
         EnchantGlint.init();
         Windows.init();
