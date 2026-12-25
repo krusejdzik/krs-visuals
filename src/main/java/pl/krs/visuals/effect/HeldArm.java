@@ -102,7 +102,7 @@ public class HeldArm extends Module {
     private static final Pose SHIELD_UP = new Pose(.24f, -.40f, -.78f, .78f, -.92f, -.30f, -.10f, .98f, .10f, -.12f, .08f, -.99f);
     private static final Pose SPEAR_REST = new Pose(.50f, -.50f, -.78f, 1.02f, -.92f, -.30f, .02f, .80f, -.60f, -.34f, .40f, .85f);
     private static final Pose SPEAR_AIM = new Pose(.38f, -.36f, -.66f, .86f, -.80f, -.14f, -.14f, .16f, -.98f, -.30f, .95f, .1f);
-    private static final Pose TRIDENT_THROW = new Pose(.46f, -.10f, -.62f, .82f, -.76f, -.22f, -.16f, .10f, -.98f, 0, 1, 0);
+    private static final Pose TRIDENT_THROW = new Pose(.46f, -.34f, -.86f, .98f, -.86f, -.34f, -.34f, .34f, -.88f, 0, 1, 0);
     private static final Pose BRUSH = new Pose(.24f, -.40f, -.78f, .74f, -.92f, -.28f, -.35f, .40f, -.85f, -.6f, .4f, -.6f);
 
     /** The movement of one hand. */
@@ -210,7 +210,7 @@ public class HeldArm extends Module {
                 case BRUSH -> { float w = (float) Math.sin(held / 5 * Math.PI); s.use.fist.x += w * 0.09f; s.use.up.x += w * 0.35f; }
                 case BOW -> { pull = BowItem.getPullProgress((int) held); shiver(s.use.fist, held, pull); }
                 case CROSSBOW -> pull = Math.clamp(held / CrossbowItem.getPullTime(stack, p), 0, 1);
-                case TRIDENT -> { pull = Math.min(1, held / 10); s.use.fist.z += pull * 0.14f; shiver(s.use.fist, held, pull); }
+                case TRIDENT -> { pull = Math.min(1, held / 10); s.use.fist.z += pull * 0.10f; shiver(s.use.fist, held, pull); }
                 default -> { }
             }
         }

@@ -43,7 +43,33 @@ final class FilmTakes {
     static void all() {
         if ("2".equals(System.getProperty("krs.film.menu"))) { tour(); return; }
         if (System.getProperty("krs.film.menu") != null) { menus(); return; }
-        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); soils();
+        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); soils(); arm();
+    }
+
+    // ---- the visible arm ----
+
+    private static Take held(String id, double s, String item, String other) {
+        Take t = take("reka-" + id, 1920, 1080, s).time(1200).clear().at(0.5, -59, -4, 0).pitch(4).hand().item(item).on("HeldArm").end("gamemode creative @a", "clear @a");
+        return other.isEmpty() ? t : t.cmd("item replace entity @a weapon.offhand with " + other);
+    }
+
+    private static void arm() {
+        // each swing twice as in the game, then once slowly
+        for (String m : List.of("Smooth", "Slide", "Sweep", "Chop", "Uppercut", "Push", "Spin", "Flip", "Double slash", "Whirlwind", "Hammer", "Reverse grip", "Thrust combo", "Backhand", "Meteor", "Katana"))
+            held("m-" + id(m), 4.2, "diamond_sword", "").on("SwingAnimation").set("SwingAnimation.Mode=" + m)
+                    .tick((mc, n) -> {
+                        if (n < 0) Film.set("SwingAnimation.Duration=0.4");
+                        if (n == 5 || n == 22) mc.player.swingHand(Hand.MAIN_HAND);
+                        if (n == 42) { Film.set("SwingAnimation.Duration=1.0"); mc.player.swingHand(Hand.MAIN_HAND); }
+                    });
+        held("p-totem", 4, "diamond_sword", "totem_of_undying").tick((mc, n) -> { if (n == 14 || n == 32 || n == 50) mc.player.swingHand(Hand.MAIN_HAND); });
+        held("p-luk", 5.5, "bow", "totem_of_undying").cmd("give @a arrow 16").tick((mc, n) -> { if (n >= 0) mc.options.useKey.setPressed(n >= 14 && n < 48 || n >= 66 && n < 98); });
+        held("p-tarcza", 4, "diamond_sword", "shield").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 14 && n < 40); if (n == 54) mc.player.swingHand(Hand.MAIN_HAND); });
+        held("p-kilof", 3.5, "diamond_pickaxe", "torch").tick((mc, n) -> { if (n > 8 && n < 56 && n % 6 == 0) mc.player.swingHand(Hand.MAIN_HAND); });
+        held("p-kusza", 5, "crossbow", "").cmd("give @a arrow 16").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 12 && n < 44 || n >= 66 && n < 68); });
+        held("p-trojzab", 4, "trident", "").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 34 && n < 62); if (n == 12) mc.player.swingHand(Hand.MAIN_HAND); });
+        held("p-jedzenie", 4, "golden_apple", "totem_of_undying").cmd("gamemode survival @a").tick((mc, n) -> mc.options.useKey.setPressed(n >= 14 && n < 42));
+        held("p-blok", 3, "cherry_log", "").tick((mc, n) -> { if (n == 14 || n == 34) mc.player.swingHand(Hand.MAIN_HAND); });
     }
 
     // ---- the player and what they wear ----
