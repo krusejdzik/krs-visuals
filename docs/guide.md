@@ -24,7 +24,7 @@
 | Player | Jump circles, Hats and Wings (each in a blocky Model version and a Laser version made of light), Trails in thirteen styles, Halo and Aura (each Laser or blocky Minecraft), Cape, Custom skin, Companion (sixteen pets with their own tricks), Footprints (different on sand, earth, grass, clay and snow; none on hard ground), Emotes, Enchantment glint, Your body, Vehicle |
 | Hits | Target marker, Hit effect and Defeat effect (each laser or model, with bubbles also in Hit effect), Hit color, Sword trail (eight styles), Fatality (twenty-four short scenes at a defeated player's position, including six fighting-game scenes: Hellfire, Spinning blade, Dragon bite, Two shadows, Spike pit, Bone breaker, and the four largest: Giant fist, Meat grinder, Kraken, Guillotine) |
 | World | Gray world with color around the player, Living sky (eight night skies: galaxy, aurora, nebula, black hole, planets, constellations, cosmic storm and glowing silk, plus eight day skies), Rain, Snow, Fog, Block outline, Place animation (fourteen smooth animations of the block itself), Full brightness, Ambience, Glow motes (glow, fireflies, snow and petals), Music pulse, Live edit, 3D lyrics |
-| Screen | Crosshair, Hotbar, Hand position, Swing animation, Zoom, Keystrokes, Info panel, Now playing, Compass, Armor status with enchantments, Potion timers, Low fire, Theme, Motion blur, Game menu |
+| Screen | Crosshair, Hotbar, Inventory windows, Hand position, Swing animation, Zoom, Keystrokes, Info panel, Now playing, Compass, Armor status with enchantments, Potion timers, Low fire, Theme, Motion blur, Game menu |
 
 Everything is drawn only on your computer. Other players with this mod do not see your settings. Fatality plays for anyone who has the mod and this effect enabled, because their own game sees the same death; in Random mode, it is usually the same scene.
 
@@ -55,6 +55,10 @@ Hold **U**, point with the mouse and release the key. After a short press, the w
 ## Hotbar, glint and body
 
 - **Hotbar** (Screen): Glass, Separate slots, Neon, Minimal or Pixel. The selection slides between slots. Change its position and size in Screen layout.
+- **Inventory windows** (Screen): backpack, chests, furnaces, anvil, trading and the other windows with items. By default they match your hotbar; you can also pick one of nine looks, among them Frost, Slate, Night sky and Old map. Only the picture changes: slots, clicks and shortcuts stay the same. Windows drawn by a server or a resource pack are left as they were made.
+
+![The looks of inventory windows](img/okna.jpg)
+
 - **Enchantment glint** (Player): color, strength and pattern on armor, weapons and in the inventory. Turning it off restores the game's look.
 - **Your body** (Player): looking down shows your torso, legs and armor, also in a boat and on a horse. If it gets in the way, increase Distance behind the eyes.
 

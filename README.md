@@ -23,7 +23,7 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 
 ## Co potrafi
 
-Panel ma **48 efektów** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
+Panel ma **49 efektów** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
 
 <details>
 <summary><strong>Postać — 14 efektów</strong></summary>
@@ -93,6 +93,7 @@ Panel ma **48 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 | **Celownik** | Ma 14 kształtów, 24 gotowe wzory, siatkę 15×15, 24 miejsca na własne i kody do przekazywania celowników. |
 | **Przybliżenie** | Przytrzymuje powiększenie od 1,5× do 10×, pozwala zwiększyć je kółkiem aż do 50× i opcjonalnie spowalnia mysz. |
 | **Pasek ekwipunku** | Rysuje 9 pól w jednym z 5 wyglądów, z płynnym zaznaczeniem, numerami pól i większym wybranym przedmiotem. |
+| **Okna ekwipunku** | Plecak, skrzynie, piece, kowadło, handel i reszta okien z przedmiotami w 9 wyglądach albo tak samo jak pasek, z płynnym podświetleniem, wysuwaniem i opcjonalnym rozmyciem świata. |
 | **Podgląd klawiszy** | Pokazuje 7 wciśniętych klawiszy: WASD, spację oraz oba przyciski myszy, w jednym z 4 rogów ekranu. |
 | **Panel informacji** | Ma 5 włączanych wierszy: FPS, ping, godzinę, współrzędne i prędkość ruchu. |
 | **Teraz gra** | Pokazuje okładkę, tytuł, wykonawcę i postęp piosenki z Windowsa oraz 3 przyciski: wstecz, pauzę i dalej. |

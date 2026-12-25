@@ -24,7 +24,7 @@
 | Postać | Fala przy skoku, Czapki i Skrzydła (każde w wersji modelowej, z klocków jak w grze, i laserowej, ze światła), Smuga w trzynastu wersjach, Aureola i Aura (każda laserowa albo z klocków Minecrafta), Peleryna, Własna skórka, Towarzysz (szesnaście stworków z własnymi sztuczkami), Ślady stóp (inne na piasku, ziemi, trawie, glinie i śniegu, żadnych na twardym), Emotki, Połysk zaklęć, Ciało z widoku z oczu, Pojazd |
 | Trafienia | Znacznik celu, Efekt trafienia i Efekt pokonania (każdy laserowy albo modelowy, Efekt trafienia także z bąbelkami), Kolor trafienia, Smuga miecza (osiem wersji), Fatality (dwadzieścia cztery krótkie sceny w miejscu ciała pokonanego gracza, w tym sześć w stylu bijatyk: Piekielny ogień, Wirujące ostrze, Paszcza smoka, Dwa cienie, Dół z kolcami, Łamacz kości, oraz cztery największe: Wielka pięść, Maszynka, Kraken, Gilotyna) |
 | Świat | Szary świat z kolorem wokół gracza, Żywe niebo (osiem nieb nocy: galaktyka, zorza, mgławica, czarna dziura, planety, gwiazdozbiory, kosmiczna burza, świetlny jedwab, i osiem nieb dnia), Deszcz i kałuże, Śnieg, Mgła, Obrys bloku, Stawianie bloków (czternaście płynnych animacji samego bloku), Pełna jasność, Pora dnia i pogoda, Świecące drobinki (blask, świetliki, śnieg, płatki), Rytm muzyki, Edit na żywo, Tekst piosenki 3D |
-| Ekran | Celownik, Pasek ekwipunku, Pozycja dłoni, Animacja uderzenia, Przybliżenie, Podgląd klawiszy, Panel informacji, Teraz gra, Kompas, Stan zbroi z zaklęciami, Efekty mikstur, Niższy ogień, Motyw, Rozmycie w ruchu, Menu gry |
+| Ekran | Celownik, Pasek ekwipunku, Okna ekwipunku, Pozycja dłoni, Animacja uderzenia, Przybliżenie, Podgląd klawiszy, Panel informacji, Teraz gra, Kompas, Stan zbroi z zaklęciami, Efekty mikstur, Niższy ogień, Motyw, Rozmycie w ruchu, Menu gry |
 
 Wszystko rysuje się tylko na Twoim komputerze. Inni gracze z tym modem nie widzą Twoich ustawień. Fatality odtwarza się u każdego, kto ma mod i włączony ten efekt, bo jego gra sama widzi tę samą śmierć; w trybie „Losowo” zwykle jest to ta sama scena.
 
@@ -55,6 +55,10 @@ Przytrzymaj **U**, wskaż myszą i puść klawisz. Po krótkim naciśnięciu ko�
 ## Pasek, połysk i ciało
 
 - **Pasek ekwipunku** (Ekran): Szkło, Osobne pola, Neon, Minimalny albo Piksele. Zaznaczenie płynie między miejscami. Położenie i wielkość zmienisz w „Układzie ekranu”.
+- **Okna ekwipunku** (Ekran): plecak, skrzynie, piece, kowadło, handel i inne okna z przedmiotami. Domyślnie wyglądają jak Twój pasek ekwipunku; możesz też wybrać jeden z dziewięciu wyglądów, w tym Lodowe, Łupek, Nocne niebo i Starą mapę. Zmienia się tylko rysunek: miejsca, kliknięcia i skróty zostają te same. Okna narysowane przez serwer albo paczkę zasobów zostają takie, jak je zrobiono.
+
+![Wyglądy okien ekwipunku](img/okna.jpg)
+
 - **Połysk zaklęć** (Postać): kolor, siła i wzór na zbroi, broni i w ekwipunku. Po wyłączeniu wraca wygląd z gry.
 - **Ciało z widoku z oczu** (Postać): gdy spojrzysz w dół, widzisz tułów, nogi i zbroję, także w łodzi i na koniu. Gdy przeszkadza, zwiększ „Odsunięcie od oczu”.
 

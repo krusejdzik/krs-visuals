@@ -654,6 +654,32 @@ public final class Showcase {
                 if (t == 30) mc.player.swingHand(Hand.MAIN_HAND);
                 if (t == 49) { mc.player.getInventory().setSelectedSlot(0); mc.options.getAttackIndicator().setValue(net.minecraft.client.option.AttackIndicator.CROSSHAIR); }
             }, "Hotbar");
+        for (String m : List.of("vanilla", "Glass", "Islands", "Neon", "Minimal", "Pixel", "Frost", "Slate", "Night sky", "Parchment"))
+            scene("71-okna-" + id(m), "Okna ekwipunku: " + pl.krs.visuals.util.Pl.t(m).toLowerCase(), "Plecak, skrzynie i cała reszta", WINDOWS.length * 8 + 8, View.FIRST, false, "", "", m.equals("vanilla") ? "" : "Windows.Look=" + m, Showcase::windows, m.equals("vanilla") ? "Hotbar" : "Windows");
+        for (String m : List.of("Glass", "Frost"))
+            scene("72-okna-inne-" + id(m), "Okna ekwipunku", "Muł, handel, tryb kreatywny", 60, View.FIRST, false, "", "", "Windows.Look=" + m, (mc, t) -> {
+                if (t == 0) commands(mc, "summon mule 0.5 -59 0.5 {Tame:1b,NoAI:1b,ChestedHorse:1b,Tags:[\"krs\"],Items:[{Slot:0b,id:\"apple\",count:5}]}", "ride @p mount @e[tag=krs,limit=1]");
+                if (t == 14) mc.player.openRidingInventory();
+                if (t == 23) commands(mc, "ride @p dismount", "kill @e[tag=krs]", "kill @e[type=item]", "gamemode creative @a");
+                if (t == 29) {
+                    net.minecraft.client.gui.screen.ingame.HandledScreens.open(net.minecraft.screen.ScreenHandlerType.MERCHANT, mc, 77, net.minecraft.text.Text.literal("Bibliotekarz"));
+                    var offers = new net.minecraft.village.TradeOfferList();
+                    for (int i = 0; i < 9; i++) offers.add(new net.minecraft.village.TradeOffer(new net.minecraft.village.TradedItem(net.minecraft.item.Items.EMERALD, 3 + i), new net.minecraft.item.ItemStack(i % 2 == 0 ? net.minecraft.item.Items.BOOKSHELF : net.minecraft.item.Items.LANTERN, 1 + i % 3), i == 1 ? 0 : 12, 2, 0.05f));
+                    var h = (net.minecraft.screen.MerchantScreenHandler) mc.player.currentScreenHandler;
+                    h.setOffers(offers);
+                    h.setLevelProgress(2);
+                    h.setExperienceFromServer(30);
+                    h.setLeveled(true);
+                }
+                if (t == 40) mc.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(mc.player, mc.world.getEnabledFeatures(), true));
+                if (t == 48 && mc.currentScreen != null) {
+                    int f = mc.getWindow().getScaleFactor(), x = (mc.getWindow().getScaledWidth() - 195) / 2 + 182, y = (mc.getWindow().getScaledHeight() - 136) / 2 + 150;
+                    var c = new net.minecraft.client.gui.Click(x, y, new net.minecraft.client.input.MouseInput(0, 0));
+                    mc.currentScreen.mouseClicked(c, false);
+                    mc.currentScreen.mouseReleased(c);
+                }
+                if (t == 59) mc.setScreen(null);
+            }, "Windows");
         String[] dress = {"item replace entity @a armor.head with diamond_helmet[enchantments={protection:4}]", "item replace entity @a armor.chest with diamond_chestplate[enchantments={protection:4}]", "item replace entity @a armor.legs with diamond_leggings[enchantments={protection:4}]", "item replace entity @a armor.feet with diamond_boots[enchantments={protection:4}]", "item replace entity @a weapon.mainhand with diamond_sword[enchantments={sharpness:5}]"};
         for (String m : List.of("As in the pack", "Soft silk", "Tiny stars", "wylaczony")) for (View v : List.of(View.FRONT, View.FIRST))
             scene("69-polysk-" + id(m) + (v == View.FIRST ? "-dlon" : ""), "Połysk zaklęć", "W kolorach motywu", 40, v, false, "", "", m.equals("wylaczony") ? "" : "EnchantGlint.Shine pattern=" + m, (mc, t) -> { if (t == 0) commands(mc, dress); }, m.equals("wylaczony") ? "Hotbar" : "EnchantGlint");
@@ -762,6 +788,33 @@ public final class Showcase {
             var src = server.getCommandSource().withSilent();
             for (String c : list) if (!c.isEmpty()) server.getCommandManager().parseAndExecute(src, c);
         });
+    }
+
+    private static final Object[] WINDOWS = {"plecak", "ksiega", "skrzynka", net.minecraft.screen.ScreenHandlerType.GENERIC_9X3, net.minecraft.screen.ScreenHandlerType.GENERIC_9X6, net.minecraft.screen.ScreenHandlerType.SHULKER_BOX,
+            net.minecraft.screen.ScreenHandlerType.GENERIC_3X3, net.minecraft.screen.ScreenHandlerType.HOPPER, net.minecraft.screen.ScreenHandlerType.CRAFTING, net.minecraft.screen.ScreenHandlerType.CRAFTER_3X3, net.minecraft.screen.ScreenHandlerType.FURNACE,
+            net.minecraft.screen.ScreenHandlerType.BREWING_STAND, net.minecraft.screen.ScreenHandlerType.ENCHANTMENT, net.minecraft.screen.ScreenHandlerType.ANVIL, net.minecraft.screen.ScreenHandlerType.BEACON, net.minecraft.screen.ScreenHandlerType.SMITHING,
+            net.minecraft.screen.ScreenHandlerType.GRINDSTONE, net.minecraft.screen.ScreenHandlerType.LOOM, net.minecraft.screen.ScreenHandlerType.CARTOGRAPHY_TABLE, net.minecraft.screen.ScreenHandlerType.STONECUTTER, net.minecraft.screen.ScreenHandlerType.MERCHANT, "kreatywny"};
+
+    /** One window after another, opened on this computer only and filled with things to look at. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void windows(MinecraftClient mc, int t) {
+        if (t == 0) commands(mc, "clear @a", "gamemode survival @a", "item replace entity @a hotbar.0 with diamond_sword[enchantments={sharpness:5}]", "item replace entity @a hotbar.2 with golden_apple 12", "item replace entity @a hotbar.4 with oak_planks 64", "item replace entity @a inventory.3 with cobblestone 64",
+                "item replace entity @a inventory.12 with iron_ingot 23", "item replace entity @a inventory.13 with redstone 40", "item replace entity @a armor.chest with diamond_chestplate", "item replace entity @a armor.feet with golden_boots", "effect give @a speed 100 1");
+        int which = t / 8 - 1;
+        if (t < 8 || which >= WINDOWS.length) { if (which >= WINDOWS.length) mc.setScreen(null); return; }
+        if (t % 8 != 0) return;
+        Object w = WINDOWS[which];
+        if (which == WINDOWS.length - 2) commands(mc, "gamemode creative @a");
+        if (w == "plecak") { mc.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(mc.player)); return; }
+        if (w == "ksiega") { if (mc.currentScreen instanceof net.minecraft.client.gui.screen.Screen s) for (var c : s.children()) if (c instanceof net.minecraft.client.gui.widget.TexturedButtonWidget b) { b.onPress(new net.minecraft.client.input.MouseInput(0, 0)); break; } return; }
+        if (w == "kreatywny") { mc.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(mc.player, mc.world.getEnabledFeatures(), true)); return; }
+        if (w == "skrzynka") w = net.minecraft.screen.ScreenHandlerType.GENERIC_9X1;
+        net.minecraft.client.gui.screen.ingame.HandledScreens.open((net.minecraft.screen.ScreenHandlerType) w, mc, 90 + which, net.minecraft.text.Text.literal(w == net.minecraft.screen.ScreenHandlerType.GENERIC_9X6 ? "Duża skrzynia" : "Okno"));
+        var things = List.of(net.minecraft.item.Items.DIAMOND, net.minecraft.item.Items.COAL, net.minecraft.item.Items.EMERALD, net.minecraft.item.Items.BREAD, net.minecraft.item.Items.ENDER_PEARL);
+        var h = mc.player.currentScreenHandler;
+        if (w == net.minecraft.screen.ScreenHandlerType.LOOM) h.slots.get(0).setStackNoCallbacks(new net.minecraft.item.ItemStack(net.minecraft.item.Items.WHITE_BANNER));
+        else for (int i = 0; i < h.slots.size(); i++) if (!(h.slots.get(i).inventory instanceof net.minecraft.entity.player.PlayerInventory) && i % 3 == 0) h.slots.get(i).setStackNoCallbacks(new net.minecraft.item.ItemStack(things.get(i / 3 % 5), 1 + i % 16));
+        if (w == net.minecraft.screen.ScreenHandlerType.FURNACE) { h.setProperty(0, 120); h.setProperty(1, 200); h.setProperty(2, 130); h.setProperty(3, 200); }
     }
 
     /** A normal attack on the stage cow, through the same call a mouse click makes. */

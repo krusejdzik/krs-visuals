@@ -23,7 +23,7 @@ A **Fabric** mod for **Minecraft 1.21.11**. Purely cosmetic: it does not fight, 
 
 ## What it does
 
-The panel has **48 effects** in four categories. They are all listed below, with the names used in the game.
+The panel has **49 effects** in four categories. They are all listed below, with the names used in the game.
 
 <details>
 <summary><strong>Player — 14 effects</strong></summary>
@@ -93,6 +93,7 @@ The panel has **48 effects** in four categories. They are all listed below, with
 | **Crosshair** | Has 14 shapes, 24 ready patterns, a 15×15 grid, 24 slots for your own and codes for sharing crosshairs. |
 | **Zoom** | Holds a magnification of 1.5× to 10×, lets the wheel increase it up to 50× and can slow the mouse. |
 | **Hotbar** | Draws 9 slots in one of 5 looks, with a sliding selection, slot numbers and a larger selected item. |
+| **Inventory windows** | Backpack, chests, furnaces, anvil, trading and every other window with items in 9 looks, or matching the hotbar, with a sliding highlight, smooth opening and an optional blurred world. |
 | **Keystrokes** | Shows 7 held inputs: WASD, Space and both mouse buttons, in one of 4 screen corners. |
 | **Info panel** | Has 5 optional rows: FPS, ping, clock, coordinates and movement speed. |
 | **Now playing** | Shows the cover, title, artist and progress of the song from Windows, with 3 buttons: back, pause and next. |

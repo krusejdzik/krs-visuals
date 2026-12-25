@@ -44,6 +44,8 @@ public class Theme extends Module {
 
     public static int accent() { return accent(0); }
     public static int primary() { Theme t = t(); return t == null ? 0xFF8B5CF6 : t.primary.get(); }
+    /** The main colour as it was picked, even when it changes by itself. */
+    public static int still() { Theme t = t(); return t == null ? 0xFF8B5CF6 : t.primary.getRaw(); }
     public static int secondary() { Theme t = t(); return t == null ? 0xFF06B6D4 : t.secondary.get(); }
     public static boolean guiBlur() { Theme t = t(); return t == null || t.blur.isOn(); }
 
