@@ -3,8 +3,12 @@ package pl.krs.visuals.hud;
 import net.minecraft.client.gui.DrawContext;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
+import pl.krs.visuals.module.ModuleManager;
 import pl.krs.visuals.setting.NumberSetting;
 import pl.krs.visuals.setting.PosSetting;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Base of every movable on-screen element. Subclasses report their unscaled size and draw at (0, 0);
@@ -19,6 +23,12 @@ public abstract class HudWidget extends Module {
 
     protected final PosSetting place = add(new PosSetting("Place"));
     protected final NumberSetting scale = add(new NumberSetting("Scale", 1.0, 0.5, 2.0, 0.1));
+
+    /** Between two elements that make room for each other, and the space of the hotbar with the hearts above it. */
+    private static final int GAP = 4, BAR_W = 184, BAR_H = 50;
+    /** Where it was drawn last and when. */
+    private int[] drawn;
+    private long drawnAt;
 
     protected HudWidget(String name, String description) { super(name, description, Category.SCREEN); }
 
@@ -42,9 +52,47 @@ public abstract class HudWidget extends Module {
         float[] p = place.get();
         if (p == null) {
             int[] at = home(screenW, screenH, w, h);
-            return new int[]{at[0], at[1], w, h};
+            int[] b = {at[0], at[1], w, h};
+            return makesRoom() ? free(b, taken(screenW, screenH), screenW, screenH) : b;
         }
         return new int[]{Math.round(p[0] * Math.max(0, screenW - w)), Math.round(p[1] * Math.max(0, screenH - h)), w, h};
+    }
+
+    /** False for what belongs to one place, like the hotbar. */
+    protected boolean makesRoom() { return true; }
+
+    /** What an element in its default place has to leave free: the hotbar, elements placed by the player and those earlier in the list. */
+    private List<int[]> taken(int screenW, int screenH) {
+        List<int[]> out = new ArrayList<>();
+        out.add(new int[]{(screenW - BAR_W) / 2, screenH - BAR_H, BAR_W, BAR_H});
+        boolean before = true;
+        long now = System.nanoTime();
+        for (Module m : ModuleManager.getModules()) {
+            if (m == this) before = false;
+            else if (m instanceof HudWidget o && o.makesRoom() && o.isEnabled() && o.drawn != null && now - o.drawnAt < 300_000_000L && (before || o.place.get() != null)) out.add(o.drawn);
+        }
+        return out;
+    }
+
+    /** The nearest free place: away from the edge it stands at, else beside, else where it was. */
+    static int[] free(int[] home, List<int[]> taken, int screenW, int screenH) {
+        boolean low = home[1] + home[3] / 2 > screenH / 2, right = home[0] + home[2] / 2 > screenW / 2;
+        for (boolean upright : new boolean[]{true, false}) {
+            int[] b = home.clone();
+            for (int i = 0; i <= taken.size(); i++) {
+                int[] q = hit(b, taken);
+                if (q == null) return b;
+                if (upright) b[1] = low ? q[1] - GAP - b[3] : q[1] + q[3] + GAP;
+                else b[0] = right ? q[0] - GAP - b[2] : q[0] + q[2] + GAP;
+                if (b[0] < 0 || b[1] < 0 || b[0] + b[2] > screenW || b[1] + b[3] > screenH) break;
+            }
+        }
+        return home;
+    }
+
+    private static int[] hit(int[] b, List<int[]> taken) {
+        for (int[] q : taken) if (b[0] < q[0] + q[2] && q[0] < b[0] + b[2] && b[1] < q[1] + q[3] && q[1] < b[1] + b[3]) return q;
+        return null;
     }
 
     public final void moveTo(int x, int y, int screenW, int screenH, int w, int h) {
@@ -80,6 +128,8 @@ public abstract class HudWidget extends Module {
     public final void onHudRender(DrawContext ctx, float tickDelta) {
         if (!inGame() && !editing) return;
         int[] size = measure(), b = bounds(size, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight());
+        drawn = b;
+        drawnAt = System.nanoTime();
         if (b == null) return;
         ctx.getMatrices().pushMatrix();
         ctx.getMatrices().translate(b[0], b[1]);

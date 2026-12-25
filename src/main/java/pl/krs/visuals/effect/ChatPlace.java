@@ -26,6 +26,9 @@ public class ChatPlace extends HudWidget {
     }
 
     @Override
+    protected boolean makesRoom() { return false; }
+
+    @Override
     protected int[] home(int sw, int sh, int w, int h) { return new int[]{0, Math.max(0, sh - BELOW - h)}; }
 
     /** Only the editor shows something of ours; in the game the chat draws itself. */

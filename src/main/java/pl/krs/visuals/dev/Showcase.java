@@ -268,6 +268,14 @@ public final class Showcase {
             if (t == 44) mc.setScreen(new pl.krs.visuals.hud.HudEditor(null));
             if (t == 59) { mc.setScreen(null); w.clearPlace(); hud.clear(false); }
         }, "ChatPlace");
+        scene("77-elementy", "Elementy ekranu", "Każdy robi miejsce pozostałym", 40, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 0) {
+                for (var m : pl.krs.visuals.module.ModuleManager.getModules()) if (m instanceof pl.krs.visuals.hud.HudWidget w) w.clearPlace();
+                commands(mc, "gamemode survival @a", "item replace entity @a armor.head with diamond_helmet[enchantments={protection:4,unbreaking:3}]", "item replace entity @a armor.chest with diamond_chestplate[enchantments={protection:4,unbreaking:3,mending:1}]", "item replace entity @a armor.legs with diamond_leggings", "item replace entity @a armor.feet with diamond_boots", "effect give @a speed 60 1 true");
+            }
+            if (t == 22) mc.setScreen(new pl.krs.visuals.hud.HudEditor(null));
+            if (t == 39) { mc.setScreen(null); commands(mc, "clear @a", "effect clear @a", "gamemode creative @a"); }
+        }, "ArmorStatus", "MusicPanel", "PotionTimers", "Keystrokes", "InfoPanel", "Compass", "Hotbar");
         for (String i : List.of("diamond_sword", "totem_of_undying", "diamond_pickaxe", "stone", "bow", "shield", "torch", "cooked_beef", "trident", "mace", "crossbow", "iron_spear", "fishing_rod", "potion", "diamond_axe"))
             scene("73-reka-" + i.replace('_', '-'), "Widoczna ręka", "Ręka trzyma przedmiot i rusza się razem z nim", 24, View.FIRST, false, "", i, "", swing, "HeldArm");
         scene("73-reka-obie", "Widoczna ręka", "Totem w drugiej ręce, jedzenie i łuk", 70, View.FIRST, false, "", "bow", "", (mc, t) -> {
