@@ -27,6 +27,18 @@ import static pl.krs.visuals.dev.Film.*;
 
 /** Every take of the film. Those named xx-... are cells of a wider picture, put together afterwards. */
 final class FilmTakes {
+    private static long tickAt;
+
+    /** The film goes slower or faster than the server, which would load a crossbow at once or never; here the server keeps the pace of the film. */
+    private static void pace(MinecraftClient mc, int n, int end) {
+        long now = System.nanoTime();
+        var server = mc.getServer();
+        float rate = n >= end || n <= 0 ? 20 : Math.clamp(1e9f / Math.max(1, now - tickAt), 1, 200);
+        tickAt = now;
+        server.execute(() -> server.getTickManager().setTickRate(rate));
+        mc.world.getTickManager().setTickRate(20);
+    }
+
     private static final double TAU = Math.PI * 2;
 
     private FilmTakes() {}
@@ -43,7 +55,39 @@ final class FilmTakes {
     static void all() {
         if ("2".equals(System.getProperty("krs.film.menu"))) { tour(); return; }
         if (System.getProperty("krs.film.menu") != null) { menus(); return; }
-        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); soils();
+        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); soils(); arm();
+    }
+
+    // ---- the visible arm ----
+
+    private static Take held(String id, double s, String item, String other) {
+        Take t = take("reka-" + id, 1920, 1080, s).time(1200).clear().at(0.5, -59, -4, 0).pitch(4).hand().item(item).on("HeldArm").end("gamemode creative @a", "clear @a");
+        return other.isEmpty() ? t : t.cmd("item replace entity @a weapon.offhand with " + other);
+    }
+
+    private static void arm() {
+        // each swing twice as in the game, then once slowly
+        for (String m : List.of("Smooth", "Slide", "Sweep", "Chop", "Uppercut", "Push", "Spin", "Flip", "Double slash", "Whirlwind", "Hammer", "Reverse grip", "Thrust combo", "Backhand", "Meteor", "Katana"))
+            held("m-" + id(m), 4.2, "diamond_sword", "").on("SwingAnimation").set("SwingAnimation.Mode=" + m)
+                    .tick((mc, n) -> {
+                        if (n < 0) Film.set("SwingAnimation.Duration=0.4");
+                        if (n == 5 || n == 22) mc.player.swingHand(Hand.MAIN_HAND);
+                        if (n == 42) { Film.set("SwingAnimation.Duration=1.0"); mc.player.swingHand(Hand.MAIN_HAND); }
+                    });
+        held("p-totem", 4, "diamond_sword", "totem_of_undying").tick((mc, n) -> { if (n == 14 || n == 32 || n == 50) mc.player.swingHand(Hand.MAIN_HAND); });
+        held("p-luk", 5.5, "bow", "totem_of_undying").cmd("give @a arrow 16").tick((mc, n) -> { if (n >= 0) mc.options.useKey.setPressed(n >= 14 && n < 48 || n >= 66 && n < 98); });
+        held("p-tarcza", 4, "diamond_sword", "shield").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 14 && n < 40); if (n == 54) mc.player.swingHand(Hand.MAIN_HAND); });
+        held("p-kilof", 3.5, "diamond_pickaxe", "torch").tick((mc, n) -> { if (n > 8 && n < 56 && n % 6 == 0) mc.player.swingHand(Hand.MAIN_HAND); });
+        held("p-kusza", 5.5, "crossbow", "").cmd("give @a arrow 16").tick((mc, n) -> {
+            pace(mc, n, 108);
+            mc.options.useKey.setPressed(n >= 14 && n < 56 || n >= 78 && n < 81); });
+        held("p-wlocznia", 4, "iron_spear", "").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 40 && n < 66); if (n == 12 || n == 26) mc.player.swingHand(Hand.MAIN_HAND); });
+        held("p-trojzab", 4, "trident", "").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 34 && n < 62); if (n == 12) mc.player.swingHand(Hand.MAIN_HAND); });
+        // the server runs faster than the film, so food and drink get a long time of use
+        held("p-jedzenie", 3.5, "golden_apple[consumable={consume_seconds:90}]", "totem_of_undying").cmd("gamemode survival @a").tick((mc, n) -> mc.options.useKey.setPressed(n >= 14 && n < 54));
+        held("p-picie", 3.5, "potion[potion_contents=healing,consumable={consume_seconds:90,animation:'drink'}]", "").cmd("gamemode survival @a").tick((mc, n) -> mc.options.useKey.setPressed(n >= 14 && n < 54));
+        held("p-blok", 4, "cherry_planks", "").pitch(38).cmd("fill -3 -59 -3 3 -57 3 air").tick((mc, n) -> mc.options.useKey.setPressed(n == 16 || n == 34 || n == 52)).frame((mc, s) -> turn(mc, -16 + 16 * ease(1.0, 1.5, s) + 16 * ease(1.9, 2.4, s), 38)).end("fill -3 -59 -3 3 -57 3 air", "clear @a");
+        held("p-kopanie", 4, "diamond_pickaxe", "torch").cmd("gamemode survival @a", "setblock 0 -58 -2 obsidian", "setblock 0 -59 -2 obsidian").tick((mc, n) -> mc.options.attackKey.setPressed(n >= 14 && n < 62)).end("setblock 0 -58 -2 air", "setblock 0 -59 -2 air", "gamemode creative @a", "clear @a");
     }
 
     // ---- the player and what they wear ----

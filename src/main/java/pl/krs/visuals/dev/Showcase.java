@@ -256,6 +256,90 @@ public final class Showcase {
         }, "ViewModel");
         for (String[] m : new String[][]{{"Smooth", "płynna"}, {"Slide", "cięcie"}, {"Sweep", "szeroki zamach"}, {"Chop", "rąbnięcie z góry"}, {"Uppercut", "cios od dołu"}, {"Push", "pchnięcie"}, {"Spin", "obrót"}, {"Flip", "salto"}, {"Double slash", "podwójne cięcie"}, {"Whirlwind", "wir"}, {"Hammer", "młot"}, {"Reverse grip", "odwrócony chwyt"}, {"Thrust combo", "seria pchnięć"}, {"Backhand", "z bekhendu"}, {"Meteor", "meteor"}, {"Katana", "katana"}})
             scene("18-" + id(m[0]), "Animacja uderzenia: " + m[1], "Inny zamach ręką, sam cios bez zmian", 38, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=" + m[0], swing, "SwingAnimation");
+        scene("75-czat", "Miejsce czatu", "Czat tam, gdzie chcesz, a linki dalej działają", 60, View.FIRST, false, "", "", "", (mc, t) -> {
+            var w = pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.ChatPlace.class);
+            int sw = mc.getWindow().getScaledWidth(), sh = mc.getWindow().getScaledHeight();
+            int[] b = w.bounds(sw, sh);
+            var hud = mc.inGameHud.getChatHud();
+            if (t == 0) { w.clearPlace(); hud.clear(false); for (int i = 1; i < 5; i++) hud.addMessage(net.minecraft.text.Text.literal("Wiadomość numer " + i)); hud.addMessage(net.minecraft.text.Text.literal("[kliknij tutaj]").styled(s -> s.withClickEvent(new net.minecraft.text.ClickEvent.SuggestCommand("trafione")))); }
+            if (t == 12) w.moveTo(sw - b[2] - 6, 6, sw, sh, b[2], b[3]);
+            if (t == 24) mc.setScreen(new net.minecraft.client.gui.screen.ChatScreen("", false));
+            if (t == 34) mc.currentScreen.mouseClicked(new net.minecraft.client.gui.Click(b[0] + 20, b[1] + b[3] - 5, new net.minecraft.client.input.MouseInput(0, 0)), false);
+            if (t == 44) mc.setScreen(new pl.krs.visuals.hud.HudEditor(null));
+            if (t == 59) { mc.setScreen(null); w.clearPlace(); hud.clear(false); }
+        }, "ChatPlace");
+        for (String i : List.of("diamond_sword", "totem_of_undying", "diamond_pickaxe", "stone", "bow", "shield", "torch", "cooked_beef", "trident", "mace", "crossbow", "iron_spear", "fishing_rod", "potion", "diamond_axe"))
+            scene("73-reka-" + i.replace('_', '-'), "Widoczna ręka", "Ręka trzyma przedmiot i rusza się razem z nim", 24, View.FIRST, false, "", i, "", swing, "HeldArm");
+        scene("73-reka-obie", "Widoczna ręka", "Totem w drugiej ręce, jedzenie i łuk", 70, View.FIRST, false, "", "bow", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a", "item replace entity @a weapon.offhand with totem_of_undying", "give @a arrow 5", "effect give @a hunger 5 200 true");
+            if (t == 8) mc.options.useKey.setPressed(true);
+            if (t == 30) { mc.options.useKey.setPressed(false); commands(mc, "item replace entity @a weapon.mainhand with golden_apple"); }
+            if (t == 40) mc.options.useKey.setPressed(true);
+            if (t == 69) { mc.options.useKey.setPressed(false); commands(mc, "clear @a", "gamemode creative @a"); }
+        }, "HeldArm");
+        scene("73-reka-rzut", "Widoczna ręka", "Trójząb: trzymanie i zamach, potem naładowana kusza", 50, View.FIRST, false, "", "trident", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a");
+            if (t == 12) mc.options.useKey.setPressed(true);
+            if (t == 30) { mc.options.useKey.setPressed(false); commands(mc, "item replace entity @a weapon.mainhand with crossbow[charged_projectiles=[{id:'minecraft:arrow'}]]"); }
+            if (t == 49) commands(mc, "clear @a", "gamemode creative @a");
+        }, "HeldArm");
+        scene("73-reka-wlocznia", "Widoczna ręka", "Włócznia: pchnięcie i natarcie", 40, View.FIRST, false, "", "iron_spear", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a");
+            if (t == 8) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 20) mc.options.useKey.setPressed(true);
+            if (t == 39) { mc.options.useKey.setPressed(false); commands(mc, "clear @a", "gamemode creative @a"); }
+        }, "HeldArm");
+        scene("73-reka-uzycie", "Widoczna ręka", "Jedzenie, picie, stawianie bloku i kopanie", 110, View.FIRST, false, "", "golden_apple", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a", "effect give @a hunger 5 200 true");
+            mc.options.useKey.setPressed(t >= 8 && t < 26 || t >= 38 && t < 56);
+            if (t == 28) commands(mc, "effect clear @a", "item replace entity @a weapon.mainhand with potion[potion_contents=water]");
+            if (t == 58) commands(mc, "item replace entity @a weapon.mainhand with cherry_log 16");
+            if (t == 68 || t == 76) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 84) commands(mc, "item replace entity @a weapon.mainhand with diamond_pickaxe");
+            if (t > 92 && t % 3 == 0) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 109) commands(mc, "clear @a", "gamemode creative @a");
+        }, "HeldArm");
+        scene("73-reka-lewa", "Widoczna ręka", "Totem w lewej ręce, miecz w prawej", 24, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 0) commands(mc, "item replace entity @a weapon.offhand with totem_of_undying");
+            if (t == 8) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 23) commands(mc, "clear @a");
+        }, "HeldArm");
+        scene("73-reka-leworeczny", "Widoczna ręka", "Gracz leworęczny: miecz w lewej, totem w prawej, potem łuk", 60, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 0) { mc.options.getMainArm().setValue(net.minecraft.util.Arm.LEFT); mc.options.sendClientSettings(); commands(mc, "item replace entity @a weapon.offhand with totem_of_undying"); }
+            if (t == 12) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 28) commands(mc, "item replace entity @a weapon.mainhand with bow");
+            if (t == 38) mc.options.useKey.setPressed(true);
+            if (t == 59) { mc.options.useKey.setPressed(false); mc.options.getMainArm().setValue(net.minecraft.util.Arm.RIGHT); mc.options.sendClientSettings(); commands(mc, "clear @a"); }
+        }, "HeldArm", "SwingAnimation");
+        scene("73-reka-kusza", "Widoczna ręka", "Ładowanie kuszy", 50, View.FIRST, false, "", "crossbow", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a", "give @a arrow 5", "item replace entity @a weapon.offhand with shield");
+            if (t == 8) mc.options.useKey.setPressed(true);
+            if (t == 38) mc.options.useKey.setPressed(false);
+            if (t == 49) commands(mc, "clear @a", "gamemode creative @a");
+        }, "HeldArm");
+        scene("73-reka-tarcza", "Widoczna ręka", "Zasłona tarczą", 44, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 0) commands(mc, "item replace entity @a weapon.offhand with shield");
+            if (t == 24) mc.options.useKey.setPressed(true);
+            if (t == 43) { mc.options.useKey.setPressed(false); commands(mc, "clear @a"); }
+        }, "HeldArm");
+        for (String m : List.of("Smooth", "Slide", "Sweep", "Chop", "Uppercut", "Push", "Spin", "Flip", "Double slash", "Whirlwind", "Hammer", "Reverse grip", "Thrust combo", "Backhand", "Meteor", "Katana"))
+            scene("74-reka-" + id(m), "Widoczna ręka: " + pl.krs.visuals.util.Pl.t(m).toLowerCase(), "Miecz w dłoni i animacja uderzenia", 24, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=" + m, swing, "SwingAnimation", "HeldArm");
+        for (String e : List.of("SwordTrail", "ViewModel", "OwnBody", "Ride"))
+            scene("73-razem-" + id(e), "Widoczna ręka i " + pl.krs.visuals.util.Pl.t(e), "Dwie opcje naraz", 38, View.FIRST, false, "", "diamond_sword", "", swing, "HeldArm", "SwingAnimation", e);
+        for (String way : List.of("bez", "opcja", "wymagana"))
+            scene("76-paczka-" + way, "Pomiń paczki", "Propozycja paczki serwera bez pytania", 30, View.FIRST, false, "", "", "", (mc, t) -> {
+                if (t == 2) offerPack(mc, way.equals("wymagana"));
+                if (t == 20) {
+                    pl.krs.visuals.KrsVisuals.LOGGER.info("KRS PACZKA {}: odpowiedź {}, {}", way, packAnswer, mc.currentScreen == null ? "bez pytania" : mc.currentScreen.getClass().getSimpleName());
+                    mc.setScreen(null);
+                }
+            }, way.equals("bez") ? new String[0] : new String[]{"ServerPacks"});
+        for (String way : List.of("pod", "nad"))
+            scene("76-tekstury-" + way, "Pomiń paczki", "Wymagana paczka serwera wczytana, tekstury gry na wierzchu", 90, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+                if (t == 2) loadPack(mc);
+                if (t == 80) pl.krs.visuals.KrsVisuals.LOGGER.info("KRS PACZKA {}: {}", way, packAnswer);
+                if (t == 86) mc.getServerResourcePackProvider().removeAll();
+            }, way.equals("nad") ? new String[0] : new String[]{"ServerPacks"});
         scene("18-szybko", "Animacja uderzenia: szybkie klikanie", "Każdy zamach dochodzi do końca", 38, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=Sweep", (mc, t) -> { if (t % 3 == 0) mc.player.swingHand(Hand.MAIN_HAND); }, "SwingAnimation");
         scene("18-dlon", "Animacja uderzenia: pusta dłoń", "Działa też bez przedmiotu", 38, View.FIRST, false, "", "", "SwingAnimation.Mode=Uppercut", swing, "SwingAnimation");
         scene("19-klawisze", "Podgląd klawiszy", "Podświetla to, co wciskasz", 56, View.FIRST, false, "", "", "Keystrokes.Scale=1.5", (mc, t) -> {
@@ -780,6 +864,45 @@ public final class Showcase {
                 // leftovers from earlier visits
                 "fill 17 -59 -12 40 -55 20 air", "fill -16 -59 -11 16 -55 18 air",
                 "setworldspawn 0 -59 0", "tp @a 0.5 -59 0.5 0 10");
+    }
+
+    private static volatile String packAnswer = "";
+
+    /** The network handler gets a pack offer as from a server that was joined before the option was switched on; nothing leaves the computer. */
+    private static void offerPack(MinecraftClient mc, boolean required) {
+        try {
+            packAnswer = "brak";
+            var info = new net.minecraft.client.network.ServerInfo("KRS", "127.0.0.1", net.minecraft.client.network.ServerInfo.ServerType.OTHER);
+            for (var f : net.minecraft.client.network.ClientCommonNetworkHandler.class.getDeclaredFields())
+                if (f.getType() == net.minecraft.client.network.ServerInfo.class) { f.setAccessible(true); f.set(mc.getNetworkHandler(), info); }
+            var loader = mc.getServerResourcePackProvider();
+            loader.init(mc.getNetworkHandler().getConnection(), net.minecraft.client.resource.server.ServerResourcePackManager.AcceptanceStatus.PENDING);
+            var id = java.util.UUID.randomUUID();
+            loader.getPackLoadFuture(id).whenComplete((ok, no) -> packAnswer = no == null ? "wczytana" : "odrzucona");
+            mc.getNetworkHandler().onResourcePackSend(new net.minecraft.network.packet.s2c.common.ResourcePackSendS2CPacket(id, "http://127.0.0.1:1/krs.zip", "", required, java.util.Optional.empty()));
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    /** A pack as from a server: a pink sword. */
+    private static void loadPack(MinecraftClient mc) {
+        try {
+            packAnswer = "brak";
+            var file = java.nio.file.Path.of("showcase", "krs-paczka.zip").toAbsolutePath();
+            java.nio.file.Files.createDirectories(file.getParent());
+            var picture = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            for (int i = 0; i < 16; i++) for (int k = Math.max(0, i - 1); k < Math.min(16, i + 2); k++) picture.setRGB(i, 15 - k, 0xFFFF40C0);
+            try (var zip = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(file))) {
+                zip.putNextEntry(new java.util.zip.ZipEntry("pack.mcmeta"));
+                zip.write("{\"pack\":{\"description\":\"KRS\",\"pack_format\":75,\"min_format\":75,\"max_format\":75}}".getBytes());
+                zip.putNextEntry(new java.util.zip.ZipEntry("assets/minecraft/textures/item/diamond_sword.png"));
+                javax.imageio.ImageIO.write(picture, "png", zip);
+            }
+            var loader = mc.getServerResourcePackProvider();
+            loader.init(mc.getNetworkHandler().getConnection(), net.minecraft.client.resource.server.ServerResourcePackManager.AcceptanceStatus.ALLOWED);
+            var id = java.util.UUID.randomUUID();
+            loader.getPackLoadFuture(id).whenComplete((ok, no) -> packAnswer = no == null ? "wczytana" : "blad " + no);
+            loader.addResourcePack(id, file);
+        } catch (java.io.IOException e) { throw new IllegalStateException(e); }
     }
 
     private static void commands(MinecraftClient mc, String... list) {
