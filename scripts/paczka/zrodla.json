@@ -79,7 +79,8 @@
       "sha1": "e5805026aba354802b6117cc69ec483650909a73",
       "sha512": "23758d496268e905b228311dd61fe1c5409323f5ae703d618bce47f50553d1bd882aec218a831079ebf98702646a5f1e12a2c50746a6a1e04c0ddccd8f267487",
       "size": 2426111,
-      "optional": false
+      "optional": false,
+      "linkOnly": false
     },
     {
       "file": "sodium.jar",
@@ -90,7 +91,56 @@
       "sha1": "16491ddd2d516aef2d1c59a018630883911e3ff4",
       "sha512": "3b1b7f8616e65abeff433f7f104b58aa23ae8dc600452bbf44fc31fa384732a5d006df332dfb9784cf2a2eac220fc48ebc7547c023ad564f404a034b4b20fdb5",
       "size": 1915377,
-      "optional": true
+      "optional": true,
+      "linkOnly": false
+    },
+    {
+      "file": "lithium.jar",
+      "project": "lithium",
+      "version": "mc1.21.11-0.21.4-fabric",
+      "name": "lithium-fabric-0.21.4+mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Ow7wA0kG/lithium-fabric-0.21.4%2Bmc1.21.11.jar",
+      "sha1": "203bdcb26e97b3217b045e1182651a7d7b6462ec",
+      "sha512": "f14a5c3d2fad786347ca25083f902139694f618b7c103947f2fd067a7c5ee88a63e1ef8926f7d693ea79ed7d00f57317bae77ef9c2d630bf5ed01ac97a752b94",
+      "size": 900462,
+      "optional": true,
+      "linkOnly": false
+    },
+    {
+      "file": "ferritecore.jar",
+      "project": "ferrite-core",
+      "version": "8.2.0-fabric",
+      "name": "ferritecore-8.2.0-fabric.jar",
+      "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/Ii0gP3D8/ferritecore-8.2.0-fabric.jar",
+      "sha1": "c2e2f5e008f5bc9f401dfad8ca94909917006b65",
+      "sha512": "3210926a82eb32efd9bcebabe2f6c053daf5c4337eebc6d5bacba96d283510afbde646e7e195751de795ec70a2ea44fef77cb54bf22c8e57bb832d6217418869",
+      "size": 80138,
+      "optional": true,
+      "linkOnly": false
+    },
+    {
+      "file": "immediatelyfast.jar",
+      "project": "immediatelyfast",
+      "version": "1.14.4+1.21.11-fabric",
+      "name": "ImmediatelyFast-Fabric-1.14.4+1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/H6kGSQ5g/ImmediatelyFast-Fabric-1.14.4%2B1.21.11.jar",
+      "sha1": "f8b73455a14b575fb6627076a4a422140844895e",
+      "sha512": "d8e22ec825a94e10aed6d2b3da258eed2517b86f67c8ef1f5a8cb014ca96227c6d52223c33e39dafefc0ecd3223d87fd13348a9ea8286c1271d3de952586cf27",
+      "size": 310833,
+      "optional": true,
+      "linkOnly": false
+    },
+    {
+      "file": "entityculling.jar",
+      "project": "entityculling",
+      "version": "1.12.3",
+      "name": "entityculling-fabric-1.12.3-mc1.21.11.jar",
+      "url": "https://cdn.modrinth.com/data/NNAgCjsB/versions/TEVSrwME/entityculling-fabric-1.12.3-mc1.21.11.jar",
+      "sha1": "05bc7ea2e52c1481228027a7fbea527e2d3ffecb",
+      "sha512": "9a69ae25c533997be328954819393c58ec33682f9d3d0eae5fe006753542e1708e8146298a800170a27c128444d434479e5d97963be66fee30131ed47e04dbdf",
+      "size": 1546562,
+      "optional": true,
+      "linkOnly": true
     },
     {
       "file": "voicechat.jar",
@@ -101,7 +151,8 @@
       "sha1": "a28de3660683d3c77fbdf50ebe0f4098eff327cc",
       "sha512": "76b243704e34f9f594dc1cb23f1b58ad5a8dff15c58e09668d6d47cd77c79c67c3095d84dadf2631e8bbda05b7c40fc50f39b27c4c15b84058d13a27c178d260",
       "size": 5609608,
-      "optional": true
+      "optional": true,
+      "linkOnly": false
     }
   ]
 }

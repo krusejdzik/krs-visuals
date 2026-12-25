@@ -47,13 +47,14 @@ Po starcie gry mod pyta raz o numer najnowszej wersji. Ustawienie *Ekran → Mot
 - **Skąd:** wyłącznie z wydań tego repozytorium.
 - **Podpis:** plik musi być podpisany kluczem Ed25519 autora. Klucz nie leży na GitHubie, więc przejęcie samego konta nie wystarczy, żeby wysłać graczom podmieniony plik. Klucz publiczny jest w [`Release.java`](src/main/java/pl/krs/visuals/update/Release.java). Bez dobrego podpisu mod nie wspomina o wydaniu, a plik jest kasowany. Podpis obejmuje plik moda, a nie instalator i paczki: pobierając je ręcznie, ufasz wydaniu na GitHubie.
 - **Podmiana** następuje po zamknięciu gry. Robi ją osobny, krótki proces Javy, [`Swap`](src/main/java/pl/krs/visuals/update/Swap.java), bo Windows nie pozwala zmienić pliku działającej gry. Poprzednia wersja zostaje w `config/krsvisuals-aktualizacja/poprzednia.kopia`. Żeby do niej wrócić, wyłącz aktualizacje i skopiuj ją w miejsce pliku moda.
-- Starsza wersja nigdy nie zastąpi nowszej. Fabric API i Sodium się nie zmieniają: gdy nowe wydanie potrzebuje innych, mod go nie wgrywa i prosi o uruchomienie nowego instalatora.
+- Starsza wersja nigdy nie zastąpi nowszej. Fabric API i pozostałe mody się nie zmieniają: gdy nowe wydanie potrzebuje innych, mod go nie wgrywa i prosi o uruchomienie nowego instalatora.
 
 ### Dołączone mody
 
 Instalator, ZIP i paczka `.mrpack` zawierają też mody innych autorów, w niezmienionej postaci i z sumami kontrolnymi w [`zrodla.json`](scripts/paczka/zrodla.json). Obietnice z tej strony dotyczą KRS Visuals, nie ich:
 
-- **Fabric API** i **Sodium**,
+- **Fabric API**, **Sodium**, **Lithium**, **FerriteCore** i **ImmediatelyFast**,
+- **EntityCulling**: tylko w `.mrpack`, jako odnośnik do Modrinth,
 - **Simple Voice Chat** (henkelmax): używa mikrofonu i łączy się z czatem głosowym serwera, na którym grasz, ale tylko wtedy, gdy serwer też ma ten mod. Głos idzie na ten serwer. Pojedynczy plik `krs-visuals-X.Y.Z.jar` go nie zawiera.
 
 ### Program pomocniczy (tylko Windows)
@@ -72,6 +73,7 @@ Proces startuje dopiero, gdy włączysz funkcję muzyczną albo odtwarzacz. Uruc
 
 - dodaje folder `.minecraft/versions/KRS Visuals 1.21.11` z plikiem wersji i modami,
 - dopisuje jedną pozycję do `launcher_profiles.json` (poprzednia treść zostaje obok w pliku `.krs-kopia`); jeśli launcher jest otwarty, prosi o zgodę na zamknięcie,
+- na komputerze z co najmniej 12 GB pamięci ustawia w tej pozycji 4 GB dla gry; argumentów, które już tam są, nie zmienia,
 - zakłada folder gry `%appdata%\KRS Visuals`, a gdy się zgodzisz, kopiuje do niego listę serwerów i podstawowe ustawienia,
 - zapisuje czcionkę okna w folderze tymczasowym.
 

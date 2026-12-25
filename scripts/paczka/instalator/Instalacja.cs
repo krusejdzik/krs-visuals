@@ -7,6 +7,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Web.Script.Serialization;
@@ -23,16 +24,23 @@ namespace KrsVisuals
     {
         const string Entry = "krs-visuals";
         const string Sodium = "sodium.jar", Voice = "voicechat.jar";
+        /// <summary>Mody, które przyspieszają grę; gracz wybiera je razem.</summary>
+        static readonly string[] Speed = { Sodium, "lithium.jar", "ferritecore.jar", "immediatelyfast.jar" };
+        // to samo daje launcher, tylko z większą pamięcią; argumenty profilu zastępują jego własne w całości
+        const string JavaArgs = "-Xmx{0}G -XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:G1NewSizePercent=20 -XX:G1ReservePercent=20 -XX:MaxGCPauseMillis=50 -XX:G1HeapRegionSize=32M";
+        const int Memory = 4;
         static string InUse { get { return Jezyk.T("Pliki KRS Visuals są w użyciu. Zamknij Minecrafta i spróbuj ponownie.", "KRS Visuals files are in use. Close Minecraft and try again."); } }
         // pliki, które sami wkładamy do folderu mods; inne należą do gracza
-        static readonly string[] Ours = { "krs-visuals.jar", "fabric-api.jar", Sodium, Voice };
+        static readonly string[] Ours = { "krs-visuals.jar", "fabric-api.jar", Sodium, "lithium.jar", "ferritecore.jar", "immediatelyfast.jar", Voice };
         static readonly string[] ProfileFiles = { "launcher_profiles.json", "launcher_profiles_microsoft_store.json" };
         // ustawienia, które znaczą to samo w każdej wersji gry
         static readonly string[] Safe = { "lang:", "fov:", "mouseSensitivity:", "guiScale:", "renderDistance:", "maxFps:", "enableVsync:", "fullscreen:", "gamma:",
             "autoJump:", "toggleCrouch:", "toggleSprint:", "invertYMouse:", "mainHand:", "narrator:", "onboardAccessibility:", "tutorialStep:", "soundCategory_", "key_key." };
 
         readonly string minecraft, game;
-        public bool AddSodium = true, AddVoice = true, CopySettings = true, SetLanguage;
+        public bool AddSpeed = true, AddVoice = true, CopySettings = true, SetLanguage;
+        /// <summary>Pamięć tego komputera w GB.</summary>
+        public double Computer = ComputerMemory();
         /// <summary>Co się właśnie dzieje: krok z Plan, szczegół i jaka część kroku już za nami. Woła ją wątek pracy.</summary>
         public Action<string, string, double> Tell = delegate { };
 
@@ -40,6 +48,7 @@ namespace KrsVisuals
         static string Files { get { return Jezyk.T("Rozpakowuję mody", "Unpacking the mods"); } }
         static string Own { get { return Jezyk.T("Zachowuję Twoje mody", "Keeping your own mods"); } }
         static string Settings { get { return Jezyk.T("Kopiuję serwery i ustawienia", "Copying servers and settings"); } }
+        static string Ram { get { return Jezyk.T("Przydzielam pamięć grze", "Setting the game's memory"); } }
         static string List { get { return Jezyk.T("Dodaję wersję do launchera", "Adding it to the launcher"); } }
         static string OffList { get { return Jezyk.T("Usuwam z listy launchera", "Removing it from the launcher"); } }
         static string Erase { get { return Jezyk.T("Usuwam pliki", "Deleting the files"); } }
@@ -60,7 +69,7 @@ namespace KrsVisuals
         public static string ModVersion { get { return Meta("mod"); } }
         string Folder { get { return Path.Combine(minecraft, "versions", Id); } }
         public bool Installed { get { return File.Exists(Path.Combine(Folder, Id + ".json")); } }
-        public bool HasSodium { get { return File.Exists(Path.Combine(Folder, "mods", Sodium)); } }
+        public bool HasSpeed { get { return File.Exists(Path.Combine(Folder, "mods", Sodium)); } }
         public bool HasVoice { get { return File.Exists(Path.Combine(Folder, "mods", Voice)); } }
         public bool HasLauncher { get { return Profiles().Any(); } }
 
@@ -68,6 +77,54 @@ namespace KrsVisuals
         public bool CanCopy
         {
             get { return !Directory.Exists(game) && (File.Exists(Path.Combine(minecraft, "options.txt")) || File.Exists(Path.Combine(minecraft, "servers.dat"))); }
+        }
+
+        // ---- pamięć ----
+
+        [StructLayout(LayoutKind.Sequential)]
+        class MemoryStatus
+        {
+            public uint Length = 64, Load;
+            public ulong Total, Free, TotalPage, FreePage, TotalVirtual, FreeVirtual, Extended;
+        }
+
+        [DllImport("kernel32.dll")]
+        static extern bool GlobalMemoryStatusEx([In, Out] MemoryStatus status);
+
+        static double ComputerMemory()
+        {
+            var m = new MemoryStatus();
+            return GlobalMemoryStatusEx(m) ? m.Total / 1073741824.0 : 0;
+        }
+
+        /// <summary>
+        /// Launcher daje grze 2 GB. Komputer z co najmniej 12 GB (część bywa zajęta przez grafikę) może dać więcej, słabszy zostaje przy tym, co ma.
+        /// Ustawiamy to raz: gdy w profilu są już argumenty, należą do gracza.
+        /// </summary>
+        bool GivesMemory()
+        {
+            if (Computer < 11) return false;
+            foreach (string f in Profiles())
+                try
+                {
+                    var p = Child(Child(new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(File.ReadAllText(f, Encoding.UTF8)), "profiles"), Entry);
+                    if (p == null || !HasArgs(p)) return true;
+                }
+                catch (ArgumentException) { } // o uszkodzonej liście powie zapis
+                catch (InvalidOperationException) { }
+            return false;
+        }
+
+        static Dictionary<string, object> Child(IDictionary<string, object> from, string name)
+        {
+            object o;
+            return from != null && from.TryGetValue(name, out o) ? o as Dictionary<string, object> : null;
+        }
+
+        static bool HasArgs(IDictionary<string, object> profile)
+        {
+            object o;
+            return profile.TryGetValue("javaArgs", out o) && !string.IsNullOrWhiteSpace(o as string);
         }
 
         static string Meta(string name)
@@ -125,6 +182,7 @@ namespace KrsVisuals
             if (!remove) steps.Add(Files);
             if (own) steps.Add(Own);
             if (!remove && CopySettings && CanCopy) steps.Add(Settings);
+            if (!remove && GivesMemory()) steps.Add(Ram);
             steps.Add(remove ? Erase : List);
             return steps;
         }
@@ -157,6 +215,8 @@ namespace KrsVisuals
             Directory.CreateDirectory(game);
             if (copy) CopyFromGame();
             if (SetLanguage) SaveLanguage();
+            if (GivesMemory())
+                Tell(Ram, string.Format(Jezyk.T("{0} GB z {1} GB, zmienisz to w launcherze", "{0} GB of {1} GB, you can change it in the launcher"), Memory, Math.Round(Computer)), 0.5);
             Tell(List, Jezyk.T("Pozycja „KRS Visuals” obok przycisku Graj", "It will be next to the Play button"), 0.3);
             foreach (string f in Profiles().ToList()) Edit(f, AddEntry);
         }
@@ -172,7 +232,7 @@ namespace KrsVisuals
                     if (!e.FullName.StartsWith(top) || e.FullName.Contains("..")) throw new InvalidDataException(e.FullName);
                     string name = e.FullName.Substring(top.Length);
                     done++;
-                    if (name == "mods/" + Sodium && !AddSodium || name == "mods/" + Voice && !AddVoice) continue;
+                    if (!AddSpeed && Speed.Any(m => name == "mods/" + m) || name == "mods/" + Voice && !AddVoice) continue;
                     Tell(Files, Friendly(name) + (e.Length > 100000 ? "  ·  " + Size(e.Length) : ""), (double)done / zip.Entries.Count);
                     string f = Path.Combine(to, name.Replace('/', '\\'));
                     Directory.CreateDirectory(Path.GetDirectoryName(f));
@@ -188,10 +248,14 @@ namespace KrsVisuals
                 case "krs-visuals.jar": return "KRS Visuals " + ModVersion;
                 case "fabric-api.jar": return "Fabric API";
                 case Sodium: return "Sodium";
+                case "lithium.jar": return "Lithium";
+                case "ferritecore.jar": return "FerriteCore";
+                case "immediatelyfast.jar": return "ImmediatelyFast";
                 case Voice: return "Simple Voice Chat";
                 case "CZYTAJ.txt":
                 case "README.txt": return Jezyk.T("Instrukcja", "Instructions");
-                case "LICENSE.txt": return Jezyk.T("Licencja", "License");
+                case "LICENSE.txt":
+                case "LICENSES-MODS.txt": return Jezyk.T("Licencja", "License");
                 default: return Jezyk.T("Opis wersji dla launchera", "Version file for the launcher");
             }
         }
@@ -295,6 +359,7 @@ namespace KrsVisuals
             p["lastUsed"] = now; // launcher pokazuje ostatnio używaną
             p["lastVersionId"] = Id;
             p["gameDir"] = game;
+            if (Computer >= 11 && !HasArgs(p)) p["javaArgs"] = string.Format(JavaArgs, Memory);
             using (var m = new MemoryStream())
             {
                 using (var s = Resource("ikona.png")) s.CopyTo(m);

@@ -26,6 +26,11 @@ def sources():
     return json.loads((HERE / 'zrodla.json').read_text(encoding='utf8'))
 
 
+def bundled(s):
+    """Mods that may lie in our files; the rest is only linked in the .mrpack."""
+    return [m for m in s['mods'] if not m['linkOnly']]
+
+
 def title(s):
     return f'KRS Visuals {s["minecraft"]}'
 
@@ -64,7 +69,7 @@ def version_json(s):
 
 
 def readme(s):
-    rows = '\n'.join(f'  mods/{m["file"]} – {m["project"]} {m["version"]}, https://modrinth.com/mod/{m["project"]}' for m in s['mods'])
+    rows = '\n'.join(f'  mods/{m["file"]} – {m["project"]} {m["version"]}, https://modrinth.com/mod/{m["project"]}' for m in bundled(s))
     return f'''KRS Visuals – wersja do zwykłego launchera Minecrafta
 
 INSTALACJA
@@ -79,7 +84,10 @@ W grze prawy Shift otwiera menu KRS Visuals.
 
 NOWA WERSJA: podmień ten folder na nowy. Światy i ustawienia zostają, bo są w katalogu gry.
 WŁASNE MODY: wrzuć je do folderu mods w tym folderze, nie do .minecraft\\mods.
-BEZ SODIUM: usuń plik mods\\sodium.jar.
+MODY NA PŁYNNOŚĆ: sodium, lithium, ferritecore i immediatelyfast. Każdy z tych plików możesz usunąć z folderu mods.
+JESZCZE PŁYNNIEJ przy wielu mobach i skrzyniach: pobierz z https://modrinth.com/mod/entityculling wersję dla Fabric {s["minecraft"]}
+  i wrzuć do folderu mods. Autor nie pozwala dołączać jej do paczki.
+PAMIĘĆ: gdy komputer ma co najmniej 12 GB, możesz dać grze 4 GB: Instalacje > KRS Visuals > Więcej opcji > Argumenty JVM, zmień -Xmx2G na -Xmx4G.
 CZAT GŁOSOWY: klawisz V. Działa, gdy serwer też ma Simple Voice Chat. Bez niego: usuń plik mods\\voicechat.jar.
 
 W ŚRODKU
@@ -87,6 +95,10 @@ W ŚRODKU
 {rows}
 Fabric API: licencja Apache-2.0.
 Sodium: autorzy CaffeineMC, licencja PolyForm Shield 1.0.0, https://polyformproject.org/licenses/shield/1.0.0
+Lithium: autorzy CaffeineMC, licencja LGPL-3.0, kod: https://github.com/CaffeineMC/lithium
+FerriteCore: autor malte0811, licencja MIT, kod: https://github.com/malte0811/FerriteCore
+ImmediatelyFast: autor RaphiMC, licencja LGPL-3.0, kod: https://github.com/RaphiMC/ImmediatelyFast
+Treść licencji: LICENSES-MODS.txt
 Simple Voice Chat: autor Max Henkel (henkelmax), wszystkie prawa zastrzeżone; autor pozwala dołączać go do paczek:
   https://modrepo.de/minecraft/voicechat/faq
 Plików Minecrafta tu nie ma: grę pobiera launcher z serwerów Mojanga.
@@ -96,7 +108,7 @@ TO NIE JEST OFICJALNY PRODUKT MINECRAFT. NIE JEST ZATWIERDZONY PRZEZ MOJANG ANI 
 
 
 def readme_en(s):
-    rows = '\n'.join(f'  mods/{m["file"]} – {m["project"]} {m["version"]}, https://modrinth.com/mod/{m["project"]}' for m in s['mods'])
+    rows = '\n'.join(f'  mods/{m["file"]} – {m["project"]} {m["version"]}, https://modrinth.com/mod/{m["project"]}' for m in bundled(s))
     return f'''KRS Visuals – a version for the regular Minecraft Launcher
 
 INSTALLATION
@@ -111,7 +123,10 @@ In the game, Right Shift opens the KRS Visuals menu. The language can be changed
 
 NEW VERSION: replace this folder with the new one. Worlds and settings stay, because they are in the game directory.
 YOUR OWN MODS: put them in the mods folder inside this folder, not in .minecraft\\mods.
-WITHOUT SODIUM: delete mods\\sodium.jar.
+PERFORMANCE MODS: sodium, lithium, ferritecore and immediatelyfast. You can delete any of these files from the mods folder.
+EVEN SMOOTHER with many mobs and chests: download the Fabric {s["minecraft"]} version from https://modrinth.com/mod/entityculling
+  and put it in the mods folder. Its author does not allow including it here.
+MEMORY: with at least 12 GB in your computer you can give the game 4 GB: Installations > KRS Visuals > More options > JVM arguments, change -Xmx2G to -Xmx4G.
 VOICE CHAT: the V key. It works when the server has Simple Voice Chat too. To leave it out, delete mods\\voicechat.jar.
 
 INSIDE
@@ -119,6 +134,10 @@ INSIDE
 {rows}
 Fabric API: Apache-2.0 license.
 Sodium: by CaffeineMC, PolyForm Shield 1.0.0 license, https://polyformproject.org/licenses/shield/1.0.0
+Lithium: by CaffeineMC, LGPL-3.0 license, source: https://github.com/CaffeineMC/lithium
+FerriteCore: by malte0811, MIT license, source: https://github.com/malte0811/FerriteCore
+ImmediatelyFast: by RaphiMC, LGPL-3.0 license, source: https://github.com/RaphiMC/ImmediatelyFast
+License texts: LICENSES-MODS.txt
 Simple Voice Chat: by Max Henkel (henkelmax), all rights reserved; the author allows it in modpacks:
   https://modrepo.de/minecraft/voicechat/faq
 No Minecraft files are included: the launcher downloads the game from Mojang.
@@ -143,9 +162,10 @@ def version_files(jar, s):
         f'{top}/CZYTAJ.txt': '\ufeff' + readme(s).replace('\n', '\r\n'),
         f'{top}/README.txt': '\ufeff' + readme_en(s).replace('\n', '\r\n'),
         f'{top}/LICENSE.txt': (ROOT / 'LICENSE').read_text(encoding='utf8'),
+        f'{top}/LICENSES-MODS.txt': (HERE / 'licencje-modow.txt').read_text(encoding='utf8'),
         f'{top}/mods/krs-visuals.jar': pathlib.Path(jar).read_bytes(),
     }
-    for mod in s['mods']:
+    for mod in bundled(s):
         files[f'{top}/mods/{mod["file"]}'] = fetched(mod)
     return files
 

@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from paczka import sources, title
+from paczka import bundled, sources, title
 
 EXE = ''
 ID = title(sources())
@@ -16,6 +16,7 @@ PROFILES = {
     'settings': {'crashAssistance': True, 'keepLauncherOpen': False, 'soundOn': None, 'x': 1.5},
     'version': 6,
 }
+ALL = sorted(['krs-visuals.jar'] + [m['file'] for m in bundled(sources())])
 
 
 class InstallerTest(unittest.TestCase):
@@ -47,7 +48,7 @@ class InstallerTest(unittest.TestCase):
     def test_install(self):
         self.assertEqual(self.run_it(), (0, ''))
         self.assertEqual(json.loads((self.folder / f'{ID}.json').read_text(encoding='utf8'))['id'], ID)
-        self.assertEqual(self.names(), ['fabric-api.jar', 'krs-visuals.jar', 'sodium.jar', 'voicechat.jar'])
+        self.assertEqual(self.names(), ALL)
         now = self.read()
         ours = now['profiles'].pop('krs-visuals')
         self.assertEqual(now, PROFILES)
@@ -58,9 +59,17 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual([p.name for p in (self.mc / 'versions').iterdir()], [ID])
 
     def test_choices(self):
-        self.assertEqual(self.run_it('--bez-sodium', '--bez-czatu', '--bez-kopii')[0], 0)
+        self.assertEqual(self.run_it('--bez-przyspieszenia', '--bez-czatu', '--bez-kopii')[0], 0)
         self.assertEqual(self.names(), ['fabric-api.jar', 'krs-visuals.jar'])
         self.assertEqual(list(self.game.iterdir()), [])
+
+    def test_memory(self):
+        """More only on a computer that has it to spare, and only until the player decides."""
+        def given(computer):
+            self.assertEqual(self.run_it('--komputer', computer), (0, ''))
+            return self.read()['profiles']['krs-visuals'].get('javaArgs', '').split(' ')[0]
+        for computer, java in (('3.9', ''), ('7.8', ''), ('11.7', '-Xmx4G'), ('3.9', '-Xmx4G')):
+            self.assertEqual(given(computer), java)
 
     def test_language(self):
         file = self.game / 'config' / 'krsvisuals-jezyk.txt'
@@ -115,7 +124,7 @@ class InstallerTest(unittest.TestCase):
             code, text = self.run_it()
         self.assertEqual(code, 1)
         self.assertIn('Zamknij Minecrafta', text)
-        self.assertEqual(self.names(), ['fabric-api.jar', 'krs-visuals.jar', 'sodium.jar', 'voicechat.jar'])
+        self.assertEqual(self.names(), ALL)
         self.assertEqual(self.run_it()[0], 0)
 
 
