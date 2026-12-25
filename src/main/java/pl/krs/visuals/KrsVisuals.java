@@ -39,6 +39,7 @@ public class KrsVisuals implements ClientModInitializer {
 
         ConfigManager.load();
         pl.krs.visuals.gui.EmoteDolls.init();
+        pl.krs.visuals.update.Updater.init();
         // the tools for testing move, attack and type commands; they are not in the built jar at all (build.gradle)
         boolean dev = net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment();
         if (dev) {
@@ -78,6 +79,7 @@ public class KrsVisuals implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ModuleManager.tick(client);
             Player.tick();
+            pl.krs.visuals.gui.UpdateScreen.tell(client);
             while (playerKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new PlayerScreen(null));
             }

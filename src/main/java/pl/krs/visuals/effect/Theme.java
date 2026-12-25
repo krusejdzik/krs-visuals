@@ -21,6 +21,7 @@ public class Theme extends Module {
     private final ModeSetting side = add(new ModeSetting("Panel side", "Right", "Right", "Left").when(() -> layout.is("Side")));
     private final BoolSetting preview = add(new BoolSetting("Live preview", true));
     private final BoolSetting blur = add(new BoolSetting("GUI blur", true).when(() -> layout.is("Window")));
+    private final ModeSetting updates = add(new ModeSetting("Updates", "In the background", "In the background", "Only tell me", "Off"));
     /** Where the player dragged the columns, in the order of the categories. */
     private final PosSetting[] columns = {add(new PosSetting("Column 1")), add(new PosSetting("Column 2")), add(new PosSetting("Column 3")), add(new PosSetting("Column 4"))};
 
@@ -53,6 +54,8 @@ public class Theme extends Module {
     public static void togglePreview() { Theme t = t(); if (t != null) t.preview.toggle(); }
     public static void nextPanelLayout() { Theme t = t(); if (t != null) t.layout.cycle(true); }
     public static boolean panelOnRight() { Theme t = t(); return t == null || t.side.is("Right"); }
+    /** Whether the mod looks for its new versions: "In the background", "Only tell me" or "Off". */
+    public static String updates() { Theme t = t(); return t == null ? "Off" : t.updates.get(); }
     public static PosSetting column(int i) { return t().columns[i]; }
 
     @Override

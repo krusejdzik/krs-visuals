@@ -27,6 +27,7 @@ import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.preview.Preview;
 import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.update.Updater;
 import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
 
@@ -45,6 +46,7 @@ public class TitleMenu extends TitleScreen {
     private final float[] links = new float[5];
     private float[] glow = new float[0];
     private final Doll doll = new Doll();
+    private float news;
     private float figure, mark = -1, marked, risen, driftX, driftY;
     private boolean turning, turned;
     private double pressX, pressY;
@@ -253,6 +255,7 @@ public class TitleMenu extends TitleScreen {
         g.rect(left, by - 15 * u, width - left - Math.max(10, 24 * u), g.hair(), 0x26FFFFFF);
         g.textRight("KRS Visuals " + KrsVisuals.VERSION + "   ·   Minecraft " + SharedConstants.getGameVersion().name() + " © Mojang AB", right, by, Weight.MEDIUM, 0.82f * u, 0xB0FFFFFF);
         links(g, left, by, u, mx, my, dt);
+        news(g, right, Math.max(10, 20 * u), u, mx, my, dt);
 
         float fh = Math.min(height * 0.64f, 236 * u), fw = fh * 0.62f, fx = width - fw - 60 * u, fy = height / 2f - fh / 2 - 14 * u;
         boolean alone = !staged() && GameMenu.figure(), room = alone && fx > left + 230 * u;
@@ -330,6 +333,25 @@ public class TitleMenu extends TitleScreen {
             at += g.textWidth(l, Weight.MEDIUM, size) + gap;
         }
         g.setAlpha(1);
+    }
+
+    /** A new version of the mod: a small card in the corner, only while there is something to say. */
+    private void news(Gfx g, float right, float y, float u, double mx, double my, float dt) {
+        if (Updater.state() == Updater.State.NONE) return;
+        String name = UpdateScreen.title(), says = UpdateScreen.says();
+        float w = 40 * u + Math.max(g.textWidth(name, Weight.SEMIBOLD, 1.05f * u), g.textWidth(says, Weight.MEDIUM, 0.88f * u)), h = 32 * u, x = right - w;
+        boolean over = mx >= x && mx < right && my >= y && my < y + h;
+        news = Ui.approach(news, over ? 1 : 0, 13, dt);
+        int a = Ui.accent();
+        g.glow(x + w / 2, y + h / 2, w * 0.65f, h, Ui.fade(a, 0.14f + 0.16f * news));
+        g.rrectBorder(x, y, w, h, 9 * u, Ui.fade(Ui.mix(0xFF1A1826, a, 0.12f + 0.16f * news), 0.92f), Ui.fade(a, 0.45f + 0.4f * news), g.hair());
+        boolean busy = Updater.state() == Updater.State.FETCHING;
+        g.turn(x + 16 * u, y + h / 2, busy ? (float) (System.nanoTime() / 1e9 * 200 % 360) : 0, 1 + 0.1f * news);
+        g.icon(busy ? Icon.REFRESH : Icon.SPARK, x + 16 * u, y + h / 2, 13 * u, Ui.WHITE);
+        g.unturn();
+        g.textMid(name, x + 30 * u, y + 11.5f * u, Weight.SEMIBOLD, 1.05f * u, Ui.WHITE);
+        g.textMid(says, x + 30 * u, y + 22 * u, Weight.MEDIUM, 0.88f * u, 0xFFD2D4DE);
+        hits.add(new Hit(x, y, w, h, () -> mc().setScreen(new UpdateScreen(this))));
     }
 
     private void links(Gfx g, float x, float y, float u, double mx, double my, float dt) {

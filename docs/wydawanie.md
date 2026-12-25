@@ -49,6 +49,16 @@ Tag uruchamia [Wydanie](../.github/workflows/release.yml):
 4. tworzy wydanie z opisem z `CHANGELOG.md`,
 5. odświeża [API dla strony](api.md).
 
+Potem sprawdź pliki tego wydania (instalator, `.mrpack`, ZIP) i dopiero wtedy je podpisz:
+
+```sh
+python scripts/podpisz.py 1.1.0
+```
+
+Skrypt sprawdza poświadczenie GitHuba, podpisuje plik moda i dokłada `krs-visuals-1.1.0.jar.sig`. **Od tej chwili gry graczy same się aktualizują**; wcześniej nie widzą nowej wersji.
+
+Klucz leży w `~/.krs-visuals/klucz-wydan.txt` tylko na komputerze autora. Trzymaj jego kopię poza komputerem, na przykład na pendrivie, i nigdy nie dodawaj go do repozytorium ani do sekretów GitHuba. Bez klucza nie da się wysłać aktualizacji do zainstalowanych gier: gracze musieliby raz pobrać mod ręcznie.
+
 Na koniec przenieś wydanie na `develop`:
 
 ```sh
@@ -71,6 +81,7 @@ Film w oknie instalatora (`scripts/paczka/instalator/film.mp4`) składa `film.py
 ## Gdy coś pójdzie nie tak
 
 - **Budowa się nie powiodła**: wydanie nie powstało. Tagów `v*` nie da się przesunąć ani usunąć, więc popraw kod i wydaj kolejny numer `Z`. Awarię samego GitHuba załatwia „Re-run failed jobs”.
+- **Podpisana wersja ma błąd**: gracze już ją dostali i starsza jej nie zastąpi. Wydaj i podpisz poprawkę `Z`.
 - **Wydana wersja ma poważny błąd**: `hotfix/X.Y.Z` od `main`, nowy numer. Nie podmieniaj pliku w starym wydaniu: suma i poświadczenie przestałyby się zgadzać.
 
 ## Nightly

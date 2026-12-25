@@ -27,15 +27,27 @@ Mod nie wysyła na serwer własnych pakietów, nie zmienia ruchu ani ataków i n
 
 ### Internet
 
-Mod nie ma telemetrii, reklam ani automatycznych aktualizacji. Łączy się tylko z tymi adresami i tylko wtedy, gdy używasz danej funkcji:
+Mod nie ma telemetrii ani reklam. Łączy się tylko z tymi adresami i tylko wtedy, gdy dana funkcja jest włączona:
 
 | Adres | Kiedy | Co wysyła |
 |---|---|---|
+| `krusejdzik.github.io` | start gry, gdy „Aktualizacje” nie są wyłączone | nic, tylko pyta o numer najnowszej wersji |
+| `github.com` i jego serwery plików `*.githubusercontent.com` | jest nowsza wersja | nic, pobiera podpis, a potem plik moda |
 | `music.youtube.com`, `lrclib.net`, `lyrics-api.boidu.dev` | włączone teksty piosenek | tytuł, wykonawcę i długość piosenki |
 | `skinsystem.ely.by`, `api.mojang.com`, `sessionserver.mojang.com` | pobierasz skórkę po nicku | podany nick (Mojang odpowiada jego identyfikatorem) |
 | `skinsystem.ely.by` | włączone „Skórki innych z Ely.by” (domyślnie wyłączone) | nicki graczy ze zwykłą skórką |
 
 Pliki skórek są pobierane tylko z serwerów Ely.by i Mojanga. Przyciski odtwarzacza mogą otworzyć w przeglądarce `music.youtube.com` albo `open.spotify.com`. Jak przy każdym połączeniu, usługa widzi Twój adres IP.
+
+### Aktualizacje
+
+Po starcie gry mod pyta raz o numer najnowszej wersji. Ustawienie *Ekran → Motyw → Aktualizacje* ma trzy możliwości: „Pobieraj w tle”, „Tylko powiadom” i „Wyłączone” (wtedy nie ma żadnego zapytania).
+
+- **Sam pobiera** tylko w folderze wersji z instalatora lub ZIP-a. Pojedynczy plik w `mods` aktualizujesz przyciskiem. W Modrinth App mod tylko powiadamia, bo o pliki dba tam aplikacja.
+- **Skąd:** wyłącznie z wydań tego repozytorium.
+- **Podpis:** plik musi być podpisany kluczem Ed25519 autora. Klucz nie leży na GitHubie, więc przejęcie samego konta nie wystarczy, żeby wysłać graczom podmieniony plik. Klucz publiczny jest w [`Release.java`](src/main/java/pl/krs/visuals/update/Release.java). Bez dobrego podpisu mod nie wspomina o wydaniu, a plik jest kasowany. Podpis obejmuje plik moda, a nie instalator i paczki: pobierając je ręcznie, ufasz wydaniu na GitHubie.
+- **Podmiana** następuje po zamknięciu gry. Robi ją osobny, krótki proces Javy, [`Swap`](src/main/java/pl/krs/visuals/update/Swap.java), bo Windows nie pozwala zmienić pliku działającej gry. Poprzednia wersja zostaje w `config/krsvisuals-aktualizacja/poprzednia.kopia`. Żeby do niej wrócić, wyłącz aktualizacje i skopiuj ją w miejsce pliku moda.
+- Starsza wersja nigdy nie zastąpi nowszej. Fabric API i Sodium się nie zmieniają: gdy nowe wydanie potrzebuje innych, mod go nie wgrywa i prosi o uruchomienie nowego instalatora.
 
 ### Program pomocniczy (tylko Windows)
 
@@ -60,6 +72,6 @@ Proces startuje dopiero, gdy włączysz funkcję muzyczną albo odtwarzacz. Uruc
 
 ### Pliki
 
-Mod zapisuje tylko w folderze `config` gry (pliki `krsvisuals*`). Nie czyta tokenów, haseł ani plików kont.
+Mod zapisuje w folderze `config` gry (pliki `krsvisuals*`), a przy aktualizacji podmienia własny plik `.jar`. Nie czyta tokenów, haseł ani plików kont.
 
-Część tych obietnic pilnuje test [`PromisesTest`](src/test/java/pl/krs/visuals/project/PromisesTest.java): nowy adres, wysyłanie pakietów, drugi proces albo odczyt konta zatrzymują budowę.
+Część tych obietnic pilnuje test [`PromisesTest`](src/test/java/pl/krs/visuals/project/PromisesTest.java): nowy adres, wysyłanie pakietów, dodatkowy proces albo odczyt konta zatrzymują budowę.
