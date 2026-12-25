@@ -17,8 +17,9 @@ Wydanie jest publiczne i nieodwracalne: tagu `v*` nie da się przesunąć. Rób 
    - `gh attestation verify krs-visuals-X.Y.Z.jar --repo krusejdzik/krs-visuals`,
    - `KRS-Visuals.exe`, `.mrpack` i ZIP z tego wydania: instalacja i start gry z launchera,
    - `https://krusejdzik.github.io/krs-visuals/api/latest.json` pokazuje nowy numer (do 10 minut).
-7. **Przenieś `main` na `develop`** pull requestem łączonym zwykłym merge.
-8. Podaj autorowi link do wydania i to, co sprawdziłeś.
+7. **Podpis**: `python scripts/podpisz.py X.Y.Z`, dopiero gdy punkt 6 się udał, bo od tej chwili gry graczy same pobierają tę wersję i nie da się tego cofnąć. Klucza (`~/.krs-visuals/`) nie czytaj, nie wypisuj i nie kopiuj. Potem uruchom poprzednie wydanie z folderu wersji i sprawdź, że się zaktualizowało.
+8. **Przenieś `main` na `develop`** pull requestem łączonym zwykłym merge.
+9. Podaj autorowi link do wydania i to, co sprawdziłeś.
 
 **Hotfix**: `hotfix/X.Y.Z` od `main`, wpis w liście zmian, dalej tak samo od punktu 3.
 

@@ -24,6 +24,8 @@ import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.zip.ZipFile;
 
@@ -230,6 +232,7 @@ public final class Updater {
     // ------------------------------------------------------------------ the network
 
     private static volatile long size;
+    static int LONGEST = 600;
 
     /** Releases are kept by GitHub on hosts of its own; any other place is refused. */
     static final Predicate<URI> OURS = u -> "https".equals(u.getScheme()) && u.getHost() != null
@@ -251,7 +254,12 @@ public final class Updater {
             if (!allowed.test(u)) throw new IOException("another address: " + u.getHost());
             var got = http.send(HttpRequest.newBuilder(u).timeout(Duration.ofSeconds(30)).header("User-Agent", "KRS-Visuals").build(), HttpResponse.BodyHandlers.ofInputStream());
             int c = got.statusCode();
-            if (c == 200) { size = got.headers().firstValueAsLong("Content-Length").orElse(0); return got.body(); }
+            if (c == 200) { size = got.headers().firstValueAsLong("Content-Length").orElse(0); 
+                // a connection that has gone silent ends here, and the window can say that the download failed
+                InputStream body = got.body();
+                CompletableFuture.delayedExecutor(LONGEST, TimeUnit.SECONDS).execute(() -> { try { body.close(); } catch (IOException ignored) {} });
+                return body;
+            }
             got.body().close();
             if (c / 100 != 3) throw new IOException("answer " + c);
             u = u.resolve(got.headers().firstValue("Location").orElseThrow());

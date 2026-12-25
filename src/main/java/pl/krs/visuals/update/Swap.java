@@ -36,14 +36,16 @@ public final class Swap {
             Files.copy(old, copy, StandardCopyOption.REPLACE_EXISTING);
             for (int i = 1; ; i++) {
                 try {
-                    Files.delete(old);
+                    // under the same name there is no moment without the mod
+                    if (target.equals(old)) Files.move(near, target, StandardCopyOption.REPLACE_EXISTING);
+                    else Files.delete(old);
                     break;
                 } catch (java.io.IOException e) {
                     if (i >= tries) throw e;
                     Thread.sleep(500);
                 }
             }
-            try {
+            if (!target.equals(old)) try {
                 Files.move(near, target, StandardCopyOption.REPLACE_EXISTING);
             } catch (java.io.IOException e) {
                 Files.copy(copy, old, StandardCopyOption.REPLACE_EXISTING);

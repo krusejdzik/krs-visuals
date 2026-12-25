@@ -69,13 +69,20 @@ class UpdateTest {
         web.createContext("/a", e -> { e.getResponseHeaders().add("Location", "/b"); e.sendResponseHeaders(302, -1); e.close(); });
         web.createContext("/b", e -> { e.sendResponseHeaders(200, 2); e.getResponseBody().write("ok".getBytes()); e.close(); });
         web.createContext("/out", e -> { e.getResponseHeaders().add("Location", "http://example.org/"); e.sendResponseHeaders(302, -1); e.close(); });
+        web.createContext("/silent", e -> { e.sendResponseHeaders(200, 100); e.getResponseBody().write(1); e.getResponseBody().flush(); });
         web.start();
+        int longest = Updater.LONGEST;
         try {
             String base = "http://127.0.0.1:" + web.getAddress().getPort();
             try (var in = Updater.open(URI.create(base + "/a"), u -> u.getHost().equals("127.0.0.1"))) { assertEquals("ok", new String(in.readAllBytes())); }
             assertThrows(IOException.class, () -> Updater.open(URI.create(base + "/out"), u -> u.getHost().equals("127.0.0.1")));
             assertThrows(IOException.class, () -> Updater.open(URI.create(base + "/none"), u -> true));
+            Updater.LONGEST = 1;
+            assertTimeoutPreemptively(java.time.Duration.ofSeconds(8), () -> {
+                try (var in = Updater.open(URI.create(base + "/silent"), u -> true)) { assertThrows(IOException.class, in::readAllBytes); }
+            });
         } finally {
+            Updater.LONGEST = longest;
             web.stop(0);
         }
     }

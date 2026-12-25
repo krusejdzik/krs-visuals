@@ -11,6 +11,8 @@
 [![CodeQL](https://github.com/krusejdzik/krs-visuals/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/krusejdzik/krs-visuals/actions/workflows/codeql.yml)
 [![Licencja](https://img.shields.io/github/license/krusejdzik/krs-visuals?label=licencja)](LICENSE)
 
+**Polski** · [English](README.en.md)
+
 [Pobierz](https://github.com/krusejdzik/krs-visuals/releases) · [Strona](https://krusejd.pl) · [Przewodnik](docs/przewodnik.md) · [Lista zmian](CHANGELOG.md) · [Discord](https://dc.krusejd.pl)
 
 <img src="docs/img/start.jpg" alt="Ekran startowy: postać na wyspie pod zorzą">
@@ -21,15 +23,98 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 
 ## Co potrafi
 
-| | |
+Panel ma **48 efektów** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
+
+<details>
+<summary><strong>Postać — 14 efektów</strong></summary>
+
+| Efekt | Co robi |
 |---|---|
-| **Postać** | skrzydła, czapki, aureole, aury, peleryny, szesnaście towarzyszy, trzynaście smug, ślady stóp, własna skórka, ciało z widoku z oczu, połysk zaklęć |
-| **Emotki** | koło pod klawiszem H, trzydzieści dwie: gesty, radość, emocje i zabawa |
-| **Pojazdy** | dwanaście, od hulajnogi po samochód: wyjeżdżają z garażu spod ziemi i mają triki na spacji |
-| **Walka** | efekty trafień, znacznik celu, smuga miecza i dwadzieścia cztery sceny fatality po śmierci gracza |
-| **Świat** | osiem nieb nocy i osiem dnia, deszcz z kałużami, śnieg, mgła, szary świat, animacje stawiania bloków |
-| **Muzyka** | odtwarzacz MP3, tekst piosenki 3D w rytmie, taniec z kamerą do muzyki |
-| **Ekran i menu** | celowniki z edytorem, pasek ekwipunku w pięciu wyglądach, kompas, stan zbroi, nowy ekran startowy, lista serwerów i opcje |
+| **Fala przy skoku** | Rysuje jeden albo dwa świetlne kręgi przy skoku i lądowaniu, z opcjonalną ścianą energii i promieniem od 0,5 do 4 bloków. |
+| **Smuga** | Zostawia za Tobą i opcjonalnie za innymi graczami jedną z 13 smug: świetlne linie, iskry, ogień, błyskawice, kryształy, chmury i inne. |
+| **Czapki** | Daje 14 modeli z klocków i 10 czapek laserowych, także na innych graczach, jeśli włączysz tę opcję. |
+| **Skrzydła** | Ma 22 wbudowane pary modelowe i 10 laserowych, 2 animacje machania oraz miejsce na własne skrzydła z plików PNG. |
+| **Aureola** | Pokazuje nad głową jedną z 10 laserowych aureol albo jeden z 8 modeli z klocków. |
+| **Aura** | Otacza postać jedną z 10 laserowych aur albo jednym z 8 modeli, między innymi płatkami, rudami, nutami i duszami. |
+| **Peleryna** | Zastępuje pelerynę jednym z 13 animowanych wzorów, z własnymi kolorami albo kolorami motywu. |
+| **Własna skórka** | Wczytuje skórki PNG 64×64 i 64×32, ma 3 sposoby doboru ramion oraz obsługuje skórki znajomych z folderu i z Ely.by. |
+| **Emotki** | Otwiera koło z 32 emotkami w czterech kategoriach po osiem i z własną stroną ośmiu ulubionych. |
+| **Ciało z widoku z oczu** | Pokazuje tułów, nogi i zbroję także w łodzi i na koniu, z regulowanym odsunięciem od oczu od 0,15 do 0,50 bloku. |
+| **Połysk zaklęć** | Zmienia kolor i siłę połysku oraz daje 3 wzory: z gry, jedwab i gwiazdki. |
+| **Towarzysz** | Przydziela Ci jednego z 16 stworków ze sztuczkami i snem; w widoku z oczu może przybyć na zawołanie, gdy stoisz albo być zawsze. |
+| **Ślady stóp** | Zostawia naturalne albo świecące ślady na 5 rodzajach podłoża: piasku, ziemi, trawie, glinie i śniegu. |
+| **Pojazd** | Ma 12 pojazdów do wyboru oraz skuter wodny, lotnię i plecak odrzutowy, 6 malowań i od 3 do 13 trików zależnie od modelu. |
+
+</details>
+
+<details>
+<summary><strong>Trafienia — 6 efektów</strong></summary>
+
+| Efekt | Co robi |
+|---|---|
+| **Znacznik celu** | Oznacza istotę, którą trafiasz lub na którą patrzysz, jednym z 13 laserowych znaczników albo jednym z 5 modeli nad nią. |
+| **Efekt trafienia** | Pokazuje w miejscu ciosu jeden z 9 laserowych efektów albo jeden z 6 modeli, z mocniejszym wariantem dla trafień krytycznych. |
+| **Kolor trafienia** | Zmienia kolor błysku trafionej istoty i oferuje 5 przebiegów: stały, gasnący, biały błysk, pulsujący i tęczowy. |
+| **Efekt pokonania** | Po Twoim pokonaniu gracza odtwarza jeden z 7 laserowych efektów albo jeden z 4 modeli, na przykład rozpad na piksele, duszka lub nagrobek. |
+| **Fatality** | Ma 24 krótkie sceny w miejscu ciała pokonanego gracza, losowane albo wybrane, dla pokonań własnych lub wszystkich w promieniu 64 bloków. |
+| **Smuga miecza** | Ciągnie za ostrzem jedną z 8 smug i działa z samą bronią albo także z narzędziami, w pierwszej i trzeciej osobie. |
+
+</details>
+
+<details>
+<summary><strong>Świat — 13 efektów</strong></summary>
+
+| Efekt | Co robi |
+|---|---|
+| **Świecące drobinki** | Dodaje od 10 do 300 drobinek w 4 rodzajach: blask, świetliki, śnieg albo płatki. |
+| **Obrys bloku** | Zastępuje obrys bloku, na który patrzysz, jednym z 3 wariantów: świecącą linią, wypełnieniem albo obydwoma, z płynnym przejściem między blokami. |
+| **Stawianie bloków** | Animuje model postawionego bloku na 14 sposobów, między innymi przez przenikanie, składanie, skanowanie i falę. |
+| **Żywe niebo** | Ma 8 animowanych nieb nocy i 8 dnia z płynnym przejściem, a „Zwykłe” pozwala zostawić dzienne niebo z gry. |
+| **Deszcz i kałuże** | Rysuje realistyczne krople, kałuże z odbiciami i kręgami oraz oferuje 3 tryby jakości: automatyczną, pełną i lekką. |
+| **Śnieg** | Dodaje pojedyncze płatki na wietrze i białą warstwę rosnącą około 40 sekund na ziemi, schodach oraz liściach, a potem topniejącą przez około 90 sekund. |
+| **Mgła** | Koloruje i zagęszcza mgłę gry oraz dodaje opar przy ziemi o wysokości od 1 do 8 bloków, bez zmniejszania mgły z gry. |
+| **Szary świat** | Odbiera światu kolor poza regulowanym obszarem od 2 do 48 bloków wokół Ciebie, z miękką lub świecącą krawędzią. |
+| **Pełna jasność** | Płynnie podnosi jasność ponad suwak gry, z ustawieniem gamma od 1 do 16. |
+| **Tekst piosenki 3D** | Rysuje słowa z klocków w 2 trybach ruchu, z 6 wariantami położenia i 5 stylami liter, z sylabami oraz literowanymi słowami w rytmie. |
+| **Pora dnia i pogoda** | Ustawia tylko u Ciebie porę dnia w zakresie od 0 do 24000 i opcjonalnie bezchmurną pogodę. |
+| **Rytm muzyki** | Ma 5 niezależnych przełączników pulsowania nieba, aury z aureolą, skrzydeł, towarzysza i kręgów na ziemi z basem. |
+| **Edit na żywo** | Łączy 6 stylów tańca z kamerą, światłem i obrazem sterowanymi muzyką, z najwyżej 2 błyskami na sekundę i powrotem do gry po Twoim ruchu. |
+
+</details>
+
+<details>
+<summary><strong>Ekran — 15 efektów</strong></summary>
+
+| Efekt | Co robi |
+|---|---|
+| **Motyw** | Łączy 3 style kolorów panelu i efektów z 3 układami panelu, wyborem strony, rozmywaniem tła i podglądem na postaci. |
+| **Animacja uderzenia** | Zastępuje zamach dłoni jedną z 16 animacji, z osobnym ruchem dla przedmiotu i pustej ręki. |
+| **Menu gry** | Zastępuje 4 ekrany: startowy, serwerów, światów i opcji; dodaje 8 nieb do menu, przejścia oraz animację dołączania. |
+| **Celownik** | Ma 14 kształtów, 24 gotowe wzory, siatkę 15×15, 24 miejsca na własne i kody do przekazywania celowników. |
+| **Przybliżenie** | Przytrzymuje powiększenie od 1,5× do 10×, pozwala zwiększyć je kółkiem aż do 50× i opcjonalnie spowalnia mysz. |
+| **Pasek ekwipunku** | Rysuje 9 pól w jednym z 5 wyglądów, z płynnym zaznaczeniem, numerami pól i większym wybranym przedmiotem. |
+| **Podgląd klawiszy** | Pokazuje 7 wciśniętych klawiszy: WASD, spację oraz oba przyciski myszy, w jednym z 4 rogów ekranu. |
+| **Panel informacji** | Ma 5 włączanych wierszy: FPS, ping, godzinę, współrzędne i prędkość ruchu. |
+| **Teraz gra** | Pokazuje okładkę, tytuł, wykonawcę i postęp piosenki z Windowsa oraz 3 przyciski: wstecz, pauzę i dalej. |
+| **Kompas** | Pokazuje 4 kierunki świata na przesuwającym się pasku z podziałką co 15° i opcjonalnym odczytem stopni. |
+| **Stan zbroi** | Pokazuje 4 części zbroi i przedmiot w dłoni, ich wytrzymałość oraz krótkie nazwy zaklęć, pionowo albo poziomo. |
+| **Efekty mikstur** | Wyświetla aktywne efekty i pozostały czas, z czerwonym ostrzeżeniem poniżej 10 sekund. |
+| **Niższy ogień** | Obniża płomienie na ekranie do wybranej wysokości od 20 do 100 procent, nie usuwając ich całkiem. |
+| **Rozmycie w ruchu** | Rozmywa obraz według ruchu kamery z regulowaną siłą od 0,1 do 1, niezależnie od liczby klatek. |
+| **Pozycja dłoni** | Daje 7 suwaków: przesunięcie i obrót w trzech osiach oraz skalę dłoni z widoku z oczu. |
+
+</details>
+
+### Poza listą efektów
+
+| Element | Co oferuje |
+|---|---|
+| **Panel i podgląd** | Trzy układy panelu: z boku, kolumny i okno na środku; obok postać na żywo pokazuje otwarty efekt i każdą zmianę ustawienia. |
+| **Zestawy i układ ekranu** | Cztery zestawy ustawień do zapisania i wczytania oraz edytor, w którym przeciągasz i skalujesz elementy ekranu. |
+| **Odtwarzacz** | Odtwarza własne pliki MP3, M4A, AAC, FLAC, WAV i WMA, czyta ich tagi i okładki, a także steruje muzyką z YouTube Music lub Spotify bez logowania. |
+| **Edytor celownika** | Łączy gotowe wzory, własne zapisy i rysowanie na siatce; „Kopiuj kod” i „Wklej kod” przenoszą wygląd między graczami. |
+| **Własne pliki** | Okno skórek przyjmuje pliki przeciągnięte myszą i pobiera skórkę po nicku, a skrzydła z `config/krsvisuals-skrzydla/` trafiają na koniec listy modeli. |
+| **Menu i dołączanie** | Ekran startowy z Twoją postacią, karty serwerów i światów, wszystkie opcje gry oraz lot podczas dołączania zakończony otwarciem świata w kole, bez wydłużania łączenia. |
 
 <img src="docs/img/skrzydla.jpg" alt="Trzy z wielu par skrzydeł">
 
@@ -40,8 +125,58 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 | <img src="docs/img/garaz.jpg" alt="Samochód wyjeżdża z garażu"> | <img src="docs/img/triki.jpg" alt="Trik samochodem"> |
 | <img src="docs/img/snieg.jpg" alt="Śnieg na ziemi i drzewach"> | <img src="docs/img/deszcz.jpg" alt="Deszcz i kałuże"> |
 | <img src="docs/img/szary-swiat.jpg" alt="Szary świat z kolorem wokół gracza"> | <img src="docs/img/panel.jpg" alt="Panel ustawień z podglądem na postaci"> |
+| <img src="docs/img/pasek.jpg" alt="Pięć wyglądów paska ekwipunku"> | <img src="docs/img/cialo.jpg" alt="Ciało z widoku z oczu na koniu i w łodzi"> |
+
+<img src="docs/img/edit.jpg" alt="Edit na żywo: taniec postaci, kamera i światła do muzyki">
 
 <img src="docs/img/fatality.jpg" alt="Trzy sceny fatality">
+
+<details>
+<summary><strong>Więcej zdjęć</strong></summary>
+
+<img src="docs/img/czapki.jpg" alt="Czapki z klocków i ze światła">
+
+<img src="docs/img/aureole.jpg" alt="Aureole">
+
+<img src="docs/img/towarzysze.jpg" alt="Towarzysze">
+
+<img src="docs/img/slady.jpg" alt="Ślady na piasku, śniegu i ziemi">
+
+<img src="docs/img/lot.jpg" alt="Skuter wodny, lotnia i plecak odrzutowy">
+
+<img src="docs/img/miecz.jpg" alt="Smugi miecza">
+
+<img src="docs/img/trafienia.jpg" alt="Efekty trafień">
+
+| | |
+|---|---|
+| <img src="docs/img/aury.jpg" alt="Osiem aur"> | <img src="docs/img/peleryny.jpg" alt="Cztery peleryny"> |
+| <img src="docs/img/smugi.jpg" alt="Smugi za biegnącą postacią"> | <img src="docs/img/pojazdy.jpg" alt="Osiem pojazdów"> |
+| <img src="docs/img/cele.jpg" alt="Znaczniki celu"> | <img src="docs/img/stawianie.jpg" alt="Animacje stawiania bloków"> |
+| <img src="docs/img/mgla.jpg" alt="Mgła przy ziemi"> | <img src="docs/img/tekst.jpg" alt="Tekst piosenki z klocków na niebie"> |
+| <img src="docs/img/odtwarzacz.jpg" alt="Odtwarzacz muzyki"> | <img src="docs/img/celowniki.jpg" alt="Wybór celownika"> |
+| <img src="docs/img/serwery.jpg" alt="Lista serwerów"> | <img src="docs/img/laczenie.jpg" alt="Animacja dołączania do serwera"> |
+
+</details>
+
+## Domyślne klawisze
+
+| Klawisz | Działanie |
+|---|---|
+| **Prawy Shift** | Otwiera i zamyka panel KRS Visuals. |
+| **M** | Otwiera odtwarzacz muzyki. |
+| **B** | Woła towarzysza albo go odsyła. |
+| **J** | Wsiada na pojazd albo zsiada. |
+| **H** | Otwiera koło emotek; przytrzymaj, wskaż i puść. |
+| **C** | Przytrzymuje przybliżenie, gdy ten efekt jest włączony. |
+| **Ctrl+F** | Przechodzi do wyszukiwania w panelu. |
+| **Esc** | Zamyka panel albo edytor układu ekranu. |
+
+Skróty globalne zmienisz w *Opcje → Sterowanie*, a klawisz przybliżenia w ustawieniach tego efektu.
+
+## Języki
+
+Panel, efekty i menu moda działają po polsku i po angielsku. Język wybierasz w instalatorze albo przyciskiem z globusem w panelu; zmiana działa od razu. Bez wyboru mod używa polskiego na polskim komputerze, a angielskiego na innym.
 
 ## Instalacja
 
@@ -58,6 +193,10 @@ Trzy pierwsze mają w środku Fabric API i [Sodium](https://modrinth.com/mod/sod
 
 W grze naciśnij **prawy Shift**. Resztę opisuje [przewodnik](docs/przewodnik.md).
 
+### Aktualizacje
+
+Po starcie gry mod sprawdza, czy jest nowsza wersja, i pokazuje to na ekranie startowym razem z listą zmian. Przy instalacji z `KRS-Visuals.exe` albo ZIP-a pobiera ją w tle i wgrywa po zamknięciu gry. Pojedynczy plik w `mods` aktualizujesz jednym przyciskiem, a w Modrinth App mod tylko powiadamia. Ustawienia zostają. Zmienisz to w *Ekran → Motyw → Aktualizacje*.
+
 Mod działa z Sodium. Funkcje muzyczne wymagają Windowsa.
 
 Nowości przed wydaniem są w wersji [nightly](https://github.com/krusejdzik/krs-visuals/releases/tag/nightly). Powstaje automatycznie i może mieć błędy.
@@ -66,8 +205,9 @@ Nowości przed wydaniem są w wersji [nightly](https://github.com/krusejdzik/krs
 
 - **Kod jest otwarty.** Każde wydanie powstaje z oznaczonego commita na serwerach GitHuba i ma podpisane poświadczenie pochodzenia.
 - **Plik sprawdzisz sam.** Przy wydaniu jest suma SHA-256, a `gh attestation verify krs-visuals-X.Y.Z.jar --repo krusejdzik/krs-visuals` potwierdza, że nikt go nie podmienił.
-- **Nie ma telemetrii, reklam ani automatycznych aktualizacji.** Mod nie czyta haseł, tokenów ani plików kont.
-- **Z internetem łączy się tylko dla dwóch rzeczy**, które sam włączasz: tekstów piosenek i pobierania skórek. [Pełna lista adresów](SECURITY.md#internet).
+- **Nie ma telemetrii ani reklam.** Mod nie czyta haseł, tokenów ani plików kont.
+- **Aktualizacje są podpisane.** Mod wgra nową wersję tylko wtedy, gdy ma podpis kluczem autora, którego nie ma na GitHubie. [Jak to działa](SECURITY.md#aktualizacje).
+- **Z internetem łączy się tylko w trzech sprawach**: nowej wersji moda, tekstów piosenek i skórek. Każdą możesz wyłączyć. [Pełna lista adresów](SECURITY.md#internet).
 - **Obietnic pilnuje test.** Nowy adres w kodzie albo wysyłanie pakietów zatrzymuje budowę.
 
 Pobieraj tylko stąd albo z [krusejd.pl](https://krusejd.pl).
@@ -87,10 +227,6 @@ cd krs-visuals
 ```
 
 Plik moda: `build/libs/krs-visuals-X.Y.Z.jar`. Jak pracować z kodem: [CONTRIBUTING.md](CONTRIBUTING.md). Jak powstają wydania: [docs/wydawanie.md](docs/wydawanie.md). Dane o wersjach dla stron: [docs/api.md](docs/api.md).
-
-## In English
-
-KRS Visuals is a purely cosmetic, client-side Fabric mod for Minecraft 1.21.11: wings, vehicles, an emote wheel, animated skies, combat effects, weather and music visuals. The interface is in Polish. It sends no packets of its own to game servers, has no telemetry, and every release is built from this repository by GitHub Actions with a signed provenance attestation. Report vulnerabilities [privately](https://github.com/krusejdzik/krs-visuals/security/advisories/new).
 
 ## Licencja
 
