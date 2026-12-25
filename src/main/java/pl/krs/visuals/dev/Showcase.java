@@ -277,6 +277,12 @@ public final class Showcase {
             if (t == 40) mc.options.useKey.setPressed(true);
             if (t == 69) { mc.options.useKey.setPressed(false); commands(mc, "clear @a", "gamemode creative @a"); }
         }, "HeldArm");
+        scene("73-reka-rzut", "Widoczna ręka", "Trójząb: trzymanie i zamach, potem naładowana kusza", 50, View.FIRST, false, "", "trident", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a");
+            if (t == 12) mc.options.useKey.setPressed(true);
+            if (t == 30) { mc.options.useKey.setPressed(false); commands(mc, "item replace entity @a weapon.mainhand with crossbow[charged_projectiles=[{id:'minecraft:arrow'}]]"); }
+            if (t == 49) commands(mc, "clear @a", "gamemode creative @a");
+        }, "HeldArm");
         scene("73-reka-lewa", "Widoczna ręka", "Totem w lewej ręce, miecz w prawej", 24, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
             if (t == 0) commands(mc, "item replace entity @a weapon.offhand with totem_of_undying");
             if (t == 8) mc.player.swingHand(Hand.MAIN_HAND);
