@@ -22,6 +22,7 @@ import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
 import pl.krs.visuals.setting.NumberSetting;
 import pl.krs.visuals.util.ColorUtil;
+import pl.krs.visuals.util.Lang;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -135,7 +136,7 @@ public class SongText extends Module {
                 lines.add(new Lyrics.Line(t, playing.title()));
                 lines.sort(java.util.Comparator.comparingDouble(Lyrics.Line::time));
             }
-            if (now.isEmpty()) mc.inGameHud.setOverlayMessage(net.minecraft.text.Text.literal("Nie znaleziono tekstu: " + playing.title()), false);
+            if (now.isEmpty()) mc.inGameHud.setOverlayMessage(net.minecraft.text.Text.literal(Lang.t("Nie znaleziono tekstu: ", "No lyrics found: ") + playing.title()), false);
         }
         if (lines != null) lines = cut(lines);
         texts = new Text[lines == null ? 0 : lines.size()];

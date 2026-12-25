@@ -92,6 +92,35 @@ TO NIE JEST OFICJALNY PRODUKT MINECRAFT. NIE JEST ZATWIERDZONY PRZEZ MOJANG ANI 
 '''
 
 
+def readme_en(s):
+    rows = '\n'.join(f'  mods/{m["file"]} – {m["project"]} {m["version"]}, https://modrinth.com/mod/{m["project"]}' for m in s['mods'])
+    return f'''KRS Visuals – a version for the regular Minecraft Launcher
+
+INSTALLATION
+1. Press Windows + R, type %appdata%\\.minecraft\\versions and click OK.
+2. Drag the whole “{title(s)}” folder there. Do not rename it.
+3. Close the launcher and open it again. Go to Installations > New installation.
+4. In Version pick “{title(s)}”. In Game directory choose a new, empty folder, for example “KRS Visuals”:
+   worlds from a newer Minecraft could break in this version. Click Create.
+5. Pick it next to the Play button. The first start takes longer, because the launcher downloads the game.
+
+In the game, Right Shift opens the KRS Visuals menu. The language can be changed there.
+
+NEW VERSION: replace this folder with the new one. Worlds and settings stay, because they are in the game directory.
+YOUR OWN MODS: put them in the mods folder inside this folder, not in .minecraft\\mods.
+WITHOUT SODIUM: delete mods\\sodium.jar.
+
+INSIDE
+  mods/krs-visuals.jar – https://github.com/krusejdzik/krs-visuals (Apache-2.0)
+{rows}
+Fabric API: Apache-2.0 license.
+Sodium: by CaffeineMC, PolyForm Shield 1.0.0 license, https://polyformproject.org/licenses/shield/1.0.0
+No Minecraft files are included: the launcher downloads the game from Mojang.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+'''
+
+
 def write(path, files):
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items():
@@ -106,6 +135,7 @@ def version_files(jar, s):
     files = {
         f'{top}/{top}.json': json.dumps(version_json(s), ensure_ascii=False, indent=2) + '\n',
         f'{top}/CZYTAJ.txt': '\ufeff' + readme(s).replace('\n', '\r\n'),
+        f'{top}/README.txt': '\ufeff' + readme_en(s).replace('\n', '\r\n'),
         f'{top}/LICENSE.txt': (ROOT / 'LICENSE').read_text(encoding='utf8'),
         f'{top}/mods/krs-visuals.jar': pathlib.Path(jar).read_bytes(),
     }

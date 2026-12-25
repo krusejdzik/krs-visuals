@@ -43,14 +43,14 @@ Purely cosmetic: no combat, movement or automation modules. Public, open source:
 - `mixin/` – listed in `src/main/resources/krsvisuals.mixins.json`.
 - Config: `config/krsvisuals.json`. Effect and setting names are config keys, keep them stable.
 
-- `util/Pl.java` – Polish texts. Internal names stay English (config keys); anything shown to the player is Polish via `Pl.t(...)`, `Module.getTitle()`, `getDescription()`.
+- `util/Lang.java` – the language of the mod, Polish or English (`config/krsvisuals-jezyk.txt`, written by the installer too; without it the language of the computer). Every visible text is `Lang.t("po polsku", "in English")`, asked for while drawing and never kept in a constant (`Lang.whenChanged` for caches). Names of effects, settings and modes are English config keys: `Pl.t(key)` gives the Polish text from `util/Pl.java` or the English one from `util/En.java`, which holds only the keys that do not read well by themselves. `LanguageTest` finds a text without its twin. `-Dkrs.menu=lang` shows every screen in both languages, with `-Dkrs.menu.small=true` in a low window.
 - `util/Fonts.java` – Poppins font for all UI text (`Fonts.medium/semibold`), drawn as `Text`.
 
 ## Git and releases
 - Branches: `develop` (work, nightly builds), `main` (releases only), `feature/*`, `fix/*`, `release/*`, `hotfix/*`. Never commit straight to `main`. Conventional Commits.
 - Every visible change gets a line in `CHANGELOG.md` under "Nieopublikowane", in Polish, for players.
 - The version is only in `gradle.properties` (`mod_version`), raised by `scripts/wersja.py podnies X.Y.Z`. A tag `vX.Y.Z` on `main` makes the release. Publish a release only when the author asks for it.
-- `scripts/paczka/`: `przypnij.py` pins Fabric, Fabric API and Sodium in `zrodla.json` (checksums), `paczka.py wersja <jar> <folder>` makes the ZIP for `.minecraft/versions`, `modrinth` the `.mrpack`, `instalator` the `KRS-Visuals.exe` (WPF, C# 5 of the csc in Windows, `instalator/`; tests: `sprawdz_instalator.py`). The window: `Program.cs` (pages, `Run` shows the messages of `Instalacja.Tell` at a readable pace; a new step goes to `Plan` too), `Ruch.cs` (animations off when Windows has them off, rows of steps, the film with captions; without the film the still picture stays). `film.mp4` is made by `film.py`, no blood or white flashes in it. The installer never uses the network and never reads account files; `options.txt` it writes needs the `version:` line. Never put files of Minecraft in a pack; the version reads mods only from its own folder.
+- `scripts/paczka/`: `przypnij.py` pins Fabric, Fabric API and Sodium in `zrodla.json` (checksums), `paczka.py wersja <jar> <folder>` makes the ZIP for `.minecraft/versions`, `modrinth` the `.mrpack`, `instalator` the `KRS-Visuals.exe` (WPF, C# 5 of the csc in Windows, `instalator/`; tests: `sprawdz_instalator.py`). The window: `Program.cs` (pages, `Run` shows the messages of `Instalacja.Tell` at a readable pace; a new step goes to `Plan` too), `Ruch.cs` (animations off when Windows has them off, rows of steps, the film with captions, `Jezyk.cs` both languages; without the film the still picture stays). `film.mp4` is made by `film.py`, no blood or white flashes in it. The installer never uses the network and never reads account files; `options.txt` it writes needs the `version:` line. Never put files of Minecraft in a pack; the version reads mods only from its own folder.
 - Skills in `.claude/skills/`: `wersje` (branches, commits, pull requests), `wydanie` (a release step by step), `nowy-efekt` (adding an effect). People read `docs/wydawanie.md`, `docs/api.md`, `CONTRIBUTING.md`.
 - Workflows: actions pinned to a full commit SHA with the version in a comment, `permissions` as small as possible, values from outside only through `env`.
 - `src/test` checks the promises made to players (`PromisesTest`): hosts, no packets, one helper process. Update `SECURITY.md` first when one has to change; never weaken the test to get a green build.
@@ -58,7 +58,7 @@ Purely cosmetic: no combat, movement or automation modules. Public, open source:
 
 ## Rules
 - Cosmetic only: never show information the vanilla client hides (no through-wall rendering, enemy health, invisible players, trajectories), never send packets or change input. Two exceptions the user asked for: `effect/Fullbright.java` (gamma beyond the slider) and `effect/Zoom.java` (wheel and slower turning while the zoom key is held, `mixin/ZoomMouseMixin`). Do not add more without being asked.
-- All visible text is Polish with correct diacritics.
+- All visible text is in Polish (correct diacritics) and in American English.
 - Look up real signatures first: `bash scripts/mcapi.sh <fully.qualified.Class> [pattern]` or `--find <Name>`.
 - Build: `./gradlew build`. Delegates in the shared checkout do NOT run Gradle or the game; the orchestrator does.
 - Mixin audit: `JAVA_TOOL_OPTIONS=-Dkrs.audit=true ./gradlew runClient`.

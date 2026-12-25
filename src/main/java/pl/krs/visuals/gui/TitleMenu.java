@@ -27,6 +27,7 @@ import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.preview.Preview;
 import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
 
 import java.nio.file.Files;
@@ -66,13 +67,13 @@ public class TitleMenu extends TitleScreen {
     protected void refreshWidgetPositions() {
         before = GameMenu.last();
         items.clear();
-        if (before != null) items.add(new Item("Kontynuuj", before.name(), Icon.PLAY, this::back));
+        if (before != null) items.add(new Item(Lang.t("Kontynuuj", "Continue"), before.name(), Icon.PLAY, this::back));
         picture();
-        items.add(new Item("Graj solo", "Twoje światy", Icon.PERSON, () -> mc().setScreen(new SelectWorldScreen(this))));
-        items.add(new Item("Serwery", "Graj z innymi", Icon.GLOBE, this::servers));
-        items.add(new Item("Opcje", "Obraz, dźwięk, klawisze", Icon.GEAR, () -> mc().setScreen(new OptionsScreen(this, mc().options))));
-        items.add(new Item("KRS Visuals", "Efekty i wygląd", Icon.SPARK, () -> mc().setScreen(new SettingsScreen())));
-        items.add(new Item("Wyjdź", "Do zobaczenia", Icon.POWER, () -> mc().scheduleStop()));
+        items.add(new Item(Lang.t("Graj solo", "Play solo"), Lang.t("Twoje światy", "Your worlds"), Icon.PERSON, () -> mc().setScreen(new SelectWorldScreen(this))));
+        items.add(new Item(Lang.t("Serwery", "Servers"), Lang.t("Graj z innymi", "Play with others"), Icon.GLOBE, this::servers));
+        items.add(new Item(Lang.t("Opcje", "Options"), Lang.t("Obraz, dźwięk, klawisze", "Video, sound, keys"), Icon.GEAR, () -> mc().setScreen(new OptionsScreen(this, mc().options))));
+        items.add(new Item("KRS Visuals", Lang.t("Efekty i wygląd", "Effects and looks"), Icon.SPARK, () -> mc().setScreen(new SettingsScreen())));
+        items.add(new Item(Lang.t("Wyjdź", "Quit"), Lang.t("Do zobaczenia", "See you"), Icon.POWER, () -> mc().scheduleStop()));
         if (glow.length != items.size()) glow = new float[items.size()];
     }
 
@@ -215,7 +216,7 @@ public class TitleMenu extends TitleScreen {
             if (icon != null) g.image(icon.getTextureId(), iconX, iconY, iconSize, 1);
             if (icon == null) g.icon(before.kind().equals("server") ? Icon.GLOBE : Icon.LAYERS, iconX + iconSize / 2, iconY + iconSize / 2, 17 * u, Ui.WHITE);
             float tx = iconX + iconSize + 10 * u, pr = 12 * u, room = cx + w - tx - pr * 2 - 14 * u;
-            g.textMid("Kontynuuj", tx, y + 16 * u, Weight.SEMIBOLD, 1.5f * u, Ui.WHITE);
+            g.textMid(Lang.t("Kontynuuj", "Continue"), tx, y + 16 * u, Weight.SEMIBOLD, 1.5f * u, Ui.WHITE);
             g.textMid(g.fit(it.hint, Weight.MEDIUM, 0.95f * u, room), tx, y + 32 * u, Weight.MEDIUM, 0.95f * u, 0xFFD6D3E6);
             float px = cx + w - pr - 9 * u;
             if (h > 0.02f) { float wave = (float) (now / 1e9 * 0.9 % 1); g.disc(px, y + ch / 2, pr * (1 + 0.9f * wave), Ui.fade(Ui.WHITE, 0.28f * h * (1 - wave))); }
@@ -264,8 +265,9 @@ public class TitleMenu extends TitleScreen {
             for (int i = 0; i < 30; i++) { float q = 1 - i / 30f, pw = fw * (0.16f + 0.80f * q), ph = 20 * u * (0.08f + 0.92f * q * q); g.rrect(fx2 - pw / 2, fy2 - ph / 2, pw, ph, ph / 2, Ui.fade(Ui.mix(Ui.accent(), Ui.WHITE, 0.3f), 0.018f + 0.012f * figure)); }
             if (figure > 0.02f) {
                 g.setAlpha(figure);
-                float sw = g.textWidth("Zmień skórkę", Weight.MEDIUM, 0.9f * u);
-                g.textMid("Zmień skórkę", fx + fw / 2 - sw / 2, fy + fh * 0.985f + 14 * u, Weight.MEDIUM, 0.9f * u, 0xFFE4E6EE);
+                String skin = Lang.t("Zmień skórkę", "Change skin");
+                float sw = g.textWidth(skin, Weight.MEDIUM, 0.9f * u);
+                g.textMid(skin, fx + fw / 2 - sw / 2, fy + fh * 0.985f + 14 * u, Weight.MEDIUM, 0.9f * u, 0xFFE4E6EE);
             }
             hits.add(new Hit(fx, fy, fw, fh + 30 * u, () -> mc().setScreen(new SkinScreen(this))));
         }
@@ -331,7 +333,7 @@ public class TitleMenu extends TitleScreen {
     }
 
     private void links(Gfx g, float x, float y, float u, double mx, double my, float dt) {
-        String[] name = {"Niebo: " + Pl.t(LivingSky.modes().get(GameMenu.get().sky())), "Skórka", "Odtwarzacz", "Realms", "Język"};
+        String[] name = {Lang.t("Niebo", "Sky") + ": " + Pl.t(LivingSky.modes().get(GameMenu.get().sky())), Lang.t("Skórka", "Skin"), Lang.t("Odtwarzacz", "Music player"), "Realms", Lang.t("Język", "Language")};
         Icon[] icon = {Icon.SPARK, Icon.PERSON, Icon.NOTE, Icon.BOX, Icon.GLOBE};
         Runnable[] press = {GameMenu.get()::nextSky, () -> mc().setScreen(new SkinScreen(this)), () -> mc().setScreen(new PlayerScreen(this)), () -> mc().setScreen(new RealmsMainScreen(this)), () -> mc().setScreen(new LanguageOptionsScreen(this, mc().options, mc().getLanguageManager()))};
         for (int i = 0; i < name.length; i++) {

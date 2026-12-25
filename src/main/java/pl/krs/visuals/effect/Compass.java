@@ -8,11 +8,12 @@ import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.NumberSetting;
 import pl.krs.visuals.util.ColorUtil;
 import pl.krs.visuals.util.Fonts;
+import pl.krs.visuals.util.Lang;
 
 /** Sliding compass strip. Shows only the direction you look in, the same thing F3 shows. */
 public class Compass extends HudWidget {
     /** Clockwise from north. */
-    private static final String[] NAMES = {"Płn", "Wsch", "Płd", "Zach"};
+    private static final String[][] NAMES = {{"Płn", "N"}, {"Wsch", "E"}, {"Płd", "S"}, {"Zach", "W"}};
 
     private final NumberSetting length = add(new NumberSetting("Length", 180, 100, 300, 10));
     private final BoolSetting degrees = add(new BoolSetting("Degrees", true));
@@ -37,7 +38,7 @@ public class Compass extends HudWidget {
             if (fade <= 0.02f) continue;
             float a = Math.min(1f, fade * 2.2f);
             if (d % 90 == 0) {
-                var t = Fonts.semibold(NAMES[d / 90]);
+                var t = Fonts.semibold(Lang.t(NAMES[d / 90][0], NAMES[d / 90][1]));
                 int tw = mc.textRenderer.getWidth(t);
                 ctx.drawText(mc.textRenderer, t, Math.round(x - tw / 2f), 7, ColorUtil.withAlpha(d == 0 ? accent : VALUE, a), false);
             } else {

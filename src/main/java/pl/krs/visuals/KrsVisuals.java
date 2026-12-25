@@ -33,6 +33,7 @@ public class KrsVisuals implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        pl.krs.visuals.util.Lang.load();
         Effects.register();
         LOGGER.info("{} loaded {} effects", NAME, ModuleManager.getModules().size());
 

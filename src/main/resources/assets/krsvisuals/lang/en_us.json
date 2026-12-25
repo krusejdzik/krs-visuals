@@ -1,9 +1,9 @@
 {
   "key.category.krsvisuals.main": "KRS Visuals",
-  "key.krsvisuals.gui": "Otwórz ustawienia",
-  "key.krsvisuals.player": "Odtwarzacz muzyki",
-  "key.krsvisuals.pet": "Zawołaj lub odeślij towarzysza",
-  "key.krsvisuals.ride": "Wsiądź na pojazd lub zsiądź",
-  "key.krsvisuals.emotes": "Koło emotek (przytrzymaj)",
-  "key.krsvisuals.knife": "Obejrzyj nóż"
+  "key.krsvisuals.gui": "Open the settings",
+  "key.krsvisuals.player": "Music player",
+  "key.krsvisuals.pet": "Call or send away the pet",
+  "key.krsvisuals.ride": "Get on or off the vehicle",
+  "key.krsvisuals.emotes": "Emote wheel (hold)",
+  "key.krsvisuals.knife": "Inspect the knife"
 }

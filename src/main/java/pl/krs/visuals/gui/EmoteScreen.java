@@ -10,6 +10,7 @@ import pl.krs.visuals.effect.EmoteMoves;
 import pl.krs.visuals.effect.Emotes;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
+import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
 
 /** Which emotes are on the first page of the wheel: choose a slot, then an emote. */
@@ -18,7 +19,7 @@ public class EmoteScreen extends PlainWindow {
     private int over = -1;
     private long since;
 
-    public EmoteScreen(Screen parent) { super(parent, "Emotki na kole", 470, 312); }
+    public EmoteScreen(Screen parent) { super(parent, Lang.t("Emotki na kole", "Emotes on the wheel"), 470, 312); }
 
     public static void show(int page) { tab = page; }
 
@@ -32,7 +33,7 @@ public class EmoteScreen extends PlainWindow {
 
     @Override
     protected void body(float right) {
-        button(Icon.REFRESH, "Przywróć", right, y + 12, false, Emotes::ownAgain);
+        button(Icon.REFRESH, Lang.t("Przywróć", "Restore"), right, y + 12, false, Emotes::ownAgain);
         int[] own = Emotes.own();
         SkinTextures skin = skin();
         float bx = x + 14, bw = w - 28, gap = 5, cell = (bw - gap * 7) / 8, top = y + 44;
@@ -49,8 +50,10 @@ public class EmoteScreen extends PlainWindow {
             }
             hit(cx, top, cell, 62, b -> { slot = n; if (b == 1) { own[n] = -1; Emotes.own(own); } });
         }
-        g.textMid("Kliknij miejsce, a potem emotkę. Prawy przycisk opróżnia miejsce.", bx, top + 74, Weight.MEDIUM, 0.85f, Ui.TEXT3);
-        tabs(EmoteMoves.PAGES, tab, bx, top + 86, bw, i -> tab = i);
+        g.textMid(Lang.t("Kliknij miejsce, a potem emotkę. Prawy przycisk opróżnia miejsce.", "Click a slot, then an emote. Right click empties the slot."), bx, top + 74, Weight.MEDIUM, 0.85f, Ui.TEXT3);
+        String[] pages = new String[EmoteMoves.PAGES.length];
+        for (int p = 0; p < pages.length; p++) pages[p] = EmoteMoves.page(p);
+        tabs(pages, tab, bx, top + 86, bw, i -> tab = i);
         float list = top + 118, th = (y + h - 14 - list - gap) / 2, tw = (bw - gap * 3) / 4;
         int seen = -1;
         for (int i = 0; i < 8; i++) {

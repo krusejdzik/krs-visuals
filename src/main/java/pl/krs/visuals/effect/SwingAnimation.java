@@ -67,7 +67,7 @@ public class SwingAnimation extends Module {
     private boolean queued;
     private long last;
 
-    public SwingAnimation() { super("SwingAnimation", "Inne style zamachu ręką.", Category.SCREEN); }
+    public SwingAnimation() { super("SwingAnimation", "Other styles for the hand swing.", Category.SCREEN); }
 
     @Override
     protected void onDisable() { progress = 1; queued = false; lastSwing = 0; }

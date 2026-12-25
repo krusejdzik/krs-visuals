@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import pl.krs.visuals.KrsVisuals;
+import pl.krs.visuals.util.Lang;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +13,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 
 /** Numbered sets of all effect settings, one JSON file each in config/krsvisuals-zestawy. */
 public final class Presets {
@@ -19,6 +21,8 @@ public final class Presets {
     private static final Path DIR = FabricLoader.getInstance().getConfigDir().resolve("krsvisuals-zestawy");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").withZone(ZoneId.systemDefault());
     private static final String[] INFO = new String[SLOTS + 1];
+
+    static { Lang.whenChanged(() -> Arrays.fill(INFO, null)); }
 
     private Presets() {}
 
@@ -36,10 +40,10 @@ public final class Presets {
         if (!Files.exists(file(slot))) return "";
         try {
             JsonObject o = load(slot);
-            return "Włączone efekty: " + o.get("active").getAsInt() + "  ·  " + DATE.format(Instant.ofEpochMilli(o.get("saved").getAsLong()));
+            return Lang.t("Włączone efekty: ", "Active effects: ") + o.get("active").getAsInt() + "  ·  " + DATE.withLocale(Lang.locale()).format(Instant.ofEpochMilli(o.get("saved").getAsLong()));
         } catch (Exception e) {
             KrsVisuals.LOGGER.warn("Unreadable preset {}", slot, e);
-            return "Nie można odczytać pliku";
+            return Lang.t("Nie można odczytać pliku", "Could not read the file");
         }
     }
 

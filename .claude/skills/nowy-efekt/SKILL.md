@@ -10,7 +10,7 @@ Najpierw przeczytaj w `AGENTS.md` opis najbliższego istniejącego efektu i dzia
 1. Sprawdź prawdziwe sygnatury gry: `bash scripts/mcapi.sh <klasa> [wzorzec]`.
 2. Klasa w `effect/` dziedziczy po `Module` (element ekranu: po `HudWidget`), ustawienia przez `add(...)` w polach. Nazwy angielskie, krótkie i trwałe: to klucze konfiguracji.
 3. Jedna linia w `effect/Effects.java`. Kolejność ma znaczenie, gdy efekty się nakładają.
-4. Polskie nazwy, opisy i tryby w `util/Pl.java`.
+4. Polskie nazwy, opisy i tryby w `util/Pl.java`, angielskie w `util/En.java` (gdy sam klucz nie wystarcza). Inne napisy: `Lang.t("po polsku", "in English")`.
 5. Wpisy `SCENES` i `PARTS` w `preview/Preview.java`, scena w `dev/Showcase.java`.
 6. Mixin dopisz do `krsvisuals.mixins.json`.
 7. Rysowanie co klatkę nie tworzy obiektów na każdy wierzchołek (`render/Vtx`). Modele przez `HatModel.carve` albo `Voxels`. Bez pływających napisów. Dźwięki z gry, nie wyliczane.

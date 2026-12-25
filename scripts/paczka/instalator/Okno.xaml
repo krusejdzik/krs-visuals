@@ -13,6 +13,20 @@
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
+    <Style x:Key="Language" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#A9A4BF"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="P" CornerRadius="7" Background="Transparent" Padding="11,5"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers><Trigger Property="Tag" Value="on"><Setter TargetName="P" Property="Background" Value="#7C4DEB"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="White"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="Foreground" Value="White"/></Trigger>
+        <Trigger Property="Tag" Value="on"><Setter Property="Foreground" Value="White"/></Trigger>
+      </Style.Triggers>
+    </Style>
     <Style x:Key="Main" TargetType="Button">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Foreground" Value="White"/>
@@ -89,8 +103,8 @@
       </LinearGradientBrush></Rectangle.Fill></Rectangle>
       <Grid x:Name="Bar" Height="54" VerticalAlignment="Top" Background="Transparent">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,10,0" VerticalAlignment="Top">
-          <Button x:Name="Small" Style="{StaticResource Link}" ToolTip="Zmniejsz" AutomationProperties.Name="Zmniejsz"><Path Data="M0,6 L12,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Width="12" Height="12"/></Button>
-          <Button x:Name="Quit" Style="{StaticResource Link}" ToolTip="Zamknij" AutomationProperties.Name="Zamknij"><Path Data="M0,0 L12,12 M12,0 L0,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Width="12" Height="12"/></Button>
+          <Button x:Name="Small" Style="{StaticResource Link}"><Path Data="M0,6 L12,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Width="12" Height="12"/></Button>
+          <Button x:Name="Quit" Style="{StaticResource Link}"><Path Data="M0,0 L12,12 M12,0 L0,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Width="12" Height="12"/></Button>
         </StackPanel>
       </Grid>
       <StackPanel x:Name="Caption" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,32,20" Opacity="0">
@@ -99,7 +113,15 @@
         <StackPanel x:Name="Marks" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0"/>
       </StackPanel>
       <StackPanel Width="372" HorizontalAlignment="Left" Margin="48,56,0,0" VerticalAlignment="Top">
-        <Image x:Name="Logo" Width="190" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
+        <Grid>
+          <Image x:Name="Logo" Width="190" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
+          <Border x:Name="Languages" HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="10" Background="#1A1728" BorderBrush="#2A2540" BorderThickness="1" Padding="3">
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="Polish" Style="{StaticResource Language}" Content="PL" AutomationProperties.Name="Polski"/>
+              <Button x:Name="English" Style="{StaticResource Language}" Content="EN" AutomationProperties.Name="English"/>
+            </StackPanel>
+          </Border>
+        </Grid>
         <Grid Margin="0,32,0,0">
           <StackPanel x:Name="Page" VerticalAlignment="Top">
             <DockPanel>
@@ -128,10 +150,10 @@
             </StackPanel>
             <StackPanel x:Name="Options" Margin="0,22,0,0">
               <CheckBox x:Name="SodiumBox" Style="{StaticResource Switch}" IsChecked="True" Margin="0,0,0,14">
-                <StackPanel><TextBlock Text="Dodaj Sodium"/><TextBlock Text="Więcej klatek na sekundę" FontSize="13" Foreground="#9791B0"/></StackPanel>
+                <StackPanel><TextBlock x:Name="SodiumName"/><TextBlock x:Name="SodiumText" FontSize="13" Foreground="#9791B0"/></StackPanel>
               </CheckBox>
               <CheckBox x:Name="CopyBox" Style="{StaticResource Switch}" IsChecked="True">
-                <StackPanel><TextBlock Text="Skopiuj serwery i ustawienia"/><TextBlock Text="Ze zwykłego Minecrafta" FontSize="13" Foreground="#9791B0"/></StackPanel>
+                <StackPanel><TextBlock x:Name="CopyName"/><TextBlock x:Name="CopyText" FontSize="13" Foreground="#9791B0"/></StackPanel>
               </CheckBox>
             </StackPanel>
             <Button x:Name="Go" Style="{StaticResource Main}" Margin="0,26,0,0"/>

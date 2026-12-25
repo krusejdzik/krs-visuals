@@ -23,7 +23,7 @@ namespace KrsVisuals
     {
         const string Entry = "krs-visuals";
         const string Sodium = "sodium.jar";
-        const string InUse = "Pliki KRS Visuals są w użyciu. Zamknij Minecrafta i spróbuj ponownie.";
+        static string InUse { get { return Jezyk.T("Pliki KRS Visuals są w użyciu. Zamknij Minecrafta i spróbuj ponownie.", "KRS Visuals files are in use. Close Minecraft and try again."); } }
         // pliki, które sami wkładamy do folderu mods; inne należą do gracza
         static readonly string[] Ours = { "krs-visuals.jar", "fabric-api.jar", Sodium };
         static readonly string[] ProfileFiles = { "launcher_profiles.json", "launcher_profiles_microsoft_store.json" };
@@ -32,12 +32,17 @@ namespace KrsVisuals
             "autoJump:", "toggleCrouch:", "toggleSprint:", "invertYMouse:", "mainHand:", "narrator:", "onboardAccessibility:", "tutorialStep:", "soundCategory_", "key_key." };
 
         readonly string minecraft, game;
-        public bool AddSodium = true, CopySettings = true;
+        public bool AddSodium = true, CopySettings = true, SetLanguage;
         /// <summary>Co się właśnie dzieje: krok z Plan, szczegół i jaka część kroku już za nami. Woła ją wątek pracy.</summary>
         public Action<string, string, double> Tell = delegate { };
 
-        const string Check = "Sprawdzam launcher", Files = "Rozpakowuję mody", Own = "Zachowuję Twoje mody",
-            Settings = "Kopiuję serwery i ustawienia", List = "Dodaję wersję do launchera", OffList = "Usuwam z listy launchera", Erase = "Usuwam pliki";
+        static string Check { get { return Jezyk.T("Sprawdzam launcher", "Checking the launcher"); } }
+        static string Files { get { return Jezyk.T("Rozpakowuję mody", "Unpacking the mods"); } }
+        static string Own { get { return Jezyk.T("Zachowuję Twoje mody", "Keeping your own mods"); } }
+        static string Settings { get { return Jezyk.T("Kopiuję serwery i ustawienia", "Copying servers and settings"); } }
+        static string List { get { return Jezyk.T("Dodaję wersję do launchera", "Adding it to the launcher"); } }
+        static string OffList { get { return Jezyk.T("Usuwam z listy launchera", "Removing it from the launcher"); } }
+        static string Erase { get { return Jezyk.T("Usuwam pliki", "Deleting the files"); } }
 
         public Instalacja(string minecraft, string game)
         {
@@ -127,13 +132,13 @@ namespace KrsVisuals
 
         public void Install()
         {
-            Tell(Check, "Szukam folderu gry", 0);
+            Tell(Check, Jezyk.T("Szukam folderu gry", "Looking for the game folder"), 0);
             if (!HasLauncher)
-                throw new Problem("Nie widzę launchera Minecrafta. Zainstaluj go z minecraft.net, włącz raz, zaloguj się i spróbuj ponownie.");
+                throw new Problem(Jezyk.T("Nie widzę launchera Minecrafta. Zainstaluj go z minecraft.net, włącz raz, zaloguj się i spróbuj ponownie.", "Minecraft Launcher not found. Install it from minecraft.net, open it once, sign in and try again."));
             string fresh = Folder + ".nowy", old = Folder + ".stary";
             Clear(fresh);
             Clear(old);
-            Tell(Check, "Launcher znaleziony", 0.6);
+            Tell(Check, Jezyk.T("Launcher znaleziony", "Launcher found"), 0.6);
             Unpack(fresh);
             if (Directory.Exists(Folder))
             {
@@ -150,7 +155,8 @@ namespace KrsVisuals
             bool copy = CopySettings && CanCopy;
             Directory.CreateDirectory(game);
             if (copy) CopyFromGame();
-            Tell(List, "Pozycja „KRS Visuals” obok przycisku Graj", 0.3);
+            if (SetLanguage) SaveLanguage();
+            Tell(List, Jezyk.T("Pozycja „KRS Visuals” obok przycisku Graj", "It will be next to the Play button"), 0.3);
             foreach (string f in Profiles().ToList()) Edit(f, AddEntry);
         }
 
@@ -181,15 +187,16 @@ namespace KrsVisuals
                 case "krs-visuals.jar": return "KRS Visuals " + ModVersion;
                 case "fabric-api.jar": return "Fabric API";
                 case Sodium: return "Sodium";
-                case "CZYTAJ.txt": return "Instrukcja";
-                case "LICENSE.txt": return "Licencja";
-                default: return "Opis wersji dla launchera";
+                case "CZYTAJ.txt":
+                case "README.txt": return Jezyk.T("Instrukcja", "Instructions");
+                case "LICENSE.txt": return Jezyk.T("Licencja", "License");
+                default: return Jezyk.T("Opis wersji dla launchera", "Version file for the launcher");
             }
         }
 
         static string Size(long bytes)
         {
-            return (bytes / 1048576.0).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("pl-PL")) + " MB";
+            return (bytes / 1048576.0).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo(Jezyk.T("pl-PL", "en-US"))) + " MB";
         }
 
         void KeepOwn(string to)
@@ -211,12 +218,31 @@ namespace KrsVisuals
             return Directory.GetFiles(mods).Where(f => !Ours.Contains(Path.GetFileName(f), StringComparer.OrdinalIgnoreCase)).ToList();
         }
 
+        string LanguageFile { get { return Path.Combine(game, "config", "krsvisuals-jezyk.txt"); } }
+
+        /// <summary>Język wybrany wcześniej w grze albo w instalatorze; null, gdy nikt nie wybierał.</summary>
+        public bool? ChosenPolish
+        {
+            get
+            {
+                try { return File.Exists(LanguageFile) ? !File.ReadAllText(LanguageFile).Trim().StartsWith("en", StringComparison.OrdinalIgnoreCase) : (bool?)null; }
+                catch (IOException) { return null; }
+                catch (UnauthorizedAccessException) { return null; }
+            }
+        }
+
+        void SaveLanguage()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(LanguageFile));
+            File.WriteAllText(LanguageFile, Jezyk.T("pl", "en"));
+        }
+
         void CopyFromGame()
         {
             string servers = Path.Combine(minecraft, "servers.dat"), options = Path.Combine(minecraft, "options.txt");
-            Tell(Settings, "Lista serwerów", 0.4);
+            Tell(Settings, Jezyk.T("Lista serwerów", "Server list"), 0.4);
             if (File.Exists(servers)) File.Copy(servers, Path.Combine(game, "servers.dat"));
-            Tell(Settings, "Klawisze, głośność i czułość myszy", 1);
+            Tell(Settings, Jezyk.T("Klawisze, głośność i czułość myszy", "Keys, volume and mouse sensitivity"), 1);
             if (File.Exists(options))
             {
                 // bez numeru wersji gra uznaje plik za bardzo stary i odrzuca cały; klawisze zapisane liczbami są sprzed 1.13
@@ -227,10 +253,10 @@ namespace KrsVisuals
 
         public void Uninstall()
         {
-            Tell(OffList, "Twoje inne wersje zostają", 0.5);
+            Tell(OffList, Jezyk.T("Twoje inne wersje zostają", "Your other versions stay"), 0.5);
             foreach (string f in Profiles().ToList()) Edit(f, p => p.Remove(Entry));
             KeepOwn(Path.Combine(game, "twoje-mody"));
-            Tell(Erase, "Światy i ustawienia zostają", 0.5);
+            Tell(Erase, Jezyk.T("Światy i ustawienia zostają", "Worlds and settings stay"), 0.5);
             Clear(Folder);
         }
 
@@ -282,7 +308,8 @@ namespace KrsVisuals
             try { root = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(file, Encoding.UTF8)); }
             catch (ArgumentException) { root = null; }
             catch (InvalidOperationException) { root = null; }
-            if (root == null) throw new Problem("Lista launchera (" + Path.GetFileName(file) + ") jest uszkodzona. Włącz launcher, zamknij go i spróbuj ponownie.");
+            if (root == null) throw new Problem(string.Format(Jezyk.T("Lista launchera ({0}) jest uszkodzona. Włącz launcher, zamknij go i spróbuj ponownie.",
+                "The launcher's list ({0}) is damaged. Open the launcher, close it and try again."), Path.GetFileName(file)));
             object list;
             var profiles = root.TryGetValue("profiles", out list) ? list as Dictionary<string, object> : null;
             if (profiles == null) root["profiles"] = profiles = new Dictionary<string, object>();

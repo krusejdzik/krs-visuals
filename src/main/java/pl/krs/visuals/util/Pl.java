@@ -3,12 +3,15 @@ package pl.krs.visuals.util;
 import java.util.Map;
 
 /**
- * Polish display texts. Internal names (effects, settings, modes) are stable config keys and stay in English;
+ * Display texts of effects, settings and modes: Polish here, English in {@link En}. Internal names (effects, settings, modes) are stable config keys and stay in English;
  * everything the player sees goes through {@link #t(String)}.
  */
 public final class Pl {
     private static final Map<String, String> T = Map.ofEntries(
             Map.entry("Emotes", "Emotki"),
+            Map.entry("Other styles for the hand swing.", "Inne style zamachu ręką."),
+            Map.entry("Movement and mouse keys you are holding.", "Wciśnięte klawisze ruchu i myszy."),
+            Map.entry("Your own color and flash animation on hit.", "Własny kolor i przebieg błysku przy trafieniu."),
             Map.entry("A wheel of emotes under a key. Only you see them.", "Koło 32 emotek pod klawiszem H. Widzisz je tylko Ty, serwer nic nie dostaje."),
             Map.entry("Emotes on the wheel", "Emotki na kole"),
             Map.entry("View during an emote", "Widok w czasie emotki"),
@@ -173,7 +176,7 @@ public final class Pl {
             Map.entry("Start screen figure", "Postać na starcie"),
             Map.entry("Menu transitions", "Płynne przejścia menu"),
             Map.entry("New look of buttons", "Nowy wygląd przycisków"),
-            Map.entry("Menu in Polish", "Menu gry po polsku"),
+            Map.entry("Menu in Polish", "Menu gry w języku KRS Visuals"),
             Map.entry("Low", "Niska"),
             Map.entry("Medium", "Średnia"),
             Map.entry("High", "Wysoka"),
@@ -731,7 +734,7 @@ public final class Pl {
 
     private Pl() {}
 
-    public static String t(String key) { return T.getOrDefault(key, key); }
+    public static String t(String key) { return Lang.polish() ? T.getOrDefault(key, key) : En.T.getOrDefault(key, key); }
 
     public static boolean has(String key) { return T.containsKey(key); }
 }

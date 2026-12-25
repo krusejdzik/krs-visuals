@@ -62,6 +62,16 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual(self.names(), ['fabric-api.jar', 'krs-visuals.jar'])
         self.assertEqual(list(self.game.iterdir()), [])
 
+    def test_language(self):
+        file = self.game / 'config' / 'krsvisuals-jezyk.txt'
+        self.run_it()
+        self.assertFalse(file.exists())  # the mod decides by the computer
+        for one in ('en', 'pl'):
+            self.assertEqual(self.run_it('--jezyk', one), (0, ''))
+            self.assertEqual(file.read_text(), one)
+        self.list.unlink()
+        self.assertIn('Minecraft Launcher not found', self.run_it('--jezyk', 'en')[1])
+
     def test_update_keeps_what_belongs_to_the_player(self):
         self.run_it()
         (self.mods / 'moj-mod.jar').write_bytes(b'moj')

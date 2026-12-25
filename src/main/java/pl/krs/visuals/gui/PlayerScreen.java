@@ -18,6 +18,7 @@ import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.music.NowPlaying;
 import pl.krs.visuals.music.Player;
+import pl.krs.visuals.util.Lang;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -46,7 +47,7 @@ public class PlayerScreen extends Screen {
     private long last = System.nanoTime();
 
     public PlayerScreen(Screen parent) {
-        super(Text.literal("Odtwarzacz"));
+        super(Text.literal(Lang.t("Odtwarzacz", "Music player")));
         this.parent = parent;
     }
 
@@ -124,23 +125,23 @@ public class PlayerScreen extends Screen {
     private boolean over(float x, float y, float w, float h) { return drag == Drag.NONE && mx >= x && mx < x + w && my >= y && my < y + h; }
 
     private void head(float x, float y, float w) {
-        g.textMid("Odtwarzacz", x, y + 11, Weight.SEMIBOLD, 1.25f, Ui.TEXT);
+        g.textMid(Lang.t("Odtwarzacz", "Music player"), x, y + 11, Weight.SEMIBOLD, 1.25f, Ui.TEXT);
         float right = x + w;
         button(Icon.CLOSE, right - 22, y, 22, false, this::close);
         right -= 28;
         if (!files()) {
-            String go = Player.source() == Player.Source.SPOTIFY ? "Otwórz Spotify" : "Otwórz YouTube Music";
+            String go = Player.source() == Player.Source.SPOTIFY ? Lang.t("Otwórz Spotify", "Open Spotify") : Lang.t("Otwórz YouTube Music", "Open YouTube Music");
             float gw = g.textWidth(go, Weight.MEDIUM, 1) + 30;
             wide(Icon.GLOBE, go, right - gw, y, gw, false, PlayerScreen::open);
             return;
         }
-        float fw = g.textWidth("Folder", Weight.MEDIUM, 1) + 30;
-        wide(Icon.FOLDER, "Folder", right - fw, y, fw, false, PlayerScreen::folder);
+        float fw = g.textWidth(Lang.t("Folder", "Folder"), Weight.MEDIUM, 1) + 30;
+        wide(Icon.FOLDER, Lang.t("Folder", "Folder"), right - fw, y, fw, false, PlayerScreen::folder);
         right -= fw + 6;
-        float aw = g.textWidth("Dodaj", Weight.MEDIUM, 1) + 30;
-        wide(Icon.PLUS, "Dodaj", right - aw, y, aw, true, PlayerScreen::choose);
+        float aw = g.textWidth(Lang.t("Dodaj", "Add"), Weight.MEDIUM, 1) + 30;
+        wide(Icon.PLUS, Lang.t("Dodaj", "Add"), right - aw, y, aw, true, PlayerScreen::choose);
         right -= aw + 6;
-        float from = x + g.textWidth("Odtwarzacz", Weight.SEMIBOLD, 1.25f) + 12, sw = Math.min(150, right - from);
+        float from = x + g.textWidth(Lang.t("Odtwarzacz", "Music player"), Weight.SEMIBOLD, 1.25f) + 12, sw = Math.min(150, right - from);
         if (sw < 50) return;
         float sx = right - sw;
         g.rrectBorder(sx, y, sw, 22, 8, Ui.FIELD_DEEP, typing ? Ui.accent() : over(sx, y, sw, 22) ? Ui.BORDER_STRONG : Ui.BORDER, g.hair());
@@ -152,7 +153,7 @@ public class PlayerScreen extends Screen {
 
     /** Where the music comes from. */
     private void sources(float x, float y, float w) {
-        String[] name = {"Moje pliki", "YouTube Music", "Spotify"};
+        String[] name = {Lang.t("Moje pliki", "My files"), "YouTube Music", "Spotify"};
         float cell = w / 3;
         g.rrect(x, y, w, 24, 8, Ui.FIELD_DEEP);
         for (int i = 0; i < 3; i++) {
@@ -176,8 +177,8 @@ public class PlayerScreen extends Screen {
         boolean spotify = Player.source() == Player.Source.SPOTIFY;
         if (s == null) {
             g.icon(Icon.NOTE, x + w / 2, cy - 26, 26, Ui.TEXT3);
-            centred(spotify ? "Włącz piosenkę w Spotify" : "Włącz piosenkę w YouTube Music", x, w, cy + 2, Weight.SEMIBOLD, 1.15f, Ui.TEXT);
-            centred(spotify ? "W aplikacji albo w przeglądarce, pojawi się tu sama" : "W przeglądarce, pojawi się tu sama", x, w, cy + 18, Weight.MEDIUM, 1, Ui.TEXT2);
+            centred(spotify ? Lang.t("Włącz piosenkę w Spotify", "Play a song on Spotify") : Lang.t("Włącz piosenkę w YouTube Music", "Play a song on YouTube Music"), x, w, cy + 2, Weight.SEMIBOLD, 1.15f, Ui.TEXT);
+            centred(spotify ? Lang.t("W aplikacji albo w przeglądarce, pojawi się tu sama", "In the app or in a browser, it will show up here on its own") : Lang.t("W przeglądarce, pojawi się tu sama", "In a browser, it will show up here on its own"), x, w, cy + 18, Weight.MEDIUM, 1, Ui.TEXT2);
             return null;
         }
         Identifier cover = NowPlaying.cover();
@@ -214,7 +215,7 @@ public class PlayerScreen extends Screen {
         float cx = x + w / 2, cy = listY + listH / 2;
         boolean none = Player.tracks().isEmpty();
         g.icon(none ? Icon.NOTE : Icon.SEARCH, cx, cy - 26, 26, Ui.TEXT3);
-        String a = none ? "Przeciągnij tutaj pliki MP3" : UiText.NO_RESULTS, b = none ? "Możesz upuścić całe foldery albo kliknąć „Dodaj”" : "Spróbuj wpisać inaczej";
+        String a = none ? Lang.t("Przeciągnij tutaj pliki MP3", "Drag MP3 files here") : UiText.NO_RESULTS, b = none ? Lang.t("Możesz upuścić całe foldery albo kliknąć „Dodaj”", "Drop whole folders or click Add") : Lang.t("Spróbuj wpisać inaczej", "Try typing something else");
         g.textMid(a, cx - g.textWidth(a, Weight.SEMIBOLD, 1.15f) / 2, cy + 2, Weight.SEMIBOLD, 1.15f, Ui.TEXT);
         g.textMid(b, cx - g.textWidth(b, Weight.MEDIUM, 1) / 2, cy + 18, Weight.MEDIUM, 1, Ui.TEXT2);
     }
@@ -260,8 +261,8 @@ public class PlayerScreen extends Screen {
         String note = Player.notice();
         // buttons on the right of the names, volume at the very end
         float bx = mid - 5 * 25 - 8;
-        g.textMid(g.fit(t == null ? "Nic nie gra" : t.title(), Weight.SEMIBOLD, 1.05f, bx - tx - 6), tx, y + 20, Weight.SEMIBOLD, 1.05f, Ui.TEXT);
-        String under = !note.isEmpty() ? note : t == null ? files() ? "Wybierz piosenkę z listy" : "" : t.artist();
+        g.textMid(g.fit(t == null ? Lang.t("Nic nie gra", "Nothing playing") : t.title(), Weight.SEMIBOLD, 1.05f, bx - tx - 6), tx, y + 20, Weight.SEMIBOLD, 1.05f, Ui.TEXT);
+        String under = !note.isEmpty() ? note : t == null ? files() ? Lang.t("Wybierz piosenkę z listy", "Pick a song from the list") : "" : t.artist();
         g.textMid(g.fit(under, Weight.MEDIUM, 0.95f, bx - tx - 6), tx, y + 33, Weight.MEDIUM, 0.95f, note.isEmpty() ? Ui.TEXT2 : Ui.accent());
         float by = y + 14;
         if (files()) button(Icon.SHUFFLE, bx, by, 23, Player.shuffle(), () -> Player.setShuffle(!Player.shuffle()));
@@ -322,7 +323,7 @@ public class PlayerScreen extends Screen {
                 PointerBuffer kinds = stack.mallocPointer(Player.KINDS.size());
                 for (String k : Player.KINDS) kinds.put(stack.UTF8("*." + k));
                 kinds.flip();
-                String got = TinyFileDialogs.tinyfd_openFileDialog("Wybierz piosenki", "", kinds, "Muzyka", true);
+                String got = TinyFileDialogs.tinyfd_openFileDialog(Lang.t("Wybierz piosenki", "Choose songs"), "", kinds, Lang.t("Muzyka", "Music"), true);
                 if (got != null) Player.add(java.util.Arrays.stream(got.split("\\|")).map(Path::of).toList());
             } finally {
                 choosing = false;

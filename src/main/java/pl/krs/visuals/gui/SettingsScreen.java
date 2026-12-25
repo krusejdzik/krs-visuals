@@ -36,6 +36,7 @@ import pl.krs.visuals.setting.Setting;
 import pl.krs.visuals.setting.TextSetting;
 import pl.krs.visuals.util.ColorUtil;
 import pl.krs.visuals.util.KeyNames;
+import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
 
 import java.awt.Color;
@@ -411,9 +412,10 @@ public class SettingsScreen extends Screen {
 
     /** The strip of icons of the side panel; names appear next to the pointed icon. */
     private void drawRail() {
-        float s = 28f, x = px + (sideW - s) / 2f, y = py + 10f;
+        // smaller icons on a low window, so that the last one still fits
+        float s = Math.clamp((ph - 26f) / (Category.values().length + 6) - 4f, 14f, 28f), x = px + (sideW - s) / 2f, y = py + 10f;
         for (Category c : Category.values()) {
-            railItem(c, icon(c), c.displayName, query.isBlank() && !presetsPage && c == category, x, y, s, () -> selectCategory(c));
+            railItem(c, icon(c), c.displayName(), query.isBlank() && !presetsPage && c == category, x, y, s, () -> selectCategory(c));
             y += s + 4f;
         }
         y += 3f;
@@ -427,7 +429,11 @@ public class SettingsScreen extends Screen {
         y += s + 4f;
         railItem("preview", Icon.EYE, UiText.PREVIEW, Theme.preview(), x, y, s, this::togglePreview);
         y += s + 4f;
-        if (!Theme.preview()) railItem("look", Icon.PANELS, lookName(), false, x, y, s, this::nextLayout);
+        if (!Theme.preview()) {
+            railItem("look", Icon.PANELS, lookName(), false, x, y, s, this::nextLayout);
+            y += s + 4f;
+        }
+        railItem("lang", Icon.GLOBE, Lang.t("Zmień język na angielski", "Change language to Polish"), false, x, y, s, () -> Lang.choose(!Lang.polish()));
     }
 
     private void railItem(Object key, Icon icon, String label, boolean selected, float x, float y, float s, Runnable action) {
@@ -522,7 +528,7 @@ public class SettingsScreen extends Screen {
         g.rrectBorder(x, y, w, head + list + in, 10f, Ui.WIN, Ui.BORDER, hair);
         boolean grip = hov(x, y, w, head);
         g.icon(icon(c), x + 15f, y + head / 2f, 12f, grip ? Ui.TEXT : accent);
-        g.textMid(g.fit(c.displayName, Weight.SEMIBOLD, 1.05f, w - 34f), x + 26f, y + head / 2f, Weight.SEMIBOLD, 1.05f, Ui.TEXT);
+        g.textMid(g.fit(c.displayName(), Weight.SEMIBOLD, 1.05f, w - 34f), x + 26f, y + head / 2f, Weight.SEMIBOLD, 1.05f, Ui.TEXT);
         hit(x, y, w, head, (hx, hy, bt) -> {
             popup = null;
             if (bt == RIGHT) place.set(null);
@@ -550,7 +556,7 @@ public class SettingsScreen extends Screen {
 
     /** Search and the other pages, at the bottom of the screen. */
     private void drawBar() {
-        float s = 24f, w = 150f + 6 * (s + 4f) + 12f, x = Math.round((this.width - w) / 2f), y = this.height - 38f;
+        float s = 24f, w = 150f + 7 * (s + 4f) + 12f, x = Math.round((this.width - w) / 2f), y = this.height - 38f;
         g.rrectBorder(x, y, w, 32f, 10f, Ui.WIN, Ui.BORDER, g.hair());
         drawSearch(x + 5f, y + 4f, 150f, s);
         x += 150f + 11f;
@@ -559,8 +565,9 @@ public class SettingsScreen extends Screen {
         x += s + 4f;
         railItem("layout", Icon.MOVE, UiText.LAYOUT, false, x + s + 4f, y + 4f, s, SettingsScreen::openLayoutEditor);
         railItem("look", Icon.PANELS, lookName(), false, x + 2 * (s + 4f), y + 4f, s, this::nextLayout);
-        railItem("preview", Icon.EYE, UiText.PREVIEW, false, x + 3 * (s + 4f), y + 4f, s, this::togglePreview);
-        railItem("close", Icon.CLOSE, UiText.CLOSE, false, x + 4 * (s + 4f), y + 4f, s, this::close);
+        railItem("lang", Icon.GLOBE, Lang.t("Zmień język na angielski", "Change language to Polish"), false, x + 3 * (s + 4f), y + 4f, s, () -> Lang.choose(!Lang.polish()));
+        railItem("preview", Icon.EYE, UiText.PREVIEW, false, x + 4 * (s + 4f), y + 4f, s, this::togglePreview);
+        railItem("close", Icon.CLOSE, UiText.CLOSE, false, x + 5 * (s + 4f), y + 4f, s, this::close);
     }
 
     private void drawSidebar() {
@@ -588,8 +595,12 @@ public class SettingsScreen extends Screen {
         drawSearch(fx, y, fw, fh);
         y += fh + (compact ? 8f : 14f);
 
-        float navH = compact ? 24f : 30f;
         float gap = 2f;
+        int count = Category.values().length;
+        // lower rows on a low window, and when that is not enough, one row of icons instead of the tools
+        float room = py + ph - 6f - y - (compact ? 5f : 13f), least = 17f, icon = Math.min(fw / 6f, 20f);
+        boolean icons = room / (count + 6) - gap < least;
+        float navH = Math.clamp(icons ? (room - icon) / count - gap : room / (count + 6) - gap, 12f, compact ? 24f : 30f);
         for (Category c : Category.values()) {
             drawNavItem(c, fx, y, fw, navH);
             y += navH + gap;
@@ -597,6 +608,16 @@ public class SettingsScreen extends Screen {
         y += compact ? 2f : 6f;
         g.hline(fx + 4f, y, fw - 8f, Ui.BORDER);
         y += compact ? 3f : 7f;
+        if (icons) {
+            float step = (fw - icon) / 5f;
+            railItem("presets", Icon.LAYERS, UiText.PRESETS, presetsPage && query.isBlank(), fx, y, icon, this::openPresets);
+            railItem("player", Icon.NOTE, UiText.PLAYER, false, fx + step, y, icon, SettingsScreen::openPlayer);
+            railItem("layout", Icon.MOVE, UiText.LAYOUT, false, fx + step * 2, y, icon, SettingsScreen::openLayoutEditor);
+            railItem("look", Icon.PANELS, lookName(), false, fx + step * 3, y, icon, this::nextLayout);
+            railItem("lang", Icon.GLOBE, Lang.t("Zmień język na angielski", "Change language to Polish"), false, fx + step * 4, y, icon, () -> Lang.choose(!Lang.polish()));
+            railItem("preview", Icon.EYE, UiText.PREVIEW, Theme.preview(), fx + step * 5, y, icon, this::togglePreview);
+            return;
+        }
         navRow("presets", Icon.LAYERS, UiText.PRESETS, presetsPage && query.isBlank(), fx, y, fw, navH, this::openPresets);
         y += navH + gap;
         navRow("player", Icon.NOTE, UiText.PLAYER, false, fx, y, fw, navH, SettingsScreen::openPlayer);
@@ -605,7 +626,9 @@ public class SettingsScreen extends Screen {
         y += navH + gap;
         navRow("look", Icon.PANELS, UiText.LOOK, false, fx, y, fw, navH, this::nextLayout);
         y += navH + gap;
-        navRow("preview", Icon.EYE, "Podgląd", false, fx, y, fw, navH, this::togglePreview);
+        navRow("lang", Icon.GLOBE, Lang.t("Język: polski", "Language: English"), false, fx, y, fw, navH, () -> Lang.choose(!Lang.polish()));
+        y += navH + gap;
+        navRow("preview", Icon.EYE, Lang.t("Podgląd", "Preview"), false, fx, y, fw, navH, this::togglePreview);
         y += navH + gap;
 
         float footY = py + ph - sp - g.lineHeight(0.8f) + 2f;
@@ -615,7 +638,7 @@ public class SettingsScreen extends Screen {
     }
 
     private void drawNavItem(Category c, float x, float y, float w, float h) {
-        navRow(c, icon(c), c.displayName, query.isBlank() && !presetsPage && c == category, x, y, w, h, () -> selectCategory(c));
+        navRow(c, icon(c), c.displayName(), query.isBlank() && !presetsPage && c == category, x, y, w, h, () -> selectCategory(c));
     }
 
     private void navRow(Object c, Icon icon, String label, boolean selected, float x, float y, float w, float h, Runnable action) {
@@ -716,7 +739,7 @@ public class SettingsScreen extends Screen {
         float ty = py + (compact ? 14f : 24f);
         float titleScale = compact ? 1.25f : 1.5f;
         boolean slots = presetsPage && !searching;
-        String title = searching ? UiText.SEARCH_RESULTS : slots ? UiText.PRESETS : category.displayName;
+        String title = searching ? UiText.SEARCH_RESULTS : slots ? UiText.PRESETS : category.displayName();
         float closeS = compact ? 22f : 26f;
         float closeX = px + pw - (compact ? 10f : 16f) - closeS;
         float closeY = py + (compact ? 8f : 16f);
@@ -888,7 +911,7 @@ public class SettingsScreen extends Screen {
         g.icon(Icon.SEARCH, x + w / 2f, cy - 18f, 22f, Ui.TEXT3);
         String a = UiText.NO_RESULTS;
         g.text(a, x + (w - g.textWidth(a, Weight.SEMIBOLD, 1.1f)) / 2f, cy, Weight.SEMIBOLD, 1.1f, Ui.TEXT);
-        String b = g.fit("„" + query.trim() + "”", Weight.MEDIUM, 0.9f, w - 20f);
+        String b = g.fit(Lang.polish() ? "„" + query.trim() + "”" : "“" + query.trim() + "”", Weight.MEDIUM, 0.9f, w - 20f);
         g.text(b, x + (w - g.textWidth(b, Weight.MEDIUM, 0.9f)) / 2f, cy + 16f, Weight.MEDIUM, 0.9f, Ui.TEXT2);
     }
 
@@ -1091,7 +1114,7 @@ public class SettingsScreen extends Screen {
     }
 
     private void drawNumber(NumberSetting n, float x, float y, float w, float h) {
-        String val = n.format().replace('.', ',');
+        String val = Lang.polish() ? n.format().replace('.', ',') : n.format();
         float vw = g.textWidth(val, Weight.MEDIUM, 0.95f);
         float labelCy = y + 9f;
         g.textMid(g.fit(Pl.t(n.getName()), Weight.MEDIUM, 1f, w - vw - 14f), x, labelCy, Weight.MEDIUM, 1f, Ui.TEXT);
@@ -1859,7 +1882,7 @@ public class SettingsScreen extends Screen {
             if (e == null || !e.isJsonPrimitive()) return;
             String s = e.getAsString();
             for (Category c : Category.values()) {
-                if (c.name().equalsIgnoreCase(s) || UiText.fold(c.displayName).equals(UiText.fold(s))) {
+                if (c.name().equalsIgnoreCase(s) || UiText.fold(c.displayName()).equals(UiText.fold(s))) {
                     savedCategory = c;
                     Module m = o.has("effect") ? ModuleManager.getByName(o.get("effect").getAsString()) : null;
                     if (m != null && m.getCategory() == c) savedExpanded.put(c, m);

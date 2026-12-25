@@ -17,8 +17,10 @@ import pl.krs.visuals.effect.EmoteMoves;
 import pl.krs.visuals.effect.Emotes;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
+import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
 
+import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
 
 /** The wheel of emotes: hold the key, point, let go. A short press leaves it open for a click. Five pages: the player's own and all the others. */
@@ -39,7 +41,7 @@ public class EmoteWheel extends Screen {
     /** For tests: the mouse is here. */
     public double demoX = Double.NaN, demoY;
 
-    public EmoteWheel() { super(Text.literal("Emotki")); }
+    public EmoteWheel() { super(Text.literal(Lang.t("Emotki", "Emotes"))); }
 
     public static void show(int p) { page = p; }
 
@@ -112,14 +114,14 @@ public class EmoteWheel extends Screen {
             Name name = name(g, e, 0.72f * u, (r - in) * 1.02f);
             g.textMid(name.text, x - name.wide / 2 + slide * 14, y + box * 0.39f, Weight.MEDIUM, 0.72f * u, Ui.mix(0xFFC9CBD4, Ui.WHITE, hot[i]));
         }
-        String head = page == 0 ? "Moje emotki" : EmoteMoves.PAGES[page - 1];
+        String head = page == 0 ? Lang.t("Moje emotki", "My emotes") : EmoteMoves.page(page - 1);
         middle(g, head, cx, cy - 7 * u, 1.12f * u, Weight.SEMIBOLD, Ui.TEXT);
         for (int i = 0; i < PAGES; i++) g.disc(cx + (i - (PAGES - 1) / 2f) * 9 * u, cy + 7 * u, (i == page ? 2.4f : 1.7f) * u, i == page ? accent : 0xFF63656F);
-        middle(g, "Rolka: strona", cx, cy + 19 * u, 0.70f * u, Weight.MEDIUM, Ui.TEXT3);
+        middle(g, Lang.t("Rolka: strona", "Wheel: page"), cx, cy + 19 * u, 0.70f * u, Weight.MEDIUM, Ui.TEXT3);
         boolean gear = far < in * 0.62 && my > cy + 26 * u;
         g.icon(Icon.GEAR, cx, cy + 33 * u, 11 * u, gear ? Ui.WHITE : Ui.TEXT3);
         if (!Emotes.free()) {
-            String no = "Teraz się nie da: postać musi stać na ziemi";
+            String no = Lang.t("Teraz się nie da: postać musi stać na ziemi", "Not right now: you must be standing on the ground");
             float tw = g.textWidth(no, Weight.MEDIUM, 0.9f);
             g.rrect(cx - tw / 2 - 10, 10, tw + 20, 20, 10, 0xD0202127);
             middle(g, no, cx, 20, 0.9f, Weight.MEDIUM, Ui.TEXT);
@@ -127,14 +129,15 @@ public class EmoteWheel extends Screen {
         g.end();
     }
 
-    /** A name cut to its room, measured again only when the size changes. */
+    /** A name cut to its room, measured again only when the size changes; cleared when the language changes. */
     private record Name(String text, float wide, float size, float room) {}
-    private final Name[] names = new Name[EmoteMoves.ALL.size()];
+    private static final Name[] NAMES = new Name[EmoteMoves.ALL.size()];
+    static { Lang.whenChanged(() -> Arrays.fill(NAMES, null)); }
     private Name name(Gfx g, int e, float size, float room) {
-        Name n = names[e];
+        Name n = NAMES[e];
         if (n != null && n.size == size && n.room == room) return n;
         String s = g.fit(Pl.t(EmoteMoves.ALL.get(e).name()), Weight.MEDIUM, size, room);
-        return names[e] = new Name(s, g.textWidth(s, Weight.MEDIUM, size), size, room);
+        return NAMES[e] = new Name(s, g.textWidth(s, Weight.MEDIUM, size), size, room);
     }
 
     private static void middle(Gfx g, String s, float x, float y, float size, Weight w, int color) { g.textMid(s, x - g.textWidth(s, w, size) / 2, y, w, size, color); }

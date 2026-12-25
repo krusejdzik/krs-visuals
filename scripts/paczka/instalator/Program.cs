@@ -22,7 +22,7 @@ namespace KrsVisuals
         /// <summary>
         /// Bez argumentów: okno. Do testów okno na innych folderach: --minecraft FOLDER --gra FOLDER [--obok], gdzie obok znaczy za brzegiem ekranu;
         /// bez okna:
-        /// --cicho --minecraft FOLDER --gra FOLDER [--bez-sodium] [--bez-kopii] [--odinstaluj] [--log PLIK]; wynik w kodzie wyjścia, opis błędu w pliku.
+        /// --cicho --minecraft FOLDER --gra FOLDER [--bez-sodium] [--bez-kopii] [--odinstaluj] [--jezyk pl|en] [--log PLIK]; wynik w kodzie wyjścia, opis błędu w pliku.
         /// </summary>
         [STAThread]
         public static int Main(string[] args)
@@ -31,7 +31,7 @@ namespace KrsVisuals
             var app = new Application();
             app.DispatcherUnhandledException += (s, e) =>
             {
-                MessageBox.Show("Coś poszło nie tak: " + e.Exception.Message, "KRS Visuals");
+                MessageBox.Show(Jezyk.T("Coś poszło nie tak: ", "Something went wrong: ") + e.Exception.Message, "KRS Visuals");
                 e.Handled = true;
             };
             string minecraft = Value(args, "--minecraft"), game = Value(args, "--gra");
@@ -47,7 +47,7 @@ namespace KrsVisuals
             using (new System.Threading.Mutex(true, "KRS-Visuals-instalator", out only))
             {
                 if (only || minecraft != null) return app.Run(window);
-                MessageBox.Show("Instalator jest już otwarty.", "KRS Visuals");
+                MessageBox.Show(Jezyk.T("Instalator jest już otwarty.", "The installer is already open."), "KRS Visuals");
                 return 1;
             }
         }
@@ -66,6 +66,9 @@ namespace KrsVisuals
                 string minecraft = Value(args, "--minecraft"), game = Value(args, "--gra");
                 if (minecraft == null || game == null) throw new Problem("Podaj --minecraft i --gra");
                 var work = new Instalacja(Path.GetFullPath(minecraft), Path.GetFullPath(game));
+                string language = Value(args, "--jezyk");
+                work.SetLanguage = language != null;
+                Jezyk.Polski = language != "en";
                 work.AddSodium = !args.Contains("--bez-sodium");
                 work.CopySettings = !args.Contains("--bez-kopii");
                 if (args.Contains("--odinstaluj")) work.Uninstall();
@@ -92,6 +95,9 @@ namespace KrsVisuals
         readonly TextBlock detail, percent;
         readonly StackPanel page, steps;
         readonly Rectangle ghost;
+        readonly FrameworkElement languages;
+        readonly Button polish, english;
+        readonly Pokaz film;
         readonly TranslateTransform flow;
         readonly List<Krok> rows = new List<Krok>();
         Action onGo, onSecond;
@@ -121,7 +127,6 @@ namespace KrsVisuals
             ghost = Find<Rectangle>("Ghost");
             flow = Find<TranslateTransform>("Flow");
             heading.FontWeight = go.FontWeight = FontWeights.SemiBold;
-            Find<TextBlock>("Foot").Text = Instalacja.ModVersion + "  ·  Nieoficjalny projekt, niezwiązany z Mojang ani Microsoft";
             Find<Image>("Picture").Source = Picture("tlo.jpg");
             Find<Image>("Logo").Source = Picture("logo.png");
             Window.Icon = Picture("ikona.png");
@@ -139,7 +144,15 @@ namespace KrsVisuals
                     RepeatBehavior = RepeatBehavior.Forever,
                     EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
                 });
-            new Pokaz(Window, OnDisk("film.mp4"));
+            film = new Pokaz(Window, OnDisk("film.mp4"));
+            languages = Find<FrameworkElement>("Languages");
+            polish = Find<Button>("Polish");
+            english = Find<Button>("English");
+            polish.Click += (s, e) => Speak(true);
+            english.Click += (s, e) => Speak(false);
+            work.SetLanguage = true;
+            Jezyk.Polski = work.ChosenPolish ?? Jezyk.Polski;
+            Words();
             Start();
             Window.Loaded += (s, e) =>
             {
@@ -208,6 +221,7 @@ namespace KrsVisuals
         void Show(string title, string text, string main, Action onMain, string other, Action onOther, bool choices = false, List<string> plan = null, bool ready = false)
         {
             FloatAway();
+            languages.Visibility = Seen(choices); // tylko na pierwszej stronie
             heading.Text = title;
             body.Text = text;
             body.Visibility = Seen(text != null);
@@ -272,59 +286,88 @@ namespace KrsVisuals
             }
         }
 
+        /// <summary>Napisy, które nie należą do żadnej strony.</summary>
+        void Words()
+        {
+            Find<TextBlock>("Foot").Text = Instalacja.ModVersion + Jezyk.T("  ·  Nieoficjalny projekt, niezwiązany z Mojang ani Microsoft", "  ·  Unofficial project, not affiliated with Mojang or Microsoft");
+            Find<TextBlock>("SodiumName").Text = Jezyk.T("Dodaj Sodium", "Add Sodium");
+            Find<TextBlock>("SodiumText").Text = Jezyk.T("Więcej klatek na sekundę", "More frames per second");
+            Find<TextBlock>("CopyName").Text = Jezyk.T("Skopiuj serwery i ustawienia", "Copy servers and settings");
+            Find<TextBlock>("CopyText").Text = Jezyk.T("Ze zwykłego Minecrafta", "From your regular Minecraft");
+            foreach (var b in new[] { Find<Button>("Small"), Find<Button>("Quit") })
+            {
+                string name = b.Name == "Small" ? Jezyk.T("Zmniejsz", "Minimize") : Jezyk.T("Zamknij", "Close");
+                b.ToolTip = name;
+                System.Windows.Automation.AutomationProperties.SetName(b, name);
+            }
+            polish.Tag = Jezyk.Polski ? "on" : null;
+            english.Tag = Jezyk.Polski ? null : "on";
+            film.Words();
+        }
+
+        void Speak(bool toPolish)
+        {
+            if (Jezyk.Polski == toPolish) return;
+            Jezyk.Polski = toPolish;
+            Words();
+            Start();
+        }
+
         void Start()
         {
             copy.Visibility = Seen(work.CanCopy);
             if (work.Installed)
             {
                 sodium.IsChecked = work.HasSodium;
-                Show("KRS Visuals już tu jest", "Zainstaluję wersję " + Instalacja.ModVersion + ". Twoje światy, ustawienia i dołożone mody zostają.",
-                    "Zaktualizuj", Install, "Odinstaluj", AskRemove, true);
+                Show(Jezyk.T("KRS Visuals już tu jest", "KRS Visuals is already here"), string.Format(Jezyk.T("Zainstaluję wersję {0}. Twoje światy, ustawienia i dołożone mody zostają.", "This will install version {0}. Your worlds, settings and added mods stay."), Instalacja.ModVersion),
+                    Jezyk.T("Zaktualizuj", "Update"), Install, Jezyk.T("Odinstaluj", "Uninstall"), AskRemove, true);
             }
             else
-                Show("Dodaj KRS Visuals", "„" + Instalacja.Id + "” pojawi się w launcherze Minecrafta, na liście obok Graj. Twoje inne wersje zostają bez zmian.",
-                    "Zainstaluj", Install, null, null, true);
+                Show(Jezyk.T("Dodaj KRS Visuals", "Add KRS Visuals"), string.Format(Jezyk.T("„{0}” pojawi się w launcherze Minecrafta, na liście obok Graj. Twoje inne wersje zostają bez zmian.",
+                    "“{0}” will appear in the Minecraft Launcher, in the list next to Play. Your other versions stay as they are."), Instalacja.Id),
+                    Jezyk.T("Zainstaluj", "Install"), Install, null, null, true);
         }
 
         void Install()
         {
             work.AddSodium = sodium.IsChecked == true;
             work.CopySettings = copy.IsChecked == true;
-            WithLauncherClosed(() => Run("Instaluję", work.Plan(false), work.Install, () => Show("Gotowe!",
-                "W launcherze wybierz „KRS Visuals” obok przycisku Graj. Launcher zapyta o zmodyfikowaną wersję, bo tak robi przy każdym modzie: kliknij Graj.\n\nW grze prawy Shift otwiera menu efektów.",
-                "Otwórz launcher", Launch, "Zamknij", Leave, false, null, true)));
+            WithLauncherClosed(() => Run(Jezyk.T("Instaluję", "Installing"), work.Plan(false), work.Install, () => Show(Jezyk.T("Gotowe!", "All done!"),
+                Jezyk.T("W launcherze wybierz „KRS Visuals” obok przycisku Graj. Launcher zapyta o zmodyfikowaną wersję, bo tak robi przy każdym modzie: kliknij Graj.\n\nW grze prawy Shift otwiera menu efektów.",
+                    "In the launcher, pick “KRS Visuals” next to the Play button. The launcher will warn you about a modified version, as it does with every mod: click Play.\n\nIn the game, Right Shift opens the effects menu."),
+                Jezyk.T("Otwórz launcher", "Open the launcher"), Launch, Jezyk.T("Zamknij", "Close"), Leave, false, null, true)));
         }
 
         void AskRemove()
         {
-            Show("Odinstalować KRS Visuals?", "Zniknie z listy w launcherze. Światy i ustawienia zostaną w folderze %appdata%\\KRS Visuals.", "Odinstaluj",
-                () => WithLauncherClosed(() => Run("Odinstalowuję", work.Plan(true), work.Uninstall,
-                    () => Show("Odinstalowane", "Twoje inne wersje Minecrafta działają jak wcześniej.", "Zamknij", Leave, null, null, false, null, true))),
-                "Wróć", Start);
+            Show(Jezyk.T("Odinstalować KRS Visuals?", "Uninstall KRS Visuals?"), Jezyk.T("Zniknie z listy w launcherze. Światy i ustawienia zostaną w folderze %appdata%\\KRS Visuals.", "It will disappear from the launcher. Your worlds and settings will stay in %appdata%\\KRS Visuals."), Jezyk.T("Odinstaluj", "Uninstall"),
+                () => WithLauncherClosed(() => Run(Jezyk.T("Odinstalowuję", "Uninstalling"), work.Plan(true), work.Uninstall,
+                    () => Show(Jezyk.T("Odinstalowane", "Uninstalled"), Jezyk.T("Twoje inne wersje Minecrafta działają jak wcześniej.", "Your other Minecraft versions work as before."), Jezyk.T("Zamknij", "Close"), Leave, null, null, false, null, true))),
+                Jezyk.T("Wróć", "Back"), Start);
         }
 
         void Launch()
         {
             if (Instalacja.OpenLauncher()) Leave();
-            else body.Text = "Nie udało się otworzyć launchera. Włącz go sam i wybierz „KRS Visuals” obok przycisku Graj.";
+            else body.Text = Jezyk.T("Nie udało się otworzyć launchera. Włącz go sam i wybierz „KRS Visuals” obok przycisku Graj.", "Could not open the launcher. Open it yourself and pick “KRS Visuals” next to the Play button.");
         }
 
         /// <summary>Otwarty launcher nadpisałby swoją listę przy zamykaniu.</summary>
         void WithLauncherClosed(Action next, bool again = false)
         {
             if (Instalacja.Launchers().Count == 0) { next(); return; }
-            Show("Zamknij launcher", again ? "Launcher nadal działa. Zamknij go ręcznie, także przy zegarze, i spróbuj ponownie."
-                : "Launcher Minecrafta jest otwarty. Trzeba go zamknąć, żeby zobaczył zmianę.", again ? "Spróbuj ponownie" : "Zamknij go i kontynuuj", async () =>
+            Show(Jezyk.T("Zamknij launcher", "Close the launcher"), again ? Jezyk.T("Launcher nadal działa. Zamknij go ręcznie, także przy zegarze, i spróbuj ponownie.", "The launcher is still running. Close it yourself, also near the clock, and try again.")
+                : Jezyk.T("Launcher Minecrafta jest otwarty. Trzeba go zamknąć, żeby zobaczył zmianę.", "The Minecraft Launcher is open. It has to be closed to notice the change."), again ? Jezyk.T("Spróbuj ponownie", "Try again") : Jezyk.T("Zamknij go i kontynuuj", "Close it and continue"), async () =>
             {
-                Show("Jeszcze chwila", null, null, null, null, null, false, new List<string> { "Zamykam launcher" });
-                Say("Zamykam launcher", "Czekam, aż zapisze swoją listę", 0.5);
+                Show(Jezyk.T("Jeszcze chwila", "One moment"), null, null, null, null, null, false, new List<string> { Jezyk.T("Zamykam launcher", "Closing the launcher") });
+                Say(Jezyk.T("Zamykam launcher", "Closing the launcher"), Jezyk.T("Czekam, aż zapisze swoją listę", "Waiting until it saves its list"), 0.5);
                 bool closed = false;
                 busy = true;
                 try { closed = await Task.Run(() => Instalacja.CloseLauncher()); }
                 catch (Exception) { } // niżej prośba o ręczne zamknięcie
                 busy = false;
                 if (closed) next(); else WithLauncherClosed(next, true);
-            }, "Wróć", Start);
+            }, Jezyk.T("Wróć", "Back"), Start);
         }
 
         /// <summary>Zaznacza krok, który właśnie trwa.</summary>
@@ -369,14 +412,14 @@ namespace KrsVisuals
                 }
                 await job;
                 foreach (var row in rows) row.Set(2);
-                detail.Text = "Wszystko na miejscu";
+                detail.Text = Jezyk.T("Wszystko na miejscu", "Everything is in place");
                 Bar(1);
                 await Task.Delay(850); // ostatni znaczek i pasek do końca
             }
             catch (Exception e) { wrong = e; }
             busy = false;
             if (wrong == null) done();
-            else Show("Nie udało się", wrong is Problem ? wrong.Message : "Błąd: " + wrong.Message, "Spróbuj ponownie", Start, "Zamknij", Leave);
+            else Show(Jezyk.T("Nie udało się", "That did not work"), wrong is Problem ? wrong.Message : Jezyk.T("Błąd: ", "Error: ") + wrong.Message, Jezyk.T("Spróbuj ponownie", "Try again"), Start, Jezyk.T("Zamknij", "Close"), Leave);
         }
     }
 }
