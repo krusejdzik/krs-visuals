@@ -149,8 +149,8 @@
               <StackPanel x:Name="Steps"/>
             </StackPanel>
             <StackPanel x:Name="Options" Margin="0,18,0,0">
-              <CheckBox x:Name="SodiumBox" Style="{StaticResource Switch}" IsChecked="True" Margin="0,0,0,9">
-                <StackPanel><TextBlock x:Name="SodiumName"/><TextBlock x:Name="SodiumText" FontSize="13" Foreground="#9791B0"/></StackPanel>
+              <CheckBox x:Name="SpeedBox" Style="{StaticResource Switch}" IsChecked="True" Margin="0,0,0,9">
+                <StackPanel><TextBlock x:Name="SpeedName"/><TextBlock x:Name="SpeedText" FontSize="13" Foreground="#9791B0"/></StackPanel>
               </CheckBox>
               <CheckBox x:Name="VoiceBox" Style="{StaticResource Switch}" IsChecked="True" Margin="0,0,0,9">
                 <StackPanel><TextBlock x:Name="VoiceName"/><TextBlock x:Name="VoiceText" FontSize="13" Foreground="#9791B0"/></StackPanel>

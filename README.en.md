@@ -193,7 +193,7 @@ You need a purchased copy of Minecraft: Java Edition. Files are attached to the 
 | **Modrinth App**, Prism Launcher | `KRS-Visuals-X.Y.Z.mrpack` | Open the file. |
 | your own mod set | `krs-visuals-X.Y.Z.jar` | Put it in `mods` together with [Fabric API](https://modrinth.com/mod/fabric-api). You need [Fabric Loader](https://fabricmc.net/use/installer/) 0.17.3 or newer for 1.21.11. |
 
-The first three include Fabric API, [Sodium](https://modrinth.com/mod/sodium) and the voice chat mod [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) (by henkelmax), while the launcher downloads Fabric and the game itself. The installer does not have a paid signature, so Windows may show “Unknown publisher”: *More info → Run anyway*. [What it does exactly](SECURITY.md#instalator).
+The first three include Fabric API, performance mods ([Sodium](https://modrinth.com/mod/sodium), [Lithium](https://modrinth.com/mod/lithium), [FerriteCore](https://modrinth.com/mod/ferrite-core), [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast)) and the voice chat mod [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) (by henkelmax), while the launcher downloads Fabric and the game itself. The installer does not have a paid signature, so Windows may show “Unknown publisher”: *More info → Run anyway*. [What it does exactly](SECURITY.md#instalator).
 
 In the game, press **Right Shift**. The [guide](docs/guide.md) describes the rest.
 
@@ -202,6 +202,10 @@ In the game, press **Right Shift**. The [guide](docs/guide.md) describes the res
 After the game starts, the mod checks for a newer version and shows it on the start screen together with the list of changes. If you installed it with `KRS-Visuals.exe` or the ZIP, it downloads the new version in the background and installs it when you close the game. A single file in `mods` is updated with one button, and in the Modrinth App the mod only tells you. Your settings stay. Change this in *Screen → Theme → Updates*.
 
 **Voice chat** works on servers that have Simple Voice Chat and in worlds opened to LAN. Press **V** to choose your microphone. You can switch it off in the installer, or delete `mods/voicechat.jar` from the ready-made folder.
+
+**Memory:** if your computer has at least 12 GB, the installer gives the game 4 GB. Change it in the launcher: *Installations → KRS Visuals → More options → JVM arguments*.
+
+**Even smoother** with many mobs and chests: [EntityCulling](https://modrinth.com/mod/entityculling). The `.mrpack` downloads it from Modrinth. For the installer or ZIP version, add it to the `mods` folder yourself, because its author does not allow including the file.
 
 The mod works with Sodium. Music features require Windows.
 

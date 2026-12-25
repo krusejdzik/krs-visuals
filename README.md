@@ -193,7 +193,7 @@ Potrzebujesz kupionego Minecrafta Java. Pliki są przy [ostatnim wydaniu](https:
 | **Modrinth App**, Prism Launcher | `KRS-Visuals-X.Y.Z.mrpack` | Otwórz plik. |
 | własny zestaw modów | `krs-visuals-X.Y.Z.jar` | Wrzuć do `mods` razem z [Fabric API](https://modrinth.com/mod/fabric-api). Potrzebny [Fabric Loader](https://fabricmc.net/use/installer/) 0.17.3 lub nowszy dla 1.21.11. |
 
-Trzy pierwsze mają w środku Fabric API , [Sodium](https://modrinth.com/mod/sodium) i czat głosowy [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) (autor: henkelmax), a Fabric i samą grę pobiera launcher. Instalator nie ma płatnego podpisu, więc Windows może pokazać „Nieznany wydawca”: *Więcej informacji → Uruchom mimo to*. [Co dokładnie robi](SECURITY.md#instalator).
+Trzy pierwsze mają w środku Fabric API, mody na płynność ([Sodium](https://modrinth.com/mod/sodium), [Lithium](https://modrinth.com/mod/lithium), [FerriteCore](https://modrinth.com/mod/ferrite-core), [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast)) i czat głosowy [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) (autor: henkelmax), a Fabric i samą grę pobiera launcher. Instalator nie ma płatnego podpisu, więc Windows może pokazać „Nieznany wydawca”: *Więcej informacji → Uruchom mimo to*. [Co dokładnie robi](SECURITY.md#instalator).
 
 W grze naciśnij **prawy Shift**. Resztę opisuje [przewodnik](docs/przewodnik.md).
 
@@ -202,6 +202,10 @@ W grze naciśnij **prawy Shift**. Resztę opisuje [przewodnik](docs/przewodnik.m
 Po starcie gry mod sprawdza, czy jest nowsza wersja, i pokazuje to na ekranie startowym razem z listą zmian. Przy instalacji z `KRS-Visuals.exe` albo ZIP-a pobiera ją w tle i wgrywa po zamknięciu gry. Pojedynczy plik w `mods` aktualizujesz jednym przyciskiem, a w Modrinth App mod tylko powiadamia. Ustawienia zostają. Zmienisz to w *Ekran → Motyw → Aktualizacje*.
 
 **Czat głosowy** działa na serwerach, które mają Simple Voice Chat, i w świecie otwartym dla sieci LAN. Naciśnij **V**, żeby wybrać mikrofon. W instalatorze możesz go wyłączyć, a z gotowego folderu usunąć plik `mods/voicechat.jar`.
+
+**Pamięć:** gdy komputer ma co najmniej 12 GB, instalator daje grze 4 GB. Zmienisz to w launcherze: *Instalacje → KRS Visuals → Więcej opcji → Argumenty JVM*.
+
+**Jeszcze płynniej** przy wielu mobach i skrzyniach: [EntityCulling](https://modrinth.com/mod/entityculling). Paczka `.mrpack` pobiera go z Modrinth, a do wersji z instalatora i ZIP-a dorzuć go do folderu `mods`, bo autor nie pozwala dołączać pliku.
 
 Mod działa z Sodium. Funkcje muzyczne wymagają Windowsa.
 

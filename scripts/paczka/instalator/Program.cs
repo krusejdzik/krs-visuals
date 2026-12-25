@@ -22,7 +22,7 @@ namespace KrsVisuals
         /// <summary>
         /// Bez argumentów: okno. Do testów okno na innych folderach: --minecraft FOLDER --gra FOLDER [--obok], gdzie obok znaczy za brzegiem ekranu;
         /// bez okna:
-        /// --cicho --minecraft FOLDER --gra FOLDER [--bez-sodium] [--bez-czatu] [--bez-kopii] [--odinstaluj] [--jezyk pl|en] [--log PLIK]; wynik w kodzie wyjścia, opis błędu w pliku.
+        /// --cicho --minecraft FOLDER --gra FOLDER [--bez-przyspieszenia] [--bez-czatu] [--bez-kopii] [--komputer GB] [--odinstaluj] [--jezyk pl|en] [--log PLIK]; wynik w kodzie wyjścia, opis błędu w pliku.
         /// </summary>
         [STAThread]
         public static int Main(string[] args)
@@ -69,8 +69,10 @@ namespace KrsVisuals
                 string language = Value(args, "--jezyk");
                 work.SetLanguage = language != null;
                 Jezyk.Polski = language != "en";
-                work.AddSodium = !args.Contains("--bez-sodium");
+                work.AddSpeed = !args.Contains("--bez-przyspieszenia");
                 work.AddVoice = !args.Contains("--bez-czatu");
+                string computer = Value(args, "--komputer");
+                if (computer != null) work.Computer = double.Parse(computer, System.Globalization.CultureInfo.InvariantCulture);
                 work.CopySettings = !args.Contains("--bez-kopii");
                 if (args.Contains("--odinstaluj")) work.Uninstall();
                 else work.Install();
@@ -90,7 +92,7 @@ namespace KrsVisuals
         readonly Instalacja work;
         readonly TextBlock heading, body;
         readonly Button go, second;
-        readonly CheckBox sodium, voice, copy;
+        readonly CheckBox speed, voice, copy;
         readonly FrameworkElement options, track, progress, badge, root;
         readonly Border fill;
         readonly TextBlock detail, percent;
@@ -113,7 +115,7 @@ namespace KrsVisuals
             body = Find<TextBlock>("Body");
             go = Find<Button>("Go");
             second = Find<Button>("Second");
-            sodium = Find<CheckBox>("SodiumBox");
+            speed = Find<CheckBox>("SpeedBox");
             voice = Find<CheckBox>("VoiceBox");
             copy = Find<CheckBox>("CopyBox");
             options = Find<FrameworkElement>("Options");
@@ -292,8 +294,8 @@ namespace KrsVisuals
         void Words()
         {
             Find<TextBlock>("Foot").Text = Instalacja.ModVersion + Jezyk.T("  ·  Nieoficjalny projekt, niezwiązany z Mojang ani Microsoft", "  ·  Unofficial project, not affiliated with Mojang or Microsoft");
-            Find<TextBlock>("SodiumName").Text = Jezyk.T("Dodaj Sodium", "Add Sodium");
-            Find<TextBlock>("SodiumText").Text = Jezyk.T("Więcej klatek na sekundę", "More frames per second");
+            Find<TextBlock>("SpeedName").Text = Jezyk.T("Dodaj mody na płynność", "Add performance mods");
+            Find<TextBlock>("SpeedText").Text = "Sodium, Lithium, FerriteCore, ImmediatelyFast";
             Find<TextBlock>("VoiceName").Text = Jezyk.T("Dodaj czat głosowy", "Add voice chat");
             Find<TextBlock>("VoiceText").Text = Jezyk.T("Simple Voice Chat, autor: henkelmax", "Simple Voice Chat by henkelmax");
             Find<TextBlock>("CopyName").Text = Jezyk.T("Skopiuj serwery i ustawienia", "Copy servers and settings");
@@ -322,7 +324,7 @@ namespace KrsVisuals
             copy.Visibility = Seen(work.CanCopy);
             if (work.Installed)
             {
-                sodium.IsChecked = work.HasSodium;
+                speed.IsChecked = work.HasSpeed;
                 voice.IsChecked = work.HasVoice;
                 Show(Jezyk.T("KRS Visuals już tu jest", "KRS Visuals is already here"), string.Format(Jezyk.T("Zainstaluję wersję {0}. Twoje światy, ustawienia i dołożone mody zostają.", "This will install version {0}. Your worlds, settings and added mods stay."), Instalacja.ModVersion),
                     Jezyk.T("Zaktualizuj", "Update"), Install, Jezyk.T("Odinstaluj", "Uninstall"), AskRemove, true);
@@ -335,7 +337,7 @@ namespace KrsVisuals
 
         void Install()
         {
-            work.AddSodium = sodium.IsChecked == true;
+            work.AddSpeed = speed.IsChecked == true;
             work.AddVoice = voice.IsChecked == true;
             work.CopySettings = copy.IsChecked == true;
             WithLauncherClosed(() => Run(Jezyk.T("Instaluję", "Installing"), work.Plan(false), work.Install, () => Show(Jezyk.T("Gotowe!", "All done!"),
