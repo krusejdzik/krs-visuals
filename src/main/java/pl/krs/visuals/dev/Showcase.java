@@ -283,6 +283,12 @@ public final class Showcase {
             if (t == 30) { mc.options.useKey.setPressed(false); commands(mc, "item replace entity @a weapon.mainhand with crossbow[charged_projectiles=[{id:'minecraft:arrow'}]]"); }
             if (t == 49) commands(mc, "clear @a", "gamemode creative @a");
         }, "HeldArm");
+        scene("73-reka-wlocznia", "Widoczna ręka", "Włócznia: pchnięcie i natarcie", 40, View.FIRST, false, "", "iron_spear", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a");
+            if (t == 8) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 20) mc.options.useKey.setPressed(true);
+            if (t == 39) { mc.options.useKey.setPressed(false); commands(mc, "clear @a", "gamemode creative @a"); }
+        }, "HeldArm");
         scene("73-reka-uzycie", "Widoczna ręka", "Jedzenie, picie, stawianie bloku i kopanie", 110, View.FIRST, false, "", "golden_apple", "", (mc, t) -> {
             if (t == 0) commands(mc, "gamemode survival @a", "effect give @a hunger 5 200 true");
             mc.options.useKey.setPressed(t >= 8 && t < 26 || t >= 38 && t < 56);

@@ -67,6 +67,7 @@ final class FilmTakes {
         held("p-tarcza", 4, "diamond_sword", "shield").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 14 && n < 40); if (n == 54) mc.player.swingHand(Hand.MAIN_HAND); });
         held("p-kilof", 3.5, "diamond_pickaxe", "torch").tick((mc, n) -> { if (n > 8 && n < 56 && n % 6 == 0) mc.player.swingHand(Hand.MAIN_HAND); });
         held("p-kusza", 5, "crossbow", "").cmd("give @a arrow 16").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 12 && n < 44 || n >= 66 && n < 68); });
+        held("p-wlocznia", 4, "iron_spear", "").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 40 && n < 66); if (n == 12 || n == 26) mc.player.swingHand(Hand.MAIN_HAND); });
         held("p-trojzab", 4, "trident", "").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 34 && n < 62); if (n == 12) mc.player.swingHand(Hand.MAIN_HAND); });
         // the server runs faster than the film, so food and drink get a long time of use
         held("p-jedzenie", 3.5, "golden_apple[consumable={consume_seconds:90}]", "totem_of_undying").cmd("gamemode survival @a").tick((mc, n) -> mc.options.useKey.setPressed(n >= 14 && n < 54));
