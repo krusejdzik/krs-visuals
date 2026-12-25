@@ -109,7 +109,7 @@ public class HeldArm extends Module {
     private static final Pose SHIELD_UP = new Pose(.20f, -.46f, -.76f, .86f, -.78f, -.42f, -.04f, .99f, .05f, .10f, .05f, -.99f);
     private static final Pose SPEAR_REST = new Pose(.50f, -.50f, -.78f, 1.02f, -.92f, -.30f, .02f, .80f, -.60f, -.34f, .40f, .85f);
     private static final Pose SPEAR_AIM = new Pose(.38f, -.36f, -.66f, .86f, -.80f, -.14f, -.14f, .16f, -.98f, -.30f, .95f, .1f);
-    private static final Pose TRIDENT_REST = new Pose(.60f, -.46f, -.90f, 1.08f, -1.0f, -.36f, .14f, .92f, -.36f, -.40f, .25f, .88f);
+    private static final Pose TRIDENT_REST = new Pose(.74f, -.55f, -.97f, .69f, -.68f, -.38f, .02f, .97f, -.22f, -.45f, .20f, .87f);
     private static final Pose TRIDENT_THROW = new Pose(.70f, -.24f, -1.02f, 1.02f, -1.10f, -.56f, -.40f, .14f, -.90f, 0, 1, 0);
     private static final Pose BRUSH = new Pose(.24f, -.40f, -.78f, .74f, -.92f, -.28f, -.35f, .40f, -.85f, -.6f, .4f, -.6f);
 
@@ -252,6 +252,12 @@ public class HeldArm extends Module {
             now.up.normalize();
             now.fist.y -= away * 0.20f;
             turn = ArmSwings.turn(name, t);
+            // a jab comes from below, so that the shaft passes over the forearm and not through it
+            if (kind == Kind.TRIDENT) {
+                float low = Math.clamp((-now.up.z - 0.22f) / 0.5f, 0, 1);
+                now.elbow.add(0.16f * low, -0.66f * low, -0.52f * low);
+                now.fist.y += 0.16f * low;
+            }
             if (name.equals("Flip")) lift = 0.34f * (float) Math.sin(turn * Math.PI);
         }
 
@@ -284,7 +290,7 @@ public class HeldArm extends Module {
         } else if (turn > 0) item.rotateZ((name.equals("Spin") ? 1 : -1) * side * turn * 2 * (float) Math.PI);
 
         // at rest the handle lies in the upper, inner part of the fist, in a blow in its middle
-        float calm = kind == Kind.FLAT || kind == Kind.BLOCK || kind == Kind.TOTEM || kind == Kind.BOW ? 1 - s.used : kind == Kind.SHIELD ? 1 : blade || kind == Kind.ROD ? (1 - 4 * t * (1 - t)) * (1 - s.used) : 0;
+        float calm = kind == Kind.FLAT || kind == Kind.BLOCK || kind == Kind.TOTEM || kind == Kind.BOW ? 1 - s.used : kind == Kind.SHIELD ? 1 : blade || kind == Kind.ROD || kind == Kind.TRIDENT ? (1 - 4 * t * (1 - t)) * (1 - s.used) : 0;
         thick = THIN + (1 - THIN) * calm;
         if (kind != Kind.BOW) forearm(p, which, side, now.fist, now.elbow, now.up, matrices, queue, light);
         matrices.push();
@@ -294,8 +300,6 @@ public class HeldArm extends Module {
         if (calm > 0 && (blade || kind == Kind.ROD)) item.setTranslation(item.m30() - side * (p.getSkin().model() == PlayerSkinType.SLIM ? 0.04f : 0.075f) * calm, item.m31() + 0.01f * calm, item.m32() + 0.08f * calm);
         if (kind == Kind.FLAT || kind == Kind.TOTEM) item.setTranslation(item.m30() - side * 0.06f * calm, item.m31(), item.m32() - 0.02f * calm);
         if (kind == Kind.CROSSBOW) item.translate(0, 0, 0.17f);
-        // at rest the handle lies in front of the fist, in use it goes through it
-        if (kind == Kind.TRIDENT) item.translate(0, 0, 0.10f * (1 - s.used));
         // carried, the bow goes through the fist like a sword
         if (kind == Kind.BOW) item.setTranslation(item.m30() - side * 0.075f * calm, item.m31(), item.m32() - 0.02f * calm);
         // the shield sits on the forearm: its handle goes round the wrist and the fist stays free before it
