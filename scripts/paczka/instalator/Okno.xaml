@@ -19,13 +19,25 @@
       <Setter Property="FontSize" Value="18"/>
       <Setter Property="Height" Value="56"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-        <Border x:Name="B" CornerRadius="14" Background="#7C4DEB">
+        <Border x:Name="B" CornerRadius="14" Background="#7C4DEB" RenderTransformOrigin="0.5,0.5">
+          <Border.RenderTransform><ScaleTransform x:Name="Press"/></Border.RenderTransform>
           <Grid>
             <Border x:Name="H" CornerRadius="14" Background="#9A70FF" Opacity="0"/>
+            <Border CornerRadius="14"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.12">
+              <LinearGradientBrush.RelativeTransform><TranslateTransform x:Name="Shine" X="-1"/></LinearGradientBrush.RelativeTransform>
+              <GradientStop Color="#00FFFFFF" Offset="0.3"/><GradientStop Color="#3CFFFFFF" Offset="0.5"/><GradientStop Color="#00FFFFFF" Offset="0.7"/>
+            </LinearGradientBrush></Border.Background></Border>
             <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
           </Grid>
         </Border>
         <ControlTemplate.Triggers>
+          <EventTrigger RoutedEvent="FrameworkElement.Loaded"><BeginStoryboard><Storyboard RepeatBehavior="Forever" Duration="0:0:5">
+            <DoubleAnimation Storyboard.TargetName="Shine" Storyboard.TargetProperty="X" From="-1" To="1" BeginTime="0:0:1.6" Duration="0:0:1.1"/>
+          </Storyboard></BeginStoryboard></EventTrigger>
+          <Trigger Property="IsPressed" Value="True">
+            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="0.975" Duration="0:0:0.08"/><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="0.95" Duration="0:0:0.08"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.18"/><DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.18"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+          </Trigger>
           <Trigger Property="IsMouseOver" Value="True">
             <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
             <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="H" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
@@ -61,14 +73,19 @@
       </ControlTemplate></Setter.Value></Setter>
     </Style>
   </Window.Resources>
-  <Border CornerRadius="16" Background="#0B0A13" BorderBrush="#2A2540" BorderThickness="1">
+  <Border x:Name="Root" CornerRadius="16" Background="#0B0A13" BorderBrush="#2A2540" BorderThickness="1" RenderTransformOrigin="0.5,0.5">
+    <Border.RenderTransform><ScaleTransform/></Border.RenderTransform>
     <Grid>
       <Grid.Clip><RectangleGeometry Rect="0,0,938,558" RadiusX="15" RadiusY="15"/></Grid.Clip>
       <Image x:Name="Picture" Width="640" Height="582" Margin="0,-12" HorizontalAlignment="Right" VerticalAlignment="Center" Stretch="UniformToFill" RenderTransformOrigin="0.5,0.5" RenderOptions.BitmapScalingMode="HighQuality">
         <Image.RenderTransform><TransformGroup><ScaleTransform ScaleX="1.03" ScaleY="1.03"/><TranslateTransform x:Name="Drift"/></TransformGroup></Image.RenderTransform>
       </Image>
+      <MediaElement x:Name="Film" Width="640" Height="560" HorizontalAlignment="Right" Stretch="UniformToFill" LoadedBehavior="Manual" UnloadedBehavior="Close" IsMuted="True" Volume="0" Opacity="0" IsHitTestVisible="False"/>
       <Rectangle><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#FF0B0A13" Offset="0"/><GradientStop Color="#FF0B0A13" Offset="0.36"/><GradientStop Color="#A00B0A13" Offset="0.5"/><GradientStop Color="#000B0A13" Offset="0.68"/>
+      </LinearGradientBrush></Rectangle.Fill></Rectangle>
+      <Rectangle x:Name="Shade" Height="190" VerticalAlignment="Bottom" Opacity="0"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#000B0A13" Offset="0"/><GradientStop Color="#E00B0A13" Offset="1"/>
       </LinearGradientBrush></Rectangle.Fill></Rectangle>
       <Grid x:Name="Bar" Height="54" VerticalAlignment="Top" Background="Transparent">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,10,0" VerticalAlignment="Top">
@@ -76,23 +93,52 @@
           <Button x:Name="Quit" Style="{StaticResource Link}" ToolTip="Zamknij" AutomationProperties.Name="Zamknij"><Path Data="M0,0 L12,12 M12,0 L0,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" Width="12" Height="12"/></Button>
         </StackPanel>
       </Grid>
+      <StackPanel x:Name="Caption" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,32,20" Opacity="0">
+        <TextBlock x:Name="CaptionName" FontSize="19" HorizontalAlignment="Right"/>
+        <TextBlock x:Name="CaptionText" FontSize="13" Foreground="#CFCBE0" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+        <StackPanel x:Name="Marks" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0"/>
+      </StackPanel>
       <StackPanel Width="372" HorizontalAlignment="Left" Margin="48,56,0,0" VerticalAlignment="Top">
         <Image x:Name="Logo" Width="190" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
-        <TextBlock x:Name="Heading" FontSize="25" Margin="0,32,0,0" TextWrapping="Wrap" LineHeight="33"/>
-        <TextBlock x:Name="Body" Foreground="#B9B4CE" Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="23"/>
-        <StackPanel x:Name="Options" Margin="0,22,0,0">
-          <CheckBox x:Name="SodiumBox" Style="{StaticResource Switch}" IsChecked="True" Margin="0,0,0,14">
-            <StackPanel><TextBlock Text="Dodaj Sodium"/><TextBlock Text="Więcej klatek na sekundę" FontSize="13" Foreground="#9791B0"/></StackPanel>
-          </CheckBox>
-          <CheckBox x:Name="CopyBox" Style="{StaticResource Switch}" IsChecked="True">
-            <StackPanel><TextBlock Text="Skopiuj serwery i ustawienia"/><TextBlock Text="Ze zwykłego Minecrafta" FontSize="13" Foreground="#9791B0"/></StackPanel>
-          </CheckBox>
-        </StackPanel>
-        <Border x:Name="Track" Height="8" CornerRadius="4" Background="#2A2540" Margin="0,30,0,0" Visibility="Collapsed">
-          <Border x:Name="Fill" Width="0" HorizontalAlignment="Left" CornerRadius="4" Background="#8B5CF6"/>
-        </Border>
-        <Button x:Name="Go" Style="{StaticResource Main}" Margin="0,26,0,0"/>
-        <Button x:Name="Second" Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="-10,8,0,0"/>
+        <Grid Margin="0,32,0,0">
+          <StackPanel x:Name="Page" VerticalAlignment="Top">
+            <DockPanel>
+              <Grid x:Name="Badge" Width="34" Height="34" Margin="0,0,12,0" RenderTransformOrigin="0.5,0.5" Visibility="Collapsed">
+                <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+                <Ellipse Fill="#7C4DEB"/>
+                <Path x:Name="BadgeTick" Data="M10,17.5 L15,22.5 L24.5,12.5" Stroke="White" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+              </Grid>
+              <TextBlock x:Name="Heading" FontSize="25" TextWrapping="Wrap" LineHeight="33" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock x:Name="Body" Foreground="#B9B4CE" Margin="0,8,0,0" TextWrapping="Wrap" LineHeight="23"/>
+            <StackPanel x:Name="Work" Margin="0,20,0,0">
+              <Border x:Name="Track" Height="8" CornerRadius="4" Background="#2A2540">
+                <Border x:Name="Fill" Width="0" HorizontalAlignment="Left" CornerRadius="4">
+                  <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="180,0" MappingMode="Absolute" SpreadMethod="Repeat">
+                    <LinearGradientBrush.Transform><TranslateTransform x:Name="Flow"/></LinearGradientBrush.Transform>
+                    <GradientStop Color="#7C4DEB" Offset="0"/><GradientStop Color="#B79BFF" Offset="0.5"/><GradientStop Color="#7C4DEB" Offset="1"/>
+                  </LinearGradientBrush></Border.Background>
+                </Border>
+              </Border>
+              <DockPanel Margin="0,10,0,14">
+                <TextBlock x:Name="Percent" DockPanel.Dock="Right" FontSize="13" Foreground="#B9B4CE" Margin="12,0,0,0"/>
+                <TextBlock x:Name="Detail" FontSize="13" Foreground="#9791B0" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+              <StackPanel x:Name="Steps"/>
+            </StackPanel>
+            <StackPanel x:Name="Options" Margin="0,22,0,0">
+              <CheckBox x:Name="SodiumBox" Style="{StaticResource Switch}" IsChecked="True" Margin="0,0,0,14">
+                <StackPanel><TextBlock Text="Dodaj Sodium"/><TextBlock Text="Więcej klatek na sekundę" FontSize="13" Foreground="#9791B0"/></StackPanel>
+              </CheckBox>
+              <CheckBox x:Name="CopyBox" Style="{StaticResource Switch}" IsChecked="True">
+                <StackPanel><TextBlock Text="Skopiuj serwery i ustawienia"/><TextBlock Text="Ze zwykłego Minecrafta" FontSize="13" Foreground="#9791B0"/></StackPanel>
+              </CheckBox>
+            </StackPanel>
+            <Button x:Name="Go" Style="{StaticResource Main}" Margin="0,26,0,0"/>
+            <Button x:Name="Second" Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="-10,8,0,0"/>
+          </StackPanel>
+          <Rectangle x:Name="Ghost" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"/>
+        </Grid>
       </StackPanel>
       <TextBlock x:Name="Foot" FontSize="11.5" Foreground="#7F7998" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="48,0,0,18"/>
     </Grid>

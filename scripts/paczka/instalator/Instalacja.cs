@@ -33,7 +33,11 @@ namespace KrsVisuals
 
         readonly string minecraft, game;
         public bool AddSodium = true, CopySettings = true;
-        public Action<double> Progress = delegate { };
+        /// <summary>Co się właśnie dzieje: krok z Plan, szczegół i jaka część kroku już za nami. Woła ją wątek pracy.</summary>
+        public Action<string, string, double> Tell = delegate { };
+
+        const string Check = "Sprawdzam launcher", Files = "Rozpakowuję mody", Own = "Zachowuję Twoje mody",
+            Settings = "Kopiuję serwery i ustawienia", List = "Dodaję wersję do launchera", OffList = "Usuwam z listy launchera", Erase = "Usuwam pliki";
 
         public Instalacja(string minecraft, string game)
         {
@@ -107,20 +111,33 @@ namespace KrsVisuals
             catch (System.ComponentModel.Win32Exception) { return false; }
         }
 
+        /// <summary>Kroki, które naprawdę będą potrzebne, po kolei.</summary>
+        public List<string> Plan(bool remove)
+        {
+            bool own = OwnMods().Count > 0;
+            var steps = new List<string> { remove ? OffList : Check };
+            if (!remove) steps.Add(Files);
+            if (own) steps.Add(Own);
+            if (!remove && CopySettings && CanCopy) steps.Add(Settings);
+            steps.Add(remove ? Erase : List);
+            return steps;
+        }
+
         // ---- instalacja ----
 
         public void Install()
         {
+            Tell(Check, "Szukam folderu gry", 0);
             if (!HasLauncher)
                 throw new Problem("Nie widzę launchera Minecrafta. Zainstaluj go z minecraft.net, włącz raz, zaloguj się i spróbuj ponownie.");
             string fresh = Folder + ".nowy", old = Folder + ".stary";
             Clear(fresh);
             Clear(old);
+            Tell(Check, "Launcher znaleziony", 0.6);
             Unpack(fresh);
-            if (!AddSodium) File.Delete(Path.Combine(fresh, "mods", Sodium));
             if (Directory.Exists(Folder))
             {
-                foreach (string f in OwnMods()) File.Copy(f, Path.Combine(fresh, "mods", Path.GetFileName(f)), true);
+                KeepOwn(Path.Combine(fresh, "mods"));
                 Move(Folder, old);
             }
             try { Move(fresh, Folder); }
@@ -130,12 +147,11 @@ namespace KrsVisuals
                 throw;
             }
             Clear(old);
-            Progress(0.8);
-            bool first = !Directory.Exists(game);
+            bool copy = CopySettings && CanCopy;
             Directory.CreateDirectory(game);
-            if (first && CopySettings) CopyFromGame();
+            if (copy) CopyFromGame();
+            Tell(List, "Pozycja „KRS Visuals” obok przycisku Graj", 0.3);
             foreach (string f in Profiles().ToList()) Edit(f, AddEntry);
-            Progress(1);
         }
 
         void Unpack(string to)
@@ -147,11 +163,43 @@ namespace KrsVisuals
                 foreach (var e in zip.Entries)
                 {
                     if (!e.FullName.StartsWith(top) || e.FullName.Contains("..")) throw new InvalidDataException(e.FullName);
-                    string f = Path.Combine(to, e.FullName.Substring(top.Length).Replace('/', '\\'));
+                    string name = e.FullName.Substring(top.Length);
+                    done++;
+                    if (name == "mods/" + Sodium && !AddSodium) continue;
+                    Tell(Files, Friendly(name) + (e.Length > 100000 ? "  ·  " + Size(e.Length) : ""), (double)done / zip.Entries.Count);
+                    string f = Path.Combine(to, name.Replace('/', '\\'));
                     Directory.CreateDirectory(Path.GetDirectoryName(f));
                     e.ExtractToFile(f, true);
-                    Progress(0.7 * ++done / zip.Entries.Count);
                 }
+            }
+        }
+
+        static string Friendly(string file)
+        {
+            switch (Path.GetFileName(file))
+            {
+                case "krs-visuals.jar": return "KRS Visuals " + ModVersion;
+                case "fabric-api.jar": return "Fabric API";
+                case Sodium: return "Sodium";
+                case "CZYTAJ.txt": return "Instrukcja";
+                case "LICENSE.txt": return "Licencja";
+                default: return "Opis wersji dla launchera";
+            }
+        }
+
+        static string Size(long bytes)
+        {
+            return (bytes / 1048576.0).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("pl-PL")) + " MB";
+        }
+
+        void KeepOwn(string to)
+        {
+            var own = OwnMods();
+            for (int i = 0; i < own.Count; i++)
+            {
+                Tell(Own, Path.GetFileName(own[i]), (i + 1.0) / own.Count);
+                Directory.CreateDirectory(to);
+                File.Copy(own[i], Path.Combine(to, Path.GetFileName(own[i])), true);
             }
         }
 
@@ -166,7 +214,9 @@ namespace KrsVisuals
         void CopyFromGame()
         {
             string servers = Path.Combine(minecraft, "servers.dat"), options = Path.Combine(minecraft, "options.txt");
+            Tell(Settings, "Lista serwerów", 0.4);
             if (File.Exists(servers)) File.Copy(servers, Path.Combine(game, "servers.dat"));
+            Tell(Settings, "Klawisze, głośność i czułość myszy", 1);
             if (File.Exists(options))
             {
                 // bez numeru wersji gra uznaje plik za bardzo stary i odrzuca cały; klawisze zapisane liczbami są sprzed 1.13
@@ -177,17 +227,11 @@ namespace KrsVisuals
 
         public void Uninstall()
         {
+            Tell(OffList, "Twoje inne wersje zostają", 0.5);
             foreach (string f in Profiles().ToList()) Edit(f, p => p.Remove(Entry));
-            Progress(0.4);
-            var own = OwnMods();
-            if (own.Count > 0)
-            {
-                string keep = Path.Combine(game, "twoje-mody");
-                Directory.CreateDirectory(keep);
-                foreach (string f in own) File.Copy(f, Path.Combine(keep, Path.GetFileName(f)), true);
-            }
+            KeepOwn(Path.Combine(game, "twoje-mody"));
+            Tell(Erase, "Światy i ustawienia zostają", 0.5);
             Clear(Folder);
-            Progress(1);
         }
 
         static void Move(string from, string to)
