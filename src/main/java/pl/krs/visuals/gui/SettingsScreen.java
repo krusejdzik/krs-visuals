@@ -280,7 +280,10 @@ public class SettingsScreen extends Screen {
         float a = world ? 1f : 1f - Ui.clamp01((System.currentTimeMillis() - openTimeMs - 6000) / 900f);
         if (a <= 0.01f || expanded instanceof HudWidget) return;
         String s = world ? UiText.PREVIEW_WORLD : UiText.PREVIEW_HINT;
-        float size = world ? 1f : 0.85f, tw = g.textWidth(s, Weight.MEDIUM, size), old = g.alpha();
+        float size = world ? 1f : 0.85f, tw = g.textWidth(s, Weight.MEDIUM, size), room = w - 32f, old = g.alpha();
+        // on a small screen the last hints give way first, then the letters get smaller
+        for (int cut; tw > room && (cut = s.lastIndexOf("   ·   ")) > 0; tw = g.textWidth(s, Weight.MEDIUM, size)) s = s.substring(0, cut);
+        if (tw > room) { size *= room / tw; tw = room; }
         g.setAlpha(old * a);
         g.rrect(cx - tw / 2f - 10f, low - 9f, tw + 20f, 18f, 9f, 0x80101118);
         g.textMid(s, cx - tw / 2f, low, Weight.MEDIUM, size, 0xFFE4E6EE);
