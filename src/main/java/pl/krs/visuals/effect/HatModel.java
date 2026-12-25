@@ -263,13 +263,18 @@ final class HatModel {
     private static final org.joml.Vector3f V = new org.joml.Vector3f();
     private static final org.joml.Matrix4f BACK = new org.joml.Matrix4f();
 
+    /** The farthest corner from the middle of the model. */
+    private float radius;
+
     private void bake() {
         int n = quads.size();
+        radius = 0;
         at = new float[n * 12]; colors = new int[n]; sides = new byte[n];
         for (int i = 0; i < n; i++) {
             Quad q = quads.get(i);
             System.arraycopy(q.p, 0, at, i * 12, 12);
             colors[i] = q.color;
+            for (int k = 0; k < 12; k += 3) radius = Math.max(radius, (float) Math.sqrt(q.p[k] * q.p[k] + q.p[k + 1] * q.p[k + 1] + q.p[k + 2] * q.p[k + 2]));
             sides[i] = (byte) (q.nx != 0 ? q.nx > 0 ? 0 : 1 : q.ny != 0 ? q.ny > 0 ? 2 : 3 : q.nz > 0 ? 4 : 5);
         }
     }
@@ -296,6 +301,9 @@ final class HatModel {
         if (colors == null || colors.length != quads.size()) bake();
         MatrixStack.Entry m = matrices.peek();
         org.joml.Matrix4f p = m.getPositionMatrix();
+        // the sum of the three sides is never less than the real reach, whatever the model is turned or stretched by
+        if (Vtx.world && Vtx.behind(p.m30(), p.m31(), p.m32(), radius * (float) Math.sqrt(p.m00() * p.m00() + p.m01() * p.m01() + p.m02() * p.m02()
+                + p.m10() * p.m10() + p.m11() * p.m11() + p.m12() * p.m12() + p.m20() * p.m20() + p.m21() * p.m21() + p.m22() * p.m22()))) return;
         for (int i = 0; i < 6; i++) {
             m.transformNormal(i == 0 ? 1 : i == 1 ? -1 : 0, i == 2 ? 1 : i == 3 ? -1 : 0, i == 4 ? 1 : i == 5 ? -1 : 0, V);
             TURNED[i * 3] = V.x; TURNED[i * 3 + 1] = V.y; TURNED[i * 3 + 2] = V.z;

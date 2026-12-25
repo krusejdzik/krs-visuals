@@ -25,6 +25,7 @@ public abstract class HudWidget extends Module {
     /** Unscaled width and height for this frame, or null when there is nothing to show. */
     protected abstract int[] measure();
 
+    /** Always called right after {@link #measure}, so what that has found out can be used again. */
     protected abstract void draw(DrawContext ctx, int w, int h);
 
     /** Default top left corner in screen pixels for an element of the given scaled size. */
@@ -32,7 +33,10 @@ public abstract class HudWidget extends Module {
 
     /** Screen rectangle x, y, w, h after scaling; null when hidden. */
     public final int[] bounds(int screenW, int screenH) {
-        int[] size = measure();
+        return bounds(measure(), screenW, screenH);
+    }
+
+    private int[] bounds(int[] size, int screenW, int screenH) {
         if (size == null) return null;
         int w = Math.round(size[0] * scale.getFloat()), h = Math.round(size[1] * scale.getFloat());
         float[] p = place.get();
@@ -75,7 +79,7 @@ public abstract class HudWidget extends Module {
     @Override
     public final void onHudRender(DrawContext ctx, float tickDelta) {
         if (!inGame() && !editing) return;
-        int[] size = measure(), b = size == null ? null : bounds(ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight());
+        int[] size = measure(), b = bounds(size, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight());
         if (b == null) return;
         ctx.getMatrices().pushMatrix();
         ctx.getMatrices().translate(b[0], b[1]);

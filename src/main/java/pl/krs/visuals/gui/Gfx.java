@@ -142,7 +142,45 @@ final class Gfx {
 
     private void fillP(int x1, int y1, int x2, int y2, int color) {
         if (x2 <= x1 || y2 <= y1 || (color >>> 24) == 0) return;
-        ctx.fill(x1, y1, x2, y2, color);
+        if (gather) on(null).add(x1, y1, x2, y2, 0, 0, 0, 0, color, color);
+        else ctx.fill(x1, y1, x2, y2, color);
+    }
+
+    // ------------------------------------------------------------------ many pieces as one shape
+
+    private Quads open;
+    private boolean gather;
+
+    /**
+     * Until {@link #release} rectangles, rounded rectangles and outlines are collected, those of one kind and radius in a row as
+     * one shape. Nothing else may be drawn and the matrix may not change in between.
+     */
+    void gather() { gather = true; }
+
+    void release() {
+        gather = false;
+        flush();
+    }
+
+    private Quads on(Identifier picture) {
+        if (open == null || open.picture != picture) {
+            flush();
+            open = new Quads(ctx, picture);
+        }
+        return open;
+    }
+
+    private void flush() {
+        if (open != null) open.submit(ctx);
+        open = null;
+    }
+
+    /** A plain part of a shape, from the white point at u, v of its picture. */
+    private static void plain(Quads q, int x1, int y1, int x2, int y2, float u, float v, int top, int bottom) { q.add(x1, y1, x2, y2, u, v, u, v, top, bottom); }
+
+    /** One of the four quarters of a round picture, h pixels high. */
+    private static void quarter(Quads q, int x, int y, int u, int v, int size, float h, int color) {
+        q.add(x, y, x + size, y + size, u / (size * 2f), v / h, (u + size) / (size * 2f), (v + size) / h, color, color);
     }
 
     /** Fill between two x edges (so neighbouring spans never leave a one-pixel gap). */
@@ -175,7 +213,10 @@ final class Gfx {
     /** From left to right; slices share their edges, so no lines show. */
     void gradH(float x, float y, float w, float h, int left, int right) {
         int x1 = p(x), y1 = p(y), x2 = p(x + w), y2 = p(y + h), n = Math.min(64, x2 - x1);
+        boolean own = !gather;
+        gather = true;
         for (int i = 0; i < n; i++) fillP(x1 + (x2 - x1) * i / n, y1, x1 + (x2 - x1) * (i + 1) / n, y2, ma(Ui.mix(left, right, (i + 0.5f) / n)));
+        if (own) release();
     }
 
     void rrect(float x, float y, float w, float h, float r, int color) {
@@ -197,13 +238,18 @@ final class Gfx {
         }
         int topL = (corners & TL) != 0 ? pr : 0, topR = (corners & TR) != 0 ? pr : 0;
         int botL = (corners & BL) != 0 ? pr : 0, botR = (corners & BR) != 0 ? pr : 0;
-        fillP(x1 + topL, y1, x2 - topR, y1 + pr, color);
-        fillP(x1, y1 + pr, x2, y2 - pr, color);
-        fillP(x1 + botL, y2 - pr, x2 - botR, y2, color);
-        if (topL > 0) quad(d, x1, y1, 0, 0, pr, color);
-        if (topR > 0) quad(d, x2 - pr, y1, pr, 0, pr, color);
-        if (botL > 0) quad(d, x1, y2 - pr, 0, pr, pr, color);
-        if (botR > 0) quad(d, x2 - pr, y2 - pr, pr, pr, pr, color);
+        // the middle of a disc is white, a disc of one pixel has no such point
+        Quads q = on(pr > 1 ? d : null);
+        float mid = (pr + 0.5f) / (2 * pr);
+        plain(q, x1 + topL, y1, x2 - topR, y1 + pr, mid, mid, color, color);
+        plain(q, x1, y1 + pr, x2, y2 - pr, mid, mid, color, color);
+        plain(q, x1 + botL, y2 - pr, x2 - botR, y2, mid, mid, color, color);
+        q = on(d);
+        if (topL > 0) quarter(q, x1, y1, 0, 0, pr, 2 * pr, color);
+        if (topR > 0) quarter(q, x2 - pr, y1, pr, 0, pr, 2 * pr, color);
+        if (botL > 0) quarter(q, x1, y2 - pr, 0, pr, pr, 2 * pr, color);
+        if (botR > 0) quarter(q, x2 - pr, y2 - pr, pr, pr, pr, 2 * pr, color);
+        if (!gather) flush();
     }
 
     /** Opaque-fill rounded rectangle with a border of {@code t} GUI pixels drawn underneath. */
@@ -218,14 +264,17 @@ final class Gfx {
         Identifier d = ring(pr, pt);
         if (d == null) return;
         int a = ma(top), b = ma(bottom);
-        fillP(x1 + pr, y1, x2 - pr, y1 + pt, a);
-        fillP(x1 + pr, y2 - pt, x2 - pr, y2, b);
-        ctx.fillGradient(x1, y1 + pr, x1 + pt, y2 - pr, a, b);
-        ctx.fillGradient(x2 - pt, y1 + pr, x2, y2 - pr, a, b);
-        quad(d, x1, y1, 0, 0, pr, a);
-        quad(d, x2 - pr, y1, pr, 0, pr, a);
-        quad(d, x1, y2 - pr, 0, pr, pr, b);
-        quad(d, x2 - pr, y2 - pr, pr, pr, pr, b);
+        Quads q = on(d);
+        float h2 = 2 * pr + 2, white = (2 * pr + 1.5f) / h2;
+        plain(q, x1 + pr, y1, x2 - pr, y1 + pt, 0.5f, white, a, a);
+        plain(q, x1 + pr, y2 - pt, x2 - pr, y2, 0.5f, white, b, b);
+        plain(q, x1, y1 + pr, x1 + pt, y2 - pr, 0.5f, white, a, b);
+        plain(q, x2 - pt, y1 + pr, x2, y2 - pr, 0.5f, white, a, b);
+        quarter(q, x1, y1, 0, 0, pr, h2, a);
+        quarter(q, x2 - pr, y1, pr, 0, pr, h2, a);
+        quarter(q, x1, y2 - pr, 0, pr, pr, h2, b);
+        quarter(q, x2 - pr, y2 - pr, pr, pr, pr, h2, b);
+        if (!gather) flush();
     }
 
     /** The left and the right end of such an edge, each in its own colour. */
@@ -234,19 +283,24 @@ final class Gfx {
         Identifier d = ring(pr, pt);
         if (d == null) return;
         int a = ma(left), b = ma(right);
-        fillP(x1, y1 + pr, x1 + pt, y2 - pr, a);
-        fillP(x2 - pt, y1 + pr, x2, y2 - pr, b);
-        quad(d, x1, y1, 0, 0, pr, a);
-        quad(d, x1, y2 - pr, 0, pr, pr, a);
-        quad(d, x2 - pr, y1, pr, 0, pr, b);
-        quad(d, x2 - pr, y2 - pr, pr, pr, pr, b);
+        Quads q = on(d);
+        float h2 = 2 * pr + 2, white = (2 * pr + 1.5f) / h2;
+        plain(q, x1, y1 + pr, x1 + pt, y2 - pr, 0.5f, white, a, a);
+        plain(q, x2 - pt, y1 + pr, x2, y2 - pr, 0.5f, white, b, b);
+        quarter(q, x1, y1, 0, 0, pr, h2, a);
+        quarter(q, x1, y2 - pr, 0, pr, pr, h2, a);
+        quarter(q, x2 - pr, y1, pr, 0, pr, h2, b);
+        quarter(q, x2 - pr, y2 - pr, pr, pr, pr, h2, b);
+        if (!gather) flush();
     }
 
     private static final Map<Integer, Identifier> RINGS = new HashMap<>();
     private static Identifier ring(int r, int t) {
         if (r <= 0 || r > MAX_R || texturesBroken) return null;
         return RINGS.computeIfAbsent(r * 256 + t, k -> {
-            NativeImage img = new NativeImage(NativeImage.Format.RGBA, 2 * r, 2 * r, false);
+            // under the ring an empty row and a white one, for the straight parts of the outline
+            NativeImage img = new NativeImage(NativeImage.Format.RGBA, 2 * r, 2 * r + 2, true);
+            for (int x = 0; x < 2 * r; x++) img.setColorArgb(x, 2 * r + 1, 0xFFFFFFFF);
             for (int y = 0; y < 2 * r; y++) for (int x = 0; x < 2 * r; x++) {
                 double d = Math.hypot(x + 0.5 - r, y + 0.5 - r), a = Math.clamp(r - d + 0.5, 0, 1) * Math.clamp(d - (r - t) + 0.5, 0, 1);
                 img.setColorArgb(x, y, (int) Math.round(255 * a) << 24 | 0xFFFFFF);

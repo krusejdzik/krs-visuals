@@ -19,7 +19,7 @@ import java.util.ArrayDeque;
  * so it looks the same at 60 and at 300 frames a second.
  */
 public class MotionBlur extends Module {
-    private static final RenderPipeline PIPELINE = ScreenPass.pipeline("motion_blur");
+    private static final RenderPipeline PIPELINE = ScreenPass.pipeline("motion_blur", "motion_blur");
 
     private final NumberSetting strength = add(new NumberSetting("Strength", 0.4, 0.1, 1.0, 0.05));
 

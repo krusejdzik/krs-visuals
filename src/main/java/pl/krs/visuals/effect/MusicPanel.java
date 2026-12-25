@@ -99,13 +99,23 @@ public class MusicPanel extends HudWidget {
 
     private static String time(double t) { return (int) t / 60 + ":" + (t % 60 < 10 ? "0" : "") + (int) (t % 60); }
 
+    private record Cut(String s, boolean bold, int room) {}
+    private final java.util.Map<Cut, Text> cuts = new java.util.HashMap<>();
+
     private void line(DrawContext ctx, String s, boolean bold, int x, int y, int room, int color) {
+        if (cuts.size() > 16) cuts.clear();
+        ctx.drawText(mc.textRenderer, cuts.computeIfAbsent(new Cut(s, bold, room), MusicPanel::fit), x, y, color, false);
+    }
+
+    private static Text fit(Cut c) {
+        String s = c.s;
+        boolean bold = c.bold;
         Text t = bold ? Fonts.semibold(s) : Fonts.medium(s);
-        for (int n = s.length(); mc.textRenderer.getWidth(t) > room && n > 1; ) {
+        for (int n = s.length(); mc.textRenderer.getWidth(t) > c.room && n > 1; ) {
             n--;
             String cut = s.substring(0, n).stripTrailing() + "…";
             t = bold ? Fonts.semibold(cut) : Fonts.medium(cut);
         }
-        ctx.drawText(mc.textRenderer, t, x, y, color, false);
+        return t;
     }
 }

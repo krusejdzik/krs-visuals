@@ -23,8 +23,13 @@ public final class HotbarArt {
         float hair = Math.max(0.5f, g.hair());
         switch (look) {
             case "Islands" -> {
-                for (int i = 0; i < 9; i++) tile(g, 1.5f + i * 20, 1.5f, 19, 5, dark(0x14151A, opacity), 0x24FFFFFF, hair);
-                if (off != 0) tile(g, offX + 0.5f, 1.5f, 19, 5, dark(0x14151A, opacity), 0x24FFFFFF, hair);
+                // all the tiles first, then all their edges: two shapes instead of nearly two hundred
+                g.gather();
+                for (int i = 0; i < 9; i++) g.rrect(1.5f + i * 20, 1.5f, 19, 19, 5, dark(0x14151A, opacity));
+                if (off != 0) g.rrect(offX + 0.5f, 1.5f, 19, 19, 5, dark(0x14151A, opacity));
+                for (int i = 0; i < 9; i++) g.outline(1.5f + i * 20, 1.5f, 19, 19, 5, hair, 0x24FFFFFF, 0x24FFFFFF);
+                if (off != 0) g.outline(offX + 0.5f, 1.5f, 19, 19, 5, hair, 0x24FFFFFF, 0x24FFFFFF);
+                g.release();
                 g.glow(x + 10, 13, 17, 14, Ui.fade(here, 0.42f));
                 g.rrect(x + 0.5f, 1.5f, 19, 19, 5, Ui.fade(here, 0.34f));
                 g.outline(x + 0.5f, 1.5f, 19, 19, 5, 1, here, here);
@@ -48,6 +53,7 @@ public final class HotbarArt {
             }
             case "Pixel" -> {
                 // the shape of the game's own bar, in one calm tone and with the colour of the theme
+                g.gather();
                 pixels(g, 0, 0, 182, opacity);
                 for (int i = 1; i < 9; i++) g.rect(i * 20, 2, 1, 18, dark(0x000000, 0.35f * opacity));
                 if (off != 0) pixels(g, offX - 1, 0, 22, opacity);
@@ -58,6 +64,7 @@ public final class HotbarArt {
                 g.rect(sx - 1, 0, 1, 21, here);
                 g.rect(sx + 22, 0, 1, 21, here);
                 g.rect(sx, 0, 22, 1, 0x40FFFFFF);
+                g.release();
             }
             default -> {
                 g.rrect(0.5f, 1, 181, 20, 6.5f, dark(0x14151A, opacity));
@@ -72,11 +79,6 @@ public final class HotbarArt {
             }
         }
         g.end();
-    }
-
-    private static void tile(Gfx g, float x, float y, float s, float r, int fill, int edge, float t) {
-        g.rrect(x, y, s, s, r, fill);
-        g.outline(x, y, s, s, r, t, edge, edge);
     }
 
     private static void pixels(Gfx g, float x, float y, float w, float opacity) {
@@ -94,12 +96,14 @@ public final class HotbarArt {
     private static void rim(Gfx g, float x, float y, float w, float h, float r, float t, Tone tone, float k) {
         int n = 16;
         float len = (w - 2 * r) / n;
+        g.gather();
         for (int i = 0; i < n; i++) {
             int c = Ui.fade(tone.at((i + 0.5f) / n * 0.5f), k);
             g.rectSpan(x + r + i * len, x + r + (i + 1) * len, y, t, c);
             g.rectSpan(x + r + i * len, x + r + (i + 1) * len, y + h - t, t, c);
         }
         g.ends(x, y, w, h, r, t, Ui.fade(tone.at(0), k), Ui.fade(tone.at(0.5f), k));
+        g.release();
     }
 
     public static void numbers(DrawContext ctx, int chosen) {

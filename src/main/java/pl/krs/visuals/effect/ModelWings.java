@@ -97,15 +97,19 @@ final class ModelWings {
                 corner(c, w, a); corner(c, w, b); corner(c, w, d); corner(c, w, e);
                 // the edges of the pixel: to the right, down, and through the sheet
                 int A = a * 3, B = b * 3, D = d * 3, F = e * 3;
-                unit(R, near, B, near, A); unit(U, near, D, near, A); unit(O, far, A, near, A);
+                unit(O, far, A, near, A);
                 boolean cull = Vtx.world && alpha >= 255;
                 side(vc, m, near, A, near, D, near, F, near, B, col, light, O, -1, cull);
                 side(vc, m, far, A, far, B, far, F, far, D, col, light, O, 1, cull);
+                boolean l = get(x - 1, y) == 0, r = get(x + 1, y) == 0, t = get(x, y - 1) == 0, u = get(x, y + 1) == 0;
+                if (!(l || r || t || u)) continue; // inside the picture there are no edges to draw
                 int edge = shadeArgb(col, .8f);
-                if (get(x - 1, y) == 0) side(vc, m, near, A, far, A, far, D, near, D, edge, light, R, -1, cull);
-                if (get(x + 1, y) == 0) side(vc, m, near, B, near, F, far, F, far, B, edge, light, R, 1, cull);
-                if (get(x, y - 1) == 0) side(vc, m, near, A, near, B, far, B, far, A, edge, light, U, -1, cull);
-                if (get(x, y + 1) == 0) side(vc, m, near, D, far, D, far, F, near, F, edge, light, U, 1, cull);
+                if (l || r) unit(R, near, B, near, A);
+                if (t || u) unit(U, near, D, near, A);
+                if (l) side(vc, m, near, A, far, A, far, D, near, D, edge, light, R, -1, cull);
+                if (r) side(vc, m, near, B, near, F, far, F, far, B, edge, light, R, 1, cull);
+                if (t) side(vc, m, near, A, near, B, far, B, far, A, edge, light, U, -1, cull);
+                if (u) side(vc, m, near, D, far, D, far, F, near, F, edge, light, U, 1, cull);
             }
         }
 

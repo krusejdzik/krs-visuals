@@ -121,7 +121,7 @@ public class Trails extends Module {
             ribbon(c, pts, now, life);
             return;
         }
-        TrailStyles.draw(c, m, TrailStyles.smooth(pts), pts, t.items, head, now, life, height.get(), this::col);
+        TrailStyles.draw(c, m, TrailStyles.path(m) ? TrailStyles.smooth(pts) : List.of(), pts, t.items, head, now, life, height.get(), this::col);
     }
 
     private void ribbon(Render3D.Ctx c, List<Point> pts, long now, long life) {
