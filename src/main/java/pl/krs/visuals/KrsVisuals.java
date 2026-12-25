@@ -28,8 +28,10 @@ public class KrsVisuals implements ClientModInitializer {
     public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID).map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
     public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
 
+    // M, N, H, V and G belong to Simple Voice Chat, which comes in the same packs
     private static KeyBinding guiKey, playerKey, petKey, rideKey, knifeKey, emoteKey;
     public static KeyBinding emoteKey() { return emoteKey; }
+    public static KeyBinding playerKey() { return playerKey; }
 
     @Override
     public void onInitializeClient() {
@@ -51,13 +53,13 @@ public class KrsVisuals implements ClientModInitializer {
         guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
         playerKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.krsvisuals.player", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, category));
+                "key.krsvisuals.player", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
         petKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.pet", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
         rideKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.ride", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
         emoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.krsvisuals.emotes", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, category));
+                "key.krsvisuals.emotes", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_U, category));
         if (pl.krs.visuals.effect.Knives.READY) knifeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.knife", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
         Player.load();

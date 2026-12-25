@@ -80,12 +80,15 @@ W grze prawy Shift otwiera menu KRS Visuals.
 NOWA WERSJA: podmień ten folder na nowy. Światy i ustawienia zostają, bo są w katalogu gry.
 WŁASNE MODY: wrzuć je do folderu mods w tym folderze, nie do .minecraft\\mods.
 BEZ SODIUM: usuń plik mods\\sodium.jar.
+CZAT GŁOSOWY: klawisz V. Działa, gdy serwer też ma Simple Voice Chat. Bez niego: usuń plik mods\\voicechat.jar.
 
 W ŚRODKU
   mods/krs-visuals.jar – https://github.com/krusejdzik/krs-visuals (Apache-2.0)
 {rows}
 Fabric API: licencja Apache-2.0.
 Sodium: autorzy CaffeineMC, licencja PolyForm Shield 1.0.0, https://polyformproject.org/licenses/shield/1.0.0
+Simple Voice Chat: autor Max Henkel (henkelmax), wszystkie prawa zastrzeżone; autor pozwala dołączać go do paczek:
+  https://modrepo.de/minecraft/voicechat/faq
 Plików Minecrafta tu nie ma: grę pobiera launcher z serwerów Mojanga.
 
 TO NIE JEST OFICJALNY PRODUKT MINECRAFT. NIE JEST ZATWIERDZONY PRZEZ MOJANG ANI MICROSOFT ANI Z NIMI POWIĄZANY.
@@ -109,12 +112,15 @@ In the game, Right Shift opens the KRS Visuals menu. The language can be changed
 NEW VERSION: replace this folder with the new one. Worlds and settings stay, because they are in the game directory.
 YOUR OWN MODS: put them in the mods folder inside this folder, not in .minecraft\\mods.
 WITHOUT SODIUM: delete mods\\sodium.jar.
+VOICE CHAT: the V key. It works when the server has Simple Voice Chat too. To leave it out, delete mods\\voicechat.jar.
 
 INSIDE
   mods/krs-visuals.jar – https://github.com/krusejdzik/krs-visuals (Apache-2.0)
 {rows}
 Fabric API: Apache-2.0 license.
 Sodium: by CaffeineMC, PolyForm Shield 1.0.0 license, https://polyformproject.org/licenses/shield/1.0.0
+Simple Voice Chat: by Max Henkel (henkelmax), all rights reserved; the author allows it in modpacks:
+  https://modrepo.de/minecraft/voicechat/faq
 No Minecraft files are included: the launcher downloads the game from Mojang.
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
@@ -145,7 +151,7 @@ def version_files(jar, s):
 
 
 def modrinth_files(jar, s, version):
-    """Fabric API and Sodium are only links: the launcher takes them from Modrinth."""
+    """Other mods are only links: the launcher takes them from Modrinth."""
     index = {
         'formatVersion': 1,
         'game': 'minecraft',

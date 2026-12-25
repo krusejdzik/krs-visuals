@@ -22,17 +22,17 @@ namespace KrsVisuals
     public class Instalacja
     {
         const string Entry = "krs-visuals";
-        const string Sodium = "sodium.jar";
+        const string Sodium = "sodium.jar", Voice = "voicechat.jar";
         static string InUse { get { return Jezyk.T("Pliki KRS Visuals są w użyciu. Zamknij Minecrafta i spróbuj ponownie.", "KRS Visuals files are in use. Close Minecraft and try again."); } }
         // pliki, które sami wkładamy do folderu mods; inne należą do gracza
-        static readonly string[] Ours = { "krs-visuals.jar", "fabric-api.jar", Sodium };
+        static readonly string[] Ours = { "krs-visuals.jar", "fabric-api.jar", Sodium, Voice };
         static readonly string[] ProfileFiles = { "launcher_profiles.json", "launcher_profiles_microsoft_store.json" };
         // ustawienia, które znaczą to samo w każdej wersji gry
         static readonly string[] Safe = { "lang:", "fov:", "mouseSensitivity:", "guiScale:", "renderDistance:", "maxFps:", "enableVsync:", "fullscreen:", "gamma:",
             "autoJump:", "toggleCrouch:", "toggleSprint:", "invertYMouse:", "mainHand:", "narrator:", "onboardAccessibility:", "tutorialStep:", "soundCategory_", "key_key." };
 
         readonly string minecraft, game;
-        public bool AddSodium = true, CopySettings = true, SetLanguage;
+        public bool AddSodium = true, AddVoice = true, CopySettings = true, SetLanguage;
         /// <summary>Co się właśnie dzieje: krok z Plan, szczegół i jaka część kroku już za nami. Woła ją wątek pracy.</summary>
         public Action<string, string, double> Tell = delegate { };
 
@@ -61,6 +61,7 @@ namespace KrsVisuals
         string Folder { get { return Path.Combine(minecraft, "versions", Id); } }
         public bool Installed { get { return File.Exists(Path.Combine(Folder, Id + ".json")); } }
         public bool HasSodium { get { return File.Exists(Path.Combine(Folder, "mods", Sodium)); } }
+        public bool HasVoice { get { return File.Exists(Path.Combine(Folder, "mods", Voice)); } }
         public bool HasLauncher { get { return Profiles().Any(); } }
 
         /// <summary>Pierwsza instalacja: jest skąd skopiować ustawienia i jeszcze ich nie mamy.</summary>
@@ -171,7 +172,7 @@ namespace KrsVisuals
                     if (!e.FullName.StartsWith(top) || e.FullName.Contains("..")) throw new InvalidDataException(e.FullName);
                     string name = e.FullName.Substring(top.Length);
                     done++;
-                    if (name == "mods/" + Sodium && !AddSodium) continue;
+                    if (name == "mods/" + Sodium && !AddSodium || name == "mods/" + Voice && !AddVoice) continue;
                     Tell(Files, Friendly(name) + (e.Length > 100000 ? "  ·  " + Size(e.Length) : ""), (double)done / zip.Entries.Count);
                     string f = Path.Combine(to, name.Replace('/', '\\'));
                     Directory.CreateDirectory(Path.GetDirectoryName(f));
@@ -187,6 +188,7 @@ namespace KrsVisuals
                 case "krs-visuals.jar": return "KRS Visuals " + ModVersion;
                 case "fabric-api.jar": return "Fabric API";
                 case Sodium: return "Sodium";
+                case Voice: return "Simple Voice Chat";
                 case "CZYTAJ.txt":
                 case "README.txt": return Jezyk.T("Instrukcja", "Instructions");
                 case "LICENSE.txt": return Jezyk.T("Licencja", "License");

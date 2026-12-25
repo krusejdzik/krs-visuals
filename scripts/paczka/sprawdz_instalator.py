@@ -47,7 +47,7 @@ class InstallerTest(unittest.TestCase):
     def test_install(self):
         self.assertEqual(self.run_it(), (0, ''))
         self.assertEqual(json.loads((self.folder / f'{ID}.json').read_text(encoding='utf8'))['id'], ID)
-        self.assertEqual(self.names(), ['fabric-api.jar', 'krs-visuals.jar', 'sodium.jar'])
+        self.assertEqual(self.names(), ['fabric-api.jar', 'krs-visuals.jar', 'sodium.jar', 'voicechat.jar'])
         now = self.read()
         ours = now['profiles'].pop('krs-visuals')
         self.assertEqual(now, PROFILES)
@@ -58,7 +58,7 @@ class InstallerTest(unittest.TestCase):
         self.assertEqual([p.name for p in (self.mc / 'versions').iterdir()], [ID])
 
     def test_choices(self):
-        self.assertEqual(self.run_it('--bez-sodium', '--bez-kopii')[0], 0)
+        self.assertEqual(self.run_it('--bez-sodium', '--bez-czatu', '--bez-kopii')[0], 0)
         self.assertEqual(self.names(), ['fabric-api.jar', 'krs-visuals.jar'])
         self.assertEqual(list(self.game.iterdir()), [])
 
@@ -115,7 +115,7 @@ class InstallerTest(unittest.TestCase):
             code, text = self.run_it()
         self.assertEqual(code, 1)
         self.assertIn('Zamknij Minecrafta', text)
-        self.assertEqual(self.names(), ['fabric-api.jar', 'krs-visuals.jar', 'sodium.jar'])
+        self.assertEqual(self.names(), ['fabric-api.jar', 'krs-visuals.jar', 'sodium.jar', 'voicechat.jar'])
         self.assertEqual(self.run_it()[0], 0)
 
 

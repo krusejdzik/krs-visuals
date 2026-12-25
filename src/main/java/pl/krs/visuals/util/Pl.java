@@ -12,7 +12,7 @@ public final class Pl {
             Map.entry("Other styles for the hand swing.", "Inne style zamachu ręką."),
             Map.entry("Movement and mouse keys you are holding.", "Wciśnięte klawisze ruchu i myszy."),
             Map.entry("Your own color and flash animation on hit.", "Własny kolor i przebieg błysku przy trafieniu."),
-            Map.entry("A wheel of emotes under a key. Only you see them.", "Koło 32 emotek pod klawiszem H. Widzisz je tylko Ty, serwer nic nie dostaje."),
+            Map.entry("A wheel of emotes under a key. Only you see them.", "Koło 32 emotek pod klawiszem U. Widzisz je tylko Ty, serwer nic nie dostaje."),
             Map.entry("Emotes on the wheel", "Emotki na kole"),
             Map.entry("View during an emote", "Widok w czasie emotki"),
             Map.entry("From the front", "Z przodu"),

@@ -148,15 +148,18 @@
               </DockPanel>
               <StackPanel x:Name="Steps"/>
             </StackPanel>
-            <StackPanel x:Name="Options" Margin="0,22,0,0">
-              <CheckBox x:Name="SodiumBox" Style="{StaticResource Switch}" IsChecked="True" Margin="0,0,0,14">
+            <StackPanel x:Name="Options" Margin="0,18,0,0">
+              <CheckBox x:Name="SodiumBox" Style="{StaticResource Switch}" IsChecked="True" Margin="0,0,0,9">
                 <StackPanel><TextBlock x:Name="SodiumName"/><TextBlock x:Name="SodiumText" FontSize="13" Foreground="#9791B0"/></StackPanel>
+              </CheckBox>
+              <CheckBox x:Name="VoiceBox" Style="{StaticResource Switch}" IsChecked="True" Margin="0,0,0,9">
+                <StackPanel><TextBlock x:Name="VoiceName"/><TextBlock x:Name="VoiceText" FontSize="13" Foreground="#9791B0"/></StackPanel>
               </CheckBox>
               <CheckBox x:Name="CopyBox" Style="{StaticResource Switch}" IsChecked="True">
                 <StackPanel><TextBlock x:Name="CopyName"/><TextBlock x:Name="CopyText" FontSize="13" Foreground="#9791B0"/></StackPanel>
               </CheckBox>
             </StackPanel>
-            <Button x:Name="Go" Style="{StaticResource Main}" Margin="0,26,0,0"/>
+            <Button x:Name="Go" Style="{StaticResource Main}" Margin="0,18,0,0"/>
             <Button x:Name="Second" Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="-10,8,0,0"/>
           </StackPanel>
           <Rectangle x:Name="Ghost" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"/>

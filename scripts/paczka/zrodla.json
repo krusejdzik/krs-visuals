@@ -91,6 +91,17 @@
       "sha512": "3b1b7f8616e65abeff433f7f104b58aa23ae8dc600452bbf44fc31fa384732a5d006df332dfb9784cf2a2eac220fc48ebc7547c023ad564f404a034b4b20fdb5",
       "size": 1915377,
       "optional": true
+    },
+    {
+      "file": "voicechat.jar",
+      "project": "simple-voice-chat",
+      "version": "fabric-1.21.11-2.6.28",
+      "name": "voicechat-fabric-1.21.11-2.6.28.jar",
+      "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/uaXPjKjo/voicechat-fabric-1.21.11-2.6.28.jar",
+      "sha1": "a28de3660683d3c77fbdf50ebe0f4098eff327cc",
+      "sha512": "76b243704e34f9f594dc1cb23f1b58ad5a8dff15c58e09668d6d47cd77c79c67c3095d84dadf2631e8bbda05b7c40fc50f39b27c4c15b84058d13a27c178d260",
+      "size": 5609608,
+      "optional": true
     }
   ]
 }

@@ -602,7 +602,7 @@ public final class Showcase {
             int which = from;
             double lasts = emotes.get(from).lasts();
             int ticks = (int) Math.round((lasts > 0 ? lasts : 3) * 20);
-            scene("67-emotka-" + String.format("%02d", from) + "-" + id(emotes.get(from).name()), "Emotka: " + pl.krs.visuals.util.Pl.t(emotes.get(from).name()).toLowerCase(), "Koło emotek pod klawiszem H", ticks, View.FRONT, false, "", "", "",
+            scene("67-emotka-" + String.format("%02d", from) + "-" + id(emotes.get(from).name()), "Emotka: " + pl.krs.visuals.util.Pl.t(emotes.get(from).name()).toLowerCase(), "Koło emotek pod klawiszem U", ticks, View.FRONT, false, "", "", "",
                     (mc, t) -> pl.krs.visuals.effect.Emotes.demo(t >= ticks - 1 ? -1 : which, t / 20.0), "Emotes", "LivingSky");
         }
         for (int which : new int[]{2, 11, 17, 19})
@@ -610,7 +610,7 @@ public final class Showcase {
                 if (t == 0) commands(mc, "item replace entity @a armor.chest with diamond_chestplate", "item replace entity @a armor.legs with iron_leggings", "item replace entity @a armor.feet with golden_boots", "item replace entity @a weapon.mainhand with diamond_sword");
                 pl.krs.visuals.effect.Emotes.demo(t >= 69 ? -1 : which, t / 20.0);
             }, "Emotes", "LivingSky");
-        scene("67-kolo", "Koło emotek", "Przytrzymaj H i wskaż", 150, View.FIRST, true, "", "diamond_sword", "", (mc, t) -> {
+        scene("67-kolo", "Koło emotek", "Przytrzymaj U i wskaż", 150, View.FIRST, true, "", "diamond_sword", "", (mc, t) -> {
             if (t == 2) { pl.krs.visuals.gui.EmoteWheel.show(0); mc.setScreen(new pl.krs.visuals.gui.EmoteWheel()); }
             if (mc.currentScreen instanceof pl.krs.visuals.gui.EmoteWheel w) {
                 double a = t * 0.11, r = Math.min(mc.getWindow().getScaledWidth(), mc.getWindow().getScaledHeight()) * 0.32;
@@ -635,7 +635,7 @@ public final class Showcase {
         }, "Emotes");
         // the key held and let go over an emote, then pressed shortly and clicked away
         scene("67-klawisz", "Koło pod klawiszem", "Przytrzymaj, wskaż, puść", 110, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
-            var h = new net.minecraft.client.input.KeyInput(org.lwjgl.glfw.GLFW.GLFW_KEY_H, 0, 0);
+            var h = new net.minecraft.client.input.KeyInput(org.lwjgl.glfw.GLFW.GLFW_KEY_U, 0, 0);
             if (t == 4 || t == 70) pl.krs.visuals.effect.Emotes.open();
             if (mc.currentScreen instanceof pl.krs.visuals.gui.EmoteWheel w) {
                 w.demoX = mc.getWindow().getScaledWidth() * 0.5;

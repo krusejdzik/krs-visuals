@@ -49,6 +49,13 @@ Po starcie gry mod pyta raz o numer najnowszej wersji. Ustawienie *Ekran → Mot
 - **Podmiana** następuje po zamknięciu gry. Robi ją osobny, krótki proces Javy, [`Swap`](src/main/java/pl/krs/visuals/update/Swap.java), bo Windows nie pozwala zmienić pliku działającej gry. Poprzednia wersja zostaje w `config/krsvisuals-aktualizacja/poprzednia.kopia`. Żeby do niej wrócić, wyłącz aktualizacje i skopiuj ją w miejsce pliku moda.
 - Starsza wersja nigdy nie zastąpi nowszej. Fabric API i Sodium się nie zmieniają: gdy nowe wydanie potrzebuje innych, mod go nie wgrywa i prosi o uruchomienie nowego instalatora.
 
+### Dołączone mody
+
+Instalator, ZIP i paczka `.mrpack` zawierają też mody innych autorów, w niezmienionej postaci i z sumami kontrolnymi w [`zrodla.json`](scripts/paczka/zrodla.json). Obietnice z tej strony dotyczą KRS Visuals, nie ich:
+
+- **Fabric API** i **Sodium**,
+- **Simple Voice Chat** (henkelmax): używa mikrofonu i łączy się z czatem głosowym serwera, na którym grasz, ale tylko wtedy, gdy serwer też ma ten mod. Głos idzie na ten serwer. Pojedynczy plik `krs-visuals-X.Y.Z.jar` go nie zawiera.
+
 ### Program pomocniczy (tylko Windows)
 
 Funkcje muzyczne uruchamiają jeden proces: `powershell.exe` ze skryptem [`music.ps1`](src/main/resources/assets/krsvisuals/music.ps1), zapisanym jako `config/krsvisuals-muzyka.ps1`. Skrypt:

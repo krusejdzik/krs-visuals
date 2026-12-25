@@ -22,7 +22,7 @@ namespace KrsVisuals
         /// <summary>
         /// Bez argumentów: okno. Do testów okno na innych folderach: --minecraft FOLDER --gra FOLDER [--obok], gdzie obok znaczy za brzegiem ekranu;
         /// bez okna:
-        /// --cicho --minecraft FOLDER --gra FOLDER [--bez-sodium] [--bez-kopii] [--odinstaluj] [--jezyk pl|en] [--log PLIK]; wynik w kodzie wyjścia, opis błędu w pliku.
+        /// --cicho --minecraft FOLDER --gra FOLDER [--bez-sodium] [--bez-czatu] [--bez-kopii] [--odinstaluj] [--jezyk pl|en] [--log PLIK]; wynik w kodzie wyjścia, opis błędu w pliku.
         /// </summary>
         [STAThread]
         public static int Main(string[] args)
@@ -70,6 +70,7 @@ namespace KrsVisuals
                 work.SetLanguage = language != null;
                 Jezyk.Polski = language != "en";
                 work.AddSodium = !args.Contains("--bez-sodium");
+                work.AddVoice = !args.Contains("--bez-czatu");
                 work.CopySettings = !args.Contains("--bez-kopii");
                 if (args.Contains("--odinstaluj")) work.Uninstall();
                 else work.Install();
@@ -89,7 +90,7 @@ namespace KrsVisuals
         readonly Instalacja work;
         readonly TextBlock heading, body;
         readonly Button go, second;
-        readonly CheckBox sodium, copy;
+        readonly CheckBox sodium, voice, copy;
         readonly FrameworkElement options, track, progress, badge, root;
         readonly Border fill;
         readonly TextBlock detail, percent;
@@ -113,6 +114,7 @@ namespace KrsVisuals
             go = Find<Button>("Go");
             second = Find<Button>("Second");
             sodium = Find<CheckBox>("SodiumBox");
+            voice = Find<CheckBox>("VoiceBox");
             copy = Find<CheckBox>("CopyBox");
             options = Find<FrameworkElement>("Options");
             track = Find<FrameworkElement>("Track");
@@ -292,6 +294,8 @@ namespace KrsVisuals
             Find<TextBlock>("Foot").Text = Instalacja.ModVersion + Jezyk.T("  ·  Nieoficjalny projekt, niezwiązany z Mojang ani Microsoft", "  ·  Unofficial project, not affiliated with Mojang or Microsoft");
             Find<TextBlock>("SodiumName").Text = Jezyk.T("Dodaj Sodium", "Add Sodium");
             Find<TextBlock>("SodiumText").Text = Jezyk.T("Więcej klatek na sekundę", "More frames per second");
+            Find<TextBlock>("VoiceName").Text = Jezyk.T("Dodaj czat głosowy", "Add voice chat");
+            Find<TextBlock>("VoiceText").Text = Jezyk.T("Simple Voice Chat, autor: henkelmax", "Simple Voice Chat by henkelmax");
             Find<TextBlock>("CopyName").Text = Jezyk.T("Skopiuj serwery i ustawienia", "Copy servers and settings");
             Find<TextBlock>("CopyText").Text = Jezyk.T("Ze zwykłego Minecrafta", "From your regular Minecraft");
             foreach (var b in new[] { Find<Button>("Small"), Find<Button>("Quit") })
@@ -319,6 +323,7 @@ namespace KrsVisuals
             if (work.Installed)
             {
                 sodium.IsChecked = work.HasSodium;
+                voice.IsChecked = work.HasVoice;
                 Show(Jezyk.T("KRS Visuals już tu jest", "KRS Visuals is already here"), string.Format(Jezyk.T("Zainstaluję wersję {0}. Twoje światy, ustawienia i dołożone mody zostają.", "This will install version {0}. Your worlds, settings and added mods stay."), Instalacja.ModVersion),
                     Jezyk.T("Zaktualizuj", "Update"), Install, Jezyk.T("Odinstaluj", "Uninstall"), AskRemove, true);
             }
@@ -331,6 +336,7 @@ namespace KrsVisuals
         void Install()
         {
             work.AddSodium = sodium.IsChecked == true;
+            work.AddVoice = voice.IsChecked == true;
             work.CopySettings = copy.IsChecked == true;
             WithLauncherClosed(() => Run(Jezyk.T("Instaluję", "Installing"), work.Plan(false), work.Install, () => Show(Jezyk.T("Gotowe!", "All done!"),
                 Jezyk.T("W launcherze wybierz „KRS Visuals” obok przycisku Graj. Launcher zapyta o zmodyfikowaną wersję, bo tak robi przy każdym modzie: kliknij Graj.\n\nW grze prawy Shift otwiera menu efektów.",

@@ -68,10 +68,10 @@ git push -u origin chore/po-1.1.0 && gh pr create --base develop --fill
 
 ## Instalator i paczki
 
-Budowa sama składa z pliku moda `KRS-Visuals.exe`, folder do `.minecraft/versions` i paczkę `.mrpack`. Wersje Fabric Loadera, Fabric API i Sodium są przypięte z sumami kontrolnymi w `scripts/paczka/zrodla.json`. Nowsze ustawia:
+Budowa sama składa z pliku moda `KRS-Visuals.exe`, folder do `.minecraft/versions` i paczkę `.mrpack`. Wersje Fabric Loadera, Fabric API, Sodium i Simple Voice Chat są przypięte z sumami kontrolnymi w `scripts/paczka/zrodla.json`. Nowsze ustawia:
 
 ```sh
-python scripts/paczka/przypnij.py 0.20.1 0.141.7+1.21.11 mc1.21.11-0.8.15-fabric
+python scripts/paczka/przypnij.py 0.20.1 0.141.7+1.21.11 mc1.21.11-0.8.15-fabric fabric-1.21.11-2.6.28
 ```
 
 Po takiej zmianie zainstaluj paczkę i wejdź do gry z prawdziwego launchera. Próbę na sucho robi `python scripts/paczka/sprawdz_instalator.py KRS-Visuals.exe` (Windows). Samo okno można obejrzeć na sztucznym folderze: `KRS-Visuals.exe --minecraft FOLDER --gra FOLDER`.
