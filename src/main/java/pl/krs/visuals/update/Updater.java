@@ -1,5 +1,6 @@
 package pl.krs.visuals.update;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -24,6 +25,7 @@ import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.util.List;
 import java.util.Properties;
+import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
@@ -47,7 +49,7 @@ public final class Updater {
     private static volatile String version = "", notes = "";
     private static volatile float part;
     private static Path mine;
-    private static boolean told;
+    private static boolean told, stuck;
 
     private Updater() {}
 
@@ -57,6 +59,8 @@ public final class Updater {
     public static String notes() { return notes; }
     /** How much of the file is here, 0 to 1. */
     public static float part() { return part; }
+    /** The file could not be changed after the last game. */
+    public static boolean stuck() { return stuck; }
     /** True once: for the message in the corner when the start screen is not ours. */
     public static boolean tell() {
         if (told || state != State.READY && state != State.FOUND && state != State.PACK && state != State.PAGE) return false;
@@ -91,6 +95,19 @@ public final class Updater {
     private static Path fresh() { return folder().resolve("nowa.jar"); }
     private static Path about() { return folder().resolve("nowa.properties"); }
     private static Path done() { return folder().resolve("zrobione.txt"); }
+    /** The version that was to be put in place after the last game. */
+    private static Path tried() { return folder().resolve("proba.txt"); }
+    /** A version that does not go with the mods that are here, and those mods. */
+    private static Path unfit() { return folder().resolve("nie-pasuje.txt"); }
+
+    /** The text of a small file, which is then gone; empty when there is none. A damaged one must not stop the updates. */
+    private static String once(Path p) {
+        try { return Files.exists(p) ? Files.readString(p).strip() : ""; } catch (IOException e) { return ""; } finally { drop(p); }
+    }
+
+    private static void drop(Path p) {
+        try { Files.deleteIfExists(p); } catch (IOException e) { KrsVisuals.LOGGER.info("KRS update: {}", e.toString()); }
+    }
 
     /** Who put the file where it is. */
     private static Kind kind(Path jar) {
@@ -104,11 +121,10 @@ public final class Updater {
 
     private static void look() {
         try {
-            if (Files.exists(done())) {
-                String v = Files.readString(done()).strip();
-                Files.delete(done());
-                if (v.equals(KrsVisuals.VERSION)) { version = v; state = State.NEWS; }
-            }
+            String now = once(done()), before = once(tried());
+            if (now.equals(KrsVisuals.VERSION)) { version = now; state = State.NEWS; }
+            stuck = Release.newer(before, KrsVisuals.VERSION);
+            if (stuck) KrsVisuals.LOGGER.warn("KRS update: {} could not be put in place, see podmiana.txt", before);
             if (Theme.updates().equals("Off")) return;
             String kept = kept();
             if (!kept.isEmpty()) { version = kept; state = State.READY; }
@@ -116,26 +132,38 @@ public final class Updater {
             if (r == null) return;
             if (r.version().equals(version)) notes = changes(r.notes());
             if (!Release.newer(r.version(), KrsVisuals.VERSION) || r.version().equals(kept)) return;
-            // without a signature the release is not finished yet
-            byte[] sign = get(file(r.version()) + ".sig", 1 << 10);
-            signature = new String(sign, StandardCharsets.US_ASCII);
+            // without a signature the release is not finished yet; without a good one nothing is said about it at all
+            String sign = new String(get(file(r.version()) + ".sig", 1 << 10), StandardCharsets.US_ASCII);
+            if (Release.sha(Release.KEY, r.version(), sign) == null) throw new IOException("the author did not sign " + r.version());
+            signature = sign;
             Kind kind = kind(mine);
             state = State.NONE;
             version = r.version();
             notes = changes(r.notes());
-            state = kind == Kind.MODRINTH ? State.PAGE : fits(r) ? State.FOUND : State.PACK;
+            state = kind == Kind.MODRINTH ? State.PAGE : fits(r) && !same(unfit(), unfitting(version)) ? State.FOUND : State.PACK;
             if (state == State.FOUND && kind == Kind.FOLDER && Theme.updates().equals("In the background")) take();
         } catch (Exception e) {
             KrsVisuals.LOGGER.info("KRS update: {}", e.toString());
         }
     }
 
-    private static volatile String signature = "";
+    /** The text of the .sig file, and the SHA-256 of the waiting file at the moment its signature was checked. */
+    private static volatile String signature = "", checked = "";
 
     private static String file(String v) { return FILES + "v" + v + "/krs-visuals-" + v + ".jar"; }
 
     /** The changes without the table "which file to download". */
-    static String changes(String notes) { return notes.replace("\r", "").split("\n---\n", 2)[0].strip(); }
+    static String changes(String notes) { return notes.replace("\r", "").split("\n---\n", 2)[0].strip().transform(s -> s.length() > 8000 ? s.substring(0, 8000) : s); }
+
+    private static boolean same(Path p, String text) {
+        try { return Files.exists(p) && Files.readString(p).equals(text); } catch (IOException e) { return false; }
+    }
+
+    private static String unfitting(String v) {
+        var all = new TreeSet<String>();
+        for (ModContainer m : FabricLoader.getInstance().getAllMods()) all.add(m.getMetadata().getId() + " " + m.getMetadata().getVersion().getFriendlyString());
+        return v + "\n" + String.join("\n", all);
+    }
 
     private static boolean fits(Release r) throws Exception {
         FabricLoader l = FabricLoader.getInstance();
@@ -145,18 +173,22 @@ public final class Updater {
     }
 
     /** The version that waits from an earlier game, checked again; whatever does not fit is removed. */
-    private static String kept() throws IOException {
+    private static String kept() {
         if (!Files.exists(about()) || !Files.exists(fresh())) return "";
-        Properties p = new Properties();
-        try (var in = Files.newBufferedReader(about())) { p.load(in); }
-        String v = p.getProperty("version", ""), s = p.getProperty("signature", "");
         try {
-            if (Release.newer(v, KrsVisuals.VERSION) && Release.signed(Release.KEY, v, Swap.sha256(fresh()), s)) { check(fresh(), v); return v; }
+            Properties p = new Properties();
+            try (var in = Files.newBufferedReader(about())) { p.load(in); }
+            String v = p.getProperty("version", ""), s = Swap.sha256(fresh());
+            if (Release.newer(v, KrsVisuals.VERSION) && s.equals(Release.sha(Release.KEY, v, p.getProperty("signature", "")))) {
+                check(fresh(), v);
+                checked = s;
+                return v;
+            }
         } catch (Exception e) {
             KrsVisuals.LOGGER.info("KRS update: {}", e.toString());
         }
-        Files.deleteIfExists(about());
-        Files.deleteIfExists(fresh());
+        drop(about());
+        drop(fresh());
         return "";
     }
 
@@ -165,7 +197,7 @@ public final class Updater {
     private static synchronized void take() {
         if (state != State.FOUND && state != State.FAILED) return;
         String v = version, sign = signature;
-        Path half = folder().resolve("nowa.czesc");
+        Path half = folder().resolve("nowa-" + ProcessHandle.current().pid() + ".czesc"); // a second game has its own
         part = 0;
         state = State.FETCHING;
         try {
@@ -179,7 +211,8 @@ public final class Updater {
                     part = size > 0 ? Math.min(1, sum / (float) size) : 0;
                 }
             }
-            if (!Release.signed(Release.KEY, v, Swap.sha256(half), sign)) throw new IOException("the signature does not fit the file");
+            String sha = Swap.sha256(half);
+            if (!sha.equals(Release.sha(Release.KEY, v, sign))) throw new IOException("the signature does not fit the file");
             check(half, v);
             Files.deleteIfExists(about());
             Files.move(half, fresh(), StandardCopyOption.REPLACE_EXISTING);
@@ -187,13 +220,29 @@ public final class Updater {
             p.setProperty("version", v);
             p.setProperty("signature", sign.strip());
             try (var out = Files.newBufferedWriter(about())) { p.store(out, null); }
+            checked = sha;
             state = State.READY;
             KrsVisuals.LOGGER.info("KRS update: {} is ready", v);
+        } catch (Unfit e) {
+            // trying again would change nothing: it waits for other versions of the mods it needs
+            KrsVisuals.LOGGER.info("KRS update: {} {}", v, e.getMessage());
+            state = State.PACK;
+            try { Files.writeString(unfit(), unfitting(v)); } catch (IOException ignored) {}
         } catch (Exception e) {
             KrsVisuals.LOGGER.warn("KRS update: {}", e.toString());
             state = State.FAILED;
-            try { Files.deleteIfExists(half); } catch (IOException ignored) {}
+        } finally {
+            drop(half);
         }
+    }
+
+    private static final class Unfit extends IOException { Unfit(String s) { super(s); } }
+
+    /** Whether a version is one of those named: one text or a list of them, any of which will do. */
+    private static boolean fits(JsonElement wanted, Version v) throws Exception {
+        if (!wanted.isJsonArray()) return VersionPredicate.parse(wanted.getAsString()).test(v);
+        for (JsonElement e : wanted.getAsJsonArray()) if (VersionPredicate.parse(e.getAsString()).test(v)) return true;
+        return false;
     }
 
     /** The file is this mod in this version and everything it needs is here, so the next start will not stop on it. */
@@ -204,8 +253,12 @@ public final class Updater {
         }
         if (!m.get("id").getAsString().equals(KrsVisuals.MOD_ID) || !m.get("version").getAsString().equals(v)) throw new IOException("another mod or version");
         for (var need : m.getAsJsonObject("depends").entrySet()) {
-            var mod = FabricLoader.getInstance().getModContainer(need.getKey()).orElseThrow(() -> new IOException("needs " + need.getKey()));
-            if (!VersionPredicate.parse(need.getValue().getAsString()).test(mod.getMetadata().getVersion())) throw new IOException("needs " + need.getKey() + " " + need.getValue());
+            var mod = FabricLoader.getInstance().getModContainer(need.getKey()).orElseThrow(() -> new Unfit("needs " + need.getKey()));
+            if (!fits(need.getValue(), mod.getMetadata().getVersion())) throw new Unfit("needs " + need.getKey() + " " + need.getValue());
+        }
+        if (m.has("breaks")) for (var bad : m.getAsJsonObject("breaks").entrySet()) {
+            var mod = FabricLoader.getInstance().getModContainer(bad.getKey());
+            if (mod.isPresent() && fits(bad.getValue(), mod.get().getMetadata().getVersion())) throw new Unfit("does not go with " + bad.getKey() + " " + bad.getValue());
         }
     }
 
@@ -221,8 +274,12 @@ public final class Updater {
             boolean windows = System.getProperty("os.name").startsWith("Windows");
             Path java = Path.of(System.getProperty("java.home"), "bin", windows ? "javaw.exe" : "java");
             String to = mine.getFileName().toString().replace(KrsVisuals.VERSION, version);
-            new ProcessBuilder(List.of(java.toString(), "-Xmx64m", "-cp", folder().toString(), Swap.class.getName(), Long.toString(ProcessHandle.current().pid()),
-                    mine.toString(), fresh().toString(), mine.resolveSibling(to).toString(), folder().resolve("poprzednia.kopia").toString(), Swap.sha256(fresh()), done().toString(), version))
+            // the paths go in a file, because a command line loses letters that Windows does not have in its code page
+            String pid = Long.toString(ProcessHandle.current().pid());
+            Path task = folder().resolve("zadanie-" + pid + ".txt");
+            Files.write(task, List.of(pid, mine.toString(), fresh().toString(), mine.resolveSibling(to).toString(), folder().resolve("poprzednia.kopia").toString(), checked, done().toString(), version));
+            Files.writeString(tried(), version);
+            new ProcessBuilder(List.of(java.toString(), "-Xmx64m", "-cp", ".", Swap.class.getName(), task.getFileName().toString()))
                     .directory(folder().toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
         } catch (Exception e) {
             KrsVisuals.LOGGER.warn("KRS update", e);

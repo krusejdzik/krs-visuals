@@ -26,7 +26,7 @@ public class UpdateScreen extends PlainWindow {
             case NEWS -> Lang.t("Zaktualizowano. Zobacz, co nowego", "Updated. See what's new");
             case FOUND, PAGE -> Lang.t("Zobacz, co nowego", "See what's new");
             case FETCHING -> Lang.t("Pobieranie", "Downloading") + " " + Math.round(Updater.part() * 100) + "%";
-            case READY -> Lang.t("Wgra się po zamknięciu gry", "Installs when you close the game");
+            case READY -> Updater.stuck() ? Lang.t("Ostatnio się nie wgrała. Spróbuję po zamknięciu gry", "It did not install last time. I will try again after you close the game") : Lang.t("Wgra się po zamknięciu gry", "Installs when you close the game");
             case PACK -> Lang.t("Uruchom nowy instalator", "Run the new installer");
             case FAILED -> Lang.t("Nie udało się pobrać", "The download failed");
             case NONE -> "";

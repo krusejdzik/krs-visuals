@@ -47,6 +47,12 @@ record Release(String version, String minecraft, String loader, int java, String
     /** The words that are signed: another version or another file gives other words. */
     static byte[] words(String version, String sha256) { return ("krs-visuals\n" + version + "\n" + sha256 + "\n").getBytes(StandardCharsets.UTF_8); }
 
+    /** The file .sig has two lines: SHA-256 of the mod and the signature. Gives the SHA-256, or null when the author did not sign it. */
+    static String sha(String key, String version, String sig) {
+        String[] rows = sig.strip().split("\\R");
+        return rows.length == 2 && rows[0].matches("[0-9a-f]{64}") && signed(key, version, rows[0], rows[1]) ? rows[0] : null;
+    }
+
     static boolean signed(String key, String version, String sha256, String signature) {
         try {
             PublicKey k = KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(Base64.getDecoder().decode(key)));

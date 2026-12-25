@@ -58,6 +58,11 @@ class UpdateTest {
         assertFalse(Release.signed(key, "1.1.0", "b".repeat(64), sign));
         assertFalse(Release.signed(Release.KEY, "1.1.0", sha, sign));
         assertFalse(Release.signed(key, "1.1.0", sha, ""));
+        // the file .sig
+        assertEquals(sha, Release.sha(key, "1.1.0", sha + "\n" + sign + "\n"));
+        assertEquals(sha, Release.sha(key, "1.1.0", sha + "\r\n" + sign));
+        for (String bad : new String[]{"", sign, sha, "b".repeat(64) + "\n" + sign, sha + "\n" + sign + "\nx"}) assertNull(Release.sha(key, "1.1.0", bad), bad);
+        assertNull(Release.sha(key, "1.2.0", sha + "\n" + sign));
     }
 
     @Test
@@ -100,6 +105,37 @@ class UpdateTest {
         assertEquals("newer", Files.readString(to));
         assertEquals("new", Files.readString(copy));
         try (var all = Files.list(dir)) { assertEquals(1, all.filter(p -> p.toString().endsWith(".jar")).count()); }
+    }
+
+    /** Another program (an antivirus) holds the new file and does not let it be moved: the old one must stay. */
+    @Test
+    void neverWithoutTheMod() throws Exception {
+        for (String name : new String[]{"a.jar", "b.jar"}) {
+            Path old = Files.writeString(dir.resolve("a.jar"), "old"), fresh = Files.writeString(dir.resolve("nowa.jar"), "new"), near = dir.resolve("a.jar.nowa");
+            var stop = new java.util.concurrent.atomic.AtomicBoolean();
+            var held = new java.util.concurrent.atomic.AtomicBoolean();
+            Thread t = new Thread(() -> {
+                while (!stop.get()) try (var in = java.nio.channels.FileChannel.open(near, java.nio.file.StandardOpenOption.READ, com.sun.nio.file.ExtendedOpenOption.NOSHARE_DELETE)) {
+                    held.set(true);
+                    while (!stop.get()) Thread.sleep(5);
+                } catch (Exception e) { Thread.onSpinWait(); }
+            });
+            t.start();
+            try { Swap.run(old, fresh, dir.resolve(name), dir.resolve("kopia"), Swap.sha256(fresh), 3); } catch (IOException e) { assertTrue(held.get()); }
+            finally { stop.set(true); t.join(); }
+            Path there = Files.exists(old) ? old : dir.resolve(name);
+            assertTrue(Files.readString(there).matches("old|new"));
+            Files.deleteIfExists(there);
+            Files.deleteIfExists(near);
+        }
+    }
+
+    /** The place for the new name is taken: the new version stays under the old name. */
+    @Test
+    void theNameMayStay() throws Exception {
+        Path old = Files.writeString(dir.resolve("a.jar"), "old"), fresh = Files.writeString(dir.resolve("nowa.jar"), "new"), to = Files.createDirectory(dir.resolve("b.jar"));
+        Swap.run(old, fresh, to, dir.resolve("kopia"), Swap.sha256(fresh), 1);
+        assertEquals("new", Files.readString(old));
     }
 
     @Test

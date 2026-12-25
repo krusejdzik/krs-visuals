@@ -45,9 +45,9 @@ Po starcie gry mod pyta raz o numer najnowszej wersji. Ustawienie *Ekran → Mot
 
 - **Sam pobiera** tylko w folderze wersji z instalatora lub ZIP-a. Pojedynczy plik w `mods` aktualizujesz przyciskiem. W Modrinth App mod tylko powiadamia, bo o pliki dba tam aplikacja.
 - **Skąd:** wyłącznie z wydań tego repozytorium.
-- **Podpis:** plik musi być podpisany kluczem Ed25519 autora. Klucz nie leży na GitHubie, więc przejęcie samego konta nie wystarczy, żeby wysłać graczom podmieniony plik. Klucz publiczny jest w [`Release.java`](src/main/java/pl/krs/visuals/update/Release.java). Bez dobrego podpisu plik jest kasowany.
+- **Podpis:** plik musi być podpisany kluczem Ed25519 autora. Klucz nie leży na GitHubie, więc przejęcie samego konta nie wystarczy, żeby wysłać graczom podmieniony plik. Klucz publiczny jest w [`Release.java`](src/main/java/pl/krs/visuals/update/Release.java). Bez dobrego podpisu mod nie wspomina o wydaniu, a plik jest kasowany. Podpis obejmuje plik moda, a nie instalator i paczki: pobierając je ręcznie, ufasz wydaniu na GitHubie.
 - **Podmiana** następuje po zamknięciu gry. Robi ją osobny, krótki proces Javy, [`Swap`](src/main/java/pl/krs/visuals/update/Swap.java), bo Windows nie pozwala zmienić pliku działającej gry. Poprzednia wersja zostaje w `config/krsvisuals-aktualizacja/poprzednia.kopia`. Żeby do niej wrócić, wyłącz aktualizacje i skopiuj ją w miejsce pliku moda.
-- Starsza wersja nigdy nie zastąpi nowszej. Fabric API i Sodium się nie zmieniają: gdy nowe wydanie ich potrzebuje, mod prosi o uruchomienie nowego instalatora.
+- Starsza wersja nigdy nie zastąpi nowszej. Fabric API i Sodium się nie zmieniają: gdy nowe wydanie potrzebuje innych, mod go nie wgrywa i prosi o uruchomienie nowego instalatora.
 
 ### Program pomocniczy (tylko Windows)
 

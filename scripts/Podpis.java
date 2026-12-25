@@ -7,7 +7,7 @@ import java.util.*;
  * Podpis wydania kluczem autora. Klucz prywatny leży tylko na komputerze autora, nigdy w repozytorium ani na GitHubie.
  *
  * java scripts/Podpis.java klucz                    tworzy klucz (raz) i wypisuje część publiczną
- * java scripts/Podpis.java podpisz 1.2.3 plik.jar   zapisuje plik.jar.sig
+ * java scripts/Podpis.java podpisz 1.2.3 plik.jar   zapisuje plik.jar.sig: SHA-256 i podpis
  */
 public class Podpis {
     static final Path KEY = Path.of(System.getProperty("user.home"), ".krs-visuals", "klucz-wydan.txt");
@@ -25,7 +25,7 @@ public class Podpis {
             Signature s = Signature.getInstance("Ed25519");
             s.initSign(KeyFactory.getInstance("Ed25519").generatePrivate(new PKCS8EncodedKeySpec(Base64.getDecoder().decode(Files.readString(KEY).strip()))));
             s.update(("krs-visuals\n" + a[1] + "\n" + sha + "\n").getBytes("UTF-8")); // tak samo jak Release.words
-            Files.writeString(Path.of(jar + ".sig"), Base64.getEncoder().encodeToString(s.sign()) + "\n");
+            Files.writeString(Path.of(jar + ".sig"), sha + "\n" + Base64.getEncoder().encodeToString(s.sign()) + "\n");
             System.out.println("Podpisano " + jar.getFileName() + " " + sha);
         } else {
             System.err.println("klucz | podpisz <wersja> <plik.jar>");
