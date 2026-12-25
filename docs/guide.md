@@ -11,8 +11,8 @@
 - In an effect's settings, you can assign a **keybind** and **restore the default** values.
 - **Presets** save four complete sets of settings and load them with one click.
 - **Screen layout** lets you drag screen elements with the mouse; the wheel changes their size and right click restores their position.
-- **M** opens the player, **J** calls the vehicle and **B** calls the companion.
-- **H** (hold) opens the emote wheel.
+- **K** opens the player, **J** calls the vehicle and **B** calls the companion.
+- **U** (hold) opens the emote wheel.
 - **C** (hold) zooms while that effect is enabled.
 - **Ctrl+F** moves to search and **Esc** closes the panel.
 - **The globe in the panel** switches between Polish and English immediately. You can also choose the language in the installer; without a choice, the computer's language decides.
@@ -46,7 +46,7 @@ Screen → Theme → Panel layout: Side, Columns or Window. Drag columns by thei
 
 ## Emotes
 
-Hold **H**, point with the mouse and release the key. After a short press, the wheel stays open: click an emote or press a number from 1 to 8. The mouse wheel changes the page: My emotes, Gestures, Joy, Emotions and Fun. The gear in the middle opens the choice of eight favorites.
+Hold **U**, point with the mouse and release the key. After a short press, the wheel stays open: click an emote or press a number from 1 to 8. The mouse wheel changes the page: My emotes, Gestures, Joy, Emotions and Fun. The gear in the middle opens the choice of eight favorites.
 
 - The camera shows the character during an emote and then returns. Movement, an attack or a jump interrupts it; waving, nodding and other hand gestures also work while walking.
 - Sit, Lie down, Sleep, Meditate, Push-ups, Jumping jacks, Zombie, Disco and Sad continue until you move.
@@ -107,7 +107,7 @@ Every other vehicle also has tricks on Space, and the last three tricks are not 
 ## Music
 
 - **Now playing** (Screen): cover, title and progress of a song from YouTube Music, Spotify and other players that Windows sees. No sign-in. Windows only.
-- **Music player** (**M** or Music player in the panel): plays your own MP3 files, plus m4a, aac, flac, wav and wma. Drag files or a whole folder onto the window, click Add or put them in `config/krsvisuals-mp3/`; the mod copies them and leaves the originals. It reads the title, artist and cover from the file or, if absent, from the name `Artist - Title.mp3`. Space pauses and ←/→ seeks by 5 seconds. Music continues after you close the window, and the card, 3D lyrics and Live edit work with it in the same way. You can put your own `.lrc` lyrics beside the song. Windows only; only you hear the sound.
+- **Music player** (**K** or Music player in the panel): plays your own MP3 files, plus m4a, aac, flac, wav and wma. Drag files or a whole folder onto the window, click Add or put them in `config/krsvisuals-mp3/`; the mod copies them and leaves the originals. It reads the title, artist and cover from the file or, if absent, from the name `Artist - Title.mp3`. Space pauses and ←/→ seeks by 5 seconds. Music continues after you close the window, and the card, 3D lyrics and Live edit work with it in the same way. You can put your own `.lrc` lyrics beside the song. Windows only; only you hear the sound.
 - **Sources in the player window:** My files, YouTube Music or Spotify. After a switch, music continues in the new source and the previous one stops. The mod does not ask you to sign in: it controls what is already playing in the app or browser. Windows cannot say which site is playing in a browser, so the mod treats browser Spotify and YouTube Music the same way.
 - **Card buttons:** open chat (T) and click back, pause or next. Windows handles the command and nothing goes to the server.
 - **3D lyrics** (World): words as letters made from blocks, in step with the music. Each syllable hits separately, and spelled words such as CK or M A T A appear letter by letter on the beat (Words on the beat). Lyrics are fetched from YouTube Music first and then from lrclib.net. The title and artist are sent there only while this effect is enabled. If lyrics are late or early, use Time offset. If they cannot be found, the game says so. You can then add your own `Artist - Title.lrc` file in `config/krsvisuals-teksty/`. Text place offers Smart, which looks for free space and wraps and shrinks text in cramped places, plus On walls and ground, In the sky, Straight ahead, Stays in place and At the side. The last one places small text on walls and the ground beside the view, on the left or right, or in the air when there is nothing there; never on the crosshair. Text motion offers Kinetic for groups of words at the singing pace and Calm for whole lines.

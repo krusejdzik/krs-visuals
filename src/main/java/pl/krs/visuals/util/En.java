@@ -6,7 +6,7 @@ import java.util.Map;
 final class En {
     private En() {}
     static final Map<String, String> T = Map.ofEntries(
-            Map.entry("A wheel of emotes under a key. Only you see them.", "A wheel of 32 emotes under the H key. Only you see them; the server gets nothing."),
+            Map.entry("A wheel of emotes under a key. Only you see them.", "A wheel of 32 emotes under the U key. Only you see them; the server gets nothing."),
             Map.entry("Islands", "Separate slots"),
             Map.entry("Gliding selection", "Smooth sliding"),
             Map.entry("As in the pack", "As in the game"),

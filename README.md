@@ -164,10 +164,10 @@ Panel ma **48 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 | Klawisz | Działanie |
 |---|---|
 | **Prawy Shift** | Otwiera i zamyka panel KRS Visuals. |
-| **M** | Otwiera odtwarzacz muzyki. |
+| **K** | Otwiera odtwarzacz muzyki. |
 | **B** | Woła towarzysza albo go odsyła. |
 | **J** | Wsiada na pojazd albo zsiada. |
-| **H** | Otwiera koło emotek; przytrzymaj, wskaż i puść. |
+| **U** | Otwiera koło emotek; przytrzymaj, wskaż i puść. |
 | **C** | Przytrzymuje przybliżenie, gdy ten efekt jest włączony. |
 | **Ctrl+F** | Przechodzi do wyszukiwania w panelu. |
 | **Esc** | Zamyka panel albo edytor układu ekranu. |
@@ -189,13 +189,15 @@ Potrzebujesz kupionego Minecrafta Java. Pliki są przy [ostatnim wydaniu](https:
 | **Modrinth App**, Prism Launcher | `KRS-Visuals-X.Y.Z.mrpack` | Otwórz plik. |
 | własny zestaw modów | `krs-visuals-X.Y.Z.jar` | Wrzuć do `mods` razem z [Fabric API](https://modrinth.com/mod/fabric-api). Potrzebny [Fabric Loader](https://fabricmc.net/use/installer/) 0.17.3 lub nowszy dla 1.21.11. |
 
-Trzy pierwsze mają w środku Fabric API i [Sodium](https://modrinth.com/mod/sodium), a Fabric i samą grę pobiera launcher. Instalator nie ma płatnego podpisu, więc Windows może pokazać „Nieznany wydawca”: *Więcej informacji → Uruchom mimo to*. [Co dokładnie robi](SECURITY.md#instalator).
+Trzy pierwsze mają w środku Fabric API , [Sodium](https://modrinth.com/mod/sodium) i czat głosowy [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) (autor: henkelmax), a Fabric i samą grę pobiera launcher. Instalator nie ma płatnego podpisu, więc Windows może pokazać „Nieznany wydawca”: *Więcej informacji → Uruchom mimo to*. [Co dokładnie robi](SECURITY.md#instalator).
 
 W grze naciśnij **prawy Shift**. Resztę opisuje [przewodnik](docs/przewodnik.md).
 
 ### Aktualizacje
 
 Po starcie gry mod sprawdza, czy jest nowsza wersja, i pokazuje to na ekranie startowym razem z listą zmian. Przy instalacji z `KRS-Visuals.exe` albo ZIP-a pobiera ją w tle i wgrywa po zamknięciu gry. Pojedynczy plik w `mods` aktualizujesz jednym przyciskiem, a w Modrinth App mod tylko powiadamia. Ustawienia zostają. Zmienisz to w *Ekran → Motyw → Aktualizacje*.
+
+**Czat głosowy** działa na serwerach, które mają Simple Voice Chat, i w świecie otwartym dla sieci LAN. Naciśnij **V**, żeby wybrać mikrofon. W instalatorze możesz go wyłączyć, a z gotowego folderu usunąć plik `mods/voicechat.jar`.
 
 Mod działa z Sodium. Funkcje muzyczne wymagają Windowsa.
 

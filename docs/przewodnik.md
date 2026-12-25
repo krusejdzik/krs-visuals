@@ -11,8 +11,8 @@
 - W ustawieniach efektu możesz przypisać **skrót klawiszowy** i **przywrócić domyślne** wartości.
 - **Zestawy** – zapisz do czterech kompletów ustawień i wczytuj je jednym kliknięciem.
 - **Układ ekranu** – przeciągaj elementy ekranu myszą; kółko zmienia wielkość, prawy przycisk przywraca miejsce.
-- **M** otwiera odtwarzacz, **J** przywołuje pojazd, **B** towarzysza.
-- **H** (przytrzymaj) – koło emotek.
+- **K** otwiera odtwarzacz, **J** przywołuje pojazd, **B** towarzysza.
+- **U** (przytrzymaj) – koło emotek.
 - **C** (przytrzymaj) – przybliżenie, gdy efekt jest włączony.
 - **Ctrl+F** przechodzi do wyszukiwania, **ESC** zamyka panel.
 - **Globus w panelu** – zmienia język polski na angielski albo odwrotnie, od razu. Język wybierzesz też w instalatorze; bez wyboru decyduje język komputera.
@@ -46,7 +46,7 @@ Ekran → Motyw → Układ panelu: z boku, kolumny albo okno na środku. Kolumny
 
 ## Emotki
 
-Przytrzymaj **H**, wskaż myszą i puść klawisz. Po krótkim naciśnięciu koło zostaje otwarte: wtedy klikasz albo naciskasz cyfrę od 1 do 8. Kółko myszy zmienia stronę: Moje emotki, Gesty, Radość, Emocje, Zabawa. Koło zębate w środku otwiera wybór ośmiu ulubionych.
+Przytrzymaj **U**, wskaż myszą i puść klawisz. Po krótkim naciśnięciu koło zostaje otwarte: wtedy klikasz albo naciskasz cyfrę od 1 do 8. Kółko myszy zmienia stronę: Moje emotki, Gesty, Radość, Emocje, Zabawa. Koło zębate w środku otwiera wybór ośmiu ulubionych.
 
 - Kamera na czas emotki pokazuje postać, a potem wraca. Ruch, cios albo skok przerywa ją; machanie, kiwanie głową i inne gesty rąk działają także w marszu.
 - Siad, leżenie, sen, medytacja, pompki, pajacyki, zombie, disco i smutek trwają, aż się ruszysz.
@@ -107,7 +107,7 @@ Każdy z pozostałych pojazdów też ma swoje triki na spacji, a trzy ostatnie n
 ## Muzyka
 
 - **Teraz gra** (Ekran): okładka, tytuł i postęp piosenki z YouTube Music, Spotify i innych odtwarzaczy, które widzi Windows. Bez logowania. Działa tylko na Windowsie.
-- **Odtwarzacz** (klawisz **M** albo „Odtwarzacz” w panelu): gra Twoje własne pliki MP3 (także m4a, aac, flac, wav, wma). Przeciągnij pliki lub cały folder na okno, kliknij „Dodaj” albo wrzuć je do `config/krsvisuals-mp3/`; mod je kopiuje, oryginały zostają. Tytuł, wykonawcę i okładkę bierze z pliku, a gdy ich brak, z nazwy `Wykonawca - Tytuł.mp3`. Spacja: pauza, ←/→: 5 sekund. Muzyka gra dalej po zamknięciu okna, a karta, tekst 3D i Edit na żywo działają z nią tak samo. Własny tekst `.lrc` możesz położyć obok piosenki. Działa tylko na Windowsie; dźwięk słyszysz tylko Ty.
+- **Odtwarzacz** (klawisz **K** albo „Odtwarzacz” w panelu): gra Twoje własne pliki MP3 (także m4a, aac, flac, wav, wma). Przeciągnij pliki lub cały folder na okno, kliknij „Dodaj” albo wrzuć je do `config/krsvisuals-mp3/`; mod je kopiuje, oryginały zostają. Tytuł, wykonawcę i okładkę bierze z pliku, a gdy ich brak, z nazwy `Wykonawca - Tytuł.mp3`. Spacja: pauza, ←/→: 5 sekund. Muzyka gra dalej po zamknięciu okna, a karta, tekst 3D i Edit na żywo działają z nią tak samo. Własny tekst `.lrc` możesz położyć obok piosenki. Działa tylko na Windowsie; dźwięk słyszysz tylko Ty.
 - **Źródło muzyki** (w oknie odtwarzacza): „Moje pliki”, „YouTube Music” albo „Spotify”. Po przełączeniu muzyka gra dalej w nowym źródle, a poprzednie się zatrzymuje. Mod nie prosi o logowanie: steruje tym, co i tak gra w aplikacji albo w przeglądarce. Windows nie mówi, która strona gra w przeglądarce, więc Spotify w przeglądarce i YouTube Music mod traktuje tak samo.
 - **Przyciski na karcie**: otwórz czat (T) i kliknij „wstecz”, „pauza” albo „dalej”. Poleceniem steruje Windows, nic nie trafia na serwer.
 - **Tekst piosenki 3D** (Świat): słowa jako litery z klocków, równo z muzyką. Każda sylaba uderza osobno, a literowane słowa (CK, M A T A) litera po literze, równo z bitem („Sylaby równo z bitem”). Teksty pobierają się same z YouTube Music, a gdy tam ich nie ma, z bazy lrclib.net. Wysyłane są tam tytuł i wykonawca, i tylko gdy efekt jest włączony. Gdy tekst się spóźnia albo wyprzedza, użyj „Przesunięcie w czasie”. Gdy tekstu nigdzie nie ma, gra o tym powie. Możesz wtedy dodać własny: plik `Wykonawca - Tytuł.lrc` w folderze `config/krsvisuals-teksty/`. „Miejsce tekstu”: „Inteligentnie” szuka wolnej przestrzeni (w ciasnych miejscach łamie i zmniejsza tekst), poza tym „Na ścianach i ziemi”, „Na niebie”, „Zawsze na wprost”, „Zostaje w świecie” i „Na live (z boku)”. Ten ostatni kładzie mały tekst na ścianach i ziemi z boku ekranu, po lewej lub po prawej, a gdy nic tam nie ma, w powietrzu; nigdy na celowniku. „Ruch tekstu”: „Dynamicznie” wyrzuca po kilka słów w tempie śpiewu, „Spokojnie” pokazuje całe linijki.

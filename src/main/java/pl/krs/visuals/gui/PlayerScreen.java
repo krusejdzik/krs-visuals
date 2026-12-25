@@ -14,6 +14,7 @@ import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.tinyfd.TinyFileDialogs;
+import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.music.NowPlaying;
@@ -397,11 +398,11 @@ public class PlayerScreen extends Screen {
             else if (key == GLFW.GLFW_KEY_BACKSPACE && !query.isEmpty()) query = query.substring(0, query.offsetByCodePoints(query.length(), -1));
             return true;
         }
+        if (KrsVisuals.playerKey().matchesKey(in)) { close(); return true; }
         switch (key) {
             case GLFW.GLFW_KEY_SPACE -> press("TOGGLE");
             case GLFW.GLFW_KEY_RIGHT -> NowPlaying.seek(NowPlaying.time() + 5);
             case GLFW.GLFW_KEY_LEFT -> NowPlaying.seek(NowPlaying.time() - 5);
-            case GLFW.GLFW_KEY_M -> close();
             default -> { return super.keyPressed(in); }
         }
         return true;
