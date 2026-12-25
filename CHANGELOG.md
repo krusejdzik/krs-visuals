@@ -19,6 +19,7 @@ Pierwsze publiczne wydanie.
 - **Menu gry:** nowy ekran startowy, lista serwerów, światy i opcje, panel z podglądem na postaci.
 - **Instalacja bez grzebania w plikach:** instalator dodaje KRS Visuals do listy wersji w zwykłym launcherze, a paczka `.mrpack` robi to samo w Modrinth App. Jest też gotowy folder do `.minecraft/versions`. Instalator pokazuje nagrania efektów z gry i na bieżąco mówi, co właśnie robi.
 - **Polski i angielski:** język wybierasz w instalatorze albo w panelu KRS Visuals (przycisk z globusem), zmiana działa od razu. Bez wyboru mod zaczyna po polsku na polskim komputerze, a na innym po angielsku.
+- **Aktualizacje:** mod sam sprawdza, czy jest nowsza wersja, pobiera ją w tle i wgrywa po zamknięciu gry. Plik musi mieć podpis autora. W *Ekran → Motyw → Aktualizacje* możesz zostawić samo powiadomienie albo wszystko wyłączyć.
 - **Płynność:** koło emotek otwiera się bez szarpnięcia i kosztuje ułamek tego co wcześniej, a ciało z widoku z oczu nie jest liczone, gdy go nie widać. Wygląd jest ten sam.
 
 [Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/commits/develop

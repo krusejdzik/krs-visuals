@@ -49,7 +49,7 @@ class PromisesTest {
         found.remove("apache.org"); // the name of a setting of the XML reader, not an address
         String page = Files.readString(Path.of("SECURITY.md"));
         for (String host : found) assertTrue(page.contains(host), host + " is not described in SECURITY.md");
-        assertEquals(Set.of("skinsystem.ely.by", "api.mojang.com", "sessionserver.mojang.com", "music.youtube.com", "open.spotify.com", "lrclib.net", "lyrics-api.boidu.dev"), found);
+        assertEquals(Set.of("skinsystem.ely.by", "api.mojang.com", "sessionserver.mojang.com", "music.youtube.com", "open.spotify.com", "lrclib.net", "lyrics-api.boidu.dev", "github.com", "krusejdzik.github.io"), found);
     }
 
     @Test
@@ -59,8 +59,8 @@ class PromisesTest {
     }
 
     @Test
-    void startsOnlyTheMusicHelper() throws IOException {
-        assertEquals(Set.of("NowPlaying.java"), filesWith("ProcessBuilder|\\.exec\\("));
+    void startsOnlyTheMusicHelperAndTheSwapOfTheFile() throws IOException {
+        assertEquals(Set.of("NowPlaying.java", "Updater.java"), filesWith("ProcessBuilder|\\.exec\\("));
     }
 
     @Test

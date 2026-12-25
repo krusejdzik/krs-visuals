@@ -123,6 +123,10 @@ public final class MenuShow {
     private static void languages() {
         Map<String, Consumer<MinecraftClient>> all = new LinkedHashMap<>();
         all.put("tytul", mc -> mc.setScreen(new TitleScreen()));
+        for (var s : pl.krs.visuals.update.Updater.State.values()) if (s != pl.krs.visuals.update.Updater.State.NONE) all.put("wersja-" + s, mc -> {
+            pl.krs.visuals.update.Updater.pretend(s, "1.1.0", "### Dodane\n- **Nowe skrzydła:** trzy pary z papieru, z ruchomymi piórami, które składają się przy wsiadaniu do pojazdu.\n- Dwa pojazdy: rower i sanki.\n\n### Poprawione\n- Śnieg nie znika przy krawędzi chunka.", 0.62f);
+            mc.setScreen(s.ordinal() % 2 == 0 ? new TitleScreen() : new pl.krs.visuals.gui.UpdateScreen(new TitleScreen()));
+        });
         all.put("serwery", mc -> mc.setScreen(new MultiplayerScreen(new TitleScreen())));
         all.put("swiaty", mc -> mc.setScreen(new SelectWorldScreen(new TitleScreen())));
         all.put("opcje", mc -> mc.setScreen(new OptionsScreen(new TitleScreen(), mc.options)));
