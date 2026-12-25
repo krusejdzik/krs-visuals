@@ -17,7 +17,7 @@ Pierwsze publiczne wydanie.
 - **Świat:** osiem nieb nocy i osiem dnia z płynnym przejściem, deszcz z kałużami, śnieg, mgła, szary świat, animacje stawiania bloków.
 - **Muzyka:** odtwarzacz własnych plików, karta piosenki, tekst 3D w rytmie i Edit na żywo.
 - **Ekran:** celowniki, kompas, stan zbroi, mikstury, klawisze, przybliżenie i animacje uderzenia.
-- **Płynność:** rozmycie ruchu, pasek ekwipunku, panele na ekranie, skrzydła i smugi obciążają komputer wyraźnie mniej, a wyglądają tak samo.
+- **Płynność:** rozmycie ruchu, pasek ekwipunku, panele na ekranie, skrzydła i smugi obciążają komputer wyraźnie mniej. Zaklęte rzeczy na ekranie (panel zbroi, pasek, ekwipunek i skrzynie) też są lżejsze. Wygląda to tak samo jak wcześniej.
 - **Menu gry:** nowy ekran startowy, lista serwerów, światy i opcje, panel z podglądem na postaci.
 - **Instalacja bez grzebania w plikach:** instalator dodaje KRS Visuals do listy wersji w zwykłym launcherze, a paczka `.mrpack` robi to samo w Modrinth App. Jest też gotowy folder do `.minecraft/versions`. Instalator pokazuje nagrania efektów z gry i na bieżąco mówi, co właśnie robi.
 - **Polski i angielski:** język wybierasz w instalatorze albo w panelu KRS Visuals (przycisk z globusem), zmiana działa od razu. Bez wyboru mod zaczyna po polsku na polskim komputerze, a na innym po angielsku.

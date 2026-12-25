@@ -22,6 +22,7 @@
     "HitColorRenderMixin",
     "InGameHudMixin",
     "InteractionManagerMixin",
+    "ItemIconsMixin",
     "KnifeBodyMixin",
     "LightmapMixin",
     "MenuAccountsMixin",
