@@ -51,11 +51,11 @@ public class HeldArm extends Module {
     /** How things are held. Up and edge are directions in the picture of the item, grip is where the fist closes (in pixels from the middle). */
     private enum Kind {
         BLADE(1, 1, -1, 1, -6, -6, 0, 0.78f, USUAL),
-        TOOL(1, 1, -1, 1, -4.2f, -4.2f, 0, 0.78f, USUAL),
+        TOOL(1, 1, -1, 1, -4.8f, -4.8f, 0, 0.78f, USUAL),
         MACE(1, 1, -1, 1, -5, -5, 0, 0.70f, place(0, 3, 0.8f, 0, -90, 25, 0.9f)),
         ROD(1, 1, -1, 1, -4.6f, -4.6f, 0, 0.72f, place(0, 1.6f, 0.8f, 0, 90, 25, 0.68f)),
-        FLAT(0, 1, -1, 0, 0, -6.2f, 0, 0.50f, USUAL),
-        TOTEM(0, 1, -1, 0, 0, -8, -1.5f, 0.54f, USUAL),
+        FLAT(0, 1, -1, 0, 0, -7.4f, 0, 0.52f, USUAL),
+        TOTEM(0, 1, -1, 0, 0, -8, 0, 0.55f, USUAL),
         BOW(1, 1, -1, 1, -2.6f, 2.6f, 0, 0.90f, USUAL),
         CROSSBOW(-1, 1, -1, -1, 4.2f, -4.2f, 0, 0.74f, place(1.13f, 3.2f, 1.13f, -90, 0, -55, 0.68f)),
         SPEAR(-1, 1, -1, -1, 0.8f, -0.8f, 0, 1.30f, place(3.13f, 2, 0.13f, -20, 90, -35, 1.36f)),
@@ -92,18 +92,18 @@ public class HeldArm extends Module {
     private static final float THIN = 0.8f;
     private static float thick;
     private static final Pose HOLD = new Pose(.758f, -.578f, -.944f, .694f, -.678f, -.356f, .085f, .988f, .127f, 0, .13f, -.99f);
-    private static final Pose HOLD_TOOL = new Pose(.758f, -.578f, -.944f, .694f, -.678f, -.356f, .16f, .98f, .04f, -.62f, .20f, -.76f);
-    private static final Pose CARRY = new Pose(.52f, -.53f, -.80f, .98f, -1.0f, -.30f, .06f, .99f, -.10f, -.34f, .10f, .94f);
-    /** The totem stands on the fist, leaning a little to the side. */
-    private static final Pose TOTEM = new Pose(.68f, -.52f, -.94f, 1.10f, -1.05f, -.40f, .26f, .95f, -.14f, -.42f, .20f, .88f);
-    private static final Pose CARRY_BLOCK = new Pose(.56f, -.62f, -.86f, .98f, -1.08f, -.34f, 0, 1, 0, 0, 0, 1);
+    private static final Pose HOLD_TOOL = new Pose(.754f, -.631f, -.932f, .684f, -.708f, -.341f, .129f, .989f, .073f, 0, .07f, -.99f);
+    private static final Pose CARRY = new Pose(.773f, -.617f, -.926f, .699f, -.714f, -.338f, .124f, .956f, .267f, -.045f, -.263f, .964f);
+    /** The totem stands on the fist with its legs in it, leaning a little towards the eyes. */
+    private static final Pose TOTEM = new Pose(.773f, -.617f, -.926f, .699f, -.714f, -.338f, .124f, .956f, .267f, -.045f, -.263f, .964f);
+    private static final Pose CARRY_BLOCK = new Pose(.74f, -.64f, -.98f, .67f, -.74f, -.40f, .05f, .99f, .08f, 0, 0, 1);
     private static final Pose BOW_REST = new Pose(.52f, -.36f, -1.06f, 1.20f, -1.02f, -.94f, .02f, .98f, -.16f, -.94f, .06f, -.32f);
     private static final Pose BOW_DRAWN = new Pose(.24f, -.27f, -1.28f, 1.20f, -.84f, -.28f, .02f, .99f, .13f, -.10f, .13f, -.98f);
     private static final Pose CROSSBOW_REST = new Pose(.54f, -.44f, -.90f, 1.16f, -.92f, -.34f, -.14f, .46f, -.88f, -.15f, .74f, .65f);
     private static final Pose CROSSBOW_AIM = new Pose(.38f, -.44f, -.82f, 1.06f, -.88f, -.24f, -.16f, .24f, -.95f, 0, .82f, .57f);
     private static final Pose CROSSBOW_LOAD = new Pose(.46f, -.46f, -.94f, 1.10f, -.94f, -.34f, -.46f, .50f, -.73f, .0f, .74f, .66f);
-    private static final Pose EAT = new Pose(.16f, -.50f, -.60f, .62f, -.96f, -.28f, -.28f, .92f, .26f, .10f, -.25f, .96f);
-    private static final Pose DRINK = new Pose(.12f, -.36f, -.62f, .62f, -.92f, -.28f, -.25f, .55f, .80f, .20f, .80f, -.55f);
+    private static final Pose EAT = new Pose(.22f, -.48f, -.74f, .56f, -.86f, -.20f, -.20f, .93f, .30f, .05f, -.30f, .95f);
+    private static final Pose DRINK = new Pose(.20f, -.46f, -.76f, .56f, -.88f, -.22f, -.28f, .80f, .53f, .05f, -.55f, .83f);
     private static final Pose GUARD = new Pose(.32f, -.42f, -.74f, .88f, -.92f, -.28f, -.72f, .66f, -.20f, -.3f, .4f, -.8f);
     private static final Pose SHIELD_REST = new Pose(.62f, -.62f, -.82f, 1.02f, -1.05f, -.30f, .10f, .99f, -.06f, .40f, .05f, -.92f);
     private static final Pose SHIELD_UP = new Pose(.24f, -.40f, -.78f, .78f, -.92f, -.30f, -.10f, .98f, .10f, -.12f, .08f, -.99f);
@@ -117,7 +117,7 @@ public class HeldArm extends Module {
     private static final class Side {
         final SwingClock clock = new SwingClock();
         final Pose use = new Pose();
-        float used, down;
+        float used, down, age;
         long last;
         /** The item last seen, and whether it has already been taken out. */
         Item taken;
@@ -127,7 +127,7 @@ public class HeldArm extends Module {
     private static final Side[] sides = {new Side(), new Side()};
     private static final Pose now = new Pose();
     private static final Matrix4f item = new Matrix4f(), arm = new Matrix4f();
-    private static final Vector3f a = new Vector3f(), x = new Vector3f(), y = new Vector3f(), z = new Vector3f(), v = new Vector3f(), wrist = new Vector3f();
+    private static final Vector3f a = new Vector3f(), x = new Vector3f(), y = new Vector3f(), z = new Vector3f(), v = new Vector3f();
     private static final float[] key = new float[6], still = new float[3];
     private static final Map<Item, Boolean> blocks = new HashMap<>();
     private static final Matrix4f[][] UNDO = new Matrix4f[Kind.values().length][2];
@@ -239,14 +239,12 @@ public class HeldArm extends Module {
             case SPEAR, TRIDENT -> "jab";
             default -> "nudge";
         };
-        wrist.set(1.30f, -.98f, -.62f);
         if (t < 1 && use == null) {
             still[0] = now.up.x; still[1] = now.up.y; still[2] = now.up.z;
             ArmSwings.at(name, t, style != null ? SwingAnimation.reach() : 1, still, key);
             now.fist.add(key[0], key[1], key[2]);
             // the elbow follows the fist only a little, so the forearm turns with the blow
             now.elbow.add(key[0] * 0.42f, key[1] * 0.35f, key[2] * 0.45f);
-            wrist.add(key[0] * 0.42f, key[1] * 0.35f, key[2] * 0.45f);
             now.up.set(key[3], key[4], key[5]).normalize();
             // pointing straight away the blade would hide behind the fist
             float away = Math.max(0, -now.up.z - 0.55f);
@@ -258,8 +256,10 @@ public class HeldArm extends Module {
         }
 
         // the game also drops the item after every blow until the next one is ready, which would hide the swing
-        if (s.taken != stack.getItem()) { s.taken = stack.getItem(); s.ready = false; }
-        if (equip < 0.02f) s.ready = true;
+        if (s.taken != stack.getItem()) { s.taken = stack.getItem(); s.ready = false; s.age = 0; }
+        s.age += dt;
+        // digging or hitting right after the change would keep the item down
+        if (equip < 0.02f || s.age > 0.35f) s.ready = true;
         boolean waits = main && s.ready && p.getMainHandStack().isOf(stack.getItem());
         s.down += ((waits ? 0 : equip) - s.down) * Math.min(1, dt * 22);
         matrices.push();
@@ -269,9 +269,8 @@ public class HeldArm extends Module {
         // the item: x along it, y its edge, z its face
         x.set(now.up);
         if (blade || kind == Kind.ROD || kind == Kind.BOW) {
-            // at rest a blade stands edge forward, its flat side to the middle of the screen; in a blow the edge lies in the plane of the forearm
-            float blow = kind == Kind.BOW ? 0 : 4 * t * (1 - t);
-            y.set(now.fist).sub(wrist.x * side, wrist.y, wrist.z).normalize().lerp(now.side, 1 - blow);
+            // a blade stands edge forward, its flat side to the middle of the screen, and goes down in the same plane; only a blow from the side lays it flat
+            if (kind == Kind.BOW || s.used > 0.5f) y.set(now.side); else y.set(0, x.z + 0.7f * x.x * x.x, -x.y - 0.7f * x.x * x.x);
             y.fma(-y.dot(x), x).normalize();
             x.cross(y, z);
         } else {
@@ -285,14 +284,15 @@ public class HeldArm extends Module {
         } else if (turn > 0) item.rotateZ((name.equals("Spin") ? 1 : -1) * side * turn * 2 * (float) Math.PI);
 
         // at rest the handle lies in the upper, inner part of the fist, in a blow in its middle
-        float calm = blade || kind == Kind.ROD ? (1 - 4 * t * (1 - t)) * (1 - s.used) : 0;
+        float calm = kind == Kind.FLAT || kind == Kind.BLOCK || kind == Kind.TOTEM ? 1 - s.used : blade || kind == Kind.ROD ? (1 - 4 * t * (1 - t)) * (1 - s.used) : 0;
         thick = THIN + (1 - THIN) * calm;
         if (kind != Kind.BOW) forearm(p, which, side, now.fist, now.elbow, now.up, matrices, queue, light);
         matrices.push();
         // the fist closes round the lower end, the rest stands above it
-        float above = switch (kind) { case FLAT -> 0.12f; case BOW, SHIELD, TRIDENT -> 0; case TOTEM -> 0.09f; case CROSSBOW -> 0.03f; case BLOCK -> 0.30f; case BLADE -> 0; default -> 0.06f; };
+        float above = switch (kind) { case BOW, SHIELD, TRIDENT -> 0; case FLAT, TOTEM -> 0.05f; case CROSSBOW -> 0.03f; case BLOCK -> 0.30f; case BLADE -> 0; default -> 0.06f; };
         item.setTranslation(item.m30() + x.x * above, item.m31() + x.y * above, item.m32() + x.z * above);
-        if (calm > 0) item.setTranslation(item.m30() - side * (p.getSkin().model() == PlayerSkinType.SLIM ? 0.04f : 0.075f) * calm, item.m31() + 0.01f * calm, item.m32() + 0.08f * calm);
+        if (calm > 0 && (blade || kind == Kind.ROD)) item.setTranslation(item.m30() - side * (p.getSkin().model() == PlayerSkinType.SLIM ? 0.04f : 0.075f) * calm, item.m31() + 0.01f * calm, item.m32() + 0.08f * calm);
+        if (kind == Kind.FLAT || kind == Kind.TOTEM) item.setTranslation(item.m30() - side * 0.06f * calm, item.m31(), item.m32() - 0.02f * calm);
         if (kind == Kind.CROSSBOW) item.translate(0, 0, 0.17f);
         // at rest the handle lies in front of the fist, in use it goes through it
         if (kind == Kind.TRIDENT) item.translate(0, 0, 0.10f * (1 - s.used));
@@ -300,6 +300,7 @@ public class HeldArm extends Module {
         if (kind == Kind.BLOCK) {
             matrices.translate(item.m30(), item.m31(), item.m32());
             matrices.multiply(new Quaternionf().rotationTo(0, 1, 0, now.up.x, now.up.y, now.up.z).rotateY(side * -0.45f));
+            matrices.scale(0.85f, 0.85f, 0.85f);
         } else {
             item.mul(kind.model);
             if (kind == Kind.BOW) archer(p, which, side, pull, s.used * s.used * (3 - 2 * s.used), matrices, queue, light);

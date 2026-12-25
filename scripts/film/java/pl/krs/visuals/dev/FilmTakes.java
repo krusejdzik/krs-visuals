@@ -68,8 +68,11 @@ final class FilmTakes {
         held("p-kilof", 3.5, "diamond_pickaxe", "torch").tick((mc, n) -> { if (n > 8 && n < 56 && n % 6 == 0) mc.player.swingHand(Hand.MAIN_HAND); });
         held("p-kusza", 5, "crossbow", "").cmd("give @a arrow 16").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 12 && n < 44 || n >= 66 && n < 68); });
         held("p-trojzab", 4, "trident", "").tick((mc, n) -> { mc.options.useKey.setPressed(n >= 34 && n < 62); if (n == 12) mc.player.swingHand(Hand.MAIN_HAND); });
-        held("p-jedzenie", 4, "golden_apple", "totem_of_undying").cmd("gamemode survival @a").tick((mc, n) -> mc.options.useKey.setPressed(n >= 14 && n < 42));
-        held("p-blok", 3, "cherry_log", "").tick((mc, n) -> { if (n == 14 || n == 34) mc.player.swingHand(Hand.MAIN_HAND); });
+        // the server runs faster than the film, so food and drink get a long time of use
+        held("p-jedzenie", 3.5, "golden_apple[consumable={consume_seconds:90}]", "totem_of_undying").cmd("gamemode survival @a").tick((mc, n) -> mc.options.useKey.setPressed(n >= 14 && n < 54));
+        held("p-picie", 3.5, "potion[potion_contents=healing,consumable={consume_seconds:90,animation:'drink'}]", "").cmd("gamemode survival @a").tick((mc, n) -> mc.options.useKey.setPressed(n >= 14 && n < 54));
+        held("p-blok", 4, "cherry_planks", "").pitch(38).cmd("fill -3 -59 -3 3 -57 3 air").tick((mc, n) -> mc.options.useKey.setPressed(n == 16 || n == 34 || n == 52)).frame((mc, s) -> turn(mc, -16 + 16 * ease(1.0, 1.5, s) + 16 * ease(1.9, 2.4, s), 38)).end("fill -3 -59 -3 3 -57 3 air", "clear @a");
+        held("p-kopanie", 4, "diamond_pickaxe", "torch").cmd("gamemode survival @a", "setblock 0 -58 -2 obsidian", "setblock 0 -59 -2 obsidian").tick((mc, n) -> mc.options.attackKey.setPressed(n >= 14 && n < 62)).end("setblock 0 -58 -2 air", "setblock 0 -59 -2 air", "gamemode creative @a", "clear @a");
     }
 
     // ---- the player and what they wear ----
