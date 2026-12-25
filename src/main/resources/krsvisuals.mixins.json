@@ -62,6 +62,9 @@
     "SwordTrailMixin",
     "TabSkinMixin",
     "WeatherRenderingMixin",
+    "WindowDrawMixin",
+    "WindowOpenMixin",
+    "WindowScreenMixin",
     "WorldMixin",
     "WorldsParentAccessor",
     "ZoomMouseMixin"

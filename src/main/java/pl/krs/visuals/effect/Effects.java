@@ -30,6 +30,7 @@ public final class Effects {
         ModuleManager.register(new Crosshair());
         ModuleManager.register(new Zoom());
         ModuleManager.register(new Hotbar());
+        ModuleManager.register(new Windows());
         ModuleManager.register(new Keystrokes());
         ModuleManager.register(new InfoPanel());
         ModuleManager.register(new MusicPanel());
@@ -58,5 +59,6 @@ public final class Effects {
         ModuleManager.register(new LiveEdit());
         Deaths.init();
         EnchantGlint.init();
+        Windows.init();
     }
 }

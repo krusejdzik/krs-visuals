@@ -34,6 +34,12 @@ public class Hotbar extends HudWidget {
 
     public Hotbar() { super("Hotbar", "Another look of the item bar at the bottom of the screen."); }
 
+    /** The look chosen for the bar, for the windows that follow it. */
+    static String look() {
+        Hotbar h = ModuleManager.get(Hotbar.class);
+        return h == null ? "Glass" : h.look.get();
+    }
+
     /** Whether the bar of the game stays away. */
     public static boolean replaces() {
         Hotbar h = ModuleManager.get(Hotbar.class);

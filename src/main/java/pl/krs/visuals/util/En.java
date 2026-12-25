@@ -8,6 +8,8 @@ final class En {
     static final Map<String, String> T = Map.ofEntries(
             Map.entry("A wheel of emotes under a key. Only you see them.", "A wheel of 32 emotes under the U key. Only you see them; the server gets nothing."),
             Map.entry("Islands", "Separate slots"),
+            Map.entry("Windows", "Inventory windows"),
+            Map.entry("Parchment", "Old map"),
             Map.entry("Gliding selection", "Smooth sliding"),
             Map.entry("As in the pack", "As in the game"),
             Map.entry("EnchantGlint", "Enchantment glint"),
