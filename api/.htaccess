@@ -1,0 +1,7 @@
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ - [F]
+RewriteRule ^index\.php$ - [L]
+RewriteRule ^ index.php [L]
+Options -Indexes

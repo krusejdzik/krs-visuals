@@ -116,6 +116,14 @@ public final class Render3D {
             this.camUp = up;
         }
 
+        private Ctx(Ctx of, VertexConsumerProvider consumers) {
+            matrices = of.matrices; tickDelta = of.tickDelta; camera = of.camera; daylight = of.daylight; camRight = of.camRight; camUp = of.camUp;
+            this.consumers = consumers;
+        }
+
+        /** The same view, drawn somewhere else. */
+        public Ctx into(VertexConsumerProvider other) { return new Ctx(this, other); }
+
         public VertexConsumer buffer(RenderLayer layer) { return consumers.getBuffer(layer); }
         public Matrix4f matrix() { return matrices.peek().getPositionMatrix(); }
 

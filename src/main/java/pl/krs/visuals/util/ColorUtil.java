@@ -34,10 +34,26 @@ public final class ColorUtil {
         return withAlpha(Color.HSBtoRGB(hue, sat, bri), alpha);
     }
 
+    /** For the few pairs of sat and bri that rainbows use. */
+    private static int hue(float hue, float sat, float bri, int alpha) {
+        // a rainbow asks for the same few thousand colours over and over; the steps are finer than a screen can show
+        int key = Float.floatToIntBits(sat) * 31 + Float.floatToIntBits(bri), i = (key >>> 13 ^ key >>> 21) & 7;
+        if (HUES[i] == null || SATS[i] != sat || BRIS[i] != bri) {
+            int[] all = new int[STEPS];
+            for (int k = 0; k < STEPS; k++) all[k] = Color.HSBtoRGB(k / (float) STEPS, sat, bri);
+            SATS[i] = sat; BRIS[i] = bri; HUES[i] = all;
+        }
+        return withAlpha(HUES[i][Math.round((hue - (float) Math.floor(hue)) * STEPS) % STEPS], alpha);
+    }
+
+    private static final int STEPS = 6120;
+    private static final int[][] HUES = new int[8][];
+    private static final float[] SATS = new float[8], BRIS = new float[8];
+
     /** Animated rainbow. offset shifts the phase (e.g. per HUD line), speed = seconds per cycle. */
     public static int rainbow(float offset, float speedSeconds, float sat, float bri, int alpha) {
         float t = (System.currentTimeMillis() % (long) (speedSeconds * 1000)) / (speedSeconds * 1000f);
-        return hsb((t + offset) % 1f, sat, bri, alpha);
+        return hue(t + offset, sat, bri, alpha);
     }
 
     /** Animated ping-pong gradient between two colours. offset in [0,1]. */

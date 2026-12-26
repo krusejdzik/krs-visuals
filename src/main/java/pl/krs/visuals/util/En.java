@@ -60,6 +60,7 @@ final class En {
             Map.entry("ViewModel", "Hand position"),
             Map.entry("HeldArm", "Visible arm"),
             Map.entry("ChatPlace", "Chat position"),
+            Map.entry("SharedEffects", "Players' effects"),
             Map.entry("ServerPacks", "Skip packs"),
             Map.entry("LivingSky", "Living sky"),
             Map.entry("Fullbright", "Full brightness"),

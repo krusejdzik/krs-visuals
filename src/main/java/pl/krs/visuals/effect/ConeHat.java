@@ -31,26 +31,34 @@ public class ConeHat extends Module {
 
     @Override
     public void onWorldRender(Render3D.Ctx c) {
-        float spin = (float) ((VisualUtil.now() * 0.2) % 1.0);
+        float spin = spin();
         render(c, mc.player, spin);
         if (others.isOn()) {
             for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
-                if (p != mc.player && !p.isInvisible()) render(c, p, spin);
+                if (p != mc.player && !p.isInvisible() && SharedEffects.of(p) == null) render(c, p, spin);
             }
         }
     }
+
+    static float spin() { return (float) ((VisualUtil.now() * 0.2) % 1.0); }
 
     private boolean cone() { return kind.is("Laser") && laser.is("Cone"); }
 
     /** How far the hat worn by this player reaches above the head, in blocks. */
     static double above(Entity e) {
+        SharedEffects.Outfit own = SharedEffects.of(e);
+        if (own != null) return own.hat == null ? 0 : own.hat.reach();
         ConeHat m = ModuleManager.get(ConeHat.class);
         if (m == null || !m.isEnabled() || e != mc.player && !m.others.isOn()) return 0;
-        if (m.cone()) return m.height.get();
-        return m.kind.is("Model") ? Hats.height(m.model.get(), m.scale.get()) : LaserHats.height(m.laser.get(), m.scale.get());
+        return m.reach();
     }
 
-    private void render(Render3D.Ctx c, Entity e, float spin) {
+    private double reach() {
+        if (cone()) return height.get();
+        return kind.is("Model") ? Hats.height(model.get(), scale.get()) : LaserHats.height(laser.get(), scale.get());
+    }
+
+    void render(Render3D.Ctx c, Entity e, float spin) {
         if (e == null || e.isRemoved()) return;
         if (e.isRemoved() || e instanceof net.minecraft.entity.LivingEntity l && l.isDead() || e == mc.player && (VisualUtil.firstPerson() || Ride.inside())) return;
         if (!cone()) {
