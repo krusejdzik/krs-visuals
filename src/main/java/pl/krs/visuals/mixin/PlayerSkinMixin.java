@@ -16,5 +16,6 @@ public abstract class PlayerSkinMixin {
     private void krs$cape(CallbackInfoReturnable<SkinTextures> cir) {
         cir.setReturnValue(CustomSkin.apply(((AbstractClientPlayerEntity) (Object) this).getGameProfile().name(), cir.getReturnValue()));
         if ((Object) this == MinecraftClient.getInstance().player) cir.setReturnValue(Cape.apply(cir.getReturnValue()));
+        else cir.setReturnValue(Cape.applyOther((AbstractClientPlayerEntity) (Object) this, cir.getReturnValue()));
     }
 }

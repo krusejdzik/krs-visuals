@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** A small pet flying beside the player. Only you see it; it follows with a spring, looks around and does tricks. The kinds are in {@link Pets}. */
+/** A small pet flying beside the player. It follows with a spring, looks around and does tricks. The kinds are in {@link Pets}. */
 public class Companion extends Module {
     private static final double PX = 0.026; // blocks per model pixel at size 1
     private static final double VIEW = 3.1; // blocks from the eyes in first person
@@ -53,7 +53,7 @@ public class Companion extends Module {
     private double actAt, actTime = 1, nextAct = 1.5, beat, run, lag, lift, sleep, yawWas;
     private boolean groundWas = true, hurtWas, arrived;
 
-    public Companion() { super("Companion", "A small pet flying beside you. Only you see it.", Category.PLAYER); }
+    public Companion() { super("Companion", "A small pet flying beside you.", Category.PLAYER); }
 
     public static List<String> names() { return List.of(Pets.NAMES); }
 
@@ -69,9 +69,9 @@ public class Companion extends Module {
 
     @Override public void onWorldRender(Render3D.Ctx c) {
         if (mc == null || mc.player == null || mc.world == null) return;
-        PlayerEntity p = mc.player;
+        PlayerEntity p = me();
         if (p.isRemoved() || p.isInvisible() || p.isSpectator()) { lastNanos = 0; return; }
-        boolean fp = VisualUtil.firstPerson();
+        boolean fp = !foreign() && VisualUtil.firstPerson();
         if (fp && !fpShown.isOn()) { lastNanos = 0; prevFeet = null; yawInit = camInit = false; return; }
         long nowNanos = System.nanoTime();
         double dt = lastNanos == 0 ? 0 : clamp((nowNanos - lastNanos) / 1e9, 0, 0.05);
@@ -115,7 +115,7 @@ public class Companion extends Module {
         if (dt > 0) petYaw += wrap(desired - petYaw) * (1 - Math.exp(-dt * 5));
         updateHead(p, c, feet, fp, t, dt);
         double sizeSet = size.get();
-        double scale = PX * sizeSet * near * (1 + MusicPulse.pet());
+        double scale = PX * sizeSet * near * (foreign() ? 1 : 1 + MusicPulse.pet());
         // wing beats and gaits add up, so a change of speed never makes them jump
         double flown = vel.length();
         run += (Pets.soft((vel.horizontalLength() - 1) / 4) - run) * (1 - Math.exp(-dt * 5));
@@ -123,7 +123,7 @@ public class Companion extends Module {
         if (dt > 0.001) lag += (clamp(wrap(petYaw - yawWas) / dt / 320, -1, 1) - lag) * (1 - Math.exp(-dt * 7));
         yawWas = petYaw;
         beat += dt * (1.15 + 0.32 * Math.min(6, flown)) * (1 - 0.5 * sleep);
-        boolean asleep = idleTime > 45 || "sleep".equals(demo);
+        boolean asleep = idleTime > 45 || !foreign() && "sleep".equals(demo);
         if (sleep > 0.7 && !asleep) start("shake", 0.8);
         sleep += clamp((asleep ? 1 : 0) - sleep, -dt * 2.5, dt * 0.6);
         tricks(p, dt);
@@ -180,9 +180,9 @@ public class Companion extends Module {
         }
         if (sleep > 0.05) return;
         if (struck) { start("shake", 0.7); return; }
-        if (demo != null) { if ((nextAct -= dt * 4) <= 0) start(demo, time(demo)); return; }
+        if (demo != null && !foreign()) { if ((nextAct -= dt * 4) <= 0) start(demo, time(demo)); return; }
         if (tricks.is("Never")) return;
-        if (!arrived && shown >= 1) { arrived = true; if (VisualUtil.firstPerson()) { start(HANDS.contains(pet.get()) ? "wave" : "wiggle", 1.8); return; } }
+        if (!arrived && shown >= 1) { arrived = true; if (!foreign() && VisualUtil.firstPerson()) { start(HANDS.contains(pet.get()) ? "wave" : "wiggle", 1.8); return; } }
         if (jumped && run < 0.6) { start("hop", 0.7); return; }
         if ((nextAct -= dt) > 0) return;
         List<String> from = run > 0.4 ? FLYING : STANDING;
@@ -250,7 +250,7 @@ public class Companion extends Module {
         double sideSign = side.is("Right") ? 1 : -1, sizeSet = size.get();
         Vec3d target = feet.add(rightFromYaw(followYaw).multiply(sideSign * (0.85 + 0.35 * Math.max(0, sizeSet - 1)))).add(dirFromYaw(followYaw).multiply(-0.35))
                 .add(0, 1.55 + Math.sin(t * 2.3) * 0.045 * sizeSet, 0);
-        Ride.Around ride = Ride.around(mc.player, 1);
+        Ride.Around ride = Ride.around(me(), 1);
         if (ride != null) {
             // beside the vehicle and behind its rider, further off in a trick, low and flat at speed
             double k = ride.how(), f = Math.min(1, ride.fast());

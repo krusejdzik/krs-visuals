@@ -33,7 +33,7 @@ public class OwnBody extends Module {
         var p = mc.player;
         if (m == null || !m.isEnabled() || p == null || ModuleManager.onStage() || !VisualUtil.firstPerson() || mc.getCameraEntity() != p) return false;
         if (p.isSpectator() || p.isSleeping() || p.isDead() || p.isGliding() || p.isUsingRiptide() || p.isInvisible() || p.hasVehicle() && !m.vehicle.isOn()) return false;
-        return (p.getPose() == EntityPose.STANDING || p.getPose() == EntityPose.CROUCHING) && !Ride.steady() && !Dance.riding() && !LiveEdit.active() && Dance.of(p) == null && !above(m, p);
+        return (p.getPose() == EntityPose.STANDING || p.getPose() == EntityPose.CROUCHING) && !Ride.steady(p) && !Dance.riding() && !LiveEdit.active() && Dance.body(p) == null && !above(m, p);
     }
 
     /**

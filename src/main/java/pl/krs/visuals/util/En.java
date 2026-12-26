@@ -6,7 +6,7 @@ import java.util.Map;
 final class En {
     private En() {}
     static final Map<String, String> T = Map.ofEntries(
-            Map.entry("A wheel of emotes under a key. Only you see them.", "A wheel of 32 emotes under the U key. Only you see them; the server gets nothing."),
+            Map.entry("A wheel of emotes under a key.", "A wheel of 32 emotes under the U key. The server gets nothing."),
             Map.entry("Islands", "Separate slots"),
             Map.entry("Windows", "Inventory windows"),
             Map.entry("Parchment", "Old map"),
@@ -32,7 +32,7 @@ final class En {
             Map.entry("New look of buttons", "New look for buttons"),
             Map.entry("SwordTrail", "Sword trail"),
             Map.entry("Ride", "Vehicle"),
-            Map.entry("You seem to ride a vehicle of your choice. The jump key does tricks. Only you see it; you walk as fast as always.", "Ride a vehicle of your choice. The jump key does tricks; J mounts and dismounts. Only you see it, and you move as fast as always."),
+            Map.entry("You seem to ride a vehicle of your choice. The jump key does tricks. You walk as fast as always.", "Ride a vehicle of your choice. The jump key does tricks; J mounts and dismounts. You move as fast as always."),
             Map.entry("Two colours", "Two colors"),
             Map.entry("Second colour", "Second color"),
             Map.entry("Vehicle colour", "Vehicle color"),

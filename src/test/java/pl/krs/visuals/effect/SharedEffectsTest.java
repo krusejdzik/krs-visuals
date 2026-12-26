@@ -34,6 +34,16 @@ class SharedEffectsTest {
     @Test
     void theColourOfTheThemeGoesAsAColour() { assertTrue(SharedEffects.pack(new Wings()).get("Colour").isJsonObject()); }
 
+    /** A change of one thing must not start the others anew: a companion would jump and a vehicle would come in a cloud again. */
+    @Test
+    void onlyWhatChangedIsChanged() {
+        Ride r = SharedEffects.unpack(new Ride(), json("{\"Vehicle\":\"Car\",\"Paint\":\"Flames\"}"));
+        assertEquals("Car", value(r, "Vehicle"));
+        assertSame(r, SharedEffects.unpack(r, json("{\"Vehicle\":\"Quad\"}")));
+        assertEquals("Quad", value(r, "Vehicle"));
+        assertEquals("Plain", value(r, "Paint")); // what is not told is as usual
+    }
+
     @Test
     void staysWithinTheLimits() {
         Wings w = SharedEffects.unpack(new Wings(), json("{\"Size\":500,\"Flap speed\":\"NaN\",\"Mode\":\"Nonsense\",\"Kind\":7,\"Unknown\":1,\"Colour\":3}"));
@@ -53,7 +63,7 @@ class SharedEffectsTest {
     /** The page accepts only short words of plain letters; a new option must fit. */
     @Test
     void fitsWhatThePageAccepts() {
-        for (Module m : new Module[]{new Wings(), new ConeHat(), new Fatality()}) {
+        for (Module m : new Module[]{new Wings(), new ConeHat(), new Fatality(), new Halo(), new Aura(), new Cape(), new Companion(), new Trails(), new JumpCircles(), new SwordTrail(), new Ride()}) {
             JsonObject o = SharedEffects.pack(m);
             assertTrue(o.size() <= 24 && o.toString().length() < 800);
             for (Setting<?> s : m.getSettings()) {
@@ -62,5 +72,16 @@ class SharedEffectsTest {
             }
         }
         for (String v : ModelWings.NAMES) assertTrue(v.matches("[A-Za-z0-9 '-]{1,40}"), v);
+    }
+
+    @Test
+    void crowdFollowsTheSpeedOfTheGame() {
+        assertEquals(1000, SharedEffects.crowd(1000, 40, 140, 260)); // a fast computer shows everybody
+        int n = 1000;
+        for (int i = 0; i < 40; i++) n = SharedEffects.crowd(n, 30, 25, 260);
+        assertEquals(SharedEffects.ALWAYS, n);
+        for (int i = 0; i < 40; i++) n = SharedEffects.crowd(n, 30, 60, 60);
+        assertEquals(30, n);
+        assertEquals(20, SharedEffects.crowd(20, 20, 30, 30)); // the player limits the game to 30 himself
     }
 }

@@ -46,8 +46,8 @@ public class Trails extends Module {
     public void onWorldRender(Render3D.Ctx c) {
         long now = System.currentTimeMillis();
         long life = length.getInt() * 50L;
-        for (PlayerEntity p : mc.world.getPlayers()) {
-            if (p != mc.player && (!others.isOn() || p.isInvisible())) continue;
+        for (PlayerEntity p : foreign() ? List.of(me()) : mc.world.getPlayers()) {
+            if (p != mc.player && (p.isInvisible() || !foreign() && (!others.isOn() || SharedEffects.of(p) != null))) continue;
             Vec3d pos = Render3D.lerpPos(p, c.tickDelta);
             Track t = trails.computeIfAbsent(p.getUuid(), k -> new Track());
             Point last = t.points.peekLast();
