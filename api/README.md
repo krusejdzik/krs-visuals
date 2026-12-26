@@ -9,9 +9,10 @@ Skrót z adresu serwera i UUID gracza, ustawienia efektów i czas ostatniego pot
 ## Uruchomienie na DirectAdminie
 
 1. Subdomena `api.krusejd.pl`, włączone SSL (Let's Encrypt) i PHP 8.1 lub nowsze.
-2. Nowa baza MySQL z użytkownikiem. Tabele powstają same przy pierwszym zapytaniu.
+2. Nowa baza MySQL z użytkownikiem albo, bez MySQL, folder `.baza` obok `index.php` z plikiem `.htaccess` o treści `Require all denied` (SQLite). Tabele powstają same przy pierwszym zapytaniu.
 3. Do folderu subdomeny wgraj `index.php` i `.htaccess`.
 4. Skopiuj `config.example.php` jako `config.php` w tym samym folderze i wpisz dane bazy oraz losowy `secret`.
+   Ustaw mu uprawnienia 600.
 5. Otwórz `https://api.krusejd.pl/`. Powinno być `{"name":"KRS Visuals","v":1}`.
 
 ## Zapytania
