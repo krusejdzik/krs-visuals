@@ -17,6 +17,7 @@ public final class Effects {
         ModuleManager.register(new Aura());
         ModuleManager.register(new Cape());
         ModuleManager.register(new CustomSkin());
+        ModuleManager.register(new SharedEffects());
         ModuleManager.register(new Emotes());
         ModuleManager.register(new OwnBody());
         ModuleManager.register(new HitEffect());

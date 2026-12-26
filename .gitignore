@@ -42,3 +42,7 @@ CLAUDE.local.md
 /src/main/resources/assets/krsvisuals/knife/
 /src/main/resources/assets/krsvisuals/textures/knife/
 /src/main/resources/assets/krsvisuals/shaders/core/knife.*
+
+# passwords of the page with the effects of players
+/api/config.php
+*.sqlite*

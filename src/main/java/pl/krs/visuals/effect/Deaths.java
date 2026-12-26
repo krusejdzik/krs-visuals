@@ -52,7 +52,7 @@ public final class Deaths {
         HIDDEN.values().removeIf(t -> now > t);
         Fatality fatality = pl.krs.visuals.module.ModuleManager.get(Fatality.class);
         // other players only matter for fatalities
-        if (fatality != null && fatality.isEnabled())
+        if (fatality != null && fatality.isEnabled() || SharedEffects.watches())
             for (PlayerEntity p : mc.world.getPlayers()) if (p != mc.player && !p.isDead()) ALIVE.add(p);
         for (LivingEntity e : HITS.keySet()) if (!e.isDead() && !e.isRemoved()) ALIVE.add(e);
         for (Iterator<LivingEntity> it = ALIVE.iterator(); it.hasNext(); ) {
@@ -65,6 +65,7 @@ public final class Deaths {
                 if (source != null && source.getAttacker() == mc.player) mine = true;
                 if (e.getEntityWorld() != mc.world || e.isInvisible()) continue;
                 if (!MOBS && !Figure.fits(e)) continue;
+                if (!mine && source != null && SharedEffects.onDeath(e, source.getAttacker())) continue;
                 if (Fatality.onDeath(e, mine)) continue;
                 if (mine) DefeatEffect.onDefeat(e);
             } else if (e.isRemoved()) it.remove();

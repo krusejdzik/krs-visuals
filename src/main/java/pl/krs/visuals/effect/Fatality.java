@@ -84,6 +84,13 @@ public class Fatality extends Module {
         return true;
     }
 
+    /** The scene of another player, in their colours; only the volume is that of whoever watches. */
+    void playFor(LivingEntity e) {
+        Fatality own = ModuleManager.get(Fatality.class);
+        if (own != null) volume.set(own.volume.get());
+        play(e, false);
+    }
+
     private void play(LivingEntity e, boolean mine) {
         Show s = new Show();
         // the same victim at the same time gives the same scene in every game that runs this mod

@@ -48,10 +48,13 @@ public class Wings extends Module {
     @Override
     public void onWorldRender(Render3D.Ctx c) {
         render(c, mc.player);
-        if (others.isOn()) for (AbstractClientPlayerEntity p : mc.world.getPlayers()) if (p != mc.player) render(c, p);
+        if (others.isOn()) for (AbstractClientPlayerEntity p : mc.world.getPlayers()) if (p != mc.player && SharedEffects.of(p) == null) render(c, p);
     }
 
-    private void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
+    /** Pictures from the player's own folder exist only on their computer. */
+    boolean isKnownToAll() { return !kind.is("Model") || java.util.List.of(ModelWings.NAMES).contains(model.get()); }
+
+    void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
         BodyPose pose = BodyPose.of(p, c.tickDelta);
         if (pose == null) return;
         Motion m = motions.computeIfAbsent(p, k -> new Motion());
@@ -65,7 +68,7 @@ public class Wings extends Module {
         double[] ride = Ride.wings(p, c.tickDelta);
         if (ride != null && ride[4] < 0.04) return; // folded away under a roof
         for (int side = -1; side <= 1; side += 2) {
-            Wing w = new Wing(pose, side, m, size.get() * (1 + MusicPulse.wings()) * (ride == null ? 1 : ride[4]), gap, stride, kind.is("Model") ? 0.17 : 0.24, blazing);
+            Wing w = new Wing(pose, side, m, size.get() * (p == mc.player ? 1 + MusicPulse.wings() : 1) * (ride == null ? 1 : ride[4]), gap, stride, kind.is("Model") ? 0.17 : 0.24, blazing);
             w.ride = ride;
             if (kind.is("Model")) {
                 ModelWings.draw(c, w::at, model.get(), light, VisualUtil.color(useTheme.isOn(), color, 0, 1f));

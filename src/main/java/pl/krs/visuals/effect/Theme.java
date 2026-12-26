@@ -46,6 +46,18 @@ public class Theme extends Module {
     public static int primary() { Theme t = t(); return t == null ? 0xFF8B5CF6 : t.primary.get(); }
     /** The main colour as it was picked, even when it changes by itself. */
     public static int still() { Theme t = t(); return t == null ? 0xFF8B5CF6 : t.primary.getRaw(); }
+    /** The moving colour of the theme written as a setting of one effect, for those who have another theme. */
+    static com.google.gson.JsonElement asColour() {
+        Theme t = t();
+        ColorSetting c = new ColorSetting("Colour", still());
+        if (t != null) {
+            if (t.style.is("Rainbow") || t.primary.isRainbow()) c.setRainbow(true);
+            else if (t.style.is("Gradient")) { c.setSecond(t.secondary.getRaw()); c.setGradient(true); }
+            else if (t.primary.isGradient()) { c.setSecond(t.primary.getSecond()); c.setGradient(true); }
+        }
+        return c.toJson();
+    }
+
     public static int secondary() { Theme t = t(); return t == null ? 0xFF06B6D4 : t.secondary.get(); }
     public static boolean guiBlur() { Theme t = t(); return t == null || t.blur.isOn(); }
 

@@ -6,6 +6,7 @@
   "client": [
     "AfterWorldMixin",
     "BlockCloudsMixin",
+    "BufferBuilderAccessor",
     "BlockOutlineMixin",
     "CameraEffectsMixin",
     "DanceBodyMixin",
