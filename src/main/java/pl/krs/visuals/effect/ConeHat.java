@@ -60,7 +60,7 @@ public class ConeHat extends Module {
 
     void render(Render3D.Ctx c, Entity e, float spin) {
         if (e == null || e.isRemoved()) return;
-        if (e.isRemoved() || e instanceof net.minecraft.entity.LivingEntity l && l.isDead() || e == mc.player && (VisualUtil.firstPerson() || Ride.inside())) return;
+        if (e.isRemoved() || e instanceof net.minecraft.entity.LivingEntity l && l.isDead() || e == mc.player && VisualUtil.firstPerson() || e instanceof PlayerEntity rider && Ride.inside(rider)) return;
         if (!cone()) {
             if (!(e instanceof PlayerEntity p)) return;
             if (kind.is("Model")) Hats.draw(c, p, model.get(), scale.get(), VisualUtil.color(useTheme.isOn(), color, 0, 1f));

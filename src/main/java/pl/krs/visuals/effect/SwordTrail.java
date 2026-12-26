@@ -99,10 +99,12 @@ public class SwordTrail extends Module {
 
     /** The item of a player seen from outside is about to be drawn. */
     public static void onBody(PlayerEntityRenderState p, ItemStack s, MatrixStack matrices, Arm arm) {
-        SwordTrail m = active();
+        if (mc.player == null) return;
+        boolean own = p.id == mc.player.getId(), dressed = !own && SharedEffects.dressed(p.id);
+        SwordTrail m = dressed ? SharedEffects.sword(p.id) : active();
         if (m == null || !inWorld || arm != p.mainArm || p.handSwingProgress <= 0 || p.handSwingProgress > 0.8 || p.invisible || !m.fits(s)) return;
-        if (p.id != mc.player.getId() && !m.others.isOn()) return;
-        Vector3f[] knife = Knives.blade(p, s, arm, matrices.peek().getPositionMatrix());
+        if (!own && !dressed && !m.others.isOn()) return;
+        Vector3f[] knife = dressed ? null : Knives.blade(p, s, arm, matrices.peek().getPositionMatrix());
         if (knife != null) {
             Vec3d eye = mc.gameRenderer.getCamera().getCameraPos();
             m.add(m.swings.computeIfAbsent(p.id, k -> new Swing()), eye.add(knife[0].x, knife[0].y, knife[0].z), eye.add(knife[1].x, knife[1].y, knife[1].z), 0.03);

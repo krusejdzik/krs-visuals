@@ -30,18 +30,18 @@ public class Aura extends Module {
     @Override
     public void onWorldRender(Render3D.Ctx c) {
         render(c, mc.player);
-        if (others.isOn()) for (AbstractClientPlayerEntity p : mc.world.getPlayers()) if (p != mc.player) render(c, p);
+        if (others.isOn()) for (AbstractClientPlayerEntity p : mc.world.getPlayers()) if (p != mc.player && SharedEffects.of(p) == null) render(c, p);
     }
 
     private int col(double phase, double alpha) {
         return VisualUtil.color(useTheme.isOn(), color, (float) (phase - Math.floor(phase)),
-                (float) Math.max(0, Math.min(1, alpha * intensity.get() * (1 + MusicPulse.aura()))));
+                (float) Math.max(0, Math.min(1, alpha * intensity.get() * (foreign() ? 1 : 1 + MusicPulse.aura()))));
     }
 
-    private void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
+    void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
         if (BodyPose.of(p, c.tickDelta) == null) return;
         Vec3d feet = Render3D.lerpPos(p, c.tickDelta).add(Ride.aside(p, c.tickDelta));
-        double t = VisualUtil.now() % 3600, tall = p.getHeight(), s = size.get() * (1 + MusicPulse.aura());
+        double t = VisualUtil.now() % 3600, tall = p.getHeight(), s = size.get() * (foreign() ? 1 : 1 + MusicPulse.aura());
         Ride.Around ride = Ride.around(p, c.tickDelta);
         if (ride == null) { draw(c, feet, tall, s, t); return; }
         // on a vehicle it goes around both of them, and the wind of the ride bends it back

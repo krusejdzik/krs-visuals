@@ -50,7 +50,7 @@ Przytrzymaj **U**, wskaż myszą i puść klawisz. Po krótkim naciśnięciu ko�
 
 - Kamera na czas emotki pokazuje postać, a potem wraca. Ruch, cios albo skok przerywa ją; machanie, kiwanie głową i inne gesty rąk działają także w marszu.
 - Siad, leżenie, sen, medytacja, pompki, pajacyki, zombie, disco i smutek trwają, aż się ruszysz.
-- Emotki widzisz tylko Ty. Serwer i inni gracze widzą, że stoisz.
+- Dla serwera cały czas stoisz. Emotkę widzisz Ty, a po włączeniu „Efekty graczy” także inni z KRS Visuals.
 
 ## Pasek, połysk i ciało
 
@@ -58,7 +58,7 @@ Przytrzymaj **U**, wskaż myszą i puść klawisz. Po krótkim naciśnięciu ko�
 - **Okna ekwipunku** (Ekran): plecak, skrzynie, piece, kowadło, handel i inne okna z przedmiotami. Domyślnie wyglądają jak Twój pasek ekwipunku; możesz też wybrać jeden z dziewięciu wyglądów, w tym Lodowe, Łupek, Nocne niebo i Starą mapę. Zmienia się tylko rysunek: miejsca, kliknięcia i skróty zostają te same. Okna narysowane przez serwer albo paczkę zasobów zostają takie, jak je zrobiono.
 - **Widoczna ręka** (Ekran): w widoku z oczu widać rękę, która trzyma przedmiot. Osobno włączysz ją dla broni i narzędzi, totemu, innych przedmiotów i drugiej ręki. Ma własny ruch dla każdej animacji uderzenia, a łuk trzymasz obiema rękami jak łucznik; po wyłączeniu widok jest taki jak w grze.
 - **Miejsce czatu** (Ekran): włącz, a potem przeciągnij czat w Układzie ekranu; kółko zmienia rozmiar, prawy przycisk przywraca miejsce.
-- **Efekty graczy** (Postać): widzisz skrzydła, czapki i fatality innych graczy z KRS Visuals tak, jak je ustawili, a oni widzą Twoje. Działa na serwerach. Zmianę widać po kilku–kilkunastu sekundach. Fatality innego gracza zobaczysz także wtedy, gdy swoje masz wyłączone. Własne obrazki skrzydeł z folderu widzisz tylko Ty. Możesz też tylko oglądać innych: wyłącz „Pokazuj moje innym”.
+- **Efekty graczy** (Postać): widzisz, co założyli inni gracze z KRS Visuals, a oni widzą to u Ciebie: skrzydła, czapki, aureole, aury, peleryny, towarzyszy, smugi, kręgi po skoku, pojazdy, emotki i fatality. Kolory i ustawienia są takie jak u nich. Działa na serwerach. Emotka dociera zwykle po 1–3 sekundach, zmiana stroju po kilku, a w tłumie do pół minuty. Tylko dla Ciebie zostają: kolory trafień, ślady stóp, teksty piosenek, Edit na żywo, garaż, dźwięk silnika i własne skórki. Gdy w dużym tłumie gra zwalnia, mod sam upraszcza najdalszych graczy; ośmiu najbliższych widać zawsze w całości. Fatality innego gracza zobaczysz także wtedy, gdy swoje masz wyłączone. Własne obrazki skrzydeł z folderu widzisz tylko Ty. Możesz też tylko oglądać innych: wyłącz „Pokazuj moje innym”.
 - **Pomiń paczki** (Ekran): gra nie pobiera tekstur serwera i nie pyta o nie. Serwer dostaje prawdziwą odpowiedź, że paczka została odrzucona. Jeśli serwer jej wymaga, zgódź się w pytaniu gry: paczka naprawdę się wczyta, ale tekstury gry i Twoje zostaną na wierzchu. Własne przedmioty i znaki serwera nadal widać. Własny wybór przy serwerze na liście ma pierwszeństwo.
 
 ![Wyglądy okien ekwipunku](img/okna.jpg)

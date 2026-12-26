@@ -33,12 +33,12 @@ public final class Together {
     private static final String ROLE = System.getProperty("krs.together", "");
     private static final List<OtherClientPlayerEntity> CROWD = new ArrayList<>();
     static final String[] LOOKS = {
-            "{'wings':{'Kind':'Laser','Mode':'Dragon','Colour':{'argb':'ffff3b5c','gradient':true,'second':'ffffa03b'}},'hat':{'Kind':'Laser','Laser hat':'Neon crown','Colour':{'argb':'ffffa03b'}}}",
-            "{'wings':{'Kind':'Model','Model wings':'Angel'},'hat':{'Kind':'Model','Hat':'Royal crown'}}",
-            "{'wings':{'Kind':'Laser','Mode':'Butterfly','Colour':{'argb':'ff36d6ff','gradient':true,'second':'ffc04bff'}},'hat':{'Kind':'Model','Hat':'Flowers'}}",
-            "{'wings':{'Kind':'Model','Model wings':'Galaxy','Wing animation':'Blazingback'},'hat':{'Kind':'Model','Hat':'Witch'}}",
-            "{'wings':{'Kind':'Laser','Mode':'Phoenix','Colour':{'argb':'ffff6a1a'}},'hat':{'Kind':'Laser','Laser hat':'Fire','Colour':{'argb':'ffff6a1a'}}}",
-            "{'wings':{'Kind':'Laser','Mode':'Feathers','Colour':{'argb':'ff5dff9a'}},'hat':{'Kind':'Model','Hat':'Top hat'}}"};
+            "{'wings':{'Kind':'Laser','Mode':'Dragon','Colour':{'argb':'ffff3b5c','gradient':true,'second':'ffffa03b'}},'hat':{'Kind':'Laser','Laser hat':'Neon crown','Colour':{'argb':'ffffa03b'}},'halo':{'Mode':'Crown'},'aura':{'Mode':'Flame'},'cape':{'Design':'Galaxy'},'pet':{'Pet':'Ghost'}}",
+            "{'wings':{'Kind':'Model','Model wings':'Angel'},'hat':{'Kind':'Model','Hat':'Royal crown'},'halo':{'Kind':'Minecraft'},'aura':{'Kind':'Minecraft'},'cape':{'Design':'Lava'},'pet':{'Pet':'Cat'},'ride':{'Vehicle':'Motorcycle'}}",
+            "{'wings':{'Kind':'Laser','Mode':'Butterfly','Colour':{'argb':'ff36d6ff','gradient':true,'second':'ffc04bff'}},'hat':{'Kind':'Model','Hat':'Flowers'},'halo':{},'cape':{},'pet':{'Pet':'Panda'},'emote':{'Emote':'Disco','Turn':1}}",
+            "{'wings':{'Kind':'Model','Model wings':'Galaxy','Wing animation':'Blazingback'},'hat':{'Kind':'Model','Hat':'Witch'},'aura':{'Mode':'Galaxy'},'pet':{'Pet':'Robot'},'ride':{'Vehicle':'Drift coupe','Paint':'Flames'}}",
+            "{'wings':{'Kind':'Laser','Mode':'Phoenix','Colour':{'argb':'ffff6a1a'}},'hat':{'Kind':'Laser','Laser hat':'Fire','Colour':{'argb':'ffff6a1a'}},'halo':{'Mode':'Sunburst'},'aura':{'Mode':'Spiral'},'cape':{'Design':'Portal'},'emote':{'Emote':'Sit','Turn':1}}",
+            "{'wings':{'Kind':'Laser','Mode':'Feathers','Colour':{'argb':'ff5dff9a'}},'hat':{'Kind':'Model','Hat':'Top hat'},'halo':{'Mode':'Eclipse'},'cape':{'Design':'Waves'},'pet':{'Pet':'Penguin'},'ride':{'Vehicle':'Electric scooter'}}"};
 
     /** Only the killer is dressed and every tick is kept. */
     private static final boolean FILM = Boolean.getBoolean("krs.film");
@@ -78,7 +78,7 @@ public final class Together {
         switch (ROLE) {
             case "host" -> host(mc);
             case "killer" -> killer(mc);
-            case "victim" -> { if (mc.player.isDead() && t < 200) mc.player.requestRespawn(); if (t == 0) for (Module m : ModuleManager.getModules()) m.setEnabled(false); if (t == 900) mc.scheduleStop(); }
+            case "victim" -> { if (mc.player.isDead() && t < 200) mc.player.requestRespawn(); if (t == 0) for (Module m : ModuleManager.getModules()) m.setEnabled(false); if (t == 1500) mc.scheduleStop(); }
             case "crowd" -> bench(mc);
             default -> { }
         }
@@ -96,11 +96,12 @@ public final class Together {
         }
         if (mc.world.getPlayers().size() < 3 && joined == 0) return;
         joined++;
-        if (joined == 1) run(mc, "gamemode creative Kasia", "gamerule show_death_messages false", "time set noon", "tp Kasia 0.5 -59 " + (FILM ? "-0.6 0 6" : "-1.5 0 4"), "tp Bartek -0.7 -59 2.6 -25 0", "tp Ola 1.7 -59 3.9 160 0",
+        if (joined == 1) run(mc, "gamemode creative Kasia", "gamerule show_death_messages false", "time set noon", "tp Kasia 0.5 -59 " + (FILM ? "-0.6 0 6" : "-1.5 0 4"), "tp Bartek -0.7 -59 2.6 -25 0", "tp Ola 2.2 -59 4.4 160 0",
                 "item replace entity Bartek weapon.mainhand with netherite_sword", "effect give Bartek strength 600 200 true");
         if (joined > 60 && joined % (FILM ? 1 : 10) == 0) picture(mc, String.format("%04d", joined));
         if (joined % 100 == 0) KrsVisuals.LOGGER.info("KRS TOGETHER {} relay {} seen {}", joined, pl.krs.visuals.share.Relay.state(), ModuleManager.getByName("SharedEffects").getDisplayInfo());
-        if (joined == 760) mc.scheduleStop();
+        if (joined == 620) run(mc, "tp Bartek -4 -59 7 -90 0");
+        if (joined == 1150) mc.scheduleStop();
     }
 
     private static void killer(MinecraftClient mc) {
@@ -110,6 +111,9 @@ public final class Together {
             set("Wings", "Kind", "\"Laser\"", "Mode", "\"Dragon\"", "Use theme", "true");
             set("ConeHat", "Kind", "\"Model\"", "Hat", "\"Royal crown\"");
             set("Fatality", "Fatality", "\"Giant fist\"");
+            set("Halo", "Kind", "\"Laser\"", "Mode", "\"Orbit\"");
+            set("Cape", "Design", "\"Creeper\"");
+            set("Companion", "Pet", "\"Robot\"");
             set("SharedEffects");
         }
         if (t == 240) { set("Wings", "Kind", "\"Model\"", "Model wings", "\"Galaxy\""); set("ConeHat", "Hat", "\"Witch\""); }
@@ -117,7 +121,17 @@ public final class Together {
             mc.interactionManager.attackEntity(mc.player, p);
             mc.player.swingHand(Hand.MAIN_HAND);
         }
-        if (t == 700) mc.scheduleStop();
+        if (t == 320) { set("Emotes"); mc.player.setYaw(170); }
+        if (t == 330) pl.krs.visuals.effect.Emotes.play(pl.krs.visuals.effect.EmoteMoves.find("Cheer"));
+        // then a ride there and back, with jumps
+        if (t == 640) { ModuleManager.getByName("ConeHat").setEnabled(false); set("Trails", "Mode", "\"Fire\""); set("Ride", "Vehicle", "\"Motorcycle\"", "Garage", "false"); }
+        if (t >= 740 && t < 980) {
+            mc.options.forwardKey.setPressed(true);
+            mc.player.setYaw(t < 860 ? -90 + (t - 740) * 0.0f : 90);
+            mc.options.jumpKey.setPressed(t % 40 < 3);
+        }
+        if (t == 980) { mc.options.forwardKey.setPressed(false); mc.options.jumpKey.setPressed(false); }
+        if (t == 1100) mc.scheduleStop();
     }
 
     // ------------------------------------------------------------------ twenty players at once
@@ -132,6 +146,7 @@ public final class Together {
             p.refreshPositionAndAngles(mc.player.getX() + (i % 5 - 2) * 2.6 + (row % 2) * 1.1, mc.player.getY(), mc.player.getZ() + 4.5 + row * 2.6, 20 * (i % 3 - 1), 0);
             p.setBodyYaw(p.getYaw()); p.setHeadYaw(p.getYaw());
             p.lastBodyYaw = p.bodyYaw; p.lastHeadYaw = p.headYaw;
+            p.setOnGround(true);
             mc.world.addEntity(p);
             CROWD.add(p);
             s.demo(id, look(i));
@@ -141,7 +156,7 @@ public final class Together {
     static JsonObject look(int i) { return JsonParser.parseString(LOOKS[i % LOOKS.length].replace('\'', '"')).getAsJsonObject(); }
     static void home() { for (var p : CROWD) p.discard(); CROWD.clear(); }
 
-    private static final String[] PHASES = System.getProperty("krs.phases", "warm,off,on,wings,hats,off,on").split(",");
+    private static final String[] PHASES = System.getProperty("krs.phases", "on,off,on,Wings,Hats,Auras and halos,Capes,Companions,Vehicles,Emotes,off,on").split(",");
 
     private static void bench(MinecraftClient mc) {
         if (t == 0) for (Module m : ModuleManager.getModules()) m.setEnabled(false);
@@ -156,7 +171,7 @@ public final class Together {
             }
             if (phase == PHASES.length) { mc.scheduleStop(); return; }
             String p = PHASES[phase++];
-            set("SharedEffects", "Wings of others", String.valueOf(!p.equals("off") && !p.equals("hats")), "Hats of others", String.valueOf(!p.equals("off") && !p.equals("wings")));
+            for (String kind : new String[]{"Wings", "Hats", "Auras and halos", "Capes", "Companions", "Trails", "Vehicles", "Emotes"}) set("SharedEffects", kind + " of others", String.valueOf(p.equals("on") || ("+" + p + "+").contains("+" + kind + "+")));
             frames = 0;
             since = System.nanoTime();
         }

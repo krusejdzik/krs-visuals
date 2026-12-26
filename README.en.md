@@ -4,7 +4,7 @@
 
 # KRS Visuals
 
-**Wings, vehicles, living skies and combat effects in Minecraft. Only you see them.**
+**Wings, vehicles, living skies and combat effects in Minecraft. The game server knows nothing about them.**
 
 [![Release](https://img.shields.io/github/v/release/krusejdzik/krs-visuals?label=release&color=8b5cf6)](https://github.com/krusejdzik/krs-visuals/releases/latest)
 [![CI](https://github.com/krusejdzik/krs-visuals/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krusejdzik/krs-visuals/actions/workflows/ci.yml)
@@ -105,7 +105,7 @@ The panel has **52 effects** in four categories. They are all listed below, with
 | **Hand position** | Provides 7 sliders: translation and rotation on three axes plus scale for the first-person hand. |
 | **Visible arm** | In first person, shows the arm that holds your sword, totem and other items and moves with every swing animation. |
 | **Chat position** | Moves and scales the chat anywhere on the screen; links and tooltips keep working. |
-| **Players' effects** | Players with KRS Visuals see each other's wings, hats and fatalities. Off by default; nothing is sent to the game server ([what is sent](SECURITY.md#efekty-graczy)). |
+| **Players' effects** | Players with KRS Visuals see each other's wings, hats, halos, auras, capes, companions, trails, vehicles, emotes and fatalities. Off by default; nothing is sent to the game server ([what is sent](SECURITY.md#efekty-graczy)). |
 | **Skip packs** | Declines server resource packs without asking. A required pack is loaded, but your textures stay on top. |
 
 </details>

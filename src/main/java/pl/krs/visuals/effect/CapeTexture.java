@@ -8,15 +8,38 @@ import pl.krs.visuals.util.ColorUtil;
 
 /** Paints the cape patterns. The sheet uses the vanilla 64x32 cape layout at 8 pixels per unit. */
 final class CapeTexture {
-    static final Identifier ID = Identifier.of("krsvisuals", "dynamic/cape");
+    final Identifier id;
     private static final int K = 8, W = 10 * K, H = 16 * K;
 
     private NativeImageBackedTexture texture;
     private final int[] face = new int[W * H];
 
+    CapeTexture(String name) { id = Identifier.of("krsvisuals", "dynamic/" + name); }
+
     /** Paints ahead of time: it takes two milliseconds, too long for a single picture. */
     private static final java.util.concurrent.ExecutorService PAINTER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "KRS cape"); t.setDaemon(true); return t; });
     private java.util.concurrent.Future<?> work;
+
+    /** The same for the cape of somebody else: nothing waits, the first picture simply comes later. True when there is one. */
+    boolean paintLater(String design, double t, int a, int b) {
+        if (work != null && !work.isDone()) return false;
+        boolean ready = work != null;
+        if (texture == null) {
+            texture = new NativeImageBackedTexture("krsvisuals cape", 64 * K, 32 * K, true);
+            MinecraftClient.getInstance().getTextureManager().registerTexture(id, texture);
+        }
+        if (ready) texture.upload();
+        work = PAINTER.submit(() -> draw(design, t, a, b));
+        return ready;
+    }
+
+    /** Gives the memory back, once the painter is done with it. */
+    void close() {
+        if (texture == null) return;
+        PAINTER.submit(() -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().getTextureManager().destroyTexture(id)));
+        texture = null;
+        work = null;
+    }
 
     /** Shows the picture that is ready and starts the next one. */
     void paint(String design, double t, int a, int b) {
@@ -24,7 +47,7 @@ final class CapeTexture {
         if (texture != null && work != null) texture.upload();
         if (texture == null) {
             texture = new NativeImageBackedTexture("krsvisuals cape", 64 * K, 32 * K, true);
-            MinecraftClient.getInstance().getTextureManager().registerTexture(ID, texture);
+            MinecraftClient.getInstance().getTextureManager().registerTexture(id, texture);
             draw(design, t, a, b);
             texture.upload();
         }

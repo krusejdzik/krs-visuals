@@ -32,17 +32,17 @@ public class Halo extends Module {
     @Override
     public void onWorldRender(Render3D.Ctx c) {
         render(c, mc.player);
-        if (others.isOn()) for (AbstractClientPlayerEntity p : mc.world.getPlayers()) if (p != mc.player) render(c, p);
+        if (others.isOn()) for (AbstractClientPlayerEntity p : mc.world.getPlayers()) if (p != mc.player && SharedEffects.of(p) == null) render(c, p);
     }
 
     private int col(double phase, float alpha) {
         return VisualUtil.color(useTheme.isOn(), color, (float) (phase - Math.floor(phase)), alpha);
     }
 
-    private void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
+    void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
         BodyPose pose = BodyPose.of(p, c.tickDelta);
         if (pose == null) return;
-        double t = VisualUtil.now(), r = size.get() * (1 + MusicPulse.aura()), h = height.get() + ConeHat.above(p) + (p == mc.player && Ride.inside() ? 0.34 : 0) + 0.015 * Math.sin(t * 1.8);
+        double t = VisualUtil.now(), r = size.get() * (foreign() ? 1 : 1 + MusicPulse.aura()), h = height.get() + ConeHat.above(p) + (Ride.inside(p) ? 0.34 : 0) + 0.015 * Math.sin(t * 1.8);
         if (kind.is("Minecraft")) {
             ModelHalos.draw(c, p, model.get(), r, h, this::col);
             return;

@@ -19,9 +19,10 @@ public abstract class DanceBodyMixin {
     private void krs$dance(PlayerEntityRenderState state, MatrixStack matrices, float bodyYaw, float height, CallbackInfo ci) {
         Ride.before(state);
         Emotes.before(state);
-        if (!Dance.dances(state)) return;
-        matrices.multiplyPositionMatrix(Dance.whole(1));
-        state.light = Dance.light(state.light);
+        Dance.Body b = Dance.body(state);
+        if (b == null) return;
+        matrices.multiplyPositionMatrix(b.whole(1));
+        state.light = b.light(state.light);
     }
 
     @Inject(method = "setupTransforms(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;FF)V", at = @At("HEAD"))

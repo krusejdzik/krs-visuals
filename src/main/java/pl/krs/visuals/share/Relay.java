@@ -32,17 +32,24 @@ import java.util.function.BiConsumer;
 /**
  * Tells our own page what the player wears and asks what the players around wear. It never touches the connection with the game server.
  * One small request every several seconds, only while the effect that uses it is on and the player is on a server.
+ * What the page says is not simply believed: the look of a Mojang account counts only with its owner's signature ({@link Proof}).
  */
 public final class Relay {
     private static final String HOME = "https://api.krusejd.pl";
-    private static final int MOST_ASKED = 80, MOST_BYTES = 300_000;
+    private static final int MOST_ASKED = 80, MOST_BYTES = 900_000;
     /** New for every start of the game; it proves that the entry on the page is ours to change. */
     private static final String KEY = key();
 
     private static HttpClient http;
     private static Room room;
     private static UUID me;
-    private static String told = "", wanted = "";
+    private static String told = "", wanted = "", toldEmote = "";
+    private static java.util.concurrent.CompletableFuture<java.util.Optional<net.minecraft.network.encryption.PlayerKeyPair>> keys;
+    private static JsonArray proof;
+    private static String proven;
+    private static long provenAt, keysAt;
+    /** Looks with a bad signature, so that they are not checked again and again. */
+    private static final Set<String> FALSE = new HashSet<>();
     private static long wantedAt, sentAt, nextAt;
     private static boolean busy, shown;
     private static int failures;
@@ -53,9 +60,9 @@ public final class Relay {
 
     private Relay() {}
 
-    public enum State { ALONE, WAITING, ON, FAILING }
+    public enum State { ALONE, WAITING, ON, UNSIGNED, FAILING }
 
-    public static State state() { return room == null ? State.ALONE : failures > 0 ? State.FAILING : sentAt == 0 || busy && KNOWN.isEmpty() ? State.WAITING : State.ON; }
+    public static State state() { return room == null ? State.ALONE : failures > 0 ? State.FAILING : sentAt == 0 || busy && KNOWN.isEmpty() ? State.WAITING : shown && Proof.needed(me) && proof == null ? State.UNSIGNED : State.ON; }
 
     private static String key() {
         byte[] b = new byte[16];
@@ -91,11 +98,61 @@ public final class Relay {
         if (!text.equals(wanted)) { wanted = text; wantedAt = t; }
         List<UUID> around = around(mc);
         boolean changed = !wanted.equals(told) && t - wantedAt > 1200, someoneNew = false;
+        // an emote is over before a usual question comes round
+        String emote = look != null && look.has("emote") ? look.get("emote").toString() : "";
+        boolean urgent = !emote.equals(toldEmote);
         for (UUID u : around) if (!KNOWN.containsKey(u)) { someoneNew = true; break; }
-        if (t < nextAt && !(failures == 0 && sentAt > 0 && t - sentAt > 3000 && (changed || someoneNew))) return;
+        if (t < nextAt && !(failures == 0 && sentAt > 0 && (urgent && t - sentAt > 1000 || t - sentAt > 3000 && (changed || someoneNew)))) return;
         Set<UUID> near = new HashSet<>(around);
         KNOWN.keySet().removeIf(u -> { if (near.contains(u)) return false; listen.accept(u, null); return true; });
+        toldEmote = emote;
         send(mc, look, around, listen);
+    }
+
+    /** The signature under what we wear; null while there is none, then only players without a Mojang account can see it. */
+    private static JsonArray proof(MinecraftClient mc, String text) {
+        if (!Proof.needed(me)) return null;
+        long t = System.currentTimeMillis();
+        if (proof != null && text.equals(proven) && t - provenAt < Proof.FRESH.toMillis()) return proof;
+        // the game keeps the keys and renews them itself
+        if (keys == null || keys.isDone() && t - keysAt > 60_000) { keys = mc.getProfileKeys().fetchKeyPair(); keysAt = t; }
+        try {
+            var pair = keys.isDone() ? keys.getNow(java.util.Optional.empty()).orElse(null) : null;
+            if (pair == null) return proof = null;
+            JsonArray made = Proof.make(pair, room.id(me), text, java.time.Instant.now());
+            Room.Id id = room.id(me);
+            if (!Proof.holds(mc.getApiServices().serviceSignatureVerifier(), me, id.byAddress(), id.byNumber(), text, made, java.time.Instant.now())) {
+                if (FALSE.add("own")) KrsVisuals.LOGGER.warn("KRS shared effects: the key of this account is not valid, others will not see the effects");
+                return proof = null;
+            }
+            proven = text;
+            provenAt = t;
+            return proof = made;
+        } catch (RuntimeException e) {
+            KrsVisuals.LOGGER.warn("KRS shared effects: no signature ({})", e.toString());
+            return proof = null;
+        }
+    }
+
+    /** Takes the first of the looks offered for this player that is really theirs; null when none is. */
+    private static JsonObject choose(MinecraftClient mc, UUID u, JsonArray offers) {
+        Room.Id id = room.id(u);
+        for (JsonElement e : offers) try {
+            JsonObject o = e.getAsJsonObject();
+            String ver = o.get("ver").getAsString(), text = o.get("text").getAsString();
+            if (Proof.needed(u)) {
+                String a = o.getAsJsonArray("id").get(0).getAsString(), b = o.getAsJsonArray("id").get(1).getAsString();
+                if (!a.equals(id.byAddress()) && !b.equals(id.byNumber()) || FALSE.contains(u + ver) || !o.get("proof").isJsonArray()) continue;
+                if (!Proof.holds(mc.getApiServices().serviceSignatureVerifier(), u, a, b, text, o.getAsJsonArray("proof"), java.time.Instant.now())) {
+                    if (FALSE.size() < 2000) FALSE.add(u + ver);
+                    continue;
+                }
+            }
+            JsonObject look = JsonParser.parseString(text).getAsJsonObject();
+            KNOWN.put(u, ver);
+            return look;
+        } catch (RuntimeException ex) { /* nonsense: the next one */ }
+        return null;
     }
 
     private static Room here(MinecraftClient mc) {
@@ -115,10 +172,12 @@ public final class Relay {
 
     private static void send(MinecraftClient mc, JsonObject look, List<UUID> around, BiConsumer<UUID, JsonObject> listen) {
         JsonObject q = new JsonObject();
-        q.addProperty("v", 1);
+        q.addProperty("v", 2);
         if (look != null) {
             JsonObject mine = own();
-            mine.add("look", look);
+            mine.addProperty("text", wanted);
+            JsonArray signed = proof(mc, wanted);
+            if (signed != null) mine.add("proof", signed);
             q.add("me", mine);
         } else if (shown) leave();
         JsonArray ask = new JsonArray();
@@ -136,7 +195,7 @@ public final class Relay {
         busy = true;
         sentAt = System.currentTimeMillis();
         shown = look != null;
-        post("/v1/sync", q).whenComplete((r, error) -> mc.execute(() -> {
+        post("/v2/sync", q).whenComplete((r, error) -> mc.execute(() -> {
             if (from != visit) return;
             busy = false;
             try {
@@ -146,15 +205,14 @@ public final class Relay {
                 for (int i = 0; i < looks.size(); i++) {
                     JsonElement e = looks.get(i);
                     UUID u = around.get(i);
-                    if (e.isJsonNull()) { if (!"".equals(KNOWN.put(u, ""))) listen.accept(u, null); }
-                    else if (e.isJsonObject()) {
-                        KNOWN.put(u, e.getAsJsonObject().get("ver").getAsString());
-                        listen.accept(u, e.getAsJsonObject().getAsJsonObject("look"));
-                    } // a number: nothing has changed
+                    JsonObject worn = e.isJsonArray() ? choose(mc, u, e.getAsJsonArray()) : null;
+                    if (worn != null) listen.accept(u, worn);
+                    else if (e.isJsonNull() || e.isJsonArray()) { if (!"".equals(KNOWN.put(u, ""))) listen.accept(u, null); }
+                    else KNOWN.putIfAbsent(u, ""); // a number: nothing has changed, or the answer was full
                 }
                 told = sending;
                 failures = 0;
-                nextAt = System.currentTimeMillis() + 1000L * Math.max(5, Math.min(120, r.has("next") ? r.get("next").getAsInt() : 10));
+                nextAt = System.currentTimeMillis() + 1000L * Math.max(2, Math.min(120, r.has("next") ? r.get("next").getAsInt() : 10));
             } catch (Exception e) {
                 failures = Math.min(6, failures + 1);
                 nextAt = System.currentTimeMillis() + Math.min(300_000, 7_500L << failures);
@@ -176,9 +234,9 @@ public final class Relay {
 
     private static void leave() {
         JsonObject q = new JsonObject();
-        q.addProperty("v", 1);
+        q.addProperty("v", 2);
         q.add("me", own());
-        post("/v1/leave", q); // without it the entry goes by itself after a minute
+        post("/v2/leave", q); // without it the entry goes by itself after a minute
         shown = false;
     }
 
@@ -187,7 +245,10 @@ public final class Relay {
         if (room != null && shown) leave();
         room = null;
         me = null;
-        told = wanted = "";
+        told = wanted = toldEmote = "";
+        proof = null;
+        proven = null;
+        FALSE.clear();
         sentAt = 0;
         failures = 0;
         busy = false;

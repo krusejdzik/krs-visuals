@@ -33,15 +33,15 @@ public abstract class DanceModelMixin implements Bendy {
 
     @Inject(method = "setAngles(Lnet/minecraft/client/render/entity/state/BipedEntityRenderState;)V", at = @At("TAIL"))
     private void krs$dance(BipedEntityRenderState state, CallbackInfo ci) {
-        boolean mine = Dance.dances(state);
-        Joints j = krs$joints(mine && Dance.bends());
-        if (j != null) for (int i = 0; i < 4; i++) j.bend(i, mine ? Dance.bend(i + 2) : 0, mine && i < 2 ? Dance.swell(i) : 0);
-        if (!mine) return;
-        Dance.limb(0, head);
-        Dance.limb(1, body);
-        Dance.limb(2, rightArm);
-        Dance.limb(3, leftArm);
-        Dance.limb(4, rightLeg);
-        Dance.limb(5, leftLeg);
+        Dance.Body b = Dance.body(state);
+        Joints j = krs$joints(b != null && b.bends());
+        if (j != null) for (int i = 0; i < 4; i++) j.bend(i, b != null ? b.bend(i + 2) : 0, b != null && i < 2 ? b.swell(i) : 0);
+        if (b == null) return;
+        b.limb(0, head);
+        b.limb(1, body);
+        b.limb(2, rightArm);
+        b.limb(3, leftArm);
+        b.limb(4, rightLeg);
+        b.limb(5, leftLeg);
     }
 }

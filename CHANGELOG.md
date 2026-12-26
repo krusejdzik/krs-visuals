@@ -8,8 +8,8 @@ Pierwsze publiczne wydanie.
 
 ### Dodane
 - **Postać:** skrzydła, czapki, aureole, aury, peleryny, towarzysze, smugi, ślady stóp, własna skórka i dwanaście pojazdów z trikami.
-- **Koło emotek (klawisz U):** trzydzieści dwie emotki, od machania po salto i siad. Postać zgina w nich łokcie i kolana. Osiem ulubionych masz na pierwszej stronie. Widzisz je tylko Ty.
-- **Efekty graczy:** gracze z KRS Visuals widzą nawzajem swoje skrzydła, czapki i fatality, z własnymi kolorami i ustawieniami. Opcja jest domyślnie wyłączona, a serwer gry nic nie dostaje.
+- **Koło emotek (klawisz U):** trzydzieści dwie emotki, od machania po salto i siad. Postać zgina w nich łokcie i kolana. Osiem ulubionych masz na pierwszej stronie.
+- **Efekty graczy:** gracze z KRS Visuals widzą nawzajem wszystko, co na siebie założyli: skrzydła, czapki, aureole, aury, peleryny, towarzyszy, smugi, pojazdy, emotki i fatality, z własnymi kolorami i ustawieniami. Kto ma konto premium, tego wyglądu nikt nie podrobi. Opcja jest domyślnie wyłączona, a serwer gry nic nie dostaje.
 - **Ciało z widoku z oczu:** patrzysz w dół i widzisz tułów, nogi i zbroję, także w łodzi i na koniu.
 - **Połysk zaklęć:** własny kolor, siła i trzy wzory zamiast fioletu z gry.
 - **Pasek ekwipunku:** pięć wyglądów i płynne zaznaczenie wybranego miejsca.

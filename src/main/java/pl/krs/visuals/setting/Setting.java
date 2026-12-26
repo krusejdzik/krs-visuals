@@ -24,6 +24,8 @@ public abstract class Setting<T> {
     public T get() { return value; }
     public void set(T value) { this.value = value; }
     public T getDefault() { return defaultValue; }
+    public boolean isDefault() { return value.equals(defaultValue); }
+    public void reset() { value = defaultValue; }
 
     public abstract JsonElement toJson();
     public abstract void fromJson(JsonElement element);

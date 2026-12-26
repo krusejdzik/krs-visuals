@@ -43,7 +43,7 @@ public class Emotes extends Module {
     private Perspective mine, set;
     private int shown, at;
 
-    public Emotes() { super("Emotes", "A wheel of emotes under a key. Only you see them.", Category.PLAYER); }
+    public Emotes() { super("Emotes", "A wheel of emotes under a key.", Category.PLAYER); }
 
     private static Emotes get() { return ModuleManager.get(Emotes.class); }
 
@@ -76,15 +76,18 @@ public class Emotes extends Module {
 
     /** Whether the player may do it now; a vehicle and the live edit have the figure for themselves. */
     public static boolean free() {
-        var p = mc.player;
-        return p != null && p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isGliding() && (p.getPose() == EntityPose.STANDING || p.getPose() == EntityPose.CROUCHING)
-                && !Dance.riding() && !LiveEdit.active();
+        return mc.player != null && stands(mc.player) && !Dance.riding() && !LiveEdit.active();
+    }
+    private static boolean stands(net.minecraft.entity.player.PlayerEntity p) {
+        return p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isGliding() && (p.getPose() == EntityPose.STANDING || p.getPose() == EntityPose.CROUCHING);
     }
 
     public static void play(int which) {
         Emotes m = get();
         if (m == null || which < 0 || which >= ALL.size() || !free()) return;
         m.begin(which);
+        m.started = which;
+        m.turn = (int) (System.currentTimeMillis() / 1000 % 1_000_000);
         if (m.view.is("Unchanged")) return;
         Perspective want = m.view.is("From behind") ? Perspective.THIRD_PERSON_BACK : Perspective.THIRD_PERSON_FRONT;
         if (m.set == null) m.mine = mc.options.getPerspective();
@@ -102,10 +105,50 @@ public class Emotes extends Module {
 
     private void end() {
         now = -1;
+        if (foreign()) return;
         // back to the player's own view, unless it was changed in the meantime
         if (set != null && mc.options.getPerspective() == set) mc.options.setPerspective(mine);
         set = null;
     }
+
+    // ------------------------------------------------------------------ for the others
+
+    private int turn;
+    /** What this player does now, for the others; null when nothing. A short emote stays for a few seconds, so that everybody hears of it. */
+    static com.google.gson.JsonObject shared() {
+        Emotes m = get();
+        if (m == null || !m.isEnabled() || m.started < 0 || m.now < 0 && (System.nanoTime() - m.from) / 1e9 > 6 || m.now < 0 && ALL.get(m.started).lasts() <= 0) return null;
+        var o = new com.google.gson.JsonObject();
+        o.addProperty("Emote", ALL.get(m.started).name());
+        o.addProperty("Turn", m.turn);
+        o.addProperty(m.extras.getName(), m.extras.isOn());
+        o.addProperty(m.hide.getName(), m.hide.isOn());
+        return o;
+    }
+    private int started = -1;
+
+    /** Another player does this; the same turn is the same emote, heard of again. */
+    void mimic(com.google.gson.JsonObject o) {
+        if (o == null) { if (now >= 0 && ALL.get(now).lasts() <= 0) now = -1; return; }
+        int which = find(o.get("Emote").getAsString()), t = o.get("Turn").getAsInt();
+        if (which < 0 || t == turn) return;
+        turn = t;
+        begin(which);
+    }
+
+    private Vec3d stood;
+    private void follow() {
+        var p = me();
+        Vec3d at = p.getEntityPos();
+        boolean moves = stood != null && (at.subtract(stood).horizontalLengthSquared() > 0.0025 || Math.abs(at.y - stood.y) > 0.1);
+        stood = at;
+        if (now < 0) return;
+        if (!stands(p) || Dance.body(p) instanceof Dance.Body b && b.riding() || p.hurtTime > 0 || p.handSwinging || p.isUsingItem() || moves && !ALL.get(now).walk()) { now = -1; return; }
+        p.bodyYaw += MathHelper.wrapDegrees(p.headYaw - p.bodyYaw) * 0.35f;
+    }
+
+    private Dance.Body body() { return foreign() ? SharedEffects.body(me().getId()) : Dance.MINE; }
+    private void show(DancePose p, double how, boolean hands, boolean near) { Dance.Body b = body(); if (b != null) b.emote(p, how, hands, near); }
 
     @Override
     protected void onDisable() {
@@ -113,13 +156,14 @@ public class Emotes extends Module {
         now = last = -1;
         k = 0;
         bits.clear();
-        Dance.emote(null, 0, false, false);
+        show(null, 0, false, false);
     }
 
     // ------------------------------------------------------------------ playing
 
     @Override
     public void onTick() {
+        if (foreign()) { follow(); return; }
         if (!ModuleManager.onStage()) EmoteWheel.prepare();
         if (ModuleManager.onStage()) { // the preview goes through the wheel
             if (shown-- <= 0) {
@@ -131,7 +175,7 @@ public class Emotes extends Module {
             } else if (shown == 10) now = -1;
             return;
         }
-        if (now < 0) { if (k <= 0) Dance.emote(null, 0, false, false); return; }
+        if (now < 0) { if (k <= 0) show(null, 0, false, false); return; }
         var p = mc.player;
         var o = mc.options;
         // the figure turns to where the player looks, so the view from the front shows its front; the game never sends this angle
@@ -148,7 +192,7 @@ public class Emotes extends Module {
     static double demoTime = -1;
     public static void demo(int which, double t) { demo = which; demoTime = t; }
 
-    private double time() { return demo >= 0 && demoTime >= 0 ? demoTime : (System.nanoTime() - from) / 1e9; }
+    private double time() { return demo >= 0 && demoTime >= 0 && !foreign() ? demoTime : (System.nanoTime() - from) / 1e9; }
 
     /** Once per frame, whoever asks first. */
     private void frame() {
@@ -156,27 +200,33 @@ public class Emotes extends Module {
         double dt = Math.min(0.1, (t - frame) / 1e9);
         if (dt < 0.0005) return;
         frame = t;
-        if (demo >= 0) { now = last = demo; k = 1; }
+        if (demo >= 0 && !foreign()) { now = last = demo; k = 1; }
         if (last < 0) return;
         double at = time(), lasts = ALL.get(last).lasts();
-        if (now >= 0 && demo < 0 && lasts > 0 && at > lasts) { if (ModuleManager.onStage()) now = -1; else end(); }
+        if (now >= 0 && (demo < 0 || foreign()) && lasts > 0 && at > lasts) { if (ModuleManager.onStage()) now = -1; else end(); }
         k = MathHelper.clamp(k + (now >= 0 ? dt / 0.22 : -dt / 0.30), 0, 1);
-        if (k <= 0 && now < 0) { last = -1; Dance.emote(null, 0, false, false); return; }
+        if (k <= 0 && now < 0) { last = -1; show(null, 0, false, false); return; }
         pose(last, at, pose);
         if (blend < 1) {
             blend = Math.min(1, blend + dt / 0.30);
             old.mix(pose, (float) RapMoves.smooth(blend));
             pose.copy(old);
         }
-        Dance.emote(pose, RapMoves.smooth(k), ALL.get(last).walk(), nearFace(last));
+        show(pose, RapMoves.smooth(k), ALL.get(last).walk(), nearFace(last));
         if (extras.isOn() && now >= 0) extras(at, dt);
     }
 
     /** Called right before the figure of a player is drawn. */
     public static void before(PlayerEntityRenderState s) {
-        if (mc.player == null || s.id != mc.player.getId()) return;
-        Emotes m = get();
-        if (m == null || !m.isEnabled() || LiveEdit.active() || Dance.riding()) return;
+        if (mc.player == null) return;
+        Emotes m;
+        if (s.id == mc.player.getId()) {
+            m = get();
+            if (m == null || !m.isEnabled() || LiveEdit.active() || Dance.riding()) return;
+        } else {
+            m = SharedEffects.emotes(s.id);
+            if (m == null || m.body() == null || m.body().riding()) return;
+        }
         m.frame();
         if (m.last >= 0 && m.k > 0.35 && m.hide.isOn()) { s.rightHandItemState.clear(); s.leftHandItemState.clear(); }
         if (m.last == LIE && m.k > 0.2) s.capeVisible = false;
@@ -210,15 +260,15 @@ public class Emotes extends Module {
 
     /** A point given as right, up, ahead of the feet, moved with the whole figure. */
     private Vec3d world(double right, double up, double ahead) {
-        Vector3f v = Dance.whole(1).transformPosition(new Vector3f((float) right, (float) up, (float) -ahead));
+        Vector3f v = body().whole(1).transformPosition(new Vector3f((float) right, (float) up, (float) -ahead));
         return place(v.x, v.y, -v.z);
     }
     private Vec3d place(double right, double up, double ahead) {
         float td = mc.getRenderTickCounter().getTickProgress(true);
-        double yaw = Math.toRadians(MathHelper.lerpAngleDegrees(td, mc.player.lastBodyYaw, mc.player.bodyYaw));
-        return Render3D.lerpPos(mc.player, td).add(-Math.cos(yaw) * right - Math.sin(yaw) * ahead, up, -Math.sin(yaw) * right + Math.cos(yaw) * ahead);
+        double yaw = Math.toRadians(MathHelper.lerpAngleDegrees(td, me().lastBodyYaw, me().bodyYaw));
+        return Render3D.lerpPos(me(), td).add(-Math.cos(yaw) * right - Math.sin(yaw) * ahead, up, -Math.sin(yaw) * right + Math.cos(yaw) * ahead);
     }
-    private Vec3d hand(int side) { Vector3f h = Dance.hand(side); return place(h.x, h.y, h.z); }
+    private Vec3d hand(int side) { Vector3f h = body().hand(side); return place(h.x, h.y, h.z); }
     private static double some(double k) { return (RND.nextDouble() - 0.5) * 2 * k; }
 
     /** True when the moment a of an emote has just been passed. */
@@ -283,7 +333,7 @@ public class Emotes extends Module {
             Quaternionf turn = b.turn == null ? facing(c, b) : b.spin == 0 ? b.turn : new Quaternionf(b.turn).rotateX((float) (b.age * b.spin)).rotateY((float) (b.age * b.spin * 0.6));
             Fx.model(c, b.model, b.pos, turn, size, Fx.light(b.pos), b.color, (int) (255 * (1 - RapMoves.smooth((q - 0.7) / 0.3))));
         }
-        if (last < 0 || k < 0.3 || !extras.isOn() || VisualUtil.firstPerson()) return;
+        if (last < 0 || k < 0.3 || !extras.isOn() || !foreign() && VisualUtil.firstPerson() || body() == null) return;
         double t = time(), all = RapMoves.smooth((k - 0.3) / 0.7);
         if (last == SLEEP) { // a bubble at the nose, in the rhythm of the breath
             double big = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 1.9 - 0.6));
@@ -291,7 +341,7 @@ public class Emotes extends Module {
             Fx.model(c, BUBBLE, nose, new Quaternionf(), 0.030 * big * all, Fx.light(nose), 0xFFFFFFFF, 150);
         }
         if (last == MEDITATE) { // quiet light below, and motes that go round
-            Vec3d feet = Render3D.lerpPos(mc.player, c.tickDelta);
+            Vec3d feet = Render3D.lerpPos(me(), c.tickDelta);
             double up = RapMoves.smooth(t / 1.6);
             for (int i = 0; i < 2; i++) {
                 int n = i;

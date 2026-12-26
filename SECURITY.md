@@ -35,19 +35,21 @@ Mod nie ma telemetrii ani reklam. Łączy się tylko z tymi adresami i tylko wte
 | `github.com` i jego serwery plików `*.githubusercontent.com` | jest nowsza wersja | nic, pobiera podpis, a potem plik moda |
 | `music.youtube.com`, `lrclib.net`, `lyrics-api.boidu.dev` | włączone teksty piosenek | tytuł, wykonawcę i długość piosenki |
 | `skinsystem.ely.by`, `api.mojang.com`, `sessionserver.mojang.com` | pobierasz skórkę po nicku | podany nick (Mojang odpowiada jego identyfikatorem) |
-| `api.krusejd.pl` | włączone „Efekty graczy” (domyślnie wyłączone), tylko na serwerze | ustawienia Twoich skrzydeł, czapki i fatality oraz skróty z adresu serwera i UUID: Twojego i graczy obok |
+| `api.krusejd.pl` | włączone „Efekty graczy” (domyślnie wyłączone), tylko na serwerze | ustawienia efektów, które masz na sobie, podpis Twojego konta oraz skróty z adresu serwera i UUID: Twojego i graczy obok |
 | `skinsystem.ely.by` | włączone „Skórki innych z Ely.by” (domyślnie wyłączone) | nicki graczy ze zwykłą skórką |
 
 Pliki skórek są pobierane tylko z serwerów Ely.by i Mojanga. Przyciski odtwarzacza mogą otworzyć w przeglądarce `music.youtube.com` albo `open.spotify.com`. Jak przy każdym połączeniu, usługa widzi Twój adres IP.
 
 ### Efekty graczy
 
-Opcja „Efekty graczy” pokazuje Twoje skrzydła, czapkę i fatality innym graczom z KRS Visuals, a Tobie ich. Jest domyślnie wyłączona. Serwer gry nie bierze w tym udziału i nic od moda nie dostaje.
+Opcja „Efekty graczy” pokazuje innym graczom z KRS Visuals efekty, które masz na sobie, a Tobie ich: skrzydła, czapki, aureole, aury, peleryny, towarzyszy, smugi, pojazdy, emotki i fatality. Jest domyślnie wyłączona. Serwer gry nie bierze w tym udziału i nic od moda nie dostaje.
 
-- **Co wychodzi:** co kilka–kilkanaście sekund mod wysyła ustawienia tych trzech efektów i pyta o graczy, których gra pokazuje w pobliżu. Zamiast nicków, UUID i adresu serwera wysyła ich skrót SHA-256. Nazwy Twoich własnych obrazków skrzydeł nie są wysyłane.
-- **To nie jest pełna anonimowość:** kto zna nick i adres serwera, może policzyć ten sam skrót. Strona widzi też Twój adres IP, jak każda; w bazie zapisuje tylko jego skrót, żeby liczyć zapytania.
+- **Co wychodzi:** co 2–30 sekund (a po emotce od razu) mod wysyła ustawienia tych efektów i pyta o graczy, których gra pokazuje w pobliżu. Zamiast nicków, UUID i adresu serwera wysyła ich skrót SHA-256. Kolory trafień, ślady stóp, teksty piosenek, skórki i nazwy Twoich własnych obrazków skrzydeł nie są wysyłane.
+- **Podpis:** gra ma od Mojanga klucz do podpisywania czatu. Mod podpisuje nim wygląd i wysyła podpis z kluczem publicznym, tym samym, który gra podaje serwerom przy czacie. Klucz prywatny nie opuszcza gry, a mod nie używa hasła ani tokenu sesji.
+- **To nie jest pełna anonimowość:** kto zna nick i adres serwera, może policzyć ten sam skrót. Klucz publiczny jest taki sam na każdym serwerze, dopóki Mojang go nie wymieni. Strona widzi też Twój adres IP, jak każda; w bazie zapisuje tylko jego skrót, żeby liczyć zapytania.
 - **Jak długo:** wpis znika po wyjściu z serwera albo po wyłączeniu opcji. Gdy gra zostanie przerwana, przestaje działać po minucie.
-- **Podszywanie się:** na razie nie sprawdzamy, czy wpis należy do właściciela konta. Ktoś z przerobionym modem mógłby ustawić wygląd efektów na cudzej postaci. Może zmienić tylko wygląd, w granicach suwaków z panelu.
+- **Podszywanie się:** wygląd gracza premium pokazujemy tylko z dobrym podpisem jego konta, który sprawdza gra oglądającego. Nie podrobi go ani inny gracz, ani ktoś, kto przejąłby stronę. Gracze bez premium nie mają takiego klucza, więc ich wygląd ktoś mógłby podmienić.
+- **Co najgorszego może przyjść ze strony:** ustawienia efektów w granicach suwaków z panelu. Mod nie przyjmuje stamtąd plików, obrazków, tekstów, adresów ani poleceń.
 - Kod strony jest w folderze [`api`](api).
 
 ### Aktualizacje

@@ -19,7 +19,7 @@ final class UiText {
     }
 
     private static void load() {
-        BRAND_CAPTION = Lang.t("Efekty widoczne tylko u Ciebie", "Effects only you can see");
+        BRAND_CAPTION = Lang.t("Efekty wizualne do Minecrafta", "Visual effects for Minecraft");
         SEARCH = Lang.t("Szukaj…", "Search…");
         SEARCH_RESULTS = Lang.t("Wyniki wyszukiwania", "Search results");
         NO_RESULTS = Lang.t("Brak wyników", "No results");

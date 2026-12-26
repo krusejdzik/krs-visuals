@@ -16,9 +16,8 @@ import java.util.Random;
 
 /** Picks the moves of the live edit and mixes them into one pose per frame. {@link DanceMoves} has the moves themselves. */
 public final class Dance {
-    private static final DancePose pose = new DancePose(), next = new DancePose(), old = new DancePose(), trick = new DancePose(), other = new DancePose();
+    private static final DancePose next = new DancePose(), old = new DancePose(), trick = new DancePose(), other = new DancePose();
     private static final Random RND = new Random();
-    private static float amount;
     private static int move = -1, before = -1, seed, beforeSeed, kind = -1;
     private static double since, lasts, trickFrom = -100, trickLasts = 2;
     private static boolean on;
@@ -43,95 +42,112 @@ public final class Dance {
 
     private Dance() {}
 
-    /** Null when this player does not dance. */
-    static DancePose of(PlayerEntity p) { return amount > 0.001f && p == MinecraftClient.getInstance().player ? pose : null; }
-    static double amount() { return amount; }
+    /** How one figure is held. The player's own comes from the dance, a vehicle or an emote; the others who share their effects have one each. */
+    public static final class Body {
+        final DancePose pose = new DancePose();
+        float amount;
+        // riding: the pose comes from {@link Ride}
+        private Matrix4f seat;
+        private float arms = 1;
+        // an emote: the pose comes from {@link Emotes}
+        private boolean emote, upper, face;
 
-    // riding uses the same figure: the pose comes from {@link Ride}
-    private static Matrix4f seat;
-    private static float arms1 = 1;
-
-    /** The pose of somebody riding; seat moves the whole figure in its own space (blocks), hands is how much the arms hold on. Null ends it. */
-    static void ride(DancePose p, Matrix4f where, double how, double hands) {
-        if (where == null) { if (seat != null) { seat = null; amount = 0; } return; }
-        seat = where;
-        amount = (float) how;
-        arms1 = (float) hands;
-        pose.copy(p);
-    }
-    static boolean riding() { return seat != null; }
-
-    // an emote uses it too: the pose comes from {@link Emotes}
-    private static boolean emote, upper, face;
-
-    /** The pose of an emote; hands leaves the legs to the game, so it works while running; near holds the head where the hands expect it. Null ends it. */
-    static void emote(DancePose p, double how, boolean hands, boolean near) {
-        if (p == null) { if (emote) { emote = false; amount = 0; } return; }
-        emote = true;
-        upper = hands;
-        face = near;
-        seat = null;
-        amount = (float) how;
-        pose.copy(p);
-    }
-    /** The head still looks where the player looks. */
-    static boolean looks() { return seat != null || emote && !face; }
-
-    public static boolean bends() { for (int i = 2; i < 6; i++) if (pose.bend[i] > 0) return true; return false; }
-    public static float bend(int i) { return emote && upper && i > 3 ? 0 : pose.bend[i] * amount; }
-    public static float swell(int arm) { return pose.swell[arm] * amount; }
-    static DancePose pose() { return pose; }
-
-    public static boolean dances(BipedEntityRenderState s) {
-        var me = MinecraftClient.getInstance().player;
-        return amount > 0.001f && me != null && s instanceof PlayerEntityRenderState p && p.id == me.getId();
-    }
-
-    public static void limb(int i, ModelPart part) {
-        if (seat != null) {
-            // the head keeps looking where the player looks
-            if (i == 0) { part.pitch += pose.pitch[0] * amount; part.yaw += pose.yaw[0] * amount; part.roll += pose.roll[0] * amount; return; }
-            float k = amount * (i == 2 || i == 3 ? arms1 : 1);
-            part.pitch = MathHelper.lerp(k, part.pitch, pose.pitch[i]);
-            part.yaw = MathHelper.lerp(k, part.yaw, pose.yaw[i]);
-            part.roll = MathHelper.lerp(k, part.roll, pose.roll[i]);
-            return;
+        /** The pose of somebody riding; seat moves the whole figure in its own space (blocks), hands is how much the arms hold on. Null ends it. */
+        void ride(DancePose p, Matrix4f where, double how, double hands) {
+            if (where == null) { if (seat != null) { seat = null; amount = 0; } return; }
+            seat = where;
+            amount = (float) how;
+            arms = (float) hands;
+            pose.copy(p);
         }
-        if (emote && (i == 0 && !face || upper && i == 1)) { part.pitch += pose.pitch[i] * amount; part.yaw += pose.yaw[i] * amount; part.roll += pose.roll[i] * amount; return; }
-        if (emote && upper && i > 3) return;
-        if (i == 2 || i == 3) { part.originY -= pose.lift[i - 2] * amount; part.originZ -= pose.fore[i - 2] * amount; }
-        part.pitch = MathHelper.lerp(amount, part.pitch, pose.pitch[i]);
-        part.yaw = MathHelper.lerp(amount, part.yaw, pose.yaw[i]);
-        part.roll = MathHelper.lerp(amount, part.roll, pose.roll[i]);
+        boolean riding() { return seat != null; }
+
+        /** The pose of an emote; hands leaves the legs to the game, so it works while running; near holds the head where the hands expect it. Null ends it. */
+        void emote(DancePose p, double how, boolean hands, boolean near) {
+            if (p == null) { if (emote) { emote = false; amount = 0; } return; }
+            emote = true;
+            upper = hands;
+            face = near;
+            seat = null;
+            amount = (float) how;
+            pose.copy(p);
+        }
+        /** The head still looks where the player looks. */
+        boolean looks() { return seat != null || emote && !face; }
+
+        public boolean bends() { for (int i = 2; i < 6; i++) if (pose.bend[i] > 0) return true; return false; }
+        public float bend(int i) { return emote && upper && i > 3 ? 0 : pose.bend[i] * amount; }
+        public float swell(int arm) { return pose.swell[arm] * amount; }
+
+        public void limb(int i, ModelPart part) {
+            if (seat != null) {
+                // the head keeps looking where the player looks
+                if (i == 0) { part.pitch += pose.pitch[0] * amount; part.yaw += pose.yaw[0] * amount; part.roll += pose.roll[0] * amount; return; }
+                float k = amount * (i == 2 || i == 3 ? arms : 1);
+                part.pitch = MathHelper.lerp(k, part.pitch, pose.pitch[i]);
+                part.yaw = MathHelper.lerp(k, part.yaw, pose.yaw[i]);
+                part.roll = MathHelper.lerp(k, part.roll, pose.roll[i]);
+                return;
+            }
+            if (emote && (i == 0 && !face || upper && i == 1)) { part.pitch += pose.pitch[i] * amount; part.yaw += pose.yaw[i] * amount; part.roll += pose.roll[i] * amount; return; }
+            if (emote && upper && i > 3) return;
+            if (i == 2 || i == 3) { part.originY -= pose.lift[i - 2] * amount; part.originZ -= pose.fore[i - 2] * amount; }
+            part.pitch = MathHelper.lerp(amount, part.pitch, pose.pitch[i]);
+            part.yaw = MathHelper.lerp(amount, part.yaw, pose.yaw[i]);
+            part.roll = MathHelper.lerp(amount, part.roll, pose.roll[i]);
+        }
+
+        /** Movement of the whole figure around its feet: x to its right, y up, the front at -z. unit is blocks per unit of the space it is used in. */
+        public Matrix4f whole(double unit) {
+            float k = (float) (1 / unit), a = amount;
+            if (seat != null) return new Matrix4f(seat).setTranslation(seat.m30() * k, seat.m31() * k, seat.m32() * k);
+            return new Matrix4f().translation(pose.side * a * k, pose.up * a * k, -pose.ahead * a * k)
+                    .rotateZ(-pose.lean * a).rotateY(pose.turn * a)
+                    .translate(0, 0.9f * k, 0).rotateX(-pose.flip * a).translate(0, -0.9f * k, 0);
+        }
+
+        /** A lamp of the film crew: the dancer can be seen at night too. */
+        public int light(int packed) { return seat != null || emote ? packed : packed & 0xFFFF0000 | Math.max(packed & 0xFFFF, (int) (13 * amount) << 4); }
+
+        /** Where the fingers of a hand are: to the right, up, ahead, from the feet. */
+        Vector3f hand(int side) {
+            int i = side == 0 ? DancePose.RIGHT_ARM : DancePose.LEFT_ARM;
+            double out = pose.roll[i], b = pose.bend[i], reach = 0.068;
+            // the arm hangs down, then roll, yaw and pitch of the model turn it
+            Vector3f v = new Vector3f(0, (float) (-reach * (4 + 6 * Math.cos(b) - 2 * Math.sin(b))), (float) (reach * (2 - 6 * Math.sin(b) - 2 * Math.cos(b)))).rotateX(-pose.pitch[i]).rotateY(-pose.yaw[i]).rotateZ((float) out);
+            v.add(side == 0 ? 0.29f : -0.29f, 1.29f + pose.lift[i - 2] * 0.0586f, -pose.fore[i - 2] * 0.0586f);
+            whole(1).transformPosition(v);
+            return new Vector3f(v.x, v.y, -v.z);
+        }
+
     }
 
-    /** Movement of the whole figure around its feet: x to its right, y up, the front at -z. unit is blocks per unit of the space it is used in. */
-    public static Matrix4f whole(double unit) {
-        float k = (float) (1 / unit), a = amount;
-        if (seat != null) return new Matrix4f(seat).setTranslation(seat.m30() * k, seat.m31() * k, seat.m32() * k);
-        return new Matrix4f().translation(pose.side * a * k, pose.up * a * k, -pose.ahead * a * k)
-                .rotateZ(-pose.lean * a).rotateY(pose.turn * a)
-                .translate(0, 0.9f * k, 0).rotateX(-pose.flip * a).translate(0, -0.9f * k, 0);
+    /** The figure of the player of this computer. */
+    static final Body MINE = new Body();
+    private static final DancePose pose = MINE.pose;
+
+    /** The figure of this player, null when it only moves the way the game moves it. */
+    static Body body(PlayerEntity p) {
+        Body b = p == MinecraftClient.getInstance().player ? MINE : SharedEffects.body(p.getId());
+        return b != null && b.amount > 0.001f ? b : null;
+    }
+    public static Body body(BipedEntityRenderState s) {
+        var me = MinecraftClient.getInstance().player;
+        if (me == null || !(s instanceof PlayerEntityRenderState p)) return null;
+        Body b = p.id == me.getId() ? MINE : SharedEffects.body(p.id);
+        return b != null && b.amount > 0.001f ? b : null;
     }
 
-    /** A lamp of the film crew: the dancer can be seen at night too. */
-    public static int light(int packed) { return seat != null || emote ? packed : packed & 0xFFFF0000 | Math.max(packed & 0xFFFF, (int) (13 * amount) << 4); }
+    static double amount() { return MINE.amount; }
+    static boolean riding() { return MINE.riding(); }
+    static DancePose pose() { return pose; }
+    static Matrix4f whole(double unit) { return MINE.whole(unit); }
+    static Vector3f hand(int side) { return MINE.hand(side); }
 
-    static void stop() { on = emote = false; amount = 0; move = -1; trickFrom = -100; gesture = -1; laid = 0; }
+    static void stop() { on = MINE.emote = false; MINE.amount = 0; move = -1; trickFrom = -100; gesture = -1; laid = 0; }
 
     /** Light at the hand that shoots, 0-1. Nothing leaves it. */
-    static double muzzle(int side) { return amount * laid * (Gestures.shoots(gesture) ? side == 0 ? right : left : 0) * (gesture == Gestures.PISTOLS || (side == 0) == (gestureSide > 0) ? 1 : 0); }
-
-    /** Where the fingers of a hand are: to the right, up, ahead, from the feet. */
-    static Vector3f hand(int side) {
-        int i = side == 0 ? DancePose.RIGHT_ARM : DancePose.LEFT_ARM;
-        double out = pose.roll[i], b = pose.bend[i], reach = 0.068;
-        // the arm hangs down, then roll, yaw and pitch of the model turn it
-        Vector3f v = new Vector3f(0, (float) (-reach * (4 + 6 * Math.cos(b) - 2 * Math.sin(b))), (float) (reach * (2 - 6 * Math.sin(b) - 2 * Math.cos(b)))).rotateX(-pose.pitch[i]).rotateY(-pose.yaw[i]).rotateZ((float) out);
-        v.add(side == 0 ? 0.29f : -0.29f, 1.29f + pose.lift[i - 2] * 0.0586f, -pose.fore[i - 2] * 0.0586f);
-        whole(1).transformPosition(v);
-        return new Vector3f(v.x, v.y, -v.z);
-    }
+    static double muzzle(int side) { return MINE.amount * laid * (Gestures.shoots(gesture) ? side == 0 ? right : left : 0) * (gesture == Gestures.PISTOLS || (side == 0) == (gestureSide > 0) ? 1 : 0); }
 
     /** A big accent: a jump, a flip or a fast spin. */
     static void trick(double beat, double beats) {
@@ -146,12 +162,12 @@ public final class Dance {
 
     /** beat is the clock of the song, lively how wild this part is (0-1). */
     static void frame(double beat, double lively, double power, double dt, String wish) {
-        boolean rode = seat != null;
+        boolean rode = MINE.seat != null;
         if (rode) Ride.leap();
-        seat = null;
-        emote = false;
-        if (!on) { on = true; since = -100; amount = rode ? 1 : 0; }
-        amount += (float) ((1 - amount) * (1 - Math.exp(-dt * 8)));
+        MINE.seat = null;
+        MINE.emote = false;
+        if (!on) { on = true; since = -100; MINE.amount = rode ? 1 : 0; }
+        MINE.amount += (float) ((1 - MINE.amount) * (1 - Math.exp(-dt * 8)));
         listen(beat, dt);
         // without a drum on every beat a fast count is felt at half the speed
         double slow = Rhythm.club() < 0.5 && Rhythm.period() < 0.56 ? beat / 2 : beat;
