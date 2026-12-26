@@ -68,7 +68,7 @@ git push -u origin chore/po-1.1.0 && gh pr create --base develop --fill
 
 ## Instalator i paczki
 
-Budowa sama składa z pliku moda `KRS-Visuals.exe`, folder do `.minecraft/versions` i paczkę `.mrpack`. Wersje Fabric Loadera i dołączonych modów są przypięte z sumami kontrolnymi w `scripts/paczka/zrodla.json`. Nowsze ustawia `przypnij.py`; mody, których nie podasz, zostają bez zmian:
+Budowa sama składa z pliku moda `KRS-Visuals.exe`, `KRS-Visuals-Mac.zip`, folder do `.minecraft/versions` i paczkę `.mrpack`. Wersje Fabric Loadera i dołączonych modów są przypięte z sumami kontrolnymi w `scripts/paczka/zrodla.json`. Nowsze ustawia `przypnij.py`; mody, których nie podasz, zostają bez zmian:
 
 ```sh
 python scripts/paczka/przypnij.py loader=0.20.1 sodium=mc1.21.11-0.8.15-fabric
@@ -76,7 +76,7 @@ python scripts/paczka/przypnij.py loader=0.20.1 sodium=mc1.21.11-0.8.15-fabric
 
 `linkOnly` w `zrodla.json` znaczy, że autor moda nie pozwala umieszczać pliku poza Modrinth (EntityCulling). Taki mod trafia do `.mrpack` jako odnośnik, nigdy do ZIP-a ani instalatora. Nowy mod wymaga sprawdzenia licencji i dopisania jej w `paczka.py` i `licencje-modow.txt`.
 
-Po takiej zmianie zainstaluj paczkę i wejdź do gry z prawdziwego launchera. Próbę na sucho robi `python scripts/paczka/sprawdz_instalator.py KRS-Visuals.exe` (Windows). Samo okno można obejrzeć na sztucznym folderze: `KRS-Visuals.exe --minecraft FOLDER --gra FOLDER`.
+Po takiej zmianie zainstaluj paczkę i wejdź do gry z prawdziwego launchera. Próbę na sucho robi `python scripts/paczka/sprawdz_instalator.py KRS-Visuals.exe` (Windows). Instalator dla Maca to dwa skrypty (`scripts/paczka/mac`), więc składa się na każdym systemie; jego logikę i odczyt muzyki na macOS sprawdza w Node.js `scripts/test_mac.py`. Okna i prawdziwy odtwarzacz trzeba obejrzeć na Macu. Samo okno na Windowsie można obejrzeć na sztucznym folderze: `KRS-Visuals.exe --minecraft FOLDER --gra FOLDER`.
 
 Film w oknie instalatora (`scripts/paczka/instalator/film.mp4`) składa `film.py` z nagrań do strony. Kolejność ujęć musi zgadzać się z tabelą `Scenes` w `Ruch.cs`.
 

@@ -31,8 +31,8 @@ Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | Efekt | Co robi |
 |---|---|
 | **Fala przy skoku** | Rysuje jeden albo dwa świetlne kręgi przy skoku i lądowaniu, z opcjonalną ścianą energii i promieniem od 0,5 do 4 bloków. |
-| **Smuga** | Zostawia za Tobą i opcjonalnie za innymi graczami jedną z 13 smug: świetlne linie, iskry, ogień, błyskawice, kryształy, chmury i inne. |
-| **Czapki** | Daje 14 modeli z klocków i 10 czapek laserowych, także na innych graczach, jeśli włączysz tę opcję. |
+| **Smuga** | Zostawia za Tobą jedną z 13 smug: świetlne linie, iskry, ogień, błyskawice, kryształy, chmury i inne. |
+| **Czapki** | Daje 14 modeli z klocków i 10 czapek laserowych. |
 | **Skrzydła** | Ma 22 wbudowane pary modelowe i 10 laserowych, 2 animacje machania oraz miejsce na własne skrzydła z plików PNG. |
 | **Aureola** | Pokazuje nad głową jedną z 10 laserowych aureol albo jeden z 8 modeli z klocków. |
 | **Aura** | Otacza postać jedną z 10 laserowych aur albo jednym z 8 modeli, między innymi płatkami, rudami, nutami i duszami. |
@@ -96,7 +96,7 @@ Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | **Okna ekwipunku** | Plecak, skrzynie, piece, kowadło, handel i reszta okien z przedmiotami w 9 wyglądach albo tak samo jak pasek, z płynnym podświetleniem, wysuwaniem i opcjonalnym rozmyciem świata. |
 | **Podgląd klawiszy** | Pokazuje 7 wciśniętych klawiszy: WASD, spację oraz oba przyciski myszy, w jednym z 4 rogów ekranu. |
 | **Panel informacji** | Ma 5 włączanych wierszy: FPS, ping, godzinę, współrzędne i prędkość ruchu. |
-| **Teraz gra** | Pokazuje okładkę, tytuł, wykonawcę i postęp piosenki z Windowsa oraz 3 przyciski: wstecz, pauzę i dalej. |
+| **Teraz gra** | Pokazuje okładkę, tytuł, wykonawcę i postęp piosenki, którą gra Twój komputer, oraz 3 przyciski: wstecz, pauzę i dalej. |
 | **Kompas** | Pokazuje 4 kierunki świata na przesuwającym się pasku z podziałką co 15° i opcjonalnym odczytem stopni. |
 | **Stan zbroi** | Pokazuje 4 części zbroi i przedmiot w dłoni, ich wytrzymałość oraz krótkie nazwy zaklęć, pionowo albo poziomo. |
 | **Efekty mikstur** | Wyświetla aktywne efekty i pozostały czas, z czerwonym ostrzeżeniem poniżej 10 sekund. |
@@ -105,7 +105,7 @@ Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | **Pozycja dłoni** | Daje 7 suwaków: przesunięcie i obrót w trzech osiach oraz skalę dłoni z widoku z oczu. |
 | **Widoczna ręka** | W widoku z oczu pokazuje rękę, która trzyma miecz, totem i inne przedmioty i rusza się z każdą animacją uderzenia. |
 | **Miejsce czatu** | Przesuwa i skaluje czat w dowolne miejsce ekranu; linki i podpowiedzi dalej działają. |
-| **Efekty graczy** | Gracze z KRS Visuals widzą nawzajem swoje skrzydła, czapki, aureole, aury, peleryny, towarzyszy, smugi, pojazdy, emotki i fatality. Domyślnie wyłączone, serwer gry nic nie dostaje ([co jest wysyłane](SECURITY.md#efekty-graczy)). |
+| **Efekty graczy** | Gracze z KRS Visuals widzą nawzajem swoje skrzydła, czapki, aureole, aury, peleryny, towarzyszy, pojazdy, emotki i fatality. Włączone od początku, wyłączysz jednym przełącznikiem; serwer gry nic nie dostaje ([co jest wysyłane](SECURITY.md#efekty-graczy)). |
 | **Pomiń paczki** | Odmawia paczek tekstur serwera bez pytania. Wymagana paczka się wczyta, ale na wierzchu zostaną Twoje tekstury. |
 
 </details>
@@ -190,11 +190,12 @@ Potrzebujesz kupionego Minecrafta Java. Pliki są przy [ostatnim wydaniu](https:
 | Grasz przez | Pobierz | Co dalej |
 |---|---|---|
 | **zwykły launcher** (Windows) | `KRS-Visuals.exe` | Kliknij „Zainstaluj”. „KRS Visuals” pojawi się na liście obok przycisku Graj. |
+| **zwykły launcher** (Mac) | `KRS-Visuals-Mac.zip` | Rozpakuj i otwórz „KRS Visuals”. Mac zablokuje program bez płatnego podpisu Apple: *Ustawienia systemowe → Prywatność i ochrona → Otwórz mimo to*. |
 | zwykły launcher, bez instalatora | `KRS-Visuals-X.Y.Z-wersja.zip` | Rozpakuj do `.minecraft/versions`, dalej według `CZYTAJ.txt`. |
 | **Modrinth App**, Prism Launcher | `KRS-Visuals-X.Y.Z.mrpack` | Otwórz plik. |
 | własny zestaw modów | `krs-visuals-X.Y.Z.jar` | Wrzuć do `mods` razem z [Fabric API](https://modrinth.com/mod/fabric-api). Potrzebny [Fabric Loader](https://fabricmc.net/use/installer/) 0.17.3 lub nowszy dla 1.21.11. |
 
-Trzy pierwsze mają w środku Fabric API, mody na płynność ([Sodium](https://modrinth.com/mod/sodium), [Lithium](https://modrinth.com/mod/lithium), [FerriteCore](https://modrinth.com/mod/ferrite-core), [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast)) i czat głosowy [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) (autor: henkelmax), a Fabric i samą grę pobiera launcher. Instalator nie ma płatnego podpisu, więc Windows może pokazać „Nieznany wydawca”: *Więcej informacji → Uruchom mimo to*. [Co dokładnie robi](SECURITY.md#instalator).
+Cztery pierwsze mają w środku Fabric API, mody na płynność ([Sodium](https://modrinth.com/mod/sodium), [Lithium](https://modrinth.com/mod/lithium), [FerriteCore](https://modrinth.com/mod/ferrite-core), [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast)) i czat głosowy [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) (autor: henkelmax), a Fabric i samą grę pobiera launcher. Instalator nie ma płatnego podpisu, więc Windows może pokazać „Nieznany wydawca”: *Więcej informacji → Uruchom mimo to*. [Co dokładnie robi](SECURITY.md#instalator).
 
 W grze naciśnij **prawy Shift**. Resztę opisuje [przewodnik](docs/przewodnik.md).
 
@@ -208,7 +209,7 @@ Po starcie gry mod sprawdza, czy jest nowsza wersja, i pokazuje to na ekranie st
 
 **Jeszcze płynniej** przy wielu mobach i skrzyniach: [EntityCulling](https://modrinth.com/mod/entityculling). Paczka `.mrpack` pobiera go z Modrinth, a do wersji z instalatora i ZIP-a dorzuć go do folderu `mods`, bo autor nie pozwala dołączać pliku.
 
-Mod działa z Sodium. Funkcje muzyczne wymagają Windowsa.
+Mod działa z Sodium. Funkcje muzyczne działają na Windowsie i macOS, a taniec i efekty w rytm basu tylko na Windowsie. Wersja na Maca jest nowa i mało sprawdzona: [zgłoś](https://github.com/krusejdzik/krs-visuals/issues), gdy coś nie działa.
 
 Nowości przed wydaniem są w wersji [nightly](https://github.com/krusejdzik/krs-visuals/releases/tag/nightly). Powstaje automatycznie i może mieć błędy.
 

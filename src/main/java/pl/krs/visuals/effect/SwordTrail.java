@@ -43,7 +43,6 @@ public class SwordTrail extends Module {
     private final NumberSetting width = add(new NumberSetting("Width", 1.0, 0.4, 1.8, 0.05));
     private final NumberSetting brightness = add(new NumberSetting("Brightness", 1.0, 0.3, 1.5, 0.05));
     private final BoolSetting firstPerson = add(new BoolSetting("First person", true));
-    private final BoolSetting others = add(new BoolSetting("Others", true));
     private final BoolSetting useTheme = add(new BoolSetting("Use theme", true).when(this::tinted));
     private final ColorSetting color = add(new ColorSetting("Colour", 0xFF8B5CF6).when(this::tinted));
 
@@ -103,7 +102,7 @@ public class SwordTrail extends Module {
         boolean own = p.id == mc.player.getId(), dressed = !own && SharedEffects.dressed(p.id);
         SwordTrail m = dressed ? SharedEffects.sword(p.id) : active();
         if (m == null || !inWorld || arm != p.mainArm || p.handSwingProgress <= 0 || p.handSwingProgress > 0.8 || p.invisible || !m.fits(s)) return;
-        if (!own && !dressed && !m.others.isOn()) return;
+        if (!own && !dressed) return;
         Vector3f[] knife = dressed ? null : Knives.blade(p, s, arm, matrices.peek().getPositionMatrix());
         if (knife != null) {
             Vec3d eye = mc.gameRenderer.getCamera().getCameraPos();

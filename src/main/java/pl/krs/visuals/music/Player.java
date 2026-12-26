@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
 import java.util.stream.Stream;
 
 /**
- * Plays the player's own music files from config/krsvisuals-mp3. The sound itself is made by Windows in the helper of {@link NowPlaying},
+ * Plays the player's own music files from config/krsvisuals-mp3. The sound itself is made by the system in the helper of {@link NowPlaying},
  * so everything that follows the music (the card, the lyrics, the live edit) works with it like with any other player.
  */
 public final class Player {
@@ -207,7 +207,7 @@ public final class Player {
             carryOn = false;
         }
         if (current == null) return;
-        if (!NowPlaying.supported()) { say(Lang.t("Odtwarzacz działa tylko w systemie Windows", "The player only works on Windows")); current = null; return; }
+        if (!NowPlaying.supported()) { say(Lang.t("Odtwarzacz działa w systemach Windows i macOS", "The player works on Windows and macOS")); current = null; return; }
         NowPlaying.want();
         if (!NowPlaying.ready()) return;
         if (volume != sentVolume) { sentVolume = volume; NowPlaying.tell("VOLUME " + volume); }

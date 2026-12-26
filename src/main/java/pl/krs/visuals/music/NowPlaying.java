@@ -17,8 +17,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.Base64;
 
 /**
- * The song Windows shows in its media panel: YouTube Music in a browser, Spotify and others alike. No account; {@link #press} uses the buttons of that same panel.
- * A small helper (music.ps1) does the reading; it runs only while an effect asks for it with {@link #want()}.
+ * The song the system shows in its media panel: YouTube Music in a browser, Spotify and others alike. No account; {@link #press} uses the buttons of that same panel.
+ * A small helper (music.ps1 on Windows, music.js on macOS, chosen by itself) does the reading; it runs only while an effect asks for it with {@link #want()}.
  */
 public final class NowPlaying {
     public record Song(String title, String artist) {}
@@ -42,7 +42,13 @@ public final class NowPlaying {
 
     private NowPlaying() {}
 
-    public static boolean supported() { return System.getProperty("os.name", "").toLowerCase().contains("win"); }
+    private static final String SYSTEM = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+    /** macOS calls itself "Mac OS X"; "darwin" would contain "win". */
+    static final boolean MAC = SYSTEM.startsWith("mac"), WINDOWS = SYSTEM.startsWith("windows");
+    /** Commands for the helper on macOS, which cannot read them from its input without stopping. */
+    private static Path orders;
+
+    public static boolean supported() { return WINDOWS || MAC; }
 
     public static Song song() { return song; }
     public static boolean isPlaying() { return playing; }
@@ -60,11 +66,14 @@ public final class NowPlaying {
         if (demo || !supported() || helper != null && helper.isAlive() || System.nanoTime() - started < 5_000_000_000L && started != 0) return;
         started = System.nanoTime();
         try {
-            Path script = FabricLoader.getInstance().getConfigDir().resolve("krsvisuals-muzyka.ps1");
-            try (InputStream in = NowPlaying.class.getResourceAsStream("/assets/krsvisuals/music.ps1")) {
+            Path config = FabricLoader.getInstance().getConfigDir().toAbsolutePath(), script = config.resolve(MAC ? "krsvisuals-muzyka.js" : "krsvisuals-muzyka.ps1");
+            try (InputStream in = NowPlaying.class.getResourceAsStream(MAC ? "/assets/krsvisuals/music.js" : "/assets/krsvisuals/music.ps1")) {
                 Files.copy(in, script, StandardCopyOption.REPLACE_EXISTING);
             }
-            helper = new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script.toAbsolutePath().toString(), "-game", String.valueOf(ProcessHandle.current().pid()))
+            String game = String.valueOf(ProcessHandle.current().pid());
+            if (MAC) { orders = config.resolve("krsvisuals-muzyka.txt"); Files.writeString(orders, ""); }
+            helper = new ProcessBuilder(MAC ? java.util.List.of("/usr/bin/osascript", "-l", "JavaScript", script.toString(), orders.toString(), game)
+                    : java.util.List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script.toString(), "-game", game))
                     .redirectError(ProcessBuilder.Redirect.DISCARD).start();
             rhythm = false;
             Process mine = helper;
@@ -86,7 +95,7 @@ public final class NowPlaying {
         tell(button);
     }
 
-    /** The program that plays, as Windows calls it, such as "opera.exe"; empty for the player's own files. */
+    /** The program that plays, as the system calls it, such as "opera.exe"; empty for the player's own files. */
     public static String program() { return from; }
     public static void seek(double to) {
         if (own && Player.active()) { Player.seek(to); return; }
@@ -105,6 +114,7 @@ public final class NowPlaying {
     static synchronized void tell(String what) {
         try {
             if (helper == null || !helper.isAlive()) return;
+            if (MAC) { Files.writeString(orders, what + "\n", java.nio.file.StandardOpenOption.APPEND); return; }
             helper.getOutputStream().write((what + "\n").getBytes(StandardCharsets.US_ASCII));
             helper.getOutputStream().flush();
         } catch (java.io.IOException e) {

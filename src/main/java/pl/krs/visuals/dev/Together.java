@@ -90,7 +90,7 @@ public final class Together {
             mc.getServer().setOnlineMode(false);
             KrsVisuals.LOGGER.info("KRS TOGETHER open {}", mc.getServer().openToLan(GameMode.SURVIVAL, false, 25577));
             set("SharedEffects");
-            if (!FILM) set("Wings", "Others", "true", "Mode", "\"Fairy\""); // one's own on everybody: the killer must have the killer's instead
+            if (!FILM) set("Wings", "Mode", "\"Fairy\""); // one's own must not appear on the others
             mc.options.hudHidden = true;
             mc.options.setPerspective(Perspective.FIRST_PERSON);
         }
@@ -153,6 +153,19 @@ public final class Together {
         }
     }
 
+    /** One other player on a vehicle, right before this one. */
+    static void rider(MinecraftClient mc, String vehicle, double away) {
+        UUID id = Uuids.getOfflinePlayerUuid("Jezdziec");
+        OtherClientPlayerEntity p = new OtherClientPlayerEntity(mc.world, new GameProfile(id, "Jezdziec"));
+        p.refreshPositionAndAngles(mc.player.getX(), mc.player.getY(), mc.player.getZ() + away, 140, 0);
+        p.setBodyYaw(140); p.setHeadYaw(140);
+        p.lastBodyYaw = p.bodyYaw; p.lastHeadYaw = p.headYaw;
+        p.setOnGround(true);
+        mc.world.addEntity(p);
+        CROWD.add(p);
+        ((SharedEffects) ModuleManager.getByName("SharedEffects")).demo(id, JsonParser.parseString("{\"ride\":{\"Vehicle\":\"" + vehicle + "\"},\"trail\":{\"Mode\":\"Fire\"}}").getAsJsonObject());
+    }
+
     static JsonObject look(int i) { return JsonParser.parseString(LOOKS[i % LOOKS.length].replace('\'', '"')).getAsJsonObject(); }
     static void home() { for (var p : CROWD) p.discard(); CROWD.clear(); }
 
@@ -171,7 +184,7 @@ public final class Together {
             }
             if (phase == PHASES.length) { mc.scheduleStop(); return; }
             String p = PHASES[phase++];
-            for (String kind : new String[]{"Wings", "Hats", "Auras and halos", "Capes", "Companions", "Trails", "Vehicles", "Emotes"}) set("SharedEffects", kind + " of others", String.valueOf(p.equals("on") || ("+" + p + "+").contains("+" + kind + "+")));
+            for (String kind : new String[]{"Wings", "Hats", "Auras and halos", "Capes", "Companions", "Sword trails", "Vehicles", "Emotes"}) set("SharedEffects", kind + " of others", String.valueOf(p.equals("on") || ("+" + p + "+").contains("+" + kind + "+")));
             frames = 0;
             since = System.nanoTime();
         }

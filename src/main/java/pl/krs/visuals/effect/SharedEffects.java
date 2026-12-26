@@ -35,6 +35,7 @@ import java.util.UUID;
  * What other players with this mod have put on: from wings and hats to vehicles and emotes, as they set it. Every such player gets own copies of the effects here
  * ({@link Module#wornBy}), so what is drawn is what they see on themselves. The settings travel through our page ({@link Relay}), never through the game server.
  * Nobody is moved from where the game shows them: a vehicle comes without its garage and stays where the player is.
+ * The trail behind a running player is not shown: the author found it too bright on others.
  * A fatality needs no message at all: this game sees the death and who dealt it, and only has to know which scene the killer chose.
  */
 public class SharedEffects extends Module {
@@ -44,7 +45,7 @@ public class SharedEffects extends Module {
     private final BoolSetting glow = add(new BoolSetting("Auras and halos of others", true));
     private final BoolSetting capes = add(new BoolSetting("Capes of others", true));
     private final BoolSetting pets = add(new BoolSetting("Companions of others", true));
-    private final BoolSetting trails = add(new BoolSetting("Trails of others", true));
+    private final BoolSetting blades = add(new BoolSetting("Sword trails of others", true));
     private final BoolSetting rides = add(new BoolSetting("Vehicles of others", true));
     private final BoolSetting emotes = add(new BoolSetting("Emotes of others", true));
     private final BoolSetting kills = add(new BoolSetting("Fatalities of others", true));
@@ -61,7 +62,6 @@ public class SharedEffects extends Module {
         Aura aura;
         Cape cape;
         Companion pet;
-        Trails trails;
         JumpCircles jumps;
         SwordTrail sword;
         Ride ride;
@@ -73,7 +73,7 @@ public class SharedEffects extends Module {
         AbstractClientPlayerEntity who;
         boolean chosen = true;
 
-        Module[] parts() { return new Module[]{wings, hat, halo, aura, cape, pet, trails, jumps, sword, ride, emotes}; }
+        Module[] parts() { return new Module[]{wings, hat, halo, aura, cape, pet, jumps, sword, ride, emotes}; }
         void worn(AbstractClientPlayerEntity by) { who = by; for (Module m : parts()) if (m != null) m.wornBy(by); }
         boolean moulded() { return wings != null || hat != null || halo != null || aura != null; }
 
@@ -103,6 +103,7 @@ public class SharedEffects extends Module {
 
     public SharedEffects() {
         super("SharedEffects", "Players with KRS Visuals see what the others have put on: wings, hats, capes, companions, vehicles, emotes and more. Your settings go to api.krusejd.pl, never to the game server.", Category.PLAYER);
+        setEnabled(true); // the author wants friends to see each other at once; SECURITY.md says what is sent
     }
 
     @Override
@@ -140,7 +141,7 @@ public class SharedEffects extends Module {
             try {
                 o.worn(p);
                 if (o.cape != null) o.cape.step();
-                if (o.jumps != null && trails.isOn()) o.jumps.onTick();
+                if (o.jumps != null && blades.isOn()) o.jumps.onTick();
                 if (o.ride != null && rides.isOn()) o.ride.onTick();
                 if (o.emotes != null && emotes.isOn()) o.emotes.onTick();
                 else o.body.emote(null, 0, false, false);
@@ -192,7 +193,7 @@ public class SharedEffects extends Module {
     private static void broken(Outfit o, RuntimeException e) {
         KrsVisuals.LOGGER.error("KRS shared effects of a player cannot be drawn", e);
         if (o.cape != null) o.cape.close();
-        o.wings = null; o.hat = null; o.halo = null; o.aura = null; o.cape = null; o.pet = null; o.trails = null; o.jumps = null; o.sword = null; o.ride = null; o.emotes = null;
+        o.wings = null; o.hat = null; o.halo = null; o.aura = null; o.cape = null; o.pet = null; o.jumps = null; o.sword = null; o.ride = null; o.emotes = null;
         o.body = new Dance.Body();
     }
 
@@ -204,6 +205,19 @@ public class SharedEffects extends Module {
             case FAILING -> Lang.t("brak połączenia", "no connection");
             case UNSIGNED -> Lang.t("konto niepotwierdzone", "account not confirmed");
             case ON -> String.valueOf(outfits.size());
+        };
+    }
+
+    @Override
+    public String getNote() {
+        if (!isEnabled()) return Lang.t("Wyłączone. Włącz przełącznik na tym pasku, żeby widzieć efekty innych i żeby inni widzieli Twoje.", "Off. Turn on the switch on this bar to see what others wear and to let them see yours.");
+        String seen = !mine.isOn() ? Lang.t(" Inni nie widzą Twoich efektów.", " Others do not see your effects.") : "";
+        return switch (Relay.state()) {
+            case ALONE -> Lang.t("Włączone. Zacznie działać na serwerze.", "On. It starts working on a server.");
+            case WAITING -> Lang.t("Łączę…", "Connecting…");
+            case FAILING -> Lang.t("Brak połączenia z api.krusejd.pl. Mod spróbuje ponownie sam.", "No connection to api.krusejd.pl. The mod will try again by itself.");
+            case UNSIGNED -> Lang.t("Połączono, ale gra nie ma klucza Twojego konta, więc inni nie widzą Twoich efektów. Uruchom grę ponownie z launchera.", "Connected, but the game has no key of your account, so others do not see your effects. Start the game again from the launcher.");
+            case ON -> Lang.t("Połączono. Gracze z KRS Visuals obok Ciebie: ", "Connected. Players with KRS Visuals near you: ") + outfits.size() + "." + seen;
         };
     }
 
@@ -219,7 +233,6 @@ public class SharedEffects extends Module {
         put(o, "aura", ModuleManager.get(Aura.class));
         put(o, "cape", ModuleManager.get(Cape.class));
         put(o, "pet", ModuleManager.get(Companion.class));
-        put(o, "trail", ModuleManager.get(Trails.class));
         put(o, "jump", ModuleManager.get(JumpCircles.class));
         put(o, "sword", ModuleManager.get(SwordTrail.class));
         if (Ride.shared()) put(o, "ride", ModuleManager.get(Ride.class));
@@ -278,7 +291,6 @@ public class SharedEffects extends Module {
             if (cape == null && o.cape != null) o.cape.close();
             o.cape = cape;
             o.pet = part(o, o.pet, look, "pet", Companion::new);
-            o.trails = part(o, o.trails, look, "trail", Trails::new);
             o.jumps = part(o, o.jumps, look, "jump", JumpCircles::new);
             o.sword = part(o, o.sword, look, "sword", SwordTrail::new);
             o.ride = part(o, o.ride, look, "ride", Ride::new);
@@ -319,7 +331,7 @@ public class SharedEffects extends Module {
     static Dance.Body body(int id) { Outfit o = near(id); return o == null ? null : o.body; }
     static Ride ride(int id) { Outfit o = near(id); return o == null || !on().rides.isOn() ? null : o.ride; }
     static Emotes emotes(int id) { Outfit o = near(id); return o == null || !on().emotes.isOn() ? null : o.emotes; }
-    static SwordTrail sword(int id) { Outfit o = near(id); return o == null || !on().trails.isOn() ? null : o.sword; }
+    static SwordTrail sword(int id) { Outfit o = near(id); return o == null || !on().blades.isOn() ? null : o.sword; }
     static Cape cape(PlayerEntity p) { Outfit o = near(p.getId()); return o == null || !on().capes.isOn() ? null : o.cape; }
 
     /** True when kills of other people have to be watched. */
@@ -341,8 +353,7 @@ public class SharedEffects extends Module {
                 boolean seen = inView(p, c, look, corner, reach);
                 if (o.who == p && near.get(p.getId()) == o) try {
                     // these leave something behind, or fly on their own: worked out for every picture
-                    if (trails.isOn()) {
-                        if (o.trails != null) o.trails.onWorldRender(c);
+                    if (blades.isOn()) {
                         if (o.jumps != null) o.jumps.onWorldRender(c);
                         if (o.sword != null) o.sword.onWorldRender(c);
                     }

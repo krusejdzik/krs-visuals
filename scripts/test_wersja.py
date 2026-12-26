@@ -64,7 +64,7 @@ class Wersja(unittest.TestCase):
                         [release('v1.10.0', 'krs-visuals-1.10.0.jar'), release('v2.0.0', 'krs-visuals-2.0.0.jar', draft=True)]], self.P)
         self.assertEqual(a['latest.json']['release']['version'], '1.10.0')
         self.assertEqual(a['latest.json']['release']['sha256'], 'ab')
-        self.assertEqual(a['latest.json']['release']['packs'], {'installer': 'https://x/exe', 'modrinth': None, 'folder': None})
+        self.assertEqual(a['latest.json']['release']['packs'], {'installer': 'https://x/exe', 'mac': None, 'modrinth': None, 'folder': None})
         self.assertEqual([v['version'] for v in a['versions.json']['versions']], ['1.10.0', '1.2.0'])
         self.assertEqual(a['nightly.json']['release']['version'], '1.10.1-nightly.1+a')
         self.assertIn('1.10.0', wersja.page(a))

@@ -192,7 +192,8 @@ public class PlayerScreen extends Screen {
     private static void open() {
         boolean spotify = Player.source() == Player.Source.SPOTIFY;
         String app = System.getenv("APPDATA"), store = System.getenv("LOCALAPPDATA");
-        boolean there = app != null && java.nio.file.Files.exists(Path.of(app, "Spotify", "Spotify.exe")) || store != null && java.nio.file.Files.exists(Path.of(store, "Microsoft", "WindowsApps", "Spotify.exe"), java.nio.file.LinkOption.NOFOLLOW_LINKS);
+        boolean there = app != null && java.nio.file.Files.exists(Path.of(app, "Spotify", "Spotify.exe")) || store != null && java.nio.file.Files.exists(Path.of(store, "Microsoft", "WindowsApps", "Spotify.exe"), java.nio.file.LinkOption.NOFOLLOW_LINKS)
+                || java.nio.file.Files.exists(Path.of("/Applications/Spotify.app"));
         Util.getOperatingSystem().open(java.net.URI.create(!spotify ? "https://music.youtube.com" : there ? "spotify:" : "https://open.spotify.com"));
     }
 

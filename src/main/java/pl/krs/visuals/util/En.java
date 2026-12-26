@@ -87,7 +87,6 @@ final class En {
             Map.entry("InfoPanel", "Info panel"),
             Map.entry("Custom crosshair with a dynamic gap.", "Fourteen shapes, ready patterns and your own drawing."),
             Map.entry("Client colours for GUI, HUD and visuals.", "Shared colors for the panel and effects."),
-            Map.entry("Others", "Other players"),
             Map.entry("When called", "When called (key)"),
             Map.entry("BlockOutline", "Block outline"),
             Map.entry("PlaceAnimation", "Place animation"),

@@ -87,6 +87,7 @@ def footer(version, p):
 | Grasz przez | Pobierz | Co dalej |
 |---|---|---|
 | zwykły launcher Minecrafta (Windows) | `KRS-Visuals.exe` | uruchom i kliknij „Zainstaluj” |
+| zwykły launcher Minecrafta (Mac) | `KRS-Visuals-Mac.zip` | rozpakuj i otwórz „KRS Visuals”; gdy system zablokuje, przeczytaj plik obok |
 | zwykły launcher, bez instalatora | `KRS-Visuals-{version}-wersja.zip` | rozpakuj do `.minecraft/versions`, dalej według `CZYTAJ.txt` |
 | Modrinth App lub Prism Launcher | `KRS-Visuals-{version}.mrpack` | otwórz plik |
 | własny zestaw modów | `krs-visuals-{version}.jar` | wrzuć do `mods`; potrzebujesz Minecrafta {p['minecraft_version']}, Fabric Loadera {p['loader_version']} lub nowszego i [Fabric API](https://modrinth.com/mod/fabric-api) |
@@ -105,7 +106,7 @@ def entry(release):
         return None
     digest = jar.get('digest') or ''
     packs = {kind: next((a['browser_download_url'] for a in release['assets'] if a['name'].endswith(end)), None)
-             for kind, end in (('installer', '.exe'), ('modrinth', '.mrpack'), ('folder', '-wersja.zip'))}
+             for kind, end in (('installer', '.exe'), ('mac', '-Mac.zip'), ('modrinth', '.mrpack'), ('folder', '-wersja.zip'))}
     name = re.fullmatch(r'krs-visuals-(.+)\.jar', jar['name'])
     return {
         'version': name.group(1) if name else release['tag_name'].removeprefix('v'),

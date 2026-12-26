@@ -21,7 +21,6 @@ public class Halo extends Module {
     private final ModeSetting model = add(new ModeSetting("Halo model", "Golden halo", ModelHalos.NAMES).when(() -> kind.is("Minecraft")));
     private final NumberSetting size = add(new NumberSetting("Size", 0.32, 0.2, 0.6, 0.02));
     private final NumberSetting height = add(new NumberSetting("Height", 0.22, 0.1, 0.6, 0.02));
-    private final BoolSetting others = add(new BoolSetting("Others", false));
     private final BoolSetting useTheme = add(new BoolSetting("Use theme", true));
     private final ColorSetting color = add(new ColorSetting("Colour", 0xFFFFD479));
 
@@ -32,7 +31,6 @@ public class Halo extends Module {
     @Override
     public void onWorldRender(Render3D.Ctx c) {
         render(c, mc.player);
-        if (others.isOn()) for (AbstractClientPlayerEntity p : mc.world.getPlayers()) if (p != mc.player && SharedEffects.of(p) == null) render(c, p);
     }
 
     private int col(double phase, float alpha) {

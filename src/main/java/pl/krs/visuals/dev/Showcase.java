@@ -226,6 +226,20 @@ public final class Showcase {
                 if (t == 66) s.mouseReleased(at);
                 if (t == 72) s.mouseClicked(new net.minecraft.client.gui.Click(w / 2 - 70, 24 + 60 + 28, at.buttonInfo()), false);
             }, "Wings", "Compass");
+        for (String m : List.of("Side", "Columns", "Window"))
+            scene("77-lista-" + id(m), "Kółko myszy nad otwartą listą", "Lista efektów przewija się dalej", 80, View.BACK, false, "", "", "Theme.Panel layout=" + m + (m.equals("Side") ? "" : ";Theme.Live preview=false"), (mc, t) -> {
+                var trails = ModuleManager.getByName("Trails");
+                if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Trails");
+                if (t == 42) SettingsScreen.openForTest(Category.PLAYER, "SharedEffects");
+                if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+                if (t == 14 && !m.equals("Columns")) s.mouseScrolled(m.equals("Side") ? s.width - 90 : s.width / 2.0, 200, 0, -1);
+                if (t == 24) s.listForTest(trails, "Mode");
+                if (t != 32) return;
+                double[] was = s.listForTest(trails, null);
+                // at the very end of the list, also where it sticks out of the panel
+                s.mouseScrolled(was[0] - 20, was[1] + was[2] + 150, 0, -1);
+                pl.krs.visuals.KrsVisuals.LOGGER.info("KRS LISTA {} otwarta {} przewiniecie {} -> {}", m, was[4], was[3], s.listForTest(trails, null)[3]);
+            }, "Trails");
         scene("11-pora", "Pora dnia i pogoda", "Zmienia niebo tylko u Ciebie", 70, View.BACK, false, "", "", "", (mc, t) -> number("Ambience", "Time", t * 340), "Ambience");
         scene("12-drobinki", "Drobinki: blask", "Światełka unoszące się wokół", 46, View.BACK, true, "", "", "GlowMotes.Mode=Glow;GlowMotes.Amount=200", idle, "GlowMotes");
         scene("13-swietliki", "Drobinki: świetliki", "Ciepłe, migające przy ziemi", 46, View.BACK, true, "", "", "GlowMotes.Mode=Fireflies;GlowMotes.Amount=200;GlowMotes.Range=8", idle, "GlowMotes");
@@ -584,6 +598,14 @@ public final class Showcase {
                 if (t == 2) ModuleManager.getByName("Ride").setEnabled(false);
                 if (t == 12) ModuleManager.getByName("Ride").setEnabled(true);
             }, "Ride");
+        for (String v : List.of("Motorcycle", "Drift coupe", "Skateboard"))
+            for (boolean own : new boolean[]{false, true})
+                scene("66-walka-" + (own ? "ja-" : "") + id(v), "Zejście z pojazdu w walce", "Widać, gdzie gracz naprawdę stoi", 90, own ? View.BACK : View.FIRST, false, "", "diamond_sword", own ? "Ride.Garage=false;Ride.Vehicle=" + v : "", (mc, t) -> {
+                    if (t == 0) commands(mc, "tp @a 0.5 -58 -4 0 12");
+                    if (t == 6) Together.rider(mc, v, own ? 2.4 : 3.6);
+                    if (t == 44) mc.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+                    if (t == 89) Together.home();
+                }, own ? new String[]{"SharedEffects", "Ride"} : new String[]{"SharedEffects"});
         scene("66-slady", "Ślady opon", "Zostają na miękkiej ziemi", 130, View.BACK, false, "", "", "Ride.Garage=false;Ride.Vehicle=Quad", (mc, t) -> {
             if (t == 0) commands(mc, "fill -9 -59 -10 9 -59 18 sand", "tp @a -6 -58 -8 0 35");
             mc.options.forwardKey.setPressed(t > 8 && t < 80);

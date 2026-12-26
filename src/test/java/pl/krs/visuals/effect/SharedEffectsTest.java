@@ -27,7 +27,8 @@ class SharedEffectsTest {
     void keepsPrivateThingsHere() {
         JsonObject f = SharedEffects.pack(new Fatality());
         for (String k : new String[]{"Volume", "Whose kills", "Mobs too", "Use theme"}) assertFalse(f.has(k), k);
-        assertFalse(SharedEffects.pack(new Wings()).has("Others"));
+        for (Module m : new Module[]{new Wings(), new Aura(), new Halo(), new ConeHat(), new Trails(), new SwordTrail(), new Footprints()})
+            for (Setting<?> s : m.getSettings()) assertNotEquals("Others", s.getName()); // everybody wears only their own
         assertEquals(0.6, value(SharedEffects.unpack(new Fatality(), json("{\"Volume\":1}")), "Volume"));
     }
 

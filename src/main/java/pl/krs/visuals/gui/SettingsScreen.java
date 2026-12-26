@@ -543,6 +543,7 @@ public class SettingsScreen extends Screen {
         col.max = Math.max(0f, total - list);
         col.target = Math.max(0f, Math.min(col.max, col.target));
         col.scroll = Math.max(0f, Math.min(col.max, Ui.approach(col.scroll, col.target, 20f, dt)));
+        viewY = col.y; viewH = list; // an open list closes when its button leaves this part
         g.pushClip(x, col.y, w, list);
         float cy = col.y - col.scroll;
         for (int i = 0; i < n; i++) {
@@ -1014,14 +1015,19 @@ public class SettingsScreen extends Screen {
         final List<Cell> cells = new ArrayList<>();
         float gridH, h;
         boolean oneRow;
+        List<String> note = List.of();
     }
+
+    private static final float NOTE = 0.92f;
 
     private Body layoutBody(Module m, float bw) {
         Body b = new Body();
         int cols = bw >= 540f ? 2 : 1;
         float colGap = 28f;
         float vgap = compact ? 5f : 10f;
-        float cy = 0f, rowMax = 0f;
+        String note = m.getNote();
+        if (note != null) b.note = g.wrap(note, Weight.MEDIUM, NOTE, bw - 24f, 4);
+        float cy = b.note.isEmpty() ? 0f : b.note.size() * (g.lineHeight(NOTE) + 2f) + 14f + vgap, rowMax = 0f;
         int col = 0;
         BoolSetting theme = null;
         for (Setting<?> s : m.getSettings()) if (s instanceof BoolSetting bs && bs.getName().equals("Use theme")) theme = bs;
@@ -1087,6 +1093,11 @@ public class SettingsScreen extends Screen {
     // ------------------------------------------------------------------ expanded body: drawing
 
     private void drawBody(Module m, Body body, float bx, float by, float bw) {
+        if (!body.note.isEmpty()) {
+            float line = g.lineHeight(NOTE) + 2f;
+            g.rrect(bx, by, bw, body.note.size() * line + 14f, 8f, Ui.fade(accent, 0.14f));
+            for (int i = 0; i < body.note.size(); i++) g.text(body.note.get(i), bx + 12f, by + 8f + i * line, Weight.MEDIUM, NOTE, Ui.TEXT);
+        }
         for (Cell c : body.cells) {
             float x = bx + c.x, y = by + c.y;
             Setting<?> s = c.s;
@@ -1196,7 +1207,7 @@ public class SettingsScreen extends Screen {
                 popupY = by;
                 popupW = bw;
                 popupH = ctrlH;
-                popupSeen = by >= viewY && by + ctrlH <= viewY + viewH;
+                popupSeen = cy >= viewY && cy <= viewY + viewH; // half of it in sight is enough
             }
             hit(bx, by, bw, ctrlH, (hx, hy, bt) -> {
                 if (bt == LEFT) popup = popup == ms ? null : ms;
@@ -1737,9 +1748,20 @@ public class SettingsScreen extends Screen {
         return true;
     }
 
+    /** For the showcase: opens the list of this setting; then tells where it is and how far everything behind it has been scrolled. */
+    public double[] listForTest(Module m, String setting) {
+        for (Setting<?> s : m.getSettings()) if (setting != null && s instanceof ModeSetting ms && s.getName().equals(setting)) popup = ms;
+        Column col = columns.get(m.getCategory());
+        return new double[]{popupX, popupY, popupH, split && col != null ? col.target : scrollTarget, popup == null ? 0 : 1};
+    }
+
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (closing) return true;
+        if (popup != null) { // an open list may stick out of its column: the wheel still moves what is behind it
+            mouseX = popupX + popupW / 2;
+            mouseY = popupY + popupH / 2;
+        }
         if (split) for (Category c : Category.values()) {
             Column col = columns.get(c);
             if (col == null || mouseX < col.x || mouseX >= col.x + col.w || mouseY < col.y || mouseY >= col.y + col.h) continue;
