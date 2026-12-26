@@ -3,14 +3,18 @@
 
 paczka.py wersja <krs-visuals.jar> <folder>     ZIP z folderem do .minecraft/versions (zwykły launcher)
 paczka.py modrinth <krs-visuals.jar> <folder>   paczka .mrpack (Modrinth App, Prism Launcher)
+paczka.py mac <krs-visuals.jar> <folder>        KRS-Visuals-Mac.zip z instalatorem dla macOS
 paczka.py instalator <krs-visuals.jar> <folder> KRS-Visuals.exe, który sam dodaje wersję do launchera (tylko na Windowsie)
 
 Nie ma w nich plików Minecrafta: grę i Fabric pobiera launcher gracza.
 """
+import base64
 import hashlib
 import json
 import pathlib
+import plistlib
 import re
+import struct
 import subprocess
 import sys
 import urllib.request
@@ -73,7 +77,8 @@ def readme(s):
     return f'''KRS Visuals – wersja do zwykłego launchera Minecrafta
 
 INSTALACJA
-1. Naciśnij Windows + R, wpisz %appdata%\\.minecraft\\versions i kliknij OK.
+1. Windows: naciśnij Windows + R, wpisz %appdata%\\.minecraft\\versions i kliknij OK.
+   Mac: w Finderze naciśnij Cmd + Shift + G i wpisz ~/Library/Application Support/minecraft/versions.
 2. Przeciągnij tam cały folder „{title(s)}”. Nie zmieniaj jego nazwy.
 3. Zamknij launcher i otwórz go od nowa. Wejdź w Instalacje > Nowa instalacja.
 4. W polu Wersja wybierz „{title(s)}”. W polu Katalog gry wskaż nowy, pusty folder, na przykład „KRS Visuals”:
@@ -112,7 +117,8 @@ def readme_en(s):
     return f'''KRS Visuals – a version for the regular Minecraft Launcher
 
 INSTALLATION
-1. Press Windows + R, type %appdata%\\.minecraft\\versions and click OK.
+1. Windows: press Windows + R, type %appdata%\\.minecraft\\versions and click OK.
+   Mac: in Finder press Cmd + Shift + G and type ~/Library/Application Support/minecraft/versions.
 2. Drag the whole “{title(s)}” folder there. Do not rename it.
 3. Close the launcher and open it again. Go to Installations > New installation.
 4. In Version pick “{title(s)}”. In Game directory choose a new, empty folder, for example “KRS Visuals”:
@@ -146,12 +152,14 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 '''
 
 
-def write(path, files):
+def write(path, files, run=()):
+    """run: names of files that are programs, which macOS has to know."""
     with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as z:
         for name, data in files.items():
             info = zipfile.ZipInfo(name, DAY)
             info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o644 << 16
+            info.create_system = 3  # Unix, or macOS ignores the rights
+            info.external_attr = (0o100755 if name in run else 0o100644) << 16
             z.writestr(info, data.encode('utf8') if isinstance(data, str) else data)
 
 
@@ -194,6 +202,36 @@ def modrinth_files(jar, s, version):
     }
 
 
+def icns():
+    """The icon as macOS wants it: a few letters, the size and the same PNG."""
+    from_png = (HERE / 'instalator' / 'ikona.png').read_bytes()
+    side = struct.unpack('>I', from_png[16:20])[0]
+    kind = {128: b'ic07', 256: b'ic08', 512: b'ic09'}[side]
+    return b'icns' + struct.pack('>I', 16 + len(from_png)) + kind + struct.pack('>I', 8 + len(from_png)) + from_png
+
+
+def mac_files(jar, s, version):
+    """An application made of two scripts, run by macOS itself; see mac/. Nothing in it has to be compiled."""
+    app = 'KRS Visuals.app/Contents'
+    number = re.match(r'\d+\.\d+\.\d+', version)[0]
+    icon = base64.b64encode((HERE / 'instalator' / 'ikona.png').read_bytes()).decode()
+    meta = {'wersja': title(s), 'mod': version, 'dane': s['dataVersion'], 'ikona': f'data:image/png;base64,{icon}'}
+    files = {
+        f'{app}/Info.plist': plistlib.dumps({
+            'CFBundleName': 'KRS Visuals', 'CFBundleDisplayName': 'KRS Visuals', 'CFBundleIdentifier': 'pl.krusejd.krsvisuals.instalator', 'CFBundleExecutable': 'uruchom',
+            'CFBundleIconFile': 'ikona', 'CFBundlePackageType': 'APPL', 'CFBundleShortVersionString': number, 'CFBundleVersion': number, 'LSMinimumSystemVersion': '11.0',
+            'NSHighResolutionCapable': True}),
+        f'{app}/MacOS/uruchom': (HERE / 'mac' / 'uruchom.sh').read_bytes(),
+        f'{app}/Resources/instalator.js': (HERE / 'mac' / 'instalator.js').read_bytes(),
+        f'{app}/Resources/ikona.icns': icns(),
+        f'{app}/Resources/wersja.json': json.dumps(meta, ensure_ascii=False),
+        'CZYTAJ - README.txt': (HERE / 'mac' / 'CZYTAJ.txt').read_bytes(),
+    }
+    for name, data in version_files(jar, s).items():
+        files[f'{app}/Resources/wersja/{name}'] = data
+    return files
+
+
 def installer(jar, s, version, out):
     """The same folder inside a program with one window; see instalator/."""
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -215,7 +253,7 @@ def mod_version(jar):
 
 
 def main(args):
-    if len(args) != 3 or args[0] not in ('wersja', 'modrinth', 'instalator'):
+    if len(args) != 3 or args[0] not in ('wersja', 'modrinth', 'instalator', 'mac'):
         sys.exit(__doc__)
     jar, out, s = args[1], pathlib.Path(args[2]), sources()
     out.mkdir(parents=True, exist_ok=True)
@@ -223,6 +261,11 @@ def main(args):
     if args[0] == 'instalator':
         f = out / 'KRS-Visuals.exe'
         installer(jar, s, version, f)
+        print(f, f.stat().st_size)
+        return
+    if args[0] == 'mac':
+        f = out / 'KRS-Visuals-Mac.zip'
+        write(f, mac_files(jar, s, version), run=('KRS Visuals.app/Contents/MacOS/uruchom',))
         print(f, f.stat().st_size)
         return
     if args[0] == 'wersja':

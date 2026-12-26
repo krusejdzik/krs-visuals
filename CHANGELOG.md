@@ -9,7 +9,8 @@ Pierwsze publiczne wydanie.
 ### Dodane
 - **Postać:** skrzydła, czapki, aureole, aury, peleryny, towarzysze, smugi, ślady stóp, własna skórka i dwanaście pojazdów z trikami.
 - **Koło emotek (klawisz U):** trzydzieści dwie emotki, od machania po salto i siad. Postać zgina w nich łokcie i kolana. Osiem ulubionych masz na pierwszej stronie.
-- **Efekty graczy:** gracze z KRS Visuals widzą nawzajem wszystko, co na siebie założyli: skrzydła, czapki, aureole, aury, peleryny, towarzyszy, smugi, pojazdy, emotki i fatality, z własnymi kolorami i ustawieniami. Kto ma konto premium, tego wyglądu nikt nie podrobi. Opcja jest domyślnie wyłączona, a serwer gry nic nie dostaje.
+- **Efekty graczy:** gracze z KRS Visuals widzą nawzajem wszystko, co na siebie założyli: skrzydła, czapki, aureole, aury, peleryny, towarzyszy, smugi miecza, pojazdy, emotki i fatality, z własnymi kolorami i ustawieniami. Kto ma konto premium, tego wyglądu nikt nie podrobi. Opcja działa od razu po instalacji, a serwer gry nic nie dostaje. Panel pokazuje, czy jest połączenie i ilu graczy z modem jest obok.
+- **Pojazdy w walce:** gdy zaczyna się bójka z graczem, obie postacie zeskakują z pojazdów, więc widać, gdzie kto naprawdę stoi i łatwiej trafić. Pojazd wraca po walce.
 - **Ciało z widoku z oczu:** patrzysz w dół i widzisz tułów, nogi i zbroję, także w łodzi i na koniu.
 - **Połysk zaklęć:** własny kolor, siła i trzy wzory zamiast fioletu z gry.
 - **Pasek ekwipunku:** pięć wyglądów i płynne zaznaczenie wybranego miejsca.
@@ -24,6 +25,7 @@ Pierwsze publiczne wydanie.
 - **Płynność:** rozmycie ruchu, pasek ekwipunku, panele na ekranie, skrzydła i smugi obciążają komputer wyraźnie mniej. Zaklęte rzeczy na ekranie (panel zbroi, pasek, ekwipunek i skrzynie) też są lżejsze. Wygląda to tak samo jak wcześniej.
 - **Menu gry:** nowy ekran startowy, lista serwerów, światy i opcje, panel z podglądem na postaci.
 - **Instalacja bez grzebania w plikach:** instalator dodaje KRS Visuals do listy wersji w zwykłym launcherze, a paczka `.mrpack` robi to samo w Modrinth App. Jest też gotowy folder do `.minecraft/versions`. Instalator pokazuje nagrania efektów z gry i na bieżąco mówi, co właśnie robi.
+- **macOS:** jest osobny instalator (`KRS-Visuals-Mac.zip`), a karta piosenki, tekst 3D i odtwarzacz działają też na Macu. Mod sam rozpoznaje system. Efekty w rytm basu są na razie tylko na Windowsie.
 - **Polski i angielski:** język wybierasz w instalatorze albo w panelu KRS Visuals (przycisk z globusem), zmiana działa od razu. Bez wyboru mod zaczyna po polsku na polskim komputerze, a na innym po angielsku.
 - **Aktualizacje:** mod sam sprawdza, czy jest nowsza wersja, pobiera ją w tle i wgrywa po zamknięciu gry. Plik musi mieć podpis autora. W *Ekran → Motyw → Aktualizacje* możesz zostawić samo powiadomienie albo wszystko wyłączyć.
 - **Czat głosowy:** instalator, folder do `versions` i paczka `.mrpack` mają w środku Simple Voice Chat (autor: henkelmax). W instalatorze możesz go odznaczyć. Klawisze emotek (U) i odtwarzacza (K) są dobrane tak, żeby się z nim nie pokrywały.
@@ -31,6 +33,7 @@ Pierwsze publiczne wydanie.
 - **Pamięć dla gry:** na komputerze z co najmniej 12 GB instalator od razu daje grze 4 GB zamiast 2 GB. Potem zmienisz to w launcherze.
 - **Elementy ekranu:** karta piosenki i panel zbroi nie nachodzą już na siebie ani na pasek ekwipunku. Te, których nie przesunąłeś ręcznie, same robią sobie miejsce, także na małym ekranie.
 - **Menu gry:** na małym ekranie (np. laptop) kolumna w opcjach nie zasłania już ustawień, mieści się cała, a na bardzo wąskim zostają z niej same ikony z nazwą pod kursorem.
+- **Panel:** listę efektów przewiniesz także wtedy, gdy kursor jest nad rozwiniętą listą wyboru. W układzie kolumn listy wyboru znów się otwierają.
 - **Płynność:** koło emotek otwiera się bez szarpnięcia i kosztuje ułamek tego co wcześniej, a ciało z widoku z oczu nie jest liczone, gdy go nie widać. Wygląd jest ten sam.
 
 [Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/commits/develop

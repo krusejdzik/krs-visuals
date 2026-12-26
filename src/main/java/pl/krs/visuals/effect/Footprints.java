@@ -53,7 +53,6 @@ public class Footprints extends Module {
     private final NumberSetting lifetime = add(new NumberSetting("Lifetime", 20, 4, 60, 1));
     private final NumberSetting strength = add(new NumberSetting("Strength", 1, 0.3, 1.5, 0.05));
     private final NumberSetting size = add(new NumberSetting("Size", 1.3, 0.8, 2, 0.05));
-    private final BoolSetting others = add(new BoolSetting("Others", true));
     private final BoolSetting grains = add(new BoolSetting("Grains", true));
     private final BoolSetting useTheme = add(new BoolSetting("Use theme", true).when(() -> style.is("Glowing")));
     private final ColorSetting color = add(new ColorSetting("Colour", 0xFF8B5CF6, true).when(() -> style.is("Glowing")));
@@ -107,12 +106,9 @@ public class Footprints extends Module {
     public void onTick() {
         if (!inGame()) return;
         if (mc.world != lastWorld) { lastWorld = mc.world; clear(); }
-        Vec3d self = mc.player.getEntityPos();
-        for (PlayerEntity p : mc.world.getPlayers()) {
+        for (PlayerEntity p : List.of(mc.player)) {
             if (p.isSpectator() || p.isInvisible()) continue;
-            if (p != mc.player && !others.isOn()) continue;
             Vec3d pos = p.getEntityPos();
-            if (p != mc.player && pos.squaredDistanceTo(self) > RADIUS * RADIUS) continue;
             Track t = tracks.computeIfAbsent(p.getUuid(), k -> new Track());
             boolean ground = p.isOnGround();
             boolean blocked = p.isTouchingWater() || p.isGliding() || p.isSwimming() || p.hasVehicle()

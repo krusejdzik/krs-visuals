@@ -27,7 +27,7 @@ Mod nie wysyła na serwer własnych pakietów, nie zmienia ruchu ani ataków i n
 
 ### Internet
 
-Mod nie ma telemetrii ani reklam. Łączy się tylko z tymi adresami i tylko wtedy, gdy dana funkcja jest włączona:
+Mod nie ma telemetrii ani reklam. Łączy się tylko z tymi adresami i tylko wtedy, gdy dana funkcja jest włączona („Efekty graczy” i „Aktualizacje” są włączone od początku):
 
 | Adres | Kiedy | Co wysyła |
 |---|---|---|
@@ -35,16 +35,16 @@ Mod nie ma telemetrii ani reklam. Łączy się tylko z tymi adresami i tylko wte
 | `github.com` i jego serwery plików `*.githubusercontent.com` | jest nowsza wersja | nic, pobiera podpis, a potem plik moda |
 | `music.youtube.com`, `lrclib.net`, `lyrics-api.boidu.dev` | włączone teksty piosenek | tytuł, wykonawcę i długość piosenki |
 | `skinsystem.ely.by`, `api.mojang.com`, `sessionserver.mojang.com` | pobierasz skórkę po nicku | podany nick (Mojang odpowiada jego identyfikatorem) |
-| `api.krusejd.pl` | włączone „Efekty graczy” (domyślnie wyłączone), tylko na serwerze | ustawienia efektów, które masz na sobie, podpis Twojego konta oraz skróty z adresu serwera i UUID: Twojego i graczy obok |
+| `api.krusejd.pl` | włączone „Efekty graczy” (**domyślnie włączone**), tylko na serwerze | ustawienia efektów, które masz na sobie, podpis Twojego konta oraz skróty z adresu serwera i UUID: Twojego i graczy obok |
 | `skinsystem.ely.by` | włączone „Skórki innych z Ely.by” (domyślnie wyłączone) | nicki graczy ze zwykłą skórką |
 
 Pliki skórek są pobierane tylko z serwerów Ely.by i Mojanga. Przyciski odtwarzacza mogą otworzyć w przeglądarce `music.youtube.com` albo `open.spotify.com`. Jak przy każdym połączeniu, usługa widzi Twój adres IP.
 
 ### Efekty graczy
 
-Opcja „Efekty graczy” pokazuje innym graczom z KRS Visuals efekty, które masz na sobie, a Tobie ich: skrzydła, czapki, aureole, aury, peleryny, towarzyszy, smugi, pojazdy, emotki i fatality. Jest domyślnie wyłączona. Serwer gry nie bierze w tym udziału i nic od moda nie dostaje.
+Opcja „Efekty graczy” pokazuje innym graczom z KRS Visuals efekty, które masz na sobie, a Tobie ich: skrzydła, czapki, aureole, aury, peleryny, towarzyszy, smugi miecza, kręgi po skoku, pojazdy, emotki i fatality. Jest domyślnie włączona; wyłączysz ją w *Postać → Efekty graczy* i od tej chwili nic nie wychodzi. Możesz też tylko oglądać innych: wyłącz „Pokazuj moje innym”. Serwer gry nie bierze w tym udziału i nic od moda nie dostaje.
 
-- **Co wychodzi:** co 2–30 sekund (a po emotce od razu) mod wysyła ustawienia tych efektów i pyta o graczy, których gra pokazuje w pobliżu. Zamiast nicków, UUID i adresu serwera wysyła ich skrót SHA-256. Kolory trafień, ślady stóp, teksty piosenek, skórki i nazwy Twoich własnych obrazków skrzydeł nie są wysyłane.
+- **Co wychodzi:** co 2–30 sekund (a po emotce od razu) mod wysyła ustawienia tych efektów i pyta o graczy, których gra pokazuje w pobliżu. Zamiast nicków, UUID i adresu serwera wysyła ich skrót SHA-256. Smuga za postacią, kolory trafień, ślady stóp, teksty piosenek, skórki i nazwy Twoich własnych obrazków skrzydeł nie są wysyłane.
 - **Podpis:** gra ma od Mojanga klucz do podpisywania czatu. Mod podpisuje nim wygląd i wysyła podpis z kluczem publicznym, tym samym, który gra podaje serwerom przy czacie. Klucz prywatny nie opuszcza gry, a mod nie używa hasła ani tokenu sesji.
 - **To nie jest pełna anonimowość:** kto zna nick i adres serwera, może policzyć ten sam skrót. Klucz publiczny jest taki sam na każdym serwerze, dopóki Mojang go nie wymieni. Strona widzi też Twój adres IP, jak każda; w bazie zapisuje tylko jego skrót, żeby liczyć zapytania.
 - **Jak długo:** wpis znika po wyjściu z serwera albo po wyłączeniu opcji. Gdy gra zostanie przerwana, przestaje działać po minucie.
@@ -70,15 +70,17 @@ Instalator, ZIP i paczka `.mrpack` zawierają też mody innych autorów, w niezm
 - **EntityCulling**: tylko w `.mrpack`, jako odnośnik do Modrinth,
 - **Simple Voice Chat** (henkelmax): używa mikrofonu i łączy się z czatem głosowym serwera, na którym grasz, ale tylko wtedy, gdy serwer też ma ten mod. Głos idzie na ten serwer. Pojedynczy plik `krs-visuals-X.Y.Z.jar` go nie zawiera.
 
-### Program pomocniczy (tylko Windows)
+### Program pomocniczy (Windows i macOS)
 
-Funkcje muzyczne uruchamiają jeden proces: `powershell.exe` ze skryptem [`music.ps1`](src/main/resources/assets/krsvisuals/music.ps1), zapisanym jako `config/krsvisuals-muzyka.ps1`. Skrypt:
+Funkcje muzyczne uruchamiają jeden proces. Na Windowsie to `powershell.exe` ze skryptem [`music.ps1`](src/main/resources/assets/krsvisuals/music.ps1), zapisanym jako `config/krsvisuals-muzyka.ps1`. Skrypt:
 
 - odczytuje z Windowsa, co teraz gra, i przekazuje „pauza”, „dalej”, „wstecz”,
 - mierzy głośność i wysokość dźwięku komputera; niczego nie nagrywa i nie zapisuje,
 - odtwarza pliki z `config/krsvisuals-mp3`.
 
 Proces startuje dopiero, gdy włączysz funkcję muzyczną albo odtwarzacz. Uruchamiany jest z `-ExecutionPolicy Bypass`, bo Windows domyślnie blokuje wszystkie skrypty; ustawienie dotyczy tylko tego procesu i nie zmienia systemu.
+
+Na macOS to `/usr/bin/osascript` ze skryptem [`music.js`](src/main/resources/assets/krsvisuals/music.js), zapisanym jako `config/krsvisuals-muzyka.js`; polecenia od gry czyta z pliku `krsvisuals-muzyka.txt` obok. Odczytuje, co pokazuje panel „Teraz odtwarzane” systemu, przekazuje przyciski i odtwarza Twoje pliki. Nie mierzy dźwięku komputera. Jeśli system nie przyjmie przycisku, skrypt poprosi o to samą aplikację Muzyka albo Spotify, a macOS zapyta Cię wtedy o zgodę.
 
 ### Instalator
 
@@ -89,6 +91,8 @@ Proces startuje dopiero, gdy włączysz funkcję muzyczną albo odtwarzacz. Uruc
 - na komputerze z co najmniej 12 GB pamięci ustawia w tej pozycji 4 GB dla gry; argumentów, które już tam są, nie zmienia,
 - zakłada folder gry `%appdata%\KRS Visuals`, a gdy się zgodzisz, kopiuje do niego listę serwerów i podstawowe ustawienia,
 - zapisuje czcionkę okna w folderze tymczasowym.
+
+`KRS-Visuals-Mac.zip` robi to samo na macOS, w `~/Library/Application Support/minecraft` i `~/Library/Application Support/KRS Visuals`. Program składa się z dwóch skryptów z [`scripts/paczka/mac`](scripts/paczka/mac), które można przeczytać w środku. Nie ma podpisu Apple, dlatego system prosi o osobną zgodę na otwarcie.
 
 „Odinstaluj” w tym samym programie usuwa folder wersji i pozycję z listy. Światy i ustawienia zostają.
 

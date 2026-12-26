@@ -1,0 +1,28 @@
+KRS Visuals – instalator dla Maca
+
+1. Zainstaluj Minecraft Launcher z minecraft.net, włącz go raz i zaloguj się.
+2. Otwórz „KRS Visuals” z tego folderu.
+3. Mac zablokuje program, bo nie ma on płatnego podpisu Apple. Kliknij „Gotowe”, a potem wejdź w
+   Ustawienia systemowe > Prywatność i ochrona, przewiń na dół i kliknij „Otwórz mimo to”.
+   W starszym macOS: kliknij program prawym przyciskiem i wybierz Otwórz.
+4. W launcherze wybierz „KRS Visuals” obok przycisku Graj.
+
+Nie działa? Instalację bez instalatora opisuje plik CZYTAJ.txt w KRS-Visuals-X.Y.Z-wersja.zip.
+Odinstalowanie: otwórz ten sam program jeszcze raz.
+Co dokładnie robi instalator: https://github.com/krusejdzik/krs-visuals/blob/main/SECURITY.md
+
+----------------------------------------------------------------
+
+KRS Visuals – installer for Mac
+
+1. Install the Minecraft Launcher from minecraft.net, open it once and sign in.
+2. Open “KRS Visuals” from this folder.
+3. Your Mac will block it, because it has no paid Apple signature. Click “Done”, then go to
+   System Settings > Privacy & Security, scroll down and click “Open Anyway”.
+   On older macOS: right-click the program and choose Open.
+4. In the launcher, pick “KRS Visuals” next to the Play button.
+
+It does not work? The README.txt in KRS-Visuals-X.Y.Z-wersja.zip describes the installation without an installer.
+To uninstall: open the same program again.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

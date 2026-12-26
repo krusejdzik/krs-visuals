@@ -29,7 +29,6 @@ public class Wings extends Module {
             "Phoenix", "Fairy", "Pixel", "Mechanical", "Bolts").when(() -> kind.is("Laser")));
     private final NumberSetting size = add(new NumberSetting("Size", 1.0, 0.5, 1.8, 0.05));
     private final NumberSetting flap = add(new NumberSetting("Flap speed", 1.0, 0.2, 3.0, 0.1));
-    private final BoolSetting others = add(new BoolSetting("Others", false));
     private final BoolSetting useTheme = add(new BoolSetting("Use theme", true).when(this::tinted));
     private final ColorSetting color = add(new ColorSetting("Colour", 0xFF8B5CF6).when(this::tinted));
 
@@ -48,7 +47,6 @@ public class Wings extends Module {
     @Override
     public void onWorldRender(Render3D.Ctx c) {
         render(c, mc.player);
-        if (others.isOn()) for (AbstractClientPlayerEntity p : mc.world.getPlayers()) if (p != mc.player && SharedEffects.of(p) == null) render(c, p);
     }
 
     /** Pictures from the player's own folder exist only on their computer. */

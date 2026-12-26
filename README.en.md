@@ -31,8 +31,8 @@ The panel has **52 effects** in four categories. They are all listed below, with
 | Effect | What it does |
 |---|---|
 | **Jump circles** | Draws one or two rings of light when you jump and land, with an optional energy wall and a radius of 0.5 to 4 blocks. |
-| **Trails** | Leaves one of 13 trails behind you and optionally other players: light lines, sparks, fire, lightning, crystals, clouds and more. |
-| **Hats** | Provides 14 block models and 10 laser hats, also on other players if you enable that option. |
+| **Trails** | Leaves one of 13 trails behind you: light lines, sparks, fire, lightning, crystals, clouds and more. |
+| **Hats** | Provides 14 block models and 10 laser hats. |
 | **Wings** | Has 22 built-in model pairs and 10 laser pairs, 2 flap animations and support for your own wings from PNG files. |
 | **Halo** | Shows one of 10 laser halos or one of 8 block models above your head. |
 | **Aura** | Surrounds the character with one of 10 laser auras or one of 8 models, including petals, ores, music notes and souls. |
@@ -96,7 +96,7 @@ The panel has **52 effects** in four categories. They are all listed below, with
 | **Inventory windows** | Backpack, chests, furnaces, anvil, trading and every other window with items in 9 looks, or matching the hotbar, with a sliding highlight, smooth opening and an optional blurred world. |
 | **Keystrokes** | Shows 7 held inputs: WASD, Space and both mouse buttons, in one of 4 screen corners. |
 | **Info panel** | Has 5 optional rows: FPS, ping, clock, coordinates and movement speed. |
-| **Now playing** | Shows the cover, title, artist and progress of the song from Windows, with 3 buttons: back, pause and next. |
+| **Now playing** | Shows the cover, title, artist and progress of the song your computer is playing, with 3 buttons: back, pause and next. |
 | **Compass** | Shows the 4 cardinal directions on a sliding strip with 15° ticks and an optional degree readout. |
 | **Armor status** | Shows 4 armor pieces and the held item, their durability and short enchantment names, vertically or horizontally. |
 | **Potion timers** | Shows active effects and their remaining time, with a red warning below 10 seconds. |
@@ -105,7 +105,7 @@ The panel has **52 effects** in four categories. They are all listed below, with
 | **Hand position** | Provides 7 sliders: translation and rotation on three axes plus scale for the first-person hand. |
 | **Visible arm** | In first person, shows the arm that holds your sword, totem and other items and moves with every swing animation. |
 | **Chat position** | Moves and scales the chat anywhere on the screen; links and tooltips keep working. |
-| **Players' effects** | Players with KRS Visuals see each other's wings, hats, halos, auras, capes, companions, trails, vehicles, emotes and fatalities. Off by default; nothing is sent to the game server ([what is sent](SECURITY.md#efekty-graczy)). |
+| **Players' effects** | Players with KRS Visuals see each other's wings, hats, halos, auras, capes, companions, vehicles, emotes and fatalities. On from the start, one switch turns it off; nothing is sent to the game server ([what is sent](SECURITY.md#efekty-graczy)). |
 | **Skip packs** | Declines server resource packs without asking. A required pack is loaded, but your textures stay on top. |
 
 </details>
@@ -190,11 +190,12 @@ You need a purchased copy of Minecraft: Java Edition. Files are attached to the 
 | You play through | Download | Next step |
 |---|---|---|
 | **the regular Minecraft Launcher** (Windows) | `KRS-Visuals.exe` | Click **Install**. KRS Visuals appears in the list next to the Play button. |
+| **the regular Minecraft Launcher** (Mac) | `KRS-Visuals-Mac.zip` | Unpack it and open “KRS Visuals”. Your Mac will block a program without a paid Apple signature: *System Settings → Privacy & Security → Open Anyway*. |
 | the regular Minecraft Launcher, without the installer | `KRS-Visuals-X.Y.Z-wersja.zip` | Extract it to `.minecraft/versions`, then follow `README.txt`. |
 | **Modrinth App**, Prism Launcher | `KRS-Visuals-X.Y.Z.mrpack` | Open the file. |
 | your own mod set | `krs-visuals-X.Y.Z.jar` | Put it in `mods` together with [Fabric API](https://modrinth.com/mod/fabric-api). You need [Fabric Loader](https://fabricmc.net/use/installer/) 0.17.3 or newer for 1.21.11. |
 
-The first three include Fabric API, performance mods ([Sodium](https://modrinth.com/mod/sodium), [Lithium](https://modrinth.com/mod/lithium), [FerriteCore](https://modrinth.com/mod/ferrite-core), [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast)) and the voice chat mod [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) (by henkelmax), while the launcher downloads Fabric and the game itself. The installer does not have a paid signature, so Windows may show “Unknown publisher”: *More info → Run anyway*. [What it does exactly](SECURITY.md#instalator).
+The first four include Fabric API, performance mods ([Sodium](https://modrinth.com/mod/sodium), [Lithium](https://modrinth.com/mod/lithium), [FerriteCore](https://modrinth.com/mod/ferrite-core), [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast)) and the voice chat mod [Simple Voice Chat](https://modrinth.com/mod/simple-voice-chat) (by henkelmax), while the launcher downloads Fabric and the game itself. The installer does not have a paid signature, so Windows may show “Unknown publisher”: *More info → Run anyway*. [What it does exactly](SECURITY.md#instalator).
 
 In the game, press **Right Shift**. The [guide](docs/guide.md) describes the rest.
 
@@ -208,7 +209,7 @@ After the game starts, the mod checks for a newer version and shows it on the st
 
 **Even smoother** with many mobs and chests: [EntityCulling](https://modrinth.com/mod/entityculling). The `.mrpack` downloads it from Modrinth. For the installer or ZIP version, add it to the `mods` folder yourself, because its author does not allow including the file.
 
-The mod works with Sodium. Music features require Windows.
+The mod works with Sodium. Music features work on Windows and macOS; the dance and the effects that follow the bass work only on Windows. The Mac version is new and little tested: please [report](https://github.com/krusejdzik/krs-visuals/issues) what does not work.
 
 New features before a release are in the [nightly](https://github.com/krusejdzik/krs-visuals/releases/tag/nightly) version. It is built automatically and may contain bugs.
 

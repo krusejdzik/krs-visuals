@@ -21,7 +21,6 @@ public class ConeHat extends Module {
     private final NumberSetting scale = add(new NumberSetting("Hat size", 1.0, 0.9, 1.6, 0.05).when(() -> !cone()));
     private final NumberSetting size = add(new NumberSetting("Size", 0.6, 0.2, 1.5, 0.05).when(this::cone));
     private final NumberSetting height = add(new NumberSetting("Height", 0.5, 0.1, 1.5, 0.05).when(this::cone));
-    private final BoolSetting others = add(new BoolSetting("Others", true));
     private final BoolSetting useTheme = add(new BoolSetting("Use theme", true));
     private final ColorSetting color = add(new ColorSetting("Colour", 0xFF8B5CF6, true));
 
@@ -31,13 +30,7 @@ public class ConeHat extends Module {
 
     @Override
     public void onWorldRender(Render3D.Ctx c) {
-        float spin = spin();
-        render(c, mc.player, spin);
-        if (others.isOn()) {
-            for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
-                if (p != mc.player && !p.isInvisible() && SharedEffects.of(p) == null) render(c, p, spin);
-            }
-        }
+        render(c, mc.player, spin());
     }
 
     static float spin() { return (float) ((VisualUtil.now() * 0.2) % 1.0); }
@@ -49,7 +42,7 @@ public class ConeHat extends Module {
         SharedEffects.Outfit own = SharedEffects.of(e);
         if (own != null) return own.hat == null ? 0 : own.hat.reach();
         ConeHat m = ModuleManager.get(ConeHat.class);
-        if (m == null || !m.isEnabled() || e != mc.player && !m.others.isOn()) return 0;
+        if (m == null || !m.isEnabled() || e != mc.player) return 0;
         return m.reach();
     }
 

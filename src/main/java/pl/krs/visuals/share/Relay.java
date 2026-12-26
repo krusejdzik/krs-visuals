@@ -56,7 +56,7 @@ public final class Relay {
     /** Players the page was asked about, with the version of what it said ("" when it knows nobody like that). */
     private static final Map<UUID, String> KNOWN = new HashMap<>();
     /** Answers to a question from another server come too late. */
-    private static int visit;
+    private static int visit, sentBefore = -1;
 
     private Relay() {}
 
@@ -209,6 +209,11 @@ public final class Relay {
                     if (worn != null) listen.accept(u, worn);
                     else if (e.isJsonNull() || e.isJsonArray()) { if (!"".equals(KNOWN.put(u, ""))) listen.accept(u, null); }
                     else KNOWN.putIfAbsent(u, ""); // a number: nothing has changed, or the answer was full
+                }
+                if (sentBefore != visit) {
+                    sentBefore = visit;
+                    long worn = KNOWN.values().stream().filter(v -> !v.isEmpty()).count();
+                    KrsVisuals.LOGGER.info("KRS shared effects: connected, {} players around, {} with effects, own {}", around.size(), worn, !shown ? "hidden" : Proof.needed(me) && proof == null ? "without a signature" : "shown");
                 }
                 told = sending;
                 failures = 0;

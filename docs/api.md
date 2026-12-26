@@ -24,6 +24,7 @@ Po każdym wydaniu i każdym nightly GitHub Actions publikuje na GitHub Pages tr
     "sha256": "…",
     "packs": {
       "installer": "https://github.com/krusejdzik/krs-visuals/releases/download/v1.0.0/KRS-Visuals.exe",
+      "mac": "https://github.com/krusejdzik/krs-visuals/releases/download/v1.0.0/KRS-Visuals-Mac.zip",
       "modrinth": "https://github.com/krusejdzik/krs-visuals/releases/download/v1.0.0/KRS-Visuals-1.0.0.mrpack",
       "folder": "https://github.com/krusejdzik/krs-visuals/releases/download/v1.0.0/KRS-Visuals-1.0.0-wersja.zip"
     },
@@ -33,7 +34,7 @@ Po każdym wydaniu i każdym nightly GitHub Actions publikuje na GitHub Pages tr
 ```
 
 - Przed pierwszym wydaniem `released` to `false`, a `release` to `null`.
-- `sha256` może być `null`, tak samo każdy adres w `packs` (instalator, Modrinth, folder do `versions`).
+- `sha256` może być `null`, tak samo każdy adres w `packs` (instalator, instalator dla Maca, Modrinth, folder do `versions`).
 - Dopóki zmiany tylko dodają pola, `schema` zostaje `1`.
 - GitHub trzyma kopię plików do 10 minut, więc nowa wersja może pojawić się z takim opóźnieniem.
 - `notes` to tekst: przed wstawieniem do strony przepuść go przez bezpieczny renderer Markdownu, nie przez `innerHTML`.

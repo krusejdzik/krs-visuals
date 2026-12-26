@@ -85,6 +85,9 @@ public abstract class Module {
     /** Optional suffix shown in the HUD array list, e.g. the current mode. */
     public String getDisplayInfo() { return null; }
 
+    /** What is going on with this effect now, shown above its settings; null when there is nothing to say. */
+    public String getNote() { return null; }
+
     protected boolean inGame() { return mc.player != null && mc.world != null; }
 
     /** Stable English key used in the config. Show {@link #getTitle()} to the player. */

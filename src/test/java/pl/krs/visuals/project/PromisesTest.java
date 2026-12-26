@@ -45,7 +45,7 @@ class PromisesTest {
     @Test
     void talksOnlyToTheHostsFromSecurityMd() throws IOException {
         Set<String> found = new TreeSet<>();
-        for (String s : sources(".java", ".ps1").values()) for (Matcher m = ADDRESS.matcher(s); m.find(); ) found.add(m.group(1));
+        for (String s : sources(".java", ".ps1", ".js").values()) for (Matcher m = ADDRESS.matcher(s); m.find(); ) found.add(m.group(1));
         found.remove("apache.org"); // the name of a setting of the XML reader, not an address
         String page = Files.readString(Path.of("SECURITY.md"));
         for (String host : found) assertTrue(page.contains(host), host + " is not described in SECURITY.md");

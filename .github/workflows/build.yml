@@ -101,7 +101,7 @@ jobs:
       - name: Składanie
         run: |
           rm jar/*-sources.jar
-          for what in wersja modrinth instalator; do python scripts/paczka/paczka.py "$what" jar/krs-visuals-*.jar paczki; done
+          for what in wersja modrinth mac instalator; do python scripts/paczka/paczka.py "$what" jar/krs-visuals-*.jar paczki; done
       - name: Próby instalatora
         run: python scripts/paczka/sprawdz_instalator.py paczki/KRS-Visuals.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
