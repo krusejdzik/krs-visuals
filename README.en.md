@@ -210,7 +210,7 @@ After the game starts, the mod checks for a newer version and shows it on the st
 
 **Even smoother** with many mobs and chests: [EntityCulling](https://modrinth.com/mod/entityculling). The `.mrpack` downloads it from Modrinth. For the installer or ZIP version, add it to the `mods` folder yourself, because its author does not allow including the file.
 
-The mod works with Sodium. Music features work on Windows and macOS; the dance and the effects that follow the bass work only on Windows. The Mac version is new and little tested: please [report](https://github.com/krusejdzik/krs-visuals/issues) what does not work.
+The mod works with Sodium. Music features work on Windows and macOS; the dance and the effects that follow the bass work only on Windows. If something does not work, please [report it](https://github.com/krusejdzik/krs-visuals/issues).
 
 New features before a release are in the [nightly](https://github.com/krusejdzik/krs-visuals/releases/tag/nightly) version. It is built automatically and may contain bugs.
 
