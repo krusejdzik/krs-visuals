@@ -87,7 +87,7 @@ Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 
 | Efekt | Co robi |
 |---|---|
-| **Motyw** | Łączy 3 style kolorów panelu i efektów z 3 układami panelu, wyborem strony, rozmywaniem tła i podglądem na postaci. |
+| **Motyw** | Łączy 3 style kolorów panelu i efektów z 4 układami panelu, wyborem strony, rozmywaniem tła i podglądem na postaci. |
 | **Animacja uderzenia** | Zastępuje zamach dłoni jedną z 16 animacji, z osobnym ruchem dla przedmiotu i pustej ręki. |
 | **Menu gry** | Zastępuje 4 ekrany: startowy, serwerów, światów i opcji; dodaje 8 nieb do menu, przejścia oraz animację dołączania. |
 | **Celownik** | Ma 14 kształtów, 24 gotowe wzory, siatkę 15×15, 24 miejsca na własne i kody do przekazywania celowników. |
@@ -114,8 +114,8 @@ Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 
 | Element | Co oferuje |
 |---|---|
-| **Panel i podgląd** | Trzy układy panelu: z boku, kolumny i okno na środku; obok postać na żywo pokazuje otwarty efekt i każdą zmianę ustawienia. |
-| **Zestawy i układ ekranu** | Cztery zestawy ustawień do zapisania i wczytania oraz edytor, w którym przeciągasz i skalujesz elementy ekranu. |
+| **Panel i podgląd** | Lista z lewej, ustawienia z prawej, a pośrodku postać, która na żywo pokazuje otwarty efekt i każdą zmianę ustawienia. |
+| **Zestawy i układ ekranu** | Trzy gotowe zestawy efektów, cztery własne, cofanie każdej zmiany oraz edytor, w którym przeciągasz i skalujesz elementy ekranu. |
 | **Odtwarzacz** | Odtwarza własne pliki MP3, M4A, AAC, FLAC, WAV i WMA, czyta ich tagi i okładki, a także steruje muzyką z YouTube Music lub Spotify bez logowania. |
 | **Edytor celownika** | Łączy gotowe wzory, własne zapisy i rysowanie na siatce; „Kopiuj kod” i „Wklej kod” przenoszą wygląd między graczami. |
 | **Własne pliki** | Okno skórek przyjmuje pliki przeciągnięte myszą i pobiera skórkę po nicku, a skrzydła z `config/krsvisuals-skrzydla/` trafiają na koniec listy modeli. |

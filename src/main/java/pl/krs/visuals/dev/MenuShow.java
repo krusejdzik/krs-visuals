@@ -105,7 +105,7 @@ public final class MenuShow {
             step(at + 60, "zamkniete", mc -> { Theme.togglePreview(); mc.currentScreen.close(); });
             // every arrangement right after another one, with an effect open and closed: this once broke the columns
             int k = 0;
-            for (String look : new String[]{"Columns", "Side", "Window", "Columns"}) for (String n : new String[]{"Trails", null, "Rain"}) {
+            for (String look : new String[]{"Columns", "Side", "Window", "Two panels", "Columns"}) for (String n : new String[]{"Trails", null, "Rain"}) {
                 step(at + 65 + k++ * 6, "uklad", mc -> { Theme.togglePreview(); SettingsScreen.openForTest(null, n); });
                 step(at + 65 + k++ * 6, "uklad", mc -> { for (int i = 0; i < 4 && !Theme.panelLayout().equals(look); i++) Theme.nextPanelLayout(); if (Theme.preview()) Theme.togglePreview(); });
             }
@@ -131,7 +131,7 @@ public final class MenuShow {
         all.put("swiaty", mc -> mc.setScreen(new SelectWorldScreen(new TitleScreen())));
         all.put("opcje", mc -> mc.setScreen(new OptionsScreen(new TitleScreen(), mc.options)));
         all.put("obraz", mc -> OptionsMenu.open(1));
-        for (String look : new String[]{"Window", "Columns", "Side"}) all.put("panel-" + look, mc -> { for (int i = 0; i < 4 && !Theme.panelLayout().equals(look); i++) Theme.nextPanelLayout(); mc.setScreen(new SettingsScreen()); });
+        for (String look : new String[]{"Window", "Columns", "Side", "Two panels"}) all.put("panel-" + look, mc -> { for (int i = 0; i < 4 && !Theme.panelLayout().equals(look); i++) Theme.nextPanelLayout(); mc.setScreen(new SettingsScreen()); });
         for (String n : new String[]{"SongText", "Ride", "Crosshair", "Companion", "LivingSky", "Fatality"}) all.put("e-" + n, mc -> SettingsScreen.openForTest(null, n));
         all.put("skorka", mc -> mc.setScreen(new SkinScreen(new TitleScreen())));
         all.put("celowniki", mc -> mc.setScreen(new pl.krs.visuals.gui.CrosshairScreen(new TitleScreen())));

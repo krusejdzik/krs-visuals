@@ -33,6 +33,10 @@ Pierwsze publiczne wydanie.
 - **Pamięć dla gry:** na komputerze z co najmniej 12 GB instalator od razu daje grze 4 GB zamiast 2 GB. Potem zmienisz to w launcherze.
 - **Elementy ekranu:** karta piosenki i panel zbroi nie nachodzą już na siebie ani na pasek ekwipunku. Te, których nie przesunąłeś ręcznie, same robią sobie miejsce, także na małym ekranie.
 - **Menu gry:** na małym ekranie (np. laptop) kolumna w opcjach nie zasłania już ustawień, mieści się cała, a na bardzo wąskim zostają z niej same ikony z nazwą pod kursorem.
+- **Nowy panel ustawień:** z lewej lista efektów w pięciu grupach, z prawej ustawienia wybranego efektu, a pośrodku Twoja postać. Szukanie znajduje też pojedyncze ustawienia. Każdą zmianę cofniesz i ponowisz (Ctrl+Z, Ctrl+Y), a panel otwiera się tam, gdzie go zostawiłeś.
+- **Gotowe zestawy:** Spokojny, Do walki i Filmowy włączają pasujące do siebie efekty jednym kliknięciem. Mod zapamiętuje, co było wcześniej, i pozwala to przywrócić.
+- **Moja gra:** w panelu zamiast postaci na wyspie możesz widzieć siebie z zewnątrz we własnym świecie i od razu sprawdzać na sobie efekty.
+- **Poprzednie układy panelu** (z boku, kolumny, okno) wybierzesz w *Ekran → Motyw → Układ panelu*.
 - **Panel:** listę efektów przewiniesz także wtedy, gdy kursor jest nad rozwiniętą listą wyboru. W układzie kolumn listy wyboru znów się otwierają.
 - **Płynność:** koło emotek otwiera się bez szarpnięcia i kosztuje ułamek tego co wcześniej, a ciało z widoku z oczu nie jest liczone, gdy go nie widać. Wygląd jest ten sam.
 

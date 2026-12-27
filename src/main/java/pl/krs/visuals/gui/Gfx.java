@@ -30,7 +30,7 @@ import java.util.Map;
 final class Gfx {
     enum Weight { MEDIUM, SEMIBOLD }
 
-    enum Icon { SEARCH, CLOSE, CHEVRON_DOWN, CHEVRON_UP, PERSON, TARGET, GLOBE, MONITOR, LAYERS, MOVE, PANELS, PLAY, PAUSE, NEXT, BACK, SHUFFLE, REPEAT, VOLUME, NOTE, FOLDER, PLUS, GEAR, KEYBOARD, CHAT, EYE, BOX, POWER, REFRESH, EDIT, TRASH, SPARK, SIGNAL }
+    enum Icon { SEARCH, CLOSE, CHEVRON_DOWN, CHEVRON_UP, PERSON, TARGET, GLOBE, MONITOR, LAYERS, MOVE, PANELS, PLAY, PAUSE, NEXT, BACK, SHUFFLE, REPEAT, VOLUME, NOTE, FOLDER, PLUS, GEAR, KEYBOARD, CHAT, EYE, BOX, POWER, REFRESH, EDIT, TRASH, SPARK, SIGNAL, CHEVRON_RIGHT, CHEVRON_LEFT, CHECK, UNDO, REDO, SIDEBAR }
 
     static final int TL = 1, TR = 2, BL = 4, BR = 8, ALL = 15;
 
@@ -98,6 +98,22 @@ final class Gfx {
     float hair() { return (F >= 3 ? 2 : 1) / (float) F; }
 
     private int p(float v) { return Math.round(v * F); }
+
+    /** The blurred game seen through a rounded rectangle; row after row of pixels at the corners, whose steps the edge drawn over them hides. */
+    void glass(float x, float y, float w, float h, float r) {
+        var win = MinecraftClient.getInstance().getWindow();
+        float W = win.getFramebufferWidth(), H = win.getFramebufferHeight();
+        int x1 = p(x), y1 = p(y), x2 = p(x + w), y2 = p(y + h), pr = Math.round(r * F), white = ma(0xFFFFFFFF);
+        Quads q = new Quads(ctx, pl.krs.visuals.render.Glass.view(), pl.krs.visuals.render.Glass.sampler());
+        q.add(x1, y1 + pr, x2, y2 - pr, x1 / W, 1 - (y1 + pr) / H, x2 / W, 1 - (y2 - pr) / H, white, white);
+        for (int i = 0; i < pr; i++) {
+            int in = (int) Math.ceil(pr - Math.sqrt(pr * pr - (pr - i - 0.5) * (pr - i - 0.5)));
+            float u1 = (x1 + in) / W, u2 = (x2 - in) / W;
+            q.add(x1 + in, y1 + i, x2 - in, y1 + i + 1, u1, 1 - (y1 + i) / H, u2, 1 - (y1 + i + 1) / H, white, white);
+            q.add(x1 + in, y2 - i - 1, x2 - in, y2 - i, u1, 1 - (y2 - i - 1) / H, u2, 1 - (y2 - i) / H, white, white);
+        }
+        q.submit(ctx);
+    }
 
     // ------------------------------------------------------------------ clipping
 
@@ -675,6 +691,19 @@ final class Gfx {
             }
             case SIGNAL:
                 return u >= 2.4 && u <= 4.4 && v >= 10 && v <= 13.4 || u >= 5.6 && u <= 7.6 && v >= 7.6 && v <= 13.4 || u >= 8.8 && u <= 10.8 && v >= 5.2 && v <= 13.4 || u >= 12 && u <= 14 && v >= 2.8 && v <= 13.4;
+            case CHEVRON_RIGHT:
+                return seg(u, v, 6, 3.6, 10.4, 8) <= s || seg(u, v, 10.4, 8, 6, 12.4) <= s;
+            case CHEVRON_LEFT:
+                return seg(u, v, 10, 3.6, 5.6, 8) <= s || seg(u, v, 5.6, 8, 10, 12.4) <= s;
+            case CHECK:
+                return seg(u, v, 3.2, 8.4, 6.6, 11.8) <= 1.05 || seg(u, v, 6.6, 11.8, 12.8, 4.6) <= 1.05;
+            case UNDO:
+                return seg(u, v, 2.6, 6.2, 9.6, 6.2) <= s || seg(u, v, 2.6, 6.2, 5.6, 3.2) <= s || seg(u, v, 2.6, 6.2, 5.6, 9.2) <= s
+                        || Math.abs(Math.hypot(u - 9.6, v - 9.6) - 3.4) <= s && u >= 9.6 || seg(u, v, 9.6, 13, 6.6, 13) <= s;
+            case REDO:
+                return inside(Icon.UNDO, 16 - u, v);
+            case SIDEBAR:
+                return inside(Icon.PANELS, 16 - u, v);
             default:
                 return false;
         }

@@ -7,9 +7,11 @@
 ## Controls
 
 - **Right Shift** opens the menu; pressing it again closes it. Change the key in *Options → Controls*.
-- Click an effect to expand its settings. The switch on the right turns it on and off.
+- Click an effect in the list on the left and its settings appear on the right. The circle beside its name turns it on and off without opening it.
 - In an effect's settings, you can assign a **keybind** and **restore the default** values.
-- **Presets** save four complete sets of settings and load them with one click.
+- **Presets**: three ready ones (Calm, Combat, Cinematic) turn effects on and off without touching their settings, and the entry below them brings back what you had before. You can also save four complete sets of your own.
+- **Ctrl+Z** undoes a change made in the panel and **Ctrl+Y** redoes it, without a limit, also after a ready preset.
+- **Arrow keys** move along the list of effects and **Enter** turns the selected one on.
 - **Screen layout** lets you drag screen elements with the mouse; the wheel changes their size and right click restores their position.
 - **K** opens the player, **J** calls the vehicle and **B** calls the companion.
 - **U** (hold) opens the emote wheel.
@@ -38,11 +40,11 @@ When you open the KRS Visuals panel, your character stands beside it on a piece 
 - Slider and color changes are visible immediately.
 - Dragging turns the character, the wheel zooms and double-clicking returns to the start.
 - Weather, fog and other world effects are shown in the real game. Full brightness, 3D lyrics, Ambience and Live edit are not visible without a world.
-- The eye icon in the panel, or Theme → Live preview, turns off the preview and restores your panel layout. The scene is silent and sends nothing.
+- The view switch at the top of the panel (an eye icon in a smaller window), or Theme → Live preview, turns the island off: you see yourself from outside in your own world. The scene is silent and sends nothing.
 
 ## Panel layout
 
-Screen → Theme → Panel layout: Side, Columns or Window. Drag columns by their heading; right-clicking a heading restores its position.
+Screen → Theme → Panel layout: Two panels (default), Side, Columns or Window. In Two panels, the icon beside the search hides the list, and in a very small window the list and the settings take turns. Theme → GUI blur turns off the blur under the panels. Drag columns by their heading; right-clicking a heading restores its position.
 
 ## Emotes
 

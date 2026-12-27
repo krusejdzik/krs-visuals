@@ -87,7 +87,7 @@ The panel has **52 effects** in four categories. They are all listed below, with
 
 | Effect | What it does |
 |---|---|
-| **Theme** | Combines 3 panel and effect color styles with 3 panel layouts, side selection, background blur and the live character preview. |
+| **Theme** | Combines 3 panel and effect color styles with 4 panel layouts, side selection, background blur and the live character preview. |
 | **Swing animation** | Replaces the hand swing with one of 16 animations, with separate movement for an item and an empty hand. |
 | **Game menu** | Replaces 4 screens: title, servers, worlds and options; adds 8 menu skies, transitions and a joining animation. |
 | **Crosshair** | Has 14 shapes, 24 ready patterns, a 15×15 grid, 24 slots for your own and codes for sharing crosshairs. |
@@ -114,8 +114,8 @@ The panel has **52 effects** in four categories. They are all listed below, with
 
 | Feature | What it offers |
 |---|---|
-| **Panel and preview** | Three panel layouts: Side, Columns and Window; beside it, a live character shows the open effect and every setting change. |
-| **Presets and screen layout** | Four setting presets to save and load, plus an editor for dragging and scaling screen elements. |
+| **Panel and preview** | List on the left, settings on the right and, between them, a live character that shows the open effect and every setting change. |
+| **Presets and screen layout** | Three ready presets of effects, four of your own, undo for every change, plus an editor for dragging and scaling screen elements. |
 | **Music player** | Plays your own MP3, M4A, AAC, FLAC, WAV and WMA files, reads their tags and covers, and also controls music from YouTube Music or Spotify without signing in. |
 | **Crosshair editor** | Combines ready patterns, your saved crosshairs and grid drawing; Copy code and Paste transfer a design between players. |
 | **Your own files** | The skin window accepts dragged files and downloads a skin by username, while wings from `config/krsvisuals-skrzydla/` appear at the end of the model list. |

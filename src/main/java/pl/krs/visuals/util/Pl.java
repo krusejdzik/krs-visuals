@@ -704,6 +704,7 @@ public final class Pl {
             Map.entry("Only tell me", "Tylko powiadom"),
             Map.entry("Panel layout", "Układ panelu"),
             Map.entry("Live preview", "Podgląd na postaci"),
+            Map.entry("Two panels", "Dwa panele"),
             Map.entry("Side", "Z boku"),
             Map.entry("Columns", "Kolumny"),
             Map.entry("Window", "Okno na środku"),
