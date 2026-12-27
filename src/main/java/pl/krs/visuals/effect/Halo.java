@@ -28,6 +28,9 @@ public class Halo extends Module {
         super("Halo", "Glowing halo above your head.", Category.PLAYER);
     }
 
+    /** How far it reaches above what is on the head, in blocks. */
+    double reach() { return height.get() + 0.10; }
+
     @Override
     public void onWorldRender(Render3D.Ctx c) {
         render(c, mc.player);

@@ -2,12 +2,10 @@ package pl.krs.visuals.effect;
 
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
-import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix3f;
@@ -126,7 +124,7 @@ final class Hats {
         if (SOLID == null) { SOLID = RenderLayers.entityCutoutNoCull(WHITE); CLEAR = RenderLayers.entityTranslucent(WHITE); }
         double now = System.nanoTime() / 1e9;
         Sway s = sway(p, pose, now);
-        int light = WorldRenderer.getLightmapCoordinates(p.getEntityWorld(), BlockPos.ofFloored(p.getCameraPosVec(c.tickDelta)));
+        int light = Fx.light(p.getCameraPosVec(c.tickDelta));
         boolean helmet = !p.getEquippedStack(EquipmentSlot.HEAD).isEmpty();
         float k = (float) (PIXEL * scale * (helmet ? 1.14 : 1));
         MatrixStack m = c.matrices;

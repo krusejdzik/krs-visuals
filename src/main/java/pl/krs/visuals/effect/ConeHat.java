@@ -42,7 +42,7 @@ public class ConeHat extends Module {
         SharedEffects.Outfit own = SharedEffects.of(e);
         if (own != null) return own.hat == null ? 0 : own.hat.reach();
         ConeHat m = ModuleManager.get(ConeHat.class);
-        if (m == null || !m.isEnabled() || e != mc.player) return 0;
+        if (m == null || !m.isEnabled() || e != mc.player && !InventoryFigure.standsFor(e)) return 0;
         return m.reach();
     }
 

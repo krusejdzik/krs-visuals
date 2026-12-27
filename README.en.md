@@ -23,7 +23,7 @@ A **Fabric** mod for **Minecraft 1.21.11**. Purely cosmetic: it does not fight, 
 
 ## What it does
 
-The panel has **52 effects** in four categories. They are all listed below, with the names used in the game.
+The panel has **53 effects** in four categories. They are all listed below, with the names used in the game.
 
 <details>
 <summary><strong>Player — 14 effects</strong></summary>
@@ -83,7 +83,7 @@ The panel has **52 effects** in four categories. They are all listed below, with
 </details>
 
 <details>
-<summary><strong>Screen — 19 effects</strong></summary>
+<summary><strong>Screen — 20 effects</strong></summary>
 
 | Effect | What it does |
 |---|---|
@@ -107,6 +107,7 @@ The panel has **52 effects** in four categories. They are all listed below, with
 | **Chat position** | Moves and scales the chat anywhere on the screen; links and tooltips keep working. |
 | **Players' effects** | Players with KRS Visuals see each other's wings, hats, halos, auras, capes, companions, vehicles, emotes and fatalities. On from the start, one switch turns it off; nothing is sent to the game server ([what is sent](SECURITY.md#efekty-graczy)). |
 | **Skip packs** | Declines server resource packs without asking. A required pack is loaded, but your textures stay on top. |
+| **Live mode** | For streams: hides your coordinates, shows another text in place of your nick and covers passwords typed in the chat. Only on your screen. |
 
 </details>
 

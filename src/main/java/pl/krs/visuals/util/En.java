@@ -61,6 +61,7 @@ final class En {
             Map.entry("HeldArm", "Visible arm"),
             Map.entry("ChatPlace", "Chat position"),
             Map.entry("SharedEffects", "Players' effects"),
+            Map.entry("LiveMode", "Live mode"),
             Map.entry("ServerPacks", "Skip packs"),
             Map.entry("LivingSky", "Living sky"),
             Map.entry("Fullbright", "Full brightness"),

@@ -23,7 +23,7 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 
 ## Co potrafi
 
-Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
+Panel ma **53 efekty** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
 
 <details>
 <summary><strong>Postać — 14 efektów</strong></summary>
@@ -83,7 +83,7 @@ Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 </details>
 
 <details>
-<summary><strong>Ekran — 19 efektów</strong></summary>
+<summary><strong>Ekran — 20 efektów</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -107,6 +107,7 @@ Panel ma **52 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | **Miejsce czatu** | Przesuwa i skaluje czat w dowolne miejsce ekranu; linki i podpowiedzi dalej działają. |
 | **Efekty graczy** | Gracze z KRS Visuals widzą nawzajem swoje skrzydła, czapki, aureole, aury, peleryny, towarzyszy, pojazdy, emotki i fatality. Włączone od początku, wyłączysz jednym przełącznikiem; serwer gry nic nie dostaje ([co jest wysyłane](SECURITY.md#efekty-graczy)). |
 | **Pomiń paczki** | Odmawia paczek tekstur serwera bez pytania. Wymagana paczka się wczyta, ale na wierzchu zostaną Twoje tekstury. |
+| **Tryb live** | Na transmisje: ukrywa Twoje współrzędne, zamienia Twój nick na inny tekst i zakrywa hasła wpisywane na czacie. Tylko na Twoim ekranie. |
 
 </details>
 

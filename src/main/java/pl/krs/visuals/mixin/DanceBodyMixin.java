@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pl.krs.visuals.effect.Dance;
 import pl.krs.visuals.effect.Emotes;
+import pl.krs.visuals.effect.InventoryFigure;
 import pl.krs.visuals.effect.Ride;
 import pl.krs.visuals.render.Joints;
 
@@ -17,6 +18,7 @@ import pl.krs.visuals.render.Joints;
 public abstract class DanceBodyMixin {
     @Inject(method = "setupTransforms(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;FF)V", at = @At("TAIL"))
     private void krs$dance(PlayerEntityRenderState state, MatrixStack matrices, float bodyYaw, float height, CallbackInfo ci) {
+        if (InventoryFigure.is(state)) return;
         Ride.before(state);
         Emotes.before(state);
         Dance.Body b = Dance.body(state);
@@ -26,7 +28,7 @@ public abstract class DanceBodyMixin {
     }
 
     @Inject(method = "setupTransforms(Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;Lnet/minecraft/client/util/math/MatrixStack;FF)V", at = @At("HEAD"))
-    private void krs$calm(PlayerEntityRenderState state, MatrixStack matrices, float bodyYaw, float height, CallbackInfo ci) { Ride.calm(state); }
+    private void krs$calm(PlayerEntityRenderState state, MatrixStack matrices, float bodyYaw, float height, CallbackInfo ci) { if (!InventoryFigure.is(state)) Ride.calm(state); }
 
     /** The hand in first person is a part of the same model. */
     @Inject(method = "renderArm", at = @At("HEAD"))

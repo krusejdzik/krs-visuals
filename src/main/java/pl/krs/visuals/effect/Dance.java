@@ -55,12 +55,14 @@ public final class Dance {
         /** The pose of somebody riding; seat moves the whole figure in its own space (blocks), hands is how much the arms hold on. Null ends it. */
         void ride(DancePose p, Matrix4f where, double how, double hands) {
             if (where == null) { if (seat != null) { seat = null; amount = 0; } return; }
+            emote = false;
             seat = where;
             amount = (float) how;
             arms = (float) hands;
             pose.copy(p);
         }
         boolean riding() { return seat != null; }
+        private void take(Body b) { pose.copy(b.pose); amount = b.amount; seat = b.seat; arms = b.arms; emote = b.emote; upper = b.upper; face = b.face; }
 
         /** The pose of an emote; hands leaves the legs to the game, so it works while running; near holds the head where the hands expect it. Null ends it. */
         void emote(DancePose p, double how, boolean hands, boolean near) {
@@ -133,10 +135,15 @@ public final class Dance {
     }
     public static Body body(BipedEntityRenderState s) {
         var me = MinecraftClient.getInstance().player;
-        if (me == null || !(s instanceof PlayerEntityRenderState p)) return null;
+        if (me == null || !(s instanceof PlayerEntityRenderState p) || InventoryFigure.is(s)) return null;
         Body b = p.id == me.getId() ? MINE : SharedEffects.body(p.id);
         return b != null && b.amount > 0.001f ? b : null;
     }
+
+    /** How the figure of the preview is held, while the player's own waits, and the other way round. */
+    private static final Body AWAY = new Body(), HELD = new Body();
+    /** Called on the way to the stage of the preview and on the way back, so that neither figure takes over the pose of the other. */
+    public static void swap() { HELD.take(MINE); MINE.take(AWAY); AWAY.take(HELD); }
 
     static double amount() { return MINE.amount; }
     static boolean riding() { return MINE.riding(); }
