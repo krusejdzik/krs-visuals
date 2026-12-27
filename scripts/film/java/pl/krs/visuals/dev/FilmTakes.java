@@ -55,7 +55,7 @@ final class FilmTakes {
     static void all() {
         if ("2".equals(System.getProperty("krs.film.menu"))) { tour(); return; }
         if (System.getProperty("krs.film.menu") != null) { menus(); return; }
-        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); soils(); arm();
+        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); company(); soils(); arm();
     }
 
     // ---- the visible arm ----
@@ -397,14 +397,73 @@ final class FilmTakes {
 
     // ---- windows of the mod ----
 
-    private static void panels() {
-        take("panel", 1920, 1080, 8).night().at(0.5, -59, -6, 0).gui(5).hud().on("LivingSky", "Wings").set("LivingSky.Mode=Black hole", "Wings.Kind=Model", "Wings.Model wings=Feather")
+    // the ways of the mouse over the panel, in parts of the screen
+    private static final java.util.function.Consumer<Cursor> PANEL = c -> c.go(1.1, 0.8, 0.225, 0.285).click(1.25).go(2.4, 0.6, 0.085, 0.331).click(2.55).go(3.8, 0.8, 0.951, 0.063).click(3.95).go(5.0, 0.8, 0.85, 0.404).press(5.2).go(6.6, 1.2, 0.93, 0.404).release(6.7).go(8.2, 0.9, 0.339, 0.057).click(8.4).click(9.0).click(9.6), SETS = c -> c.go(1.1, 0.8, 0.43, 0.055).click(1.25).go(2.6, 0.7, 0.641, 0.396).click(2.8).go(6.2, 0.9, 0.339, 0.057).click(6.4), GAME = c -> c.go(1.1, 0.8, 0.592, 0.055).click(1.25).go(2.9, 0.9, 0.225, 0.285).click(3.05).go(4.3, 0.6, 0.225, 0.378).click(4.45);
+
+    /** The panel opened on the wings, used by a mouse; closed again on the last tick, so the next take starts clean. */
+    private static Take window(String id, double s, boolean polish, Cursor c) {
+        return take(id, 1920, 1080, s).night().clear().at(0.5, -59, -6, 0).gui(5).hud()
                 .tick((mc, n) -> {
-                    if (n == -30) SettingsScreen.openForTest(Category.PLAYER, "Wings");
-                    String[] w = {"Sakura", "Magma", "Stained glass", "Shadow"};
-                    if (n >= 20 && n % 34 == 20) set("Wings.Model wings=" + w[n / 34 % w.length]);
-                    if (n == 159) mc.setScreen(null);
-                });
+                    if (n == -30) { pl.krs.visuals.util.Lang.choose(polish); SettingsScreen.openForTest(null, "Wings"); }
+                    if (n == (int) (s * 20) - 1) { mc.setScreen(null); Cursor.stop(); pl.krs.visuals.util.Lang.choose(true); }
+                }).frame(c::frame);
+    }
+
+    private static final List<net.minecraft.client.network.OtherClientPlayerEntity> OTHERS = new ArrayList<>();
+
+    /** Other players with the mod: figures that exist only here, dressed as if the page had told us. */
+    private static void others(MinecraftClient mc) {
+        double[][] at = {{-4.4, 1.0, 160}, {-2.5, 1.5, 172}, {2.5, 1.5, 188}, {4.4, 1.0, 200}};
+        int[] looks = {0, 2, 3, 4};
+        for (int i = 0; i < at.length; i++) {
+            var id = net.minecraft.util.Uuids.getOfflinePlayerUuid("Gracz" + looks[i]);
+            var p = new net.minecraft.client.network.OtherClientPlayerEntity(mc.world, new com.mojang.authlib.GameProfile(id, "Gracz" + looks[i]));
+            stand(mc, p, at[i][0], at[i][1], (float) at[i][2]);
+            var look = Together.look(looks[i]);
+            look.remove("ride");
+            ((pl.krs.visuals.effect.SharedEffects) ModuleManager.getByName("SharedEffects")).demo(id, look);
+        }
+    }
+
+    private static void stand(MinecraftClient mc, net.minecraft.client.network.OtherClientPlayerEntity p, double x, double z, float yaw) {
+        p.refreshPositionAndAngles(mc.player.getX() + x, mc.player.getY(), mc.player.getZ() + z, yaw, 0);
+        p.setBodyYaw(yaw); p.setHeadYaw(yaw);
+        p.lastBodyYaw = p.bodyYaw; p.lastHeadYaw = p.headYaw;
+        p.setOnGround(true);
+        mc.world.addEntity(p);
+        OTHERS.add(p);
+    }
+
+    private static void rider(MinecraftClient mc, String vehicle) {
+        var id = net.minecraft.util.Uuids.getOfflinePlayerUuid(NICK + "2"); // not the number of the player who films
+        stand(mc, new net.minecraft.client.network.OtherClientPlayerEntity(mc.world, new com.mojang.authlib.GameProfile(id, NICK)), 0, 4.6, 140);
+        ((pl.krs.visuals.effect.SharedEffects) ModuleManager.getByName("SharedEffects")).demo(id, com.google.gson.JsonParser.parseString("{\"ride\":{\"Vehicle\":\"" + vehicle + "\"}}").getAsJsonObject());
+    }
+
+    private static void company() {
+        take("gracze", 1920, 1080, 8).time(12100).clear().at(0.5, -59, 0.5, 180).pitch(2).warm(80).on("SharedEffects", "LivingSky", "Wings", "ConeHat").set("LivingSky.Mode=Aurora", "Wings.Kind=Model", "Wings.Model wings=Sakura", "ConeHat.Hat=Royal crown")
+                .tick((mc, n) -> { if (n == -70) others(mc); if (n == 159) { for (var p : OTHERS) p.discard(); OTHERS.clear(); } })
+                .cam((s, p) -> orbit(p.add(0, 1.4, 0.8), 14 * Math.sin(s / 8 * TAU), 5, 7.6, 52));
+        for (String v : List.of("Drift coupe", "Motorcycle"))
+            take("zeskok-" + id(v), 1920, 1080, 4.5).time(1200).clear().at(0.5, -59, -4, 0).pitch(5).hand().warm(70).item("diamond_sword").on("SharedEffects")
+                    .tick((mc, n) -> { if (n == -60) rider(mc, v); if (n == 30) mc.player.swingHand(Hand.MAIN_HAND); if (n == 89) { for (var p : OTHERS) p.discard(); OTHERS.clear(); } });
+    }
+
+    private static void panels() {
+        take("t-pusty", 1920, 1080, 0.2).gui(5).warm(20); // the window takes its size and scale
+        for (boolean polish : new boolean[]{true, false}) {
+            String end = polish ? "" : "-en";
+            // marks, a row, a slider and the settings of the halo, then everything is undone and the loop starts again
+            Cursor a = new Cursor();
+            PANEL.accept(a);
+            window("panel" + end, 11, polish, a).on("LivingSky", "Wings").set("LivingSky.Mode=Galaxy", "Wings.Kind=Model", "Wings.Model wings=Sakura");
+            Cursor b = new Cursor();
+            SETS.accept(b);
+            window("zestawy" + end, 8.5, polish, b).on("LivingSky", "Halo").set("LivingSky.Mode=Nebula", "Wings.Kind=Model", "Wings.Model wings=Galaxy");
+            Cursor c = new Cursor();
+            GAME.accept(c);
+            window("moja-gra" + end, 9, polish, c).on("Wings").set("Wings.Kind=Model", "Wings.Model wings=Magma").time(1200);
+        }
         take("celowniki", 1920, 1080, 7).time(12300).clear().at(0.5, -59, -6, 0).gui(5).on("Crosshair")
                 .tick((mc, n) -> {
                     if (n == -20) { CrosshairScreen.show(0); mc.setScreen(new CrosshairScreen(null)); }
@@ -430,18 +489,22 @@ final class FilmTakes {
     private static void menuSky(String s) { set("GameMenu.Menu sky=" + s); }
     private static void press(MinecraftClient mc, int key) { mc.currentScreen.keyPressed(new net.minecraft.client.input.KeyInput(key, 0, 0)); }
 
+    // an example of a later version, only to show the window
+    private static final String NEWS_PL = "### Dodane\n- **Przykład:** tu gracz czyta, co doszło w nowej wersji.\n\n### Poprawione\n- Tu widzi, co zostało naprawione.", NEWS_EN = "### Added\n- **Example:** here you read what is new in the version.\n\n### Fixed\n- And here what has been repaired.";
+    private static final java.util.function.Consumer<Cursor> UPDATE = c -> c.go(1.6, 0.9, 0.88, 0.09).click(1.8);
+
     /** Outside a world; fakeservers.py answers for the invented servers. */
     private static void menus() {
         int down = org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN, up = org.lwjgl.glfw.GLFW.GLFW_KEY_UP;
         take("t-pusty", 1920, 1080, 0.2).menu().gui(5).warm(20);
         take("menu", 1920, 1080, 8).menu().gui(5).warm(40)
                 .tick((mc, n) -> {
-                    if (n == -40) { pl.krs.visuals.effect.CustomSkin.get().choose("krs-film"); menuSky("Black hole"); mc.setScreen(new net.minecraft.client.gui.screen.TitleScreen()); }
+                    if (n == -40) { pl.krs.visuals.effect.CustomSkin.get().choose(SKIN); menuSky("Black hole"); mc.setScreen(new net.minecraft.client.gui.screen.TitleScreen()); }
                     if (n == 50 || n == 72 || n == 94) press(mc, down);
                     if (n == 120 || n == 138) press(mc, up);
                 });
         take("t-menu2", 1920, 1080, 5).menu().gui(5).warm(40)
-                .tick((mc, n) -> { if (n == -40) { pl.krs.visuals.effect.CustomSkin.get().choose("krs-film"); menuSky("Planets"); mc.setScreen(new net.minecraft.client.gui.screen.TitleScreen()); } });
+                .tick((mc, n) -> { if (n == -40) { pl.krs.visuals.effect.CustomSkin.get().choose(SKIN); menuSky("Planets"); mc.setScreen(new net.minecraft.client.gui.screen.TitleScreen()); } });
         take("serwery", 1920, 1080, 7.5).menu().gui(5).warm(60)
                 .tick((mc, n) -> {
                     if (n == -60) { menuSky("Galaxy"); mc.setScreen(new net.minecraft.client.gui.screen.TitleScreen()); }
@@ -449,6 +512,20 @@ final class FilmTakes {
                     if (n == 60 || n == 84 || n == 104) press(mc, down);
                     if (n == 126) press(mc, up);
                 });
+        for (boolean polish : new boolean[]{true, false}) {
+            Cursor u = new Cursor();
+            UPDATE.accept(u);
+            take("aktualizacja" + (polish ? "" : "-en"), 1920, 1080, 8).menu().gui(5).warm(60)
+                    .tick((mc, n) -> {
+                        if (n == -60) {
+                            pl.krs.visuals.util.Lang.choose(polish);
+                            pl.krs.visuals.effect.CustomSkin.get().choose(SKIN); menuSky("Aurora");
+                            pl.krs.visuals.update.Updater.pretend(pl.krs.visuals.update.Updater.State.READY, "1.1.0", polish ? NEWS_PL : NEWS_EN, 1);
+                            mc.setScreen(new net.minecraft.client.gui.screen.TitleScreen());
+                        }
+                        if (n == 159) { Cursor.stop(); pl.krs.visuals.util.Lang.choose(true); pl.krs.visuals.update.Updater.pretend(pl.krs.visuals.update.Updater.State.NONE, "", "", 0); }
+                    }).frame(u::frame);
+        }
         take("laczenie", 1920, 1080, 6).menu().gui(5).warm(60)
                 .tick((mc, n) -> {
                     if (n == -60) { menuSky("Galaxy"); mc.setScreen(new net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen(new net.minecraft.client.gui.screen.TitleScreen())); }
@@ -460,7 +537,7 @@ final class FilmTakes {
     /** A stream of the new menus with real servers; -Dkrs.film.menu=2. Nobody is joined: the last picture is made with an address on this computer that never answers. */
     private static void tour() {
         String[] worn = {"Wings.Kind=Model", "Wings.Model wings=Sakura", "Companion.Pet=Dragon", "Trails.Mode=Blossom", "Trails.Length=26"};
-        Runnable dress = () -> { for (String m : List.of("Wings", "Companion", "Trails", "Halo")) on(m, true); for (String w : worn) set(w); pl.krs.visuals.effect.CustomSkin.get().choose("krs-film"); MinecraftClient.getInstance().options.skipMultiplayerWarning = true; };
+        Runnable dress = () -> { for (String m : List.of("Wings", "Companion", "Trails", "Halo")) on(m, true); for (String w : worn) set(w); pl.krs.visuals.effect.CustomSkin.get().choose(SKIN); MinecraftClient.getInstance().options.skipMultiplayerWarning = true; };
         var title = (java.util.function.Supplier<net.minecraft.client.gui.screen.Screen>) net.minecraft.client.gui.screen.TitleScreen::new;
         Cursor a = new Cursor();
         a.go(4.2, 0.9, 0.20, 0.36).go(5.0, 0.5, 0.12, 0.52).go(5.6, 0.45, 0.13, 0.60).go(6.2, 0.45, 0.13, 0.68).go(6.8, 0.45, 0.14, 0.76).go(7.9, 0.8, 0.70, 0.56).click(8.1).go(8.9, 0.3, 0.74, 0.6).press(9.0).go(10.6, 1.5, 0.92, 0.55).go(12.2, 1.5, 0.66, 0.62).release(12.3);
