@@ -4,6 +4,8 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+## [1.0.1] - 2026-12-27
+
 ### Poprawione
 - **Opcje gry nie cofają się:** głośność i inne ustawienia zmienione w działach opcji (np. Dźwięk) zostają po wyjściu. Wcześniej pierwszy ekran opcji potrafił przywrócić stare wartości.
 - Zmiana suwakiem zrobiona tuż przed przejściem do innego działu opcji już się nie gubi.
@@ -32,5 +34,6 @@ Pierwsze publiczne wydanie.
 - **Polski i angielski:** język wybierasz w instalatorze albo w panelu (przycisk z globusem), zmiana działa od razu.
 - **Aktualizacje:** mod sam sprawdza, czy jest nowsza wersja, pobiera ją w tle i wgrywa po zamknięciu gry. Plik musi mieć podpis autora. W *Ekran → Motyw → Aktualizacje* możesz zostawić samo powiadomienie albo wszystko wyłączyć.
 
-[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.0...develop
+[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.1...develop
+[1.0.1]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/krusejdzik/krs-visuals/releases/tag/v1.0.0
