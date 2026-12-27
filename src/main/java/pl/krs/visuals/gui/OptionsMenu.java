@@ -48,6 +48,7 @@ public class OptionsMenu extends GameOptionsScreen {
             new Part("KRS Visuals", "KRS Visuals", Icon.LAYERS, home -> new SettingsScreen()),
             new Part("Reszta opcji", "More options", Icon.GEAR, home -> new OptionsScreen(home, mc.options)));
 
+    private SimpleOption<?>[] shown = {};
     private static OptionsMenu home;
     private static boolean wantsOld;
     private static final float[] hover = new float[PARTS.size() + 1];
@@ -68,8 +69,18 @@ public class OptionsMenu extends GameOptionsScreen {
         if (mc.world != null && mc.isIntegratedServerRunning() && !mc.world.getLevelProperties().isHardcore() && !mc.world.getLevelProperties().isDifficultyLocked())
             body.addWidgetEntry(OptionsScreen.createDifficultyButtonWidget(0, 0, "options.difficulty", mc), null);
         body.addSingleOptionEntry(o.getFov());
-        body.addAll(new SimpleOption<?>[]{o.getViewDistance(), o.getMaxFps(), o.getGuiScale(), o.getGamma(), o.getFullscreen(), o.getEnableVsync(), o.getMouseSensitivity(), o.getSoundVolumeOption(SoundCategory.MASTER),
+        body.addAll(shown = new SimpleOption<?>[]{o.getViewDistance(), o.getMaxFps(), o.getGuiScale(), o.getGamma(), o.getFullscreen(), o.getEnableVsync(), o.getMouseSensitivity(), o.getSoundVolumeOption(SoundCategory.MASTER),
                 o.getSoundVolumeOption(SoundCategory.MUSIC), o.getSoundVolumeOption(SoundCategory.HOSTILE), o.getSprintToggled(), o.getSneakToggled(), o.getBobView(), o.getFovEffectScale(), o.getChatScale(), o.getMenuBackgroundBlurriness()});
+    }
+
+    /**
+     * This screen is kept while the others are open and the game writes down whatever its sliders show when it closes,
+     * so they have to show what was set in the meantime; otherwise the old values come back.
+     */
+    @Override
+    public void onDisplayed() {
+        super.onDisplayed();
+        if (body != null) { body.update(gameOptions.getFov()); for (SimpleOption<?> o : shown) body.update(o); }
     }
 
     // ------------------------------------------------------------------ the column
@@ -169,7 +180,9 @@ public class OptionsMenu extends GameOptionsScreen {
         press();
         if (home == null) home = new OptionsMenu(null);
         Screen base = home;
-        if (!(s instanceof OptionsMenu)) s.close(); // lets the screen apply what was changed
+        // lets the screen apply what was changed
+        if (s instanceof OptionsMenu o) o.body.applyAllPendingValues();
+        else s.close();
         Screen next = PARTS.get(i).open.apply(base);
         wantsOld = next instanceof OptionsScreen;
         mc.setScreen(next);

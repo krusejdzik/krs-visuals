@@ -4,6 +4,10 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+### Poprawione
+- **Opcje gry nie cofają się:** głośność i inne ustawienia zmienione w działach opcji (np. Dźwięk) zostają po wyjściu. Wcześniej pierwszy ekran opcji potrafił przywrócić stare wartości.
+- Zmiana suwakiem zrobiona tuż przed przejściem do innego działu opcji już się nie gubi.
+
 ## [1.0.0] - 2026-12-27
 
 Pierwsze publiczne wydanie.
