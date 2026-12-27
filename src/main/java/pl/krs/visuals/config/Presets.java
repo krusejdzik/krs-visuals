@@ -15,9 +15,11 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 
-/** Numbered sets of all effect settings, one JSON file each in config/krsvisuals-zestawy. */
+/** Numbered sets of all effect settings, one JSON file each in config/krsvisuals-zestawy. The arrangement of the panel stays as it is. */
 public final class Presets {
     public static final int SLOTS = 4;
+    /** What the player had before a ready set was switched on. */
+    public static final int BEFORE = 0;
     private static final Path DIR = FabricLoader.getInstance().getConfigDir().resolve("krsvisuals-zestawy");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").withZone(ZoneId.systemDefault());
     private static final String[] INFO = new String[SLOTS + 1];
@@ -67,7 +69,9 @@ public final class Presets {
 
     public static boolean apply(int slot) {
         try {
-            ConfigManager.applyModules(load(slot).getAsJsonObject("modules"));
+            JsonObject modules = load(slot).getAsJsonObject("modules");
+            if (modules.has("Theme")) for (String own : new String[]{"Panel layout", "Live preview"}) modules.getAsJsonObject("Theme").getAsJsonObject("settings").add(own, ConfigManager.setting("Theme", own));
+            ConfigManager.applyModules(modules);
             ConfigManager.save();
             return true;
         } catch (Exception e) {

@@ -7,9 +7,11 @@
 ## Sterowanie
 
 - **Prawy Shift** – otwiera menu; ponowne naciśnięcie je zamyka. Klawisz zmienisz w *Opcje → Sterowanie*.
-- Kliknij efekt, żeby rozwinąć jego ustawienia. Przełącznik po prawej włącza go i wyłącza.
+- Kliknij efekt na liście z lewej, a jego ustawienia pojawią się z prawej. Kółko przy nazwie włącza go i wyłącza bez otwierania.
 - W ustawieniach efektu możesz przypisać **skrót klawiszowy** i **przywrócić domyślne** wartości.
-- **Zestawy** – zapisz do czterech kompletów ustawień i wczytuj je jednym kliknięciem.
+- **Zestawy** – trzy gotowe (Spokojny, Do walki, Filmowy) włączają i wyłączają efekty, ale nie ruszają ich ustawień. „Sprzed zestawu” przywraca to, co było wcześniej. Do tego zapiszesz cztery własne komplety wszystkich ustawień.
+- **Ctrl+Z** cofa zmianę w panelu, **Ctrl+Y** ją ponawia, bez limitu, także po włączeniu zestawu.
+- **Strzałki** chodzą po liście efektów, **Enter** włącza wybrany.
 - **Układ ekranu** – przeciągaj elementy ekranu myszą; kółko zmienia wielkość, prawy przycisk przywraca miejsce.
 - **K** otwiera odtwarzacz, **J** przywołuje pojazd, **B** towarzysza.
 - **U** (przytrzymaj) – koło emotek.
@@ -38,11 +40,11 @@ Gdy otworzysz panel KRS Visuals, obok niego stoi Twoja postać na kawałku lądu
 - Zmiana suwaka lub koloru jest widoczna od razu.
 - Przeciągnięcie myszą obraca postać, kółko przybliża, dwa kliknięcia wracają do początku.
 - Pogoda, mgła i inne efekty świata są w świecie pokazywane w prawdziwej grze. Pełnej jasności, tekstu 3D, pory dnia i edita na żywo nie widać bez świata.
-- Ikona oka w panelu (albo Motyw → Podgląd na postaci) wyłącza podgląd i przywraca Twój układ panelu. Scena jest cicha i nic nie wysyła.
+- „Moja gra” u góry panelu (w mniejszym oknie ikona oka, albo Motyw → Podgląd na postaci) wyłącza wyspę: widzisz siebie z zewnątrz we własnym świecie. „Wyspa” włącza ją z powrotem. Scena jest cicha i nic nie wysyła.
 
 ## Układ panelu
 
-Ekran → Motyw → Układ panelu: z boku, kolumny albo okno na środku. Kolumny przesuwa się za nagłówek, a prawy przycisk myszy na nagłówku przywraca miejsce.
+Ekran → Motyw → Układ panelu: dwa panele (domyślny), z boku, kolumny albo okno na środku. W dwóch panelach listę schowasz ikoną obok szukania, a w bardzo małym oknie lista i ustawienia pokazują się na zmianę. Rozmycie pod panelami wyłącza Motyw → Rozmycie tła. Kolumny przesuwa się za nagłówek, a prawy przycisk myszy na nagłówku przywraca miejsce.
 
 ## Emotki
 

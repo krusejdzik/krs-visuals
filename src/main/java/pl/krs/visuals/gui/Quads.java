@@ -45,6 +45,15 @@ final class Quads implements SimpleGuiElementRenderState {
         scissor = ctx.scissorStack.peekLast();
     }
 
+    /** Parts of a picture that is not one of the registered ones. */
+    Quads(DrawContext ctx, com.mojang.blaze3d.textures.GpuTextureView view, net.minecraft.client.gl.GpuSampler sampler) {
+        picture = Identifier.of("krsvisuals", "live");
+        pipeline = RenderPipelines.GUI_TEXTURED;
+        texture = TextureSetup.of(view, sampler);
+        pose = new Matrix3x2f(ctx.getMatrices());
+        scissor = ctx.scissorStack.peekLast();
+    }
+
     void add(int x1, int y1, int x2, int y2, float u1, float v1, float u2, float v2, int upper, int lower) {
         if (x2 <= x1 || y2 <= y1 || (upper | lower) >>> 24 == 0) return;
         if (n * 2 == tint.length) {

@@ -57,6 +57,14 @@ public final class Showcase {
     }
 
     /** The same song in different surroundings, which are built for the scene and cleared after it. */
+    private static void press(SettingsScreen s, double x, double y) {
+        var c = new net.minecraft.client.gui.Click(x, y, new net.minecraft.client.input.MouseInput(0, 0));
+        s.mouseClicked(c, false);
+        s.mouseReleased(c);
+    }
+
+    private static void key(SettingsScreen s, int key, int with) { s.keyPressed(new net.minecraft.client.input.KeyInput(key, 0, with)); }
+
     private static void songPlace(String id, String title, String place, View v, Act act, String words, String... blocks) {
         scene("54-" + id, "Tekst piosenki: " + title, "Szuka wolnego miejsca", 170, v, false, "", "", "SongText.Song title=false;SongText.Letter style=Gold;SongText.Text place=" + place, (mc, t) -> {
             if (t == 0) {
@@ -226,6 +234,67 @@ public final class Showcase {
                 if (t == 66) s.mouseReleased(at);
                 if (t == 72) s.mouseClicked(new net.minecraft.client.gui.Click(w / 2 - 70, 24 + 60 + 28, at.buttonInfo()), false);
             }, "Wings", "Compass");
+        String two = "Theme.Panel layout=Two panels;Theme.Live preview=true;Wings.Kind=Model;Wings.Model wings=Shadow";
+        scene("78-panel-wyspa", "Dwa panele", "Lista, postać i ustawienia", 150, View.FIRST, false, "", "", two, (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+            if (t == 30 || t == 34) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN, 0);
+            if (t == 44) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0);
+            if (t == 58) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Z, 2);
+            if (t == 66) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Y, 2);
+            if (t == 76) SettingsScreen.openForTest(Category.WORLD, "LivingSky");
+            if (t == 100) SettingsScreen.openForTest(Category.PLAYER, "Aura", "Colour");
+            if (t > 110 && t < 125) s.mouseScrolled(s.width - 60, 140, 0, -0.5);
+        }, "Wings", "LivingSky");
+        scene("78-panel-szukaj", "Szukanie", "Efekty i ustawienia", 110, View.FIRST, false, "", "", two, (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+            if (t == 20) press(s, 60, 27);
+            if (t >= 34 && t < 40) s.charTyped(new net.minecraft.client.input.CharInput("głośno".charAt(t - 34), 0));
+            if (t == 66) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0);
+        }, "Wings");
+        scene("78-panel-zestawy", "Gotowe zestawy", "Jedno kliknięcie i jedno cofnięcie", 130, View.FIRST, false, "", "", two, (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+            if (t == 20) s.setsForTest();
+            if (t == 50) press(s, s.width / 2.0 + 110, s.height / 2.0 - 45);
+            if (t == 52) pl.krs.visuals.KrsVisuals.LOGGER.info("KRS ZESTAW filmowy {}", pl.krs.visuals.config.ReadySets.FILM.active());
+            if (t == 80) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Z, 2);
+            if (t == 82) pl.krs.visuals.KrsVisuals.LOGGER.info("KRS ZESTAW po cofnieciu {}", pl.krs.visuals.config.ReadySets.FILM.active());
+            if (t == 100) s.setsForTest();
+        }, "Wings", "Compass");
+        // made for a window 960 wide in the units of the game: marks, rows, groups and a slider under a real mouse
+        scene("78-panel-mysz", "Obsługa myszą", "Klikanie, przewijanie i suwak", 130, View.FIRST, false, "", "", two, (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+            java.util.function.Consumer<String> say = w -> pl.krs.visuals.KrsVisuals.LOGGER.info("KRS MYSZ {}: czapki {} aureola {} wielkosc {}", w, ModuleManager.getByName("ConeHat").isEnabled(), ModuleManager.getByName("Halo").isEnabled(),
+                    ModuleManager.getByName("Halo").getSettings().stream().filter(x -> x.getName().equals("Size")).findFirst().orElseThrow().get());
+            var from = new net.minecraft.client.gui.Click(747, 173, new net.minecraft.client.input.MouseInput(0, 0));
+            switch (t) {
+                case 14 -> press(s, 179, 123);
+                case 16 -> say.accept("znak czapek");
+                case 20 -> press(s, 60, 143);
+                case 30 -> s.mouseClicked(from, false);
+                case 34 -> s.mouseDragged(new net.minecraft.client.gui.Click(880, 173, from.buttonInfo()), 0, 0);
+                case 36 -> { s.mouseReleased(from); say.accept("suwak aureoli"); }
+                case 40 -> press(s, 923, 27);
+                case 42 -> say.accept("przelacznik");
+                case 46, 50, 54 -> key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Z, 2);
+                case 56 -> say.accept("trzy razy cofnij");
+                case 60, 64, 68 -> key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Z, 3);
+                case 70 -> say.accept("trzy razy ponow");
+                case 74 -> press(s, 60, 349);
+                case 84 -> press(s, 179, 27);
+                case 100 -> press(s, 24, 24);
+                case 112 -> press(s, 147, 56);
+                default -> { }
+            }
+        }, "Wings");
+        scene("78-panel-gra", "Moja gra", "Efekty na postaci w świecie", 110, View.FIRST, false, "", "", two.replace("preview=true", "preview=false"), (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (t == 50) SettingsScreen.openForTest(Category.COMBAT, "HeldArm");
+            if (t == 85 && mc.currentScreen != null) mc.currentScreen.close();
+        }, "Wings", "HeldArm", "Hotbar");
         for (String m : List.of("Side", "Columns", "Window"))
             scene("77-lista-" + id(m), "Kółko myszy nad otwartą listą", "Lista efektów przewija się dalej", 80, View.BACK, false, "", "", "Theme.Panel layout=" + m + (m.equals("Side") ? "" : ";Theme.Live preview=false"), (mc, t) -> {
                 var trails = ModuleManager.getByName("Trails");

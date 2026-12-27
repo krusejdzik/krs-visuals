@@ -48,6 +48,7 @@ public class KrsVisuals implements ClientModInitializer {
             pl.krs.visuals.dev.SelfTest.init();
             pl.krs.visuals.dev.Showcase.init();
             pl.krs.visuals.dev.WindowBench.init();
+            pl.krs.visuals.dev.PanelBench.init();
             pl.krs.visuals.dev.Together.init();
         }
 
