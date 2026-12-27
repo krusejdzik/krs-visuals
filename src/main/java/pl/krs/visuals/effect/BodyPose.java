@@ -23,18 +23,19 @@ final class BodyPose {
 
     private BodyPose(PlayerEntity p, float td) {
         Vec3d feet = Render3D.lerpPos(p, td);
-        sneaking = p.isInSneakingPose() && !(p == MinecraftClient.getInstance().player && Dance.riding());
+        Dance.Body moved = Dance.body(p);
+        sneaking = p.isInSneakingPose() && !(moved != null && moved.riding());
         double yaw = Math.toRadians(MathHelper.lerpAngleDegrees(td, p.lastBodyYaw, p.bodyYaw));
         Vec3d flatBack = new Vec3d(Math.sin(yaw), 0, -Math.cos(yaw));
-        DancePose d = Dance.of(p);
-        double k = Dance.amount(), pitch = sneaking ? 0.5 : d == null ? 0 : d.pitch[DancePose.BODY] * k;
+        DancePose d = moved == null ? null : moved.pose;
+        double k = moved == null ? 0 : moved.amount, pitch = sneaking ? 0.5 : d == null ? 0 : d.pitch[DancePose.BODY] * k;
         Vec3d r = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw));
         Vec3d b = flatBack.multiply(Math.cos(pitch)).add(UP.multiply(Math.sin(pitch)));
         Vec3d u = UP.multiply(Math.cos(pitch)).subtract(flatBack.multiply(Math.sin(pitch)));
         Vec3d n = new Vec3d(0, sneaking ? 1.10 : 1.406, 0);
 
         double hy = Math.toRadians(MathHelper.lerpAngleDegrees(td, p.lastHeadYaw, p.headYaw)), hp = Math.toRadians(p.getLerpedPitch(td));
-        if (d != null && Dance.riding()) { hp += d.pitch[DancePose.HEAD] * k; hy += d.yaw[DancePose.HEAD] * k; }
+        if (d != null && moved.looks()) { hp += d.pitch[DancePose.HEAD] * k; hy += d.yaw[DancePose.HEAD] * k; }
         else if (d != null) {
             hy = yaw + MathHelper.wrapDegrees(Math.toDegrees(hy - yaw)) * Math.PI / 180 * (1 - k) + d.yaw[DancePose.HEAD] * k;
             hp = hp * (1 - k) + d.pitch[DancePose.HEAD] * k;
@@ -53,7 +54,7 @@ final class BodyPose {
         Vec3d top = new Vec3d(0, sneaking ? 1.04 : 1.406, 0).add(hUp.multiply(0.47));
         if (d != null) {
             // jumps, turns and flips move the whole body around the feet
-            Matrix4f all = new Matrix4f().rotationY((float) (Math.PI - yaw)).mul(Dance.whole(1)).rotateY((float) (yaw - Math.PI));
+            Matrix4f all = new Matrix4f().rotationY((float) (Math.PI - yaw)).mul(moved.whole(1)).rotateY((float) (yaw - Math.PI));
             r = turn(all, r); u = turn(all, u); b = turn(all, b);
             hUp = turn(all, hUp); hBack = turn(all, hBack); hRight = turn(all, hRight);
             n = move(all, n); top = move(all, top);
@@ -70,7 +71,7 @@ final class BodyPose {
         if (p == null || p.isRemoved() || p.isDead() || p.isInvisible() || p.isSpectator()) return null; // nothing hangs in the air over a fallen body
         if (p == MinecraftClient.getInstance().player && VisualUtil.firstPerson()) return null;
         EntityPose pose = p.getPose();
-        if (pose != EntityPose.STANDING && pose != EntityPose.CROUCHING && !(p == MinecraftClient.getInstance().player && Ride.steady())) return null;
+        if (pose != EntityPose.STANDING && pose != EntityPose.CROUCHING && !Ride.steady(p)) return null;
         return new BodyPose(p, tickDelta);
     }
 

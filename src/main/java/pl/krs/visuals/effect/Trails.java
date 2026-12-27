@@ -26,7 +26,6 @@ public class Trails extends Module {
     private final NumberSetting height = add(new NumberSetting("Height", 0.9, 0.1, 2.5, 0.05));
     private final ModeSetting mode = add(new ModeSetting("Mode", "Ribbon", "Ribbon", "Line", "Sparks",
             "Helix", "Silk", "Fire", "Lightning", "Comet", "Cubes", "Blossom", "Crystals", "Clouds", "Rainbow"));
-    private final BoolSetting others = add(new BoolSetting("Others", false));
     private final BoolSetting firstPerson = add(new BoolSetting("First person", false));
     private final BoolSetting useTheme = add(new BoolSetting("Use theme", true));
     private final ColorSetting color = add(new ColorSetting("Colour", 0xFF06B6D4, true));
@@ -34,7 +33,7 @@ public class Trails extends Module {
     private final Map<UUID, Track> trails = new HashMap<>();
 
     public Trails() {
-        super("Trails", "Neon trail behind you and other players.", Category.PLAYER);
+        super("Trails", "Neon trail behind you.", Category.PLAYER);
     }
 
     @Override
@@ -46,8 +45,8 @@ public class Trails extends Module {
     public void onWorldRender(Render3D.Ctx c) {
         long now = System.currentTimeMillis();
         long life = length.getInt() * 50L;
-        for (PlayerEntity p : mc.world.getPlayers()) {
-            if (p != mc.player && (!others.isOn() || p.isInvisible())) continue;
+        PlayerEntity p = me();
+        if (p == mc.player || !p.isInvisible()) {
             Vec3d pos = Render3D.lerpPos(p, c.tickDelta);
             Track t = trails.computeIfAbsent(p.getUuid(), k -> new Track());
             Point last = t.points.peekLast();
@@ -121,7 +120,7 @@ public class Trails extends Module {
             ribbon(c, pts, now, life);
             return;
         }
-        TrailStyles.draw(c, m, TrailStyles.smooth(pts), pts, t.items, head, now, life, height.get(), this::col);
+        TrailStyles.draw(c, m, TrailStyles.path(m) ? TrailStyles.smooth(pts) : List.of(), pts, t.items, head, now, life, height.get(), this::col);
     }
 
     private void ribbon(Render3D.Ctx c, List<Point> pts, long now, long life) {

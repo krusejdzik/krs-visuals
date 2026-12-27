@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import pl.krs.visuals.KrsVisuals;
+import pl.krs.visuals.util.Lang;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,13 +13,18 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 
-/** Numbered sets of all effect settings, one JSON file each in config/krsvisuals-zestawy. */
+/** Numbered sets of all effect settings, one JSON file each in config/krsvisuals-zestawy. The arrangement of the panel stays as it is. */
 public final class Presets {
     public static final int SLOTS = 4;
+    /** What the player had before a ready set was switched on. */
+    public static final int BEFORE = 0;
     private static final Path DIR = FabricLoader.getInstance().getConfigDir().resolve("krsvisuals-zestawy");
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy, HH:mm").withZone(ZoneId.systemDefault());
     private static final String[] INFO = new String[SLOTS + 1];
+
+    static { Lang.whenChanged(() -> Arrays.fill(INFO, null)); }
 
     private Presets() {}
 
@@ -36,10 +42,10 @@ public final class Presets {
         if (!Files.exists(file(slot))) return "";
         try {
             JsonObject o = load(slot);
-            return "Włączone efekty: " + o.get("active").getAsInt() + "  ·  " + DATE.format(Instant.ofEpochMilli(o.get("saved").getAsLong()));
+            return Lang.t("Włączone efekty: ", "Active effects: ") + o.get("active").getAsInt() + "  ·  " + DATE.withLocale(Lang.locale()).format(Instant.ofEpochMilli(o.get("saved").getAsLong()));
         } catch (Exception e) {
             KrsVisuals.LOGGER.warn("Unreadable preset {}", slot, e);
-            return "Nie można odczytać pliku";
+            return Lang.t("Nie można odczytać pliku", "Could not read the file");
         }
     }
 
@@ -63,7 +69,9 @@ public final class Presets {
 
     public static boolean apply(int slot) {
         try {
-            ConfigManager.applyModules(load(slot).getAsJsonObject("modules"));
+            JsonObject modules = load(slot).getAsJsonObject("modules");
+            if (modules.has("Theme")) for (String own : new String[]{"Panel layout", "Live preview"}) modules.getAsJsonObject("Theme").getAsJsonObject("settings").add(own, ConfigManager.setting("Theme", own));
+            ConfigManager.applyModules(modules);
             ConfigManager.save();
             return true;
         } catch (Exception e) {

@@ -35,6 +35,8 @@ public class ArmorStatus extends HudWidget {
 
     public ArmorStatus() { super("ArmorStatus", "Your armour, its durability and enchantments."); }
 
+    private List<Row> rows = List.of();
+
     private List<Row> rows() {
         List<Row> out = new ArrayList<>();
         // the layout can be edited from the main menu, where there is nobody yet
@@ -94,7 +96,7 @@ public class ArmorStatus extends HudWidget {
 
     @Override
     protected int[] measure() {
-        List<Row> rows = rows();
+        rows = rows();
         if (rows.isEmpty()) return null;
         int w = 8, h = 7, tall = 0;
         boolean across = layout.is("Horizontal");
@@ -118,7 +120,7 @@ public class ArmorStatus extends HudWidget {
         HudDraw.tile(ctx, 0, 0, w, h, 6, TILE);
         boolean across = layout.is("Horizontal");
         int at = across ? 4 : 5;
-        for (Row r : rows()) {
+        for (Row r : rows) {
             int p = percent(r.stack);
             Text t = p < 0 ? null : Fonts.medium(p + "%");
             int tw = t == null ? 0 : mc.textRenderer.getWidth(t);

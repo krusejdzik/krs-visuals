@@ -12,6 +12,7 @@ import pl.krs.visuals.effect.CustomSkin;
 import pl.krs.visuals.effect.Skins;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
+import pl.krs.visuals.util.Lang;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -23,7 +24,7 @@ public class SkinScreen extends PlainWindow {
     private final Doll doll = new Doll();
     private int ticks, page;
 
-    public SkinScreen(Screen parent) { super(parent, "Własna skórka", 480, 310); }
+    public SkinScreen(Screen parent) { super(parent, Lang.t("Własna skórka", "Custom skin"), 480, 310); }
 
     @Override protected void init() { Skins.refresh(); }
     @Override public void tick() { if (++ticks % 40 == 0) Skins.refresh(); }
@@ -42,8 +43,8 @@ public class SkinScreen extends PlainWindow {
     @Override
     protected void body(float right) {
         CustomSkin m = CustomSkin.get();
-        right = button(Icon.FOLDER, "Folder", right, y + 12, false, SkinScreen::folder) - 6;
-        button(Icon.PLUS, "Dodaj", right, y + 12, true, () -> files("Wybierz skórkę", "*.png", "Skórka PNG", l -> Skins.add(l, m::choose)));
+        right = button(Icon.FOLDER, Lang.t("Folder", "Folder"), right, y + 12, false, SkinScreen::folder) - 6;
+        button(Icon.PLUS, Lang.t("Dodaj", "Add"), right, y + 12, true, () -> files(Lang.t("Wybierz skórkę", "Choose a skin"), "*.png", Lang.t("Skórka PNG", "PNG skin"), l -> Skins.add(l, m::choose)));
 
         float side = Math.min(130, w * 0.3f), bx = x + 14, bw = w - 28 - side - 12, top = y + 44, foot = 62, bh = h - 44 - foot - 8;
         List<Skins.Skin> all = Skins.list();
@@ -58,7 +59,7 @@ public class SkinScreen extends PlainWindow {
             float tx = bx + n % cols * (tw + gap), ty = top + n / cols * (th + gap);
             boolean hv = over(tx, ty, tw, th), on = m.isEnabled() ? m.chosen().equalsIgnoreCase(name) : s == null;
             g.rrectBorder(tx, ty, tw, th, 8, hv ? Ui.CARD_HOVER : Ui.CARD, on ? Ui.accent() : Ui.BORDER, on ? 1.5f : g.hair());
-            centred(s == null ? "Zwykła" : name, tx + 4, tw - 8, ty + th - 8, 0.85f, on ? Ui.TEXT : Ui.TEXT2);
+            centred(s == null ? Lang.t("Zwykła", "Default") : name, tx + 4, tw - 8, ty + th - 8, 0.85f, on ? Ui.TEXT : Ui.TEXT2);
             if (s == null) g.icon(Icon.PERSON, tx + tw / 2, ty + (th - 12) / 2, 24, Ui.TEXT3);
             else {
                 float k = Math.min((th - 22) / 32, (tw - 8) / 16);
@@ -68,9 +69,9 @@ public class SkinScreen extends PlainWindow {
         }
         float fy = y + h - foot;
         g.hline(x + g.hair(), fy, w - 2 * g.hair(), Ui.BORDER);
-        float end = button(null, "Pobierz", bx + bw, fy + 8, false, this::enter);
-        field("Pobierz skórkę po nicku", bx, fy + 8, end - bx - 6);
-        String note = Skins.notice(), hint = pages > 1 ? "Strona " + (page + 1) + " z " + pages + ", przewijaj kółkiem" : "Przeciągnij na okno plik PNG 64×64";
+        float end = button(null, Lang.t("Pobierz", "Get"), bx + bw, fy + 8, false, this::enter);
+        field(Lang.t("Pobierz skórkę po nicku", "Download a skin by name"), bx, fy + 8, end - bx - 6);
+        String note = Skins.notice(), hint = pages > 1 ? Lang.t("Strona " + (page + 1) + " z " + pages + ", przewijaj kółkiem", "Page " + (page + 1) + " of " + pages + ", scroll to browse") : Lang.t("Przeciągnij na okno plik PNG 64×64", "Drop a 64×64 PNG file on the window");
         g.textMid(g.fit(note.isEmpty() ? hint : note, Weight.MEDIUM, 0.95f, bw), bx, fy + 44, Weight.MEDIUM, 0.95f, note.isEmpty() ? Ui.TEXT2 : Ui.accent());
 
         float px = x + w - 14 - side, ph = h - 44 - foot - 8;
@@ -78,8 +79,8 @@ public class SkinScreen extends PlainWindow {
         var player = MinecraftClient.getInstance().player;
         if (player == null) later.add(c -> doll.draw(c, px + 8, top + 12, side - 16, ph - 24, mx, my, 0, 0.016f));
         else later.add(c -> InventoryScreen.drawEntity(c, (int) px, (int) top, (int) (px + side), (int) (top + ph), (int) (ph * 0.4f), 0.0625f, (float) mx, (float) my, player));
-        g.textMid(g.fit("Kolega z tym modem zobaczy ją,", Weight.MEDIUM, 0.8f, side + 8), px, fy + 14, Weight.MEDIUM, 0.8f, Ui.TEXT2);
-        g.textMid(g.fit("gdy ma u siebie ten plik jako:", Weight.MEDIUM, 0.8f, side + 8), px, fy + 27, Weight.MEDIUM, 0.8f, Ui.TEXT2);
+        g.textMid(g.fit(Lang.t("Kolega z tym modem zobaczy ją,", "A friend with this mod will see it"), Weight.MEDIUM, 0.8f, side + 8), px, fy + 14, Weight.MEDIUM, 0.8f, Ui.TEXT2);
+        g.textMid(g.fit(Lang.t("gdy ma u siebie ten plik jako:", "when they have this file as:"), Weight.MEDIUM, 0.8f, side + 8), px, fy + 27, Weight.MEDIUM, 0.8f, Ui.TEXT2);
         g.textMid(g.fit(MinecraftClient.getInstance().getSession().getUsername() + ".png", Weight.SEMIBOLD, 0.95f, side), px, fy + 43, Weight.SEMIBOLD, 0.95f, Ui.TEXT);
     }
 

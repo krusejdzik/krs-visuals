@@ -38,6 +38,14 @@ public abstract class Module {
         this.key = defaultKey;
     }
 
+    private net.minecraft.client.network.AbstractClientPlayerEntity owner;
+    /** Makes this a copy that belongs to another player, who shares their effects. */
+    public void wornBy(net.minecraft.client.network.AbstractClientPlayerEntity other) { owner = other; }
+    /** True for a copy that belongs to another player: no keys, no sounds, no first person. */
+    protected boolean foreign() { return owner != null; }
+    /** The player this effect is on. */
+    protected net.minecraft.client.network.AbstractClientPlayerEntity me() { return owner != null ? owner : mc.player; }
+
     protected <S extends Setting<?>> S add(S setting) {
         settings.add(setting);
         return setting;
@@ -76,6 +84,9 @@ public abstract class Module {
 
     /** Optional suffix shown in the HUD array list, e.g. the current mode. */
     public String getDisplayInfo() { return null; }
+
+    /** What is going on with this effect now, shown above its settings; null when there is nothing to say. */
+    public String getNote() { return null; }
 
     protected boolean inGame() { return mc.player != null && mc.world != null; }
 

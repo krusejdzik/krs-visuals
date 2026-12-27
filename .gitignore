@@ -3,6 +3,7 @@
 build/
 out/
 run/
+logs/
 bin/
 *.log
 __pycache__/
@@ -34,6 +35,7 @@ CLAUDE.local.md
 /archiwum/
 /router/
 /docs/wydajnosc/
+/docs/modrinth/
 /pokaz.bat
 /scripts/agents_live.py
 /scripts/knives/
@@ -41,3 +43,7 @@ CLAUDE.local.md
 /src/main/resources/assets/krsvisuals/knife/
 /src/main/resources/assets/krsvisuals/textures/knife/
 /src/main/resources/assets/krsvisuals/shaders/core/knife.*
+
+# passwords of the page with the effects of players
+/api/config.php
+*.sqlite*

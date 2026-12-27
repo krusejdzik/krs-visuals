@@ -31,6 +31,7 @@ final class Fx {
     static RenderLayer clear() { return clear == null ? clear = RenderLayers.entityTranslucent(WHITE) : clear; }
 
     static int light(Vec3d p) {
+        if (InventoryFigure.drawing) return FULL;
         return WorldRenderer.getLightmapCoordinates(MinecraftClient.getInstance().world, BlockPos.ofFloored(p));
     }
 

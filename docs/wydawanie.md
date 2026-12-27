@@ -49,6 +49,16 @@ Tag uruchamia [Wydanie](../.github/workflows/release.yml):
 4. tworzy wydanie z opisem z `CHANGELOG.md`,
 5. odświeża [API dla strony](api.md).
 
+Potem sprawdź pliki tego wydania (instalator, `.mrpack`, ZIP) i dopiero wtedy je podpisz:
+
+```sh
+python scripts/podpisz.py 1.1.0
+```
+
+Skrypt sprawdza poświadczenie GitHuba, podpisuje plik moda i dokłada `krs-visuals-1.1.0.jar.sig`. **Od tej chwili gry graczy same się aktualizują**; wcześniej nie widzą nowej wersji.
+
+Klucz leży w `~/.krs-visuals/klucz-wydan.txt` tylko na komputerze autora. Trzymaj jego kopię poza komputerem, na przykład na pendrivie, i nigdy nie dodawaj go do repozytorium ani do sekretów GitHuba. Bez klucza nie da się wysłać aktualizacji do zainstalowanych gier: gracze musieliby raz pobrać mod ręcznie.
+
 Na koniec przenieś wydanie na `develop`:
 
 ```sh
@@ -56,9 +66,24 @@ git switch -c chore/po-1.1.0 origin/develop && git merge origin/main
 git push -u origin chore/po-1.1.0 && gh pr create --base develop --fill
 ```
 
+## Instalator i paczki
+
+Budowa sama składa z pliku moda `KRS-Visuals.exe`, `KRS-Visuals-Mac.zip`, folder do `.minecraft/versions` i paczkę `.mrpack`. Wersje Fabric Loadera i dołączonych modów są przypięte z sumami kontrolnymi w `scripts/paczka/zrodla.json`. Nowsze ustawia `przypnij.py`; mody, których nie podasz, zostają bez zmian:
+
+```sh
+python scripts/paczka/przypnij.py loader=0.20.1 sodium=mc1.21.11-0.8.15-fabric
+```
+
+`linkOnly` w `zrodla.json` znaczy, że autor moda nie pozwala umieszczać pliku poza Modrinth (EntityCulling). Taki mod trafia do `.mrpack` jako odnośnik, nigdy do ZIP-a ani instalatora. Nowy mod wymaga sprawdzenia licencji i dopisania jej w `paczka.py` i `licencje-modow.txt`.
+
+Po takiej zmianie zainstaluj paczkę i wejdź do gry z prawdziwego launchera. Próbę na sucho robi `python scripts/paczka/sprawdz_instalator.py KRS-Visuals.exe` (Windows). Instalator dla Maca to dwa skrypty (`scripts/paczka/mac`), więc składa się na każdym systemie; jego logikę i odczyt muzyki na macOS sprawdza w Node.js `scripts/test_mac.py`. Okna i prawdziwy odtwarzacz trzeba obejrzeć na Macu. Samo okno na Windowsie można obejrzeć na sztucznym folderze: `KRS-Visuals.exe --minecraft FOLDER --gra FOLDER`.
+
+Film w oknie instalatora (`scripts/paczka/instalator/film.mp4`) składa `film.py` z nagrań do strony. Kolejność ujęć musi zgadzać się z tabelą `Scenes` w `Ruch.cs`.
+
 ## Gdy coś pójdzie nie tak
 
 - **Budowa się nie powiodła**: wydanie nie powstało. Tagów `v*` nie da się przesunąć ani usunąć, więc popraw kod i wydaj kolejny numer `Z`. Awarię samego GitHuba załatwia „Re-run failed jobs”.
+- **Podpisana wersja ma błąd**: gracze już ją dostali i starsza jej nie zastąpi. Wydaj i podpisz poprawkę `Z`.
 - **Wydana wersja ma poważny błąd**: `hotfix/X.Y.Z` od `main`, nowy numer. Nie podmieniaj pliku w starym wydaniu: suma i poświadczenie przestałyby się zgadzać.
 
 ## Nightly

@@ -54,6 +54,12 @@ public final class ConfigManager {
         return modules;
     }
 
+    /** The present value of one setting. */
+    static JsonElement setting(String module, String name) {
+        for (Setting<?> s : ModuleManager.getByName(module).getSettings()) if (s.getName().equals(name)) return s.toJson();
+        return JsonNull.INSTANCE;
+    }
+
     /** Applies saved settings to the running effects; effects missing from the file stay as they are. */
     static void applyModules(JsonObject modules) {
         for (Module m : ModuleManager.getModules()) {

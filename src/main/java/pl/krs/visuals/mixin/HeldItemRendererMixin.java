@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import pl.krs.visuals.effect.HeldArm;
 import pl.krs.visuals.effect.ViewModel;
 
 @Mixin(HeldItemRenderer.class)
@@ -21,6 +22,11 @@ public abstract class HeldItemRendererMixin {
         if (pl.krs.visuals.effect.Ride.hidesHand(item)) { ci.cancel(); return; }
         ViewModel.beforeRender(matrices);
         if (hand == Hand.MAIN_HAND && pl.krs.visuals.effect.Knives.first(player, item, equipProgress, swingProgress, matrices, queue, light)) {
+            ViewModel.afterRender(matrices);
+            ci.cancel();
+            return;
+        }
+        if (HeldArm.render((HeldItemRenderer) (Object) this, player, hand, tickDelta, swingProgress, item, equipProgress, matrices, queue, light)) {
             ViewModel.afterRender(matrices);
             ci.cancel();
         }

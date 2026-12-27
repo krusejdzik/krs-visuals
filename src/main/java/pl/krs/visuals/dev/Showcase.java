@@ -57,6 +57,14 @@ public final class Showcase {
     }
 
     /** The same song in different surroundings, which are built for the scene and cleared after it. */
+    private static void press(SettingsScreen s, double x, double y) {
+        var c = new net.minecraft.client.gui.Click(x, y, new net.minecraft.client.input.MouseInput(0, 0));
+        s.mouseClicked(c, false);
+        s.mouseReleased(c);
+    }
+
+    private static void key(SettingsScreen s, int key, int with) { s.keyPressed(new net.minecraft.client.input.KeyInput(key, 0, with)); }
+
     private static void songPlace(String id, String title, String place, View v, Act act, String words, String... blocks) {
         scene("54-" + id, "Tekst piosenki: " + title, "Szuka wolnego miejsca", 170, v, false, "", "", "SongText.Song title=false;SongText.Letter style=Gold;SongText.Text place=" + place, (mc, t) -> {
             if (t == 0) {
@@ -226,6 +234,81 @@ public final class Showcase {
                 if (t == 66) s.mouseReleased(at);
                 if (t == 72) s.mouseClicked(new net.minecraft.client.gui.Click(w / 2 - 70, 24 + 60 + 28, at.buttonInfo()), false);
             }, "Wings", "Compass");
+        String two = "Theme.Panel layout=Two panels;Theme.Live preview=true;Wings.Kind=Model;Wings.Model wings=Shadow";
+        scene("78-panel-wyspa", "Dwa panele", "Lista, postać i ustawienia", 150, View.FIRST, false, "", "", two, (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+            if (t == 30 || t == 34) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_DOWN, 0);
+            if (t == 44) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0);
+            if (t == 58) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Z, 2);
+            if (t == 66) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Y, 2);
+            if (t == 76) SettingsScreen.openForTest(Category.WORLD, "LivingSky");
+            if (t == 100) SettingsScreen.openForTest(Category.PLAYER, "Aura", "Colour");
+            if (t > 110 && t < 125) s.mouseScrolled(s.width - 60, 140, 0, -0.5);
+        }, "Wings", "LivingSky");
+        scene("78-panel-szukaj", "Szukanie", "Efekty i ustawienia", 110, View.FIRST, false, "", "", two, (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+            if (t == 20) press(s, 60, 27);
+            if (t >= 34 && t < 40) s.charTyped(new net.minecraft.client.input.CharInput("głośno".charAt(t - 34), 0));
+            if (t == 66) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER, 0);
+        }, "Wings");
+        scene("78-panel-zestawy", "Gotowe zestawy", "Jedno kliknięcie i jedno cofnięcie", 130, View.FIRST, false, "", "", two, (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+            if (t == 20) s.setsForTest();
+            if (t == 50) press(s, s.width / 2.0 + 110, s.height / 2.0 - 45);
+            if (t == 52) pl.krs.visuals.KrsVisuals.LOGGER.info("KRS ZESTAW filmowy {}", pl.krs.visuals.config.ReadySets.FILM.active());
+            if (t == 80) key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Z, 2);
+            if (t == 82) pl.krs.visuals.KrsVisuals.LOGGER.info("KRS ZESTAW po cofnieciu {}", pl.krs.visuals.config.ReadySets.FILM.active());
+            if (t == 100) s.setsForTest();
+        }, "Wings", "Compass");
+        // made for a window 960 wide in the units of the game: marks, rows, groups and a slider under a real mouse
+        scene("78-panel-mysz", "Obsługa myszą", "Klikanie, przewijanie i suwak", 130, View.FIRST, false, "", "", two, (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+            java.util.function.Consumer<String> say = w -> pl.krs.visuals.KrsVisuals.LOGGER.info("KRS MYSZ {}: czapki {} aureola {} wielkosc {}", w, ModuleManager.getByName("ConeHat").isEnabled(), ModuleManager.getByName("Halo").isEnabled(),
+                    ModuleManager.getByName("Halo").getSettings().stream().filter(x -> x.getName().equals("Size")).findFirst().orElseThrow().get());
+            var from = new net.minecraft.client.gui.Click(747, 173, new net.minecraft.client.input.MouseInput(0, 0));
+            switch (t) {
+                case 14 -> press(s, 179, 123);
+                case 16 -> say.accept("znak czapek");
+                case 20 -> press(s, 60, 143);
+                case 30 -> s.mouseClicked(from, false);
+                case 34 -> s.mouseDragged(new net.minecraft.client.gui.Click(880, 173, from.buttonInfo()), 0, 0);
+                case 36 -> { s.mouseReleased(from); say.accept("suwak aureoli"); }
+                case 40 -> press(s, 923, 27);
+                case 42 -> say.accept("przelacznik");
+                case 46, 50, 54 -> key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Z, 2);
+                case 56 -> say.accept("trzy razy cofnij");
+                case 60, 64, 68 -> key(s, org.lwjgl.glfw.GLFW.GLFW_KEY_Z, 3);
+                case 70 -> say.accept("trzy razy ponow");
+                case 74 -> press(s, 60, 349);
+                case 84 -> press(s, 179, 27);
+                case 100 -> press(s, 24, 24);
+                case 112 -> press(s, 147, 56);
+                default -> { }
+            }
+        }, "Wings");
+        scene("78-panel-gra", "Moja gra", "Efekty na postaci w świecie", 110, View.FIRST, false, "", "", two.replace("preview=true", "preview=false"), (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Wings");
+            if (t == 50) SettingsScreen.openForTest(Category.COMBAT, "HeldArm");
+            if (t == 85 && mc.currentScreen != null) mc.currentScreen.close();
+        }, "Wings", "HeldArm", "Hotbar");
+        for (String m : List.of("Side", "Columns", "Window"))
+            scene("77-lista-" + id(m), "Kółko myszy nad otwartą listą", "Lista efektów przewija się dalej", 80, View.BACK, false, "", "", "Theme.Panel layout=" + m + (m.equals("Side") ? "" : ";Theme.Live preview=false"), (mc, t) -> {
+                var trails = ModuleManager.getByName("Trails");
+                if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Trails");
+                if (t == 42) SettingsScreen.openForTest(Category.PLAYER, "SharedEffects");
+                if (!(mc.currentScreen instanceof SettingsScreen s)) return;
+                if (t == 14 && !m.equals("Columns")) s.mouseScrolled(m.equals("Side") ? s.width - 90 : s.width / 2.0, 200, 0, -1);
+                if (t == 24) s.listForTest(trails, "Mode");
+                if (t != 32) return;
+                double[] was = s.listForTest(trails, null);
+                // at the very end of the list, also where it sticks out of the panel
+                s.mouseScrolled(was[0] - 20, was[1] + was[2] + 150, 0, -1);
+                pl.krs.visuals.KrsVisuals.LOGGER.info("KRS LISTA {} otwarta {} przewiniecie {} -> {}", m, was[4], was[3], s.listForTest(trails, null)[3]);
+            }, "Trails");
         scene("11-pora", "Pora dnia i pogoda", "Zmienia niebo tylko u Ciebie", 70, View.BACK, false, "", "", "", (mc, t) -> number("Ambience", "Time", t * 340), "Ambience");
         scene("12-drobinki", "Drobinki: blask", "Światełka unoszące się wokół", 46, View.BACK, true, "", "", "GlowMotes.Mode=Glow;GlowMotes.Amount=200", idle, "GlowMotes");
         scene("13-swietliki", "Drobinki: świetliki", "Ciepłe, migające przy ziemi", 46, View.BACK, true, "", "", "GlowMotes.Mode=Fireflies;GlowMotes.Amount=200;GlowMotes.Range=8", idle, "GlowMotes");
@@ -256,6 +339,132 @@ public final class Showcase {
         }, "ViewModel");
         for (String[] m : new String[][]{{"Smooth", "płynna"}, {"Slide", "cięcie"}, {"Sweep", "szeroki zamach"}, {"Chop", "rąbnięcie z góry"}, {"Uppercut", "cios od dołu"}, {"Push", "pchnięcie"}, {"Spin", "obrót"}, {"Flip", "salto"}, {"Double slash", "podwójne cięcie"}, {"Whirlwind", "wir"}, {"Hammer", "młot"}, {"Reverse grip", "odwrócony chwyt"}, {"Thrust combo", "seria pchnięć"}, {"Backhand", "z bekhendu"}, {"Meteor", "meteor"}, {"Katana", "katana"}})
             scene("18-" + id(m[0]), "Animacja uderzenia: " + m[1], "Inny zamach ręką, sam cios bez zmian", 38, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=" + m[0], swing, "SwingAnimation");
+        scene("75-czat", "Miejsce czatu", "Czat tam, gdzie chcesz, a linki dalej działają", 60, View.FIRST, false, "", "", "", (mc, t) -> {
+            var w = pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.ChatPlace.class);
+            int sw = mc.getWindow().getScaledWidth(), sh = mc.getWindow().getScaledHeight();
+            int[] b = w.bounds(sw, sh);
+            var hud = mc.inGameHud.getChatHud();
+            if (t == 0) { w.clearPlace(); hud.clear(false); for (int i = 1; i < 5; i++) hud.addMessage(net.minecraft.text.Text.literal("Wiadomość numer " + i)); hud.addMessage(net.minecraft.text.Text.literal("[kliknij tutaj]").styled(s -> s.withClickEvent(new net.minecraft.text.ClickEvent.SuggestCommand("trafione")))); }
+            if (t == 12) w.moveTo(sw - b[2] - 6, 6, sw, sh, b[2], b[3]);
+            if (t == 24) mc.setScreen(new net.minecraft.client.gui.screen.ChatScreen("", false));
+            if (t == 34) mc.currentScreen.mouseClicked(new net.minecraft.client.gui.Click(b[0] + 20, b[1] + b[3] - 5, new net.minecraft.client.input.MouseInput(0, 0)), false);
+            if (t == 44) mc.setScreen(new pl.krs.visuals.hud.HudEditor(null));
+            if (t == 59) { mc.setScreen(null); w.clearPlace(); hud.clear(false); }
+        }, "ChatPlace");
+        scene("79-live", "Tryb live", "Nick, współrzędne i hasło znikają z ekranu", 100, View.FIRST, false, "", "", "LiveMode.Hide my nick=true", (mc, t) -> {
+            var hud = mc.inGameHud.getChatHud();
+            String me = mc.getSession().getUsername();
+            var ask = mc.debugHudEntryList;
+            if (t == 0) {
+                pl.krs.visuals.module.ModuleManager.getByName("InfoPanel").setEnabled(true);
+                set("InfoPanel.Coordinates=true");
+                hud.clear(false);
+                hud.addMessage(net.minecraft.text.Text.literal("<Ala> hej " + me + ", idziesz na arenę? " + me.toUpperCase() + " odpisz, bo czekamy już bardzo długo i zaraz zaczynamy bez Ciebie " + me));
+                hud.addMessage(net.minecraft.text.Text.literal("<").append(net.minecraft.text.Text.literal(me).styled(s -> s.withColor(0xFFAA00))).append("> już lecę"));
+                commands(mc, "scoreboard objectives add krs dummy", "scoreboard objectives setdisplay sidebar krs", "scoreboard players set " + me + " krs 7", "title @a actionbar {\"text\":\"Witaj " + me + "\"}");
+            }
+            if (t == 12) ask.setF3Enabled(true);
+            if (t == 30) { ask.setF3Enabled(false); mc.options.playerListKey.setPressed(true); }
+            if (t == 42) { mc.options.playerListKey.setPressed(false); mc.setScreen(new net.minecraft.client.gui.screen.ChatScreen("", false)); }
+            if (t >= 44 && t < 60 && mc.currentScreen instanceof net.minecraft.client.gui.screen.ChatScreen) { String all = "/login tajne1234"; mc.currentScreen.charTyped(new net.minecraft.client.input.CharInput(all.charAt(t - 44), 0)); }
+            if (t == 72 && mc.currentScreen instanceof net.minecraft.client.gui.screen.ChatScreen) mc.currentScreen.keyPressed(new net.minecraft.client.input.KeyInput(257, 28, 0));
+            if (t == 88) SettingsScreen.openForTest(Category.SCREEN, "LiveMode");
+            if (t == 99) { mc.setScreen(null); hud.clear(false); commands(mc, "scoreboard objectives remove krs"); pl.krs.visuals.module.ModuleManager.getByName("InfoPanel").setEnabled(false); }
+        }, "LiveMode");
+        for (String[] w : new String[][]{{"bez", ""}, {"skrzydla", "Wings.Kind=Model"}, {"laser", ""}, {"korona", ""}, {"wszystko", "Wings.Kind=Model"}, {"jazda", ""}}) {
+            String way = w[0];
+            scene("80-postac-" + way, "Postać w ekwipunku", "Ma na sobie to samo co w grze", 40, View.FIRST, false, "", "", w[1], (mc, t) -> {
+                if (t == 0) commands(mc, "clear @a", "gamemode survival @a");
+                if (t == 14) mc.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(mc.player));
+                if (t == 28) { commands(mc, "gamemode creative @a"); mc.setScreen(null); }
+                if (t == 39) mc.setScreen(null);
+            }, switch (way) { case "bez" -> new String[0]; case "skrzydla", "laser" -> new String[]{"Wings"}; case "korona" -> new String[]{"ConeHat", "Halo"}; case "jazda" -> new String[]{"Ride", "ConeHat", "Wings"}; default -> new String[]{"Wings", "ConeHat", "Halo", "Aura"}; });
+        }
+        scene("81-jazda-podglad", "Jazda na podglądzie", "Emotki nie wchodzą w drogę", 260, View.BACK, false, "", "", "Wings.Kind=Model;Wings.Model wings=Phoenix", (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Ride");
+            if (t == 200) SettingsScreen.openForTest(Category.PLAYER, "Emotes");
+            if (t == 240) mc.setScreen(null); // the real figure goes on as it was
+        }, "Ride", "ConeHat", "Wings", "Emotes");
+        scene("77-elementy", "Elementy ekranu", "Każdy robi miejsce pozostałym", 40, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 0) {
+                for (var m : pl.krs.visuals.module.ModuleManager.getModules()) if (m instanceof pl.krs.visuals.hud.HudWidget w) w.clearPlace();
+                commands(mc, "gamemode survival @a", "item replace entity @a armor.head with diamond_helmet[enchantments={protection:4,unbreaking:3}]", "item replace entity @a armor.chest with diamond_chestplate[enchantments={protection:4,unbreaking:3,mending:1}]", "item replace entity @a armor.legs with diamond_leggings", "item replace entity @a armor.feet with diamond_boots", "effect give @a speed 60 1 true");
+            }
+            if (t == 22) mc.setScreen(new pl.krs.visuals.hud.HudEditor(null));
+            if (t == 39) { mc.setScreen(null); commands(mc, "clear @a", "effect clear @a", "gamemode creative @a"); }
+        }, "ArmorStatus", "MusicPanel", "PotionTimers", "Keystrokes", "InfoPanel", "Compass", "Hotbar");
+        for (String i : List.of("diamond_sword", "totem_of_undying", "diamond_pickaxe", "stone", "bow", "shield", "torch", "cooked_beef", "trident", "mace", "crossbow", "iron_spear", "fishing_rod", "potion", "diamond_axe"))
+            scene("73-reka-" + i.replace('_', '-'), "Widoczna ręka", "Ręka trzyma przedmiot i rusza się razem z nim", 24, View.FIRST, false, "", i, "", swing, "HeldArm");
+        scene("73-reka-obie", "Widoczna ręka", "Totem w drugiej ręce, jedzenie i łuk", 70, View.FIRST, false, "", "bow", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a", "item replace entity @a weapon.offhand with totem_of_undying", "give @a arrow 5", "effect give @a hunger 5 200 true");
+            if (t == 8) mc.options.useKey.setPressed(true);
+            if (t == 30) { mc.options.useKey.setPressed(false); commands(mc, "item replace entity @a weapon.mainhand with golden_apple"); }
+            if (t == 40) mc.options.useKey.setPressed(true);
+            if (t == 69) { mc.options.useKey.setPressed(false); commands(mc, "clear @a", "gamemode creative @a"); }
+        }, "HeldArm");
+        scene("73-reka-rzut", "Widoczna ręka", "Trójząb: trzymanie i zamach, potem naładowana kusza", 50, View.FIRST, false, "", "trident", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a");
+            if (t == 12) mc.options.useKey.setPressed(true);
+            if (t == 30) { mc.options.useKey.setPressed(false); commands(mc, "item replace entity @a weapon.mainhand with crossbow[charged_projectiles=[{id:'minecraft:arrow'}]]"); }
+            if (t == 49) commands(mc, "clear @a", "gamemode creative @a");
+        }, "HeldArm");
+        scene("73-reka-wlocznia", "Widoczna ręka", "Włócznia: pchnięcie i natarcie", 40, View.FIRST, false, "", "iron_spear", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a");
+            if (t == 8) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 20) mc.options.useKey.setPressed(true);
+            if (t == 39) { mc.options.useKey.setPressed(false); commands(mc, "clear @a", "gamemode creative @a"); }
+        }, "HeldArm");
+        scene("73-reka-uzycie", "Widoczna ręka", "Jedzenie, picie, stawianie bloku i kopanie", 110, View.FIRST, false, "", "golden_apple", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a", "effect give @a hunger 5 200 true");
+            mc.options.useKey.setPressed(t >= 8 && t < 26 || t >= 38 && t < 56);
+            if (t == 28) commands(mc, "effect clear @a", "item replace entity @a weapon.mainhand with potion[potion_contents=water]");
+            if (t == 58) commands(mc, "item replace entity @a weapon.mainhand with cherry_log 16");
+            if (t == 68 || t == 76) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 84) commands(mc, "item replace entity @a weapon.mainhand with diamond_pickaxe");
+            if (t > 92 && t % 3 == 0) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 109) commands(mc, "clear @a", "gamemode creative @a");
+        }, "HeldArm");
+        scene("73-reka-lewa", "Widoczna ręka", "Totem w lewej ręce, miecz w prawej", 24, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 0) commands(mc, "item replace entity @a weapon.offhand with totem_of_undying");
+            if (t == 8) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 23) commands(mc, "clear @a");
+        }, "HeldArm");
+        scene("73-reka-leworeczny", "Widoczna ręka", "Gracz leworęczny: miecz w lewej, totem w prawej, potem łuk", 60, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 0) { mc.options.getMainArm().setValue(net.minecraft.util.Arm.LEFT); mc.options.sendClientSettings(); commands(mc, "item replace entity @a weapon.offhand with totem_of_undying"); }
+            if (t == 12) mc.player.swingHand(Hand.MAIN_HAND);
+            if (t == 28) commands(mc, "item replace entity @a weapon.mainhand with bow");
+            if (t == 38) mc.options.useKey.setPressed(true);
+            if (t == 59) { mc.options.useKey.setPressed(false); mc.options.getMainArm().setValue(net.minecraft.util.Arm.RIGHT); mc.options.sendClientSettings(); commands(mc, "clear @a"); }
+        }, "HeldArm", "SwingAnimation");
+        scene("73-reka-kusza", "Widoczna ręka", "Ładowanie kuszy", 50, View.FIRST, false, "", "crossbow", "", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @a", "give @a arrow 5", "item replace entity @a weapon.offhand with shield");
+            if (t == 8) mc.options.useKey.setPressed(true);
+            if (t == 38) mc.options.useKey.setPressed(false);
+            if (t == 49) commands(mc, "clear @a", "gamemode creative @a");
+        }, "HeldArm");
+        scene("73-reka-tarcza", "Widoczna ręka", "Zasłona tarczą", 44, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 0) commands(mc, "item replace entity @a weapon.offhand with shield");
+            if (t == 24) mc.options.useKey.setPressed(true);
+            if (t == 43) { mc.options.useKey.setPressed(false); commands(mc, "clear @a"); }
+        }, "HeldArm");
+        for (String m : List.of("Smooth", "Slide", "Sweep", "Chop", "Uppercut", "Push", "Spin", "Flip", "Double slash", "Whirlwind", "Hammer", "Reverse grip", "Thrust combo", "Backhand", "Meteor", "Katana"))
+            scene("74-reka-" + id(m), "Widoczna ręka: " + pl.krs.visuals.util.Pl.t(m).toLowerCase(), "Miecz w dłoni i animacja uderzenia", 24, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=" + m, swing, "SwingAnimation", "HeldArm");
+        for (String e : List.of("SwordTrail", "ViewModel", "OwnBody", "Ride"))
+            scene("73-razem-" + id(e), "Widoczna ręka i " + pl.krs.visuals.util.Pl.t(e), "Dwie opcje naraz", 38, View.FIRST, false, "", "diamond_sword", "", swing, "HeldArm", "SwingAnimation", e);
+        for (String way : List.of("bez", "opcja", "wymagana"))
+            scene("76-paczka-" + way, "Pomiń paczki", "Propozycja paczki serwera bez pytania", 30, View.FIRST, false, "", "", "", (mc, t) -> {
+                if (t == 2) offerPack(mc, way.equals("wymagana"));
+                if (t == 20) {
+                    pl.krs.visuals.KrsVisuals.LOGGER.info("KRS PACZKA {}: odpowiedź {}, {}", way, packAnswer, mc.currentScreen == null ? "bez pytania" : mc.currentScreen.getClass().getSimpleName());
+                    mc.setScreen(null);
+                }
+            }, way.equals("bez") ? new String[0] : new String[]{"ServerPacks"});
+        for (String way : List.of("pod", "nad"))
+            scene("76-tekstury-" + way, "Pomiń paczki", "Wymagana paczka serwera wczytana, tekstury gry na wierzchu", 90, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+                if (t == 2) loadPack(mc);
+                if (t == 80) pl.krs.visuals.KrsVisuals.LOGGER.info("KRS PACZKA {}: {}", way, packAnswer);
+                if (t == 86) mc.getServerResourcePackProvider().removeAll();
+            }, way.equals("nad") ? new String[0] : new String[]{"ServerPacks"});
         scene("18-szybko", "Animacja uderzenia: szybkie klikanie", "Każdy zamach dochodzi do końca", 38, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=Sweep", (mc, t) -> { if (t % 3 == 0) mc.player.swingHand(Hand.MAIN_HAND); }, "SwingAnimation");
         scene("18-dlon", "Animacja uderzenia: pusta dłoń", "Działa też bez przedmiotu", 38, View.FIRST, false, "", "", "SwingAnimation.Mode=Uppercut", swing, "SwingAnimation");
         scene("19-klawisze", "Podgląd klawiszy", "Podświetla to, co wciskasz", 56, View.FIRST, false, "", "", "Keystrokes.Scale=1.5", (mc, t) -> {
@@ -492,6 +701,14 @@ public final class Showcase {
                 if (t == 2) ModuleManager.getByName("Ride").setEnabled(false);
                 if (t == 12) ModuleManager.getByName("Ride").setEnabled(true);
             }, "Ride");
+        for (String v : List.of("Motorcycle", "Drift coupe", "Skateboard"))
+            for (boolean own : new boolean[]{false, true})
+                scene("66-walka-" + (own ? "ja-" : "") + id(v), "Zejście z pojazdu w walce", "Widać, gdzie gracz naprawdę stoi", 90, own ? View.BACK : View.FIRST, false, "", "diamond_sword", own ? "Ride.Garage=false;Ride.Vehicle=" + v : "", (mc, t) -> {
+                    if (t == 0) commands(mc, "tp @a 0.5 -58 -4 0 12");
+                    if (t == 6) Together.rider(mc, v, own ? 2.4 : 3.6);
+                    if (t == 44) mc.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+                    if (t == 89) Together.home();
+                }, own ? new String[]{"SharedEffects", "Ride"} : new String[]{"SharedEffects"});
         scene("66-slady", "Ślady opon", "Zostają na miękkiej ziemi", 130, View.BACK, false, "", "", "Ride.Garage=false;Ride.Vehicle=Quad", (mc, t) -> {
             if (t == 0) commands(mc, "fill -9 -59 -10 9 -59 18 sand", "tp @a -6 -58 -8 0 35");
             mc.options.forwardKey.setPressed(t > 8 && t < 80);
@@ -597,6 +814,106 @@ public final class Showcase {
             if (t == 35) pl.krs.visuals.music.NowPlaying.press("TOGGLE");
             if (t == 58) { pl.krs.visuals.music.NowPlaying.press("TOGGLE"); mc.setScreen(null); }
         }, "MusicPanel");
+        var emotes = pl.krs.visuals.effect.EmoteMoves.ALL;
+        for (int from = 0; from < emotes.size(); from++) {
+            int which = from;
+            double lasts = emotes.get(from).lasts();
+            int ticks = (int) Math.round((lasts > 0 ? lasts : 3) * 20);
+            scene("67-emotka-" + String.format("%02d", from) + "-" + id(emotes.get(from).name()), "Emotka: " + pl.krs.visuals.util.Pl.t(emotes.get(from).name()).toLowerCase(), "Koło emotek pod klawiszem U", ticks, View.FRONT, false, "", "", "",
+                    (mc, t) -> pl.krs.visuals.effect.Emotes.demo(t >= ticks - 1 ? -1 : which, t / 20.0), "Emotes", "LivingSky");
+        }
+        for (int which : new int[]{2, 11, 17, 19})
+            scene("67-zbroja-" + which, "Emotka w zbroi", "Zbroja i miecz zginają się razem z ręką", 70, View.FRONT, false, "", "", "Emotes.Put items away=false", (mc, t) -> {
+                if (t == 0) commands(mc, "item replace entity @a armor.chest with diamond_chestplate", "item replace entity @a armor.legs with iron_leggings", "item replace entity @a armor.feet with golden_boots", "item replace entity @a weapon.mainhand with diamond_sword");
+                pl.krs.visuals.effect.Emotes.demo(t >= 69 ? -1 : which, t / 20.0);
+            }, "Emotes", "LivingSky");
+        scene("67-kolo", "Koło emotek", "Przytrzymaj U i wskaż", 150, View.FIRST, true, "", "diamond_sword", "", (mc, t) -> {
+            if (t == 2) { pl.krs.visuals.gui.EmoteWheel.show(0); mc.setScreen(new pl.krs.visuals.gui.EmoteWheel()); }
+            if (mc.currentScreen instanceof pl.krs.visuals.gui.EmoteWheel w) {
+                double a = t * 0.11, r = Math.min(mc.getWindow().getScaledWidth(), mc.getWindow().getScaledHeight()) * 0.32;
+                w.demoX = mc.getWindow().getScaledWidth() / 2.0 + Math.sin(a) * r;
+                w.demoY = mc.getWindow().getScaledHeight() / 2.0 - Math.cos(a) * r;
+                if (t % 28 == 27) w.mouseScrolled(0, 0, 0, -1);
+            }
+            if (t == 0) mc.player.setPitch(-14);
+            if (t == 149) mc.setScreen(null);
+        }, "Emotes", "LivingSky", "Hotbar");
+        scene("67-kolo-wybor", "Wybór emotek", "Osiem na pierwszą stronę koła", 60, View.FIRST, false, "", "", "", (mc, t) -> {
+            if (t == 2) mc.setScreen(new pl.krs.visuals.gui.EmoteScreen(null));
+            if (t % 14 == 13) pl.krs.visuals.gui.EmoteScreen.show(t / 14 % 4);
+            if (t == 59) mc.setScreen(null);
+        }, "Emotes");
+        // as a player does it: the emote is chosen, plays, and a step ends it
+        scene("67-przerwanie", "Emotka kończy się od ruchu", "Widok wraca sam", 90, View.FIRST, false, "", "", "", (mc, t) -> {
+            if (t == 4) pl.krs.visuals.effect.Emotes.play(pl.krs.visuals.effect.EmoteMoves.find("Sit"));
+            mc.options.forwardKey.setPressed(t > 40 && t < 52);
+            if (t == 62) pl.krs.visuals.effect.Emotes.play(pl.krs.visuals.effect.EmoteMoves.find("Wave"));
+            mc.options.backKey.setPressed(t > 72 && t < 80);
+        }, "Emotes");
+        // the key held and let go over an emote, then pressed shortly and clicked away
+        scene("67-klawisz", "Koło pod klawiszem", "Przytrzymaj, wskaż, puść", 110, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
+            var h = new net.minecraft.client.input.KeyInput(org.lwjgl.glfw.GLFW.GLFW_KEY_U, 0, 0);
+            if (t == 4 || t == 70) pl.krs.visuals.effect.Emotes.open();
+            if (mc.currentScreen instanceof pl.krs.visuals.gui.EmoteWheel w) {
+                w.demoX = mc.getWindow().getScaledWidth() * 0.5;
+                w.demoY = mc.getWindow().getScaledHeight() * 0.2;
+                if (t > 6 && t < 20) w.keyPressed(h); // the system repeats a held key
+                if (t == 20 || t == 72) w.keyReleased(h);
+                else if (t == 95) w.keyPressed(h);
+            }
+            if (t == 19 || t == 24 || t == 80 || t == 98) KrsVisuals.LOGGER.info("KRS WHEEL t={} open={} view={} (expected: true/false/true/false)", t, mc.currentScreen != null, mc.options.getPerspective());
+        }, "Emotes");
+        String[] bag = {"item replace entity @a hotbar.1 with diamond_pickaxe[enchantments={efficiency:5}]", "item replace entity @a hotbar.2 with bow", "item replace entity @a hotbar.3 with golden_apple 12", "item replace entity @a hotbar.4 with oak_planks 64", "item replace entity @a hotbar.6 with water_bucket", "item replace entity @a hotbar.8 with torch 32"};
+        for (String m : List.of("Glass", "Islands", "Neon", "Minimal", "Pixel"))
+            scene("68-pasek-" + id(m), "Pasek ekwipunku: " + pl.krs.visuals.util.Pl.t(m).toLowerCase(), "Zaznaczenie płynie między polami", 50, View.FIRST, false, "", "diamond_sword", "Hotbar.Look=" + m, (mc, t) -> {
+                if (t == 0) { commands(mc, bag); if (!m.equals("Neon")) commands(mc, "item replace entity @a weapon.offhand with shield"); mc.options.getAttackIndicator().setValue(net.minecraft.client.option.AttackIndicator.HOTBAR); }
+                if (t % 6 == 5) mc.player.getInventory().setSelectedSlot((mc.player.getInventory().getSelectedSlot() + 1) % 9);
+                if (t == 30) mc.player.swingHand(Hand.MAIN_HAND);
+                if (t == 49) { mc.player.getInventory().setSelectedSlot(0); mc.options.getAttackIndicator().setValue(net.minecraft.client.option.AttackIndicator.CROSSHAIR); }
+            }, "Hotbar");
+        for (String m : List.of("vanilla", "Glass", "Islands", "Neon", "Minimal", "Pixel", "Frost", "Slate", "Night sky", "Parchment"))
+            scene("71-okna-" + id(m), "Okna ekwipunku: " + pl.krs.visuals.util.Pl.t(m).toLowerCase(), "Plecak, skrzynie i cała reszta", WINDOWS.length * 8 + 8, View.FIRST, false, "", "", m.equals("vanilla") ? "" : "Windows.Look=" + m, Showcase::windows, m.equals("vanilla") ? "Hotbar" : "Windows");
+        for (String m : List.of("Glass", "Frost"))
+            scene("72-okna-inne-" + id(m), "Okna ekwipunku", "Muł, handel, tryb kreatywny", 60, View.FIRST, false, "", "", "Windows.Look=" + m, (mc, t) -> {
+                if (t == 0) commands(mc, "summon mule 0.5 -59 0.5 {Tame:1b,NoAI:1b,ChestedHorse:1b,Tags:[\"krs\"],Items:[{Slot:0b,id:\"apple\",count:5}]}", "ride @p mount @e[tag=krs,limit=1]");
+                if (t == 14) mc.player.openRidingInventory();
+                if (t == 23) commands(mc, "ride @p dismount", "kill @e[tag=krs]", "kill @e[type=item]", "gamemode creative @a");
+                if (t == 29) {
+                    net.minecraft.client.gui.screen.ingame.HandledScreens.open(net.minecraft.screen.ScreenHandlerType.MERCHANT, mc, 77, net.minecraft.text.Text.literal("Bibliotekarz"));
+                    var offers = new net.minecraft.village.TradeOfferList();
+                    for (int i = 0; i < 9; i++) offers.add(new net.minecraft.village.TradeOffer(new net.minecraft.village.TradedItem(net.minecraft.item.Items.EMERALD, 3 + i), new net.minecraft.item.ItemStack(i % 2 == 0 ? net.minecraft.item.Items.BOOKSHELF : net.minecraft.item.Items.LANTERN, 1 + i % 3), i == 1 ? 0 : 12, 2, 0.05f));
+                    var h = (net.minecraft.screen.MerchantScreenHandler) mc.player.currentScreenHandler;
+                    h.setOffers(offers);
+                    h.setLevelProgress(2);
+                    h.setExperienceFromServer(30);
+                    h.setLeveled(true);
+                }
+                if (t == 40) mc.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(mc.player, mc.world.getEnabledFeatures(), true));
+                if (t == 48 && mc.currentScreen != null) {
+                    int f = mc.getWindow().getScaleFactor(), x = (mc.getWindow().getScaledWidth() - 195) / 2 + 182, y = (mc.getWindow().getScaledHeight() - 136) / 2 + 150;
+                    var c = new net.minecraft.client.gui.Click(x, y, new net.minecraft.client.input.MouseInput(0, 0));
+                    mc.currentScreen.mouseClicked(c, false);
+                    mc.currentScreen.mouseReleased(c);
+                }
+                if (t == 59) mc.setScreen(null);
+            }, "Windows");
+        String[] dress = {"item replace entity @a armor.head with diamond_helmet[enchantments={protection:4}]", "item replace entity @a armor.chest with diamond_chestplate[enchantments={protection:4}]", "item replace entity @a armor.legs with diamond_leggings[enchantments={protection:4}]", "item replace entity @a armor.feet with diamond_boots[enchantments={protection:4}]", "item replace entity @a weapon.mainhand with diamond_sword[enchantments={sharpness:5}]"};
+        for (String m : List.of("As in the pack", "Soft silk", "Tiny stars", "wylaczony")) for (View v : List.of(View.FRONT, View.FIRST))
+            scene("69-polysk-" + id(m) + (v == View.FIRST ? "-dlon" : ""), "Połysk zaklęć", "W kolorach motywu", 40, v, false, "", "", m.equals("wylaczony") ? "" : "EnchantGlint.Shine pattern=" + m, (mc, t) -> { if (t == 0) commands(mc, dress); }, m.equals("wylaczony") ? "Hotbar" : "EnchantGlint");
+        for (String m : List.of("stoi", "biegnie", "skrada", "zbroja", "puste", "lodz", "kon"))
+            scene("70-cialo-" + m, "Ciało z widoku z oczu", "Spójrz w dół", 60, View.FIRST, false, "", m.equals("puste") ? "" : "diamond_sword", "", (mc, t) -> {
+                if (t == 0 && m.equals("zbroja")) { commands(mc, dress); commands(mc, "item replace entity @a weapon.offhand with shield"); }
+                if (t == 0 && m.equals("lodz")) commands(mc, "summon oak_boat 0.5 -59 0.5 {Tags:[\"krs\"]}", "ride @p mount @e[tag=krs,limit=1]");
+                if (t == 0 && m.equals("kon")) commands(mc, "summon horse 0.5 -59 0.5 {Tame:1b,NoAI:1b,Tags:[\"krs\"],equipment:{saddle:{id:\"saddle\",count:1}}}", "ride @p mount @e[tag=krs,limit=1]");
+                if (t == 0) mc.player.setPitch(m.equals("biegnie") ? 45 : 62);
+                mc.options.forwardKey.setPressed(m.equals("biegnie") && t > 4 && t < 50);
+                mc.options.sneakKey.setPressed(m.equals("skrada") && t > 4 && t < 55);
+                if (t > 30 && t < 58) mc.player.setYaw((t - 30) * 5);
+                if (m.equals("biegnie")) mc.player.setPitch(t < 30 ? 55 : 70);
+                if (m.equals("kon")) mc.player.setPitch(t < 30 ? 50 : 75);
+                if (m.equals("stoi") && t > 12 && t < 30) mc.player.setPitch(62 + (t - 12) * 1.6f);
+                if (t == 59 && (m.equals("lodz") || m.equals("kon"))) commands(mc, "ride @p dismount", "kill @e[tag=krs]");
+            }, "OwnBody");
         scene("21-motyw", "Motyw", "Jedne kolory dla wszystkich efektów", 66, View.BACK, true, "", "", "ConeHat.Kind=Laser", (mc, t) -> {
             set("Theme.Style=" + (t < 22 ? "Gradient" : t < 44 ? "Static" : "Rainbow"));
             if (t % 22 == 2) mc.player.jump();
@@ -682,12 +999,78 @@ public final class Showcase {
                 "setworldspawn 0 -59 0", "tp @a 0.5 -59 0.5 0 10");
     }
 
+    private static volatile String packAnswer = "";
+
+    /** The network handler gets a pack offer as from a server that was joined before the option was switched on; nothing leaves the computer. */
+    private static void offerPack(MinecraftClient mc, boolean required) {
+        try {
+            packAnswer = "brak";
+            var info = new net.minecraft.client.network.ServerInfo("KRS", "127.0.0.1", net.minecraft.client.network.ServerInfo.ServerType.OTHER);
+            for (var f : net.minecraft.client.network.ClientCommonNetworkHandler.class.getDeclaredFields())
+                if (f.getType() == net.minecraft.client.network.ServerInfo.class) { f.setAccessible(true); f.set(mc.getNetworkHandler(), info); }
+            var loader = mc.getServerResourcePackProvider();
+            loader.init(mc.getNetworkHandler().getConnection(), net.minecraft.client.resource.server.ServerResourcePackManager.AcceptanceStatus.PENDING);
+            var id = java.util.UUID.randomUUID();
+            loader.getPackLoadFuture(id).whenComplete((ok, no) -> packAnswer = no == null ? "wczytana" : "odrzucona");
+            mc.getNetworkHandler().onResourcePackSend(new net.minecraft.network.packet.s2c.common.ResourcePackSendS2CPacket(id, "http://127.0.0.1:1/krs.zip", "", required, java.util.Optional.empty()));
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+    }
+
+    /** A pack as from a server: a pink sword. */
+    private static void loadPack(MinecraftClient mc) {
+        try {
+            packAnswer = "brak";
+            var file = java.nio.file.Path.of("showcase", "krs-paczka.zip").toAbsolutePath();
+            java.nio.file.Files.createDirectories(file.getParent());
+            var picture = new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            for (int i = 0; i < 16; i++) for (int k = Math.max(0, i - 1); k < Math.min(16, i + 2); k++) picture.setRGB(i, 15 - k, 0xFFFF40C0);
+            try (var zip = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(file))) {
+                zip.putNextEntry(new java.util.zip.ZipEntry("pack.mcmeta"));
+                zip.write("{\"pack\":{\"description\":\"KRS\",\"pack_format\":75,\"min_format\":75,\"max_format\":75}}".getBytes());
+                zip.putNextEntry(new java.util.zip.ZipEntry("assets/minecraft/textures/item/diamond_sword.png"));
+                javax.imageio.ImageIO.write(picture, "png", zip);
+            }
+            var loader = mc.getServerResourcePackProvider();
+            loader.init(mc.getNetworkHandler().getConnection(), net.minecraft.client.resource.server.ServerResourcePackManager.AcceptanceStatus.ALLOWED);
+            var id = java.util.UUID.randomUUID();
+            loader.getPackLoadFuture(id).whenComplete((ok, no) -> packAnswer = no == null ? "wczytana" : "blad " + no);
+            loader.addResourcePack(id, file);
+        } catch (java.io.IOException e) { throw new IllegalStateException(e); }
+    }
+
     private static void commands(MinecraftClient mc, String... list) {
         var server = mc.getServer();
         server.execute(() -> {
             var src = server.getCommandSource().withSilent();
             for (String c : list) if (!c.isEmpty()) server.getCommandManager().parseAndExecute(src, c);
         });
+    }
+
+    private static final Object[] WINDOWS = {"plecak", "ksiega", "skrzynka", net.minecraft.screen.ScreenHandlerType.GENERIC_9X3, net.minecraft.screen.ScreenHandlerType.GENERIC_9X6, net.minecraft.screen.ScreenHandlerType.SHULKER_BOX,
+            net.minecraft.screen.ScreenHandlerType.GENERIC_3X3, net.minecraft.screen.ScreenHandlerType.HOPPER, net.minecraft.screen.ScreenHandlerType.CRAFTING, net.minecraft.screen.ScreenHandlerType.CRAFTER_3X3, net.minecraft.screen.ScreenHandlerType.FURNACE,
+            net.minecraft.screen.ScreenHandlerType.BREWING_STAND, net.minecraft.screen.ScreenHandlerType.ENCHANTMENT, net.minecraft.screen.ScreenHandlerType.ANVIL, net.minecraft.screen.ScreenHandlerType.BEACON, net.minecraft.screen.ScreenHandlerType.SMITHING,
+            net.minecraft.screen.ScreenHandlerType.GRINDSTONE, net.minecraft.screen.ScreenHandlerType.LOOM, net.minecraft.screen.ScreenHandlerType.CARTOGRAPHY_TABLE, net.minecraft.screen.ScreenHandlerType.STONECUTTER, net.minecraft.screen.ScreenHandlerType.MERCHANT, "kreatywny"};
+
+    /** One window after another, opened on this computer only and filled with things to look at. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void windows(MinecraftClient mc, int t) {
+        if (t == 0) commands(mc, "clear @a", "gamemode survival @a", "item replace entity @a hotbar.0 with diamond_sword[enchantments={sharpness:5}]", "item replace entity @a hotbar.2 with golden_apple 12", "item replace entity @a hotbar.4 with oak_planks 64", "item replace entity @a inventory.3 with cobblestone 64",
+                "item replace entity @a inventory.12 with iron_ingot 23", "item replace entity @a inventory.13 with redstone 40", "item replace entity @a armor.chest with diamond_chestplate", "item replace entity @a armor.feet with golden_boots", "effect give @a speed 100 1");
+        int which = t / 8 - 1;
+        if (t < 8 || which >= WINDOWS.length) { if (which >= WINDOWS.length) mc.setScreen(null); return; }
+        if (t % 8 != 0) return;
+        Object w = WINDOWS[which];
+        if (which == WINDOWS.length - 2) commands(mc, "gamemode creative @a");
+        if (w == "plecak") { mc.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(mc.player)); return; }
+        if (w == "ksiega") { if (mc.currentScreen instanceof net.minecraft.client.gui.screen.Screen s) for (var c : s.children()) if (c instanceof net.minecraft.client.gui.widget.TexturedButtonWidget b) { b.onPress(new net.minecraft.client.input.MouseInput(0, 0)); break; } return; }
+        if (w == "kreatywny") { mc.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(mc.player, mc.world.getEnabledFeatures(), true)); return; }
+        if (w == "skrzynka") w = net.minecraft.screen.ScreenHandlerType.GENERIC_9X1;
+        net.minecraft.client.gui.screen.ingame.HandledScreens.open((net.minecraft.screen.ScreenHandlerType) w, mc, 90 + which, net.minecraft.text.Text.literal(w == net.minecraft.screen.ScreenHandlerType.GENERIC_9X6 ? "Duża skrzynia" : "Okno"));
+        var things = List.of(net.minecraft.item.Items.DIAMOND, net.minecraft.item.Items.COAL, net.minecraft.item.Items.EMERALD, net.minecraft.item.Items.BREAD, net.minecraft.item.Items.ENDER_PEARL);
+        var h = mc.player.currentScreenHandler;
+        if (w == net.minecraft.screen.ScreenHandlerType.LOOM) h.slots.get(0).setStackNoCallbacks(new net.minecraft.item.ItemStack(net.minecraft.item.Items.WHITE_BANNER));
+        else for (int i = 0; i < h.slots.size(); i++) if (!(h.slots.get(i).inventory instanceof net.minecraft.entity.player.PlayerInventory) && i % 3 == 0) h.slots.get(i).setStackNoCallbacks(new net.minecraft.item.ItemStack(things.get(i / 3 % 5), 1 + i % 16));
+        if (w == net.minecraft.screen.ScreenHandlerType.FURNACE) { h.setProperty(0, 120); h.setProperty(1, 200); h.setProperty(2, 130); h.setProperty(3, 200); }
     }
 
     /** A normal attack on the stage cow, through the same call a mouse click makes. */

@@ -83,6 +83,8 @@ public final class Preview {
         SCENES.put(Cape.class, new Scene(Act.SHOW, 24, 6, 3.9, 1.0));
         SCENES.put(Aura.class, new Scene(Act.SHOW, 150, 12, 4.4, 1.0));
         SCENES.put(CustomSkin.class, new Scene(Act.SHOW, 160, 5, 4.0, 1.0));
+        SCENES.put(Emotes.class, new Scene(Act.REST, 164, 8, 4.4, 1.0));
+        SCENES.put(EnchantGlint.class, new Scene(Act.SHOW, 152, 8, 3.7, 1.0));
         SCENES.put(TargetMarker.class, new Scene(Act.FIGHT, 62, 14, 6.0, 1.0));
         SCENES.put(HitEffect.class, new Scene(Act.FIGHT, 66, 10, 5.7, 1.1));
         SCENES.put(HitColor.class, new Scene(Act.FIGHT, 46, 8, 5.4, 1.0));
@@ -101,12 +103,15 @@ public final class Preview {
         SCENES.put(Snow.class, new Scene(Act.SHOW, 140, 14, 7.0, 1.2));
         SCENES.put(Fog.class, new Scene(Act.SHOW, 140, 12, 7.5, 1.2));
         SCENES.put(Zoom.class, new Scene(Act.FIGHT, 62, 10, 11, 1.1));
+        SCENES.put(HeldArm.class, new Scene(Act.HAND, 0, 8, 0, 1.62));
         SCENES.put(ViewModel.class, new Scene(Act.HAND, 0, 8, 0, 1.62));
 
         PARTS.put(JumpCircles.class, JumpCircles::new);
         SCENES.put(Ride.class, new Scene(Act.RUN, 118, 14, 6.4, 0.8));
         PARTS.put(Ride.class, Ride::new);
         PARTS.put(Trails.class, Trails::new);
+        PARTS.put(Emotes.class, Emotes::new);
+        PARTS.put(EnchantGlint.class, EnchantGlint::new);
         PARTS.put(TargetMarker.class, TargetMarker::new);
         PARTS.put(ConeHat.class, ConeHat::new);
         PARTS.put(Wings.class, Wings::new);
@@ -114,6 +119,7 @@ public final class Preview {
         PARTS.put(Aura.class, Aura::new);
         PARTS.put(HitEffect.class, HitEffect::new);
         PARTS.put(HitColor.class, HitColor::new);
+        PARTS.put(HeldArm.class, HeldArm::new);
         PARTS.put(SwingAnimation.class, SwingAnimation::new);
         if (Knives.READY) PARTS.put(Knives.class, Knives::new);
         PARTS.put(GlowMotes.class, GlowMotes::new);
@@ -131,7 +137,7 @@ public final class Preview {
         PARTS.put(Companion.class, Companion::new);
         PARTS.put(Footprints.class, Footprints::new);
 
-        for (var c : java.util.List.of(Fullbright.class, Ambience.class, SongText.class, LiveEdit.class)) WORLDLY.put(c, true);
+        for (var c : java.util.List.of(Fullbright.class, Ambience.class, SongText.class, LiveEdit.class, OwnBody.class)) WORLDLY.put(c, true);
         for (var c : java.util.List.of(GreyWorld.class, MotionBlur.class, LivingSky.class, Rain.class, Snow.class, Fog.class, Zoom.class, LowFire.class)) WORLDLY.put(c, false);
     }
 
@@ -225,7 +231,7 @@ public final class Preview {
         double x, y, z, up, speed, push, pushSpeed;
         float heading;
         int t, age;
-        boolean steps, cheer;
+        boolean steps, cheer, worn;
         BlockPos origin = BlockPos.ORIGIN;
         // the camera, following softly
         double yaw = REST.yaw, pitch = REST.pitch, far = 9, high = 1, byYaw, byPitch, zoom = 1, zoomed = 1, ahead, side;
@@ -269,11 +275,13 @@ public final class Preview {
             Rain.demo = opened instanceof Rain;
             Snow.demo = opened instanceof Snow;
             Zoom.demo = opened instanceof Zoom && age % 90 > 40;
+            Dance.swap();
             ModuleManager.enterStage(parts, opened);
         }
 
         void leave() {
             ModuleManager.leaveStage();
+            Dance.swap();
             Rain.demo = Snow.demo = Zoom.demo = false;
             Footprints.falling = null;
             mc.options.setPerspective(perspective);
@@ -322,6 +330,8 @@ public final class Preview {
         /** Whether an effect that is switched on takes part while another one is being shown. */
         private boolean also(Module m) {
             if (scene.act == Act.HAND) return false;
+            // emotes are played only where they are being chosen, and there nothing else holds the figure
+            if (m instanceof Emotes || m instanceof Ride && opened instanceof Emotes) return false;
             if (m instanceof Fatality || m instanceof DefeatEffect || m instanceof GreyWorld || m instanceof Rain || m instanceof Snow || m instanceof Fog || m instanceof MotionBlur || m instanceof BlockOutline || m instanceof PlaceAnimation) return false;
             return m.getCategory() != Category.COMBAT || scene.act == Act.FIGHT || scene.act == Act.KILL;
         }
@@ -334,21 +344,35 @@ public final class Preview {
             scene = next;
             byYaw = byPitch = 0;
             zoom = 1;
-            boolean fire = m instanceof LowFire || me.isOnFire(), wet = m instanceof Rain || m instanceof Snow || world.getRainGradient(1) > 0, ground = m instanceof Footprints || steps;
+            boolean fire = m instanceof LowFire || me.isOnFire(), wet = m instanceof Rain || m instanceof Snow || world.getRainGradient(1) > 0, ground = m instanceof Footprints || steps, shiny = m instanceof EnchantGlint || worn;
             steps = m instanceof Footprints;
-            if (same && scene.act != Act.KILL && !fire && !wet && !ground) return;
+            worn = m instanceof EnchantGlint;
+            if (same && scene.act != Act.KILL && !fire && !wet && !ground && !shiny) return;
             t = 0;
             world.built.clear();
             world.extras.clear();
             if (foe != null) { world.actors.remove(foe); foe = null; }
             boolean armed = scene.act == Act.FIGHT || scene.act == Act.KILL || scene.act == Act.HAND;
             me.equipStack(EquipmentSlot.MAINHAND, armed ? new ItemStack(Items.DIAMOND_SWORD) : scene.act == Act.BUILD ? new ItemStack(Items.STONE_BRICKS) : ItemStack.EMPTY);
+            wear();
             me.setOnFire(m instanceof LowFire);
             world.setRainGradient(m instanceof Rain || m instanceof Snow ? 1 : 0);
             // the layer of snow does not know the round edge of the stage, whole blocks of it sink like the grass
             BlockState under = (m instanceof Snow ? Blocks.SNOW_BLOCK : Blocks.GRASS_BLOCK).getDefaultState();
             world.ground = m instanceof Footprints ? Preview.Stage::patches : (a, b) -> under;
             origin = BlockPos.ofFloored(x, 0, z);
+        }
+
+        /** Enchanted things for the effect that colours their shine. */
+        private void wear() {
+            EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
+            net.minecraft.item.Item[] items = {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS, Items.DIAMOND_SWORD};
+            for (int i = 0; i < slots.length; i++) {
+                if (!worn) { if (i < 4) me.equipStack(slots[i], ItemStack.EMPTY); continue; }
+                ItemStack s = new ItemStack(items[i]);
+                s.set(net.minecraft.component.DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
+                me.equipStack(slots[i], s);
+            }
         }
 
         /** Every kind of ground takes other prints. */

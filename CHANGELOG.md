@@ -4,14 +4,29 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+## [1.0.0] - 2026-12-27
+
 Pierwsze publiczne wydanie.
 
 ### Dodane
-- **Postać:** skrzydła, czapki, aureole, aury, peleryny, towarzysze, smugi, ślady stóp, własna skórka i dwanaście pojazdów z trikami.
-- **Walka:** efekty trafienia i pokonania, znacznik celu, smuga miecza i dwadzieścia cztery sceny fatality po śmierci gracza.
-- **Świat:** osiem nieb nocy i osiem dnia z płynnym przejściem, deszcz z kałużami, śnieg, mgła, szary świat, animacje stawiania bloków.
-- **Muzyka:** odtwarzacz własnych plików, karta piosenki, tekst 3D w rytmie i Edit na żywo.
-- **Ekran:** celowniki, kompas, stan zbroi, mikstury, klawisze, przybliżenie i animacje uderzenia.
-- **Menu gry:** nowy ekran startowy, lista serwerów, światy i opcje, panel z podglądem na postaci.
+- **Postać:** skrzydła, czapki, aureole, aury, peleryny, towarzysze, smugi, ślady stóp, własna skórka i dwanaście pojazdów z trikami. Skrzydła, czapkę, aureolę i aurę widać też na postaci w ekwipunku.
+- **Koło emotek (klawisz U):** trzydzieści dwie emotki, od machania po salto i siad. Postać zgina w nich łokcie i kolana. Osiem ulubionych masz na pierwszej stronie.
+- **Efekty graczy:** gracze z KRS Visuals widzą nawzajem swoje skrzydła, czapki, aureole, aury, peleryny, towarzyszy, smugi miecza, pojazdy, emotki i fatality, z własnymi kolorami i ustawieniami. Kto ma konto premium, tego wyglądu nikt nie podrobi. Opcja działa od razu po instalacji, a serwer gry nic nie dostaje. Panel pokazuje, czy jest połączenie i ilu graczy z modem jest obok.
+- **Walka:** efekty trafienia i pokonania, znacznik celu, smuga miecza i dwadzieścia cztery sceny fatality po śmierci gracza. Gdy zaczyna się bójka, gracze zeskakują z pojazdów, więc widać, gdzie kto naprawdę stoi.
+- **Widok z oczu:** widać rękę, która trzyma miecz, totem i inne przedmioty i rusza się razem z uderzeniem, a po spojrzeniu w dół także tułów, nogi i zbroję.
+- **Świat:** osiem nieb nocy i osiem dnia z płynnym przejściem, deszcz z kałużami, śnieg, mgła, szary świat i animacje stawiania bloków.
+- **Muzyka (klawisz K):** odtwarzacz własnych plików, karta piosenki, tekst 3D w rytmie i Edit na żywo. Taniec i efekty w rytm basu działają tylko na Windowsie.
+- **Ekran:** celowniki, kompas, stan zbroi, mikstury, klawisze, przybliżenie, animacje uderzenia, własny kolor połysku zaklęć i miejsce czatu do wyboru.
+- **Ekwipunek:** pasek w pięciu wyglądach, a plecak, skrzynie, piece, kowadło, handel i inne okna z przedmiotami w dziewięciu.
+- **Menu gry:** nowy ekran startowy, lista serwerów, światy i opcje, z żywym niebem w tle.
+- **Panel ustawień (prawy Shift):** z lewej lista efektów w pięciu grupach, z prawej ustawienia, a pośrodku Twoja postać albo Twoja gra. Szukanie znajduje też pojedyncze ustawienia, a każdą zmianę cofniesz (Ctrl+Z). Inne układy wybierzesz w *Ekran → Motyw → Układ panelu*.
+- **Gotowe zestawy:** Spokojny, Do walki i Filmowy włączają pasujące do siebie efekty jednym kliknięciem. Mod zapamiętuje, co było wcześniej, i pozwala to przywrócić.
+- **Tryb live:** na transmisje i nagrania. Ukrywa współrzędne w F3 i w panelu informacji, zamienia Twój nick na „NickProtect” (albo własny tekst) na czacie, liście graczy, tablicy wyników i w menu oraz zakrywa kropkami hasło wpisywane w `/login`, `/register` i podobnych komendach. Zmienia tylko to, co widać na Twoim ekranie.
+- **Pomiń paczki:** gra nie pobiera tekstur serwera i nie pyta o nie. Gdy serwer ich wymaga, paczka się wczyta, ale na wierzchu zostaną Twoje tekstury.
+- **Instalacja bez grzebania w plikach:** instalator dla Windowsa i Maca dodaje KRS Visuals do listy wersji w zwykłym launcherze, a paczka `.mrpack` robi to samo w Modrinth App. Jest też gotowy folder do `.minecraft/versions`.
+- **W zestawie:** Fabric API, mody na płynność (Sodium, Lithium, FerriteCore, ImmediatelyFast, a w `.mrpack` także EntityCulling) i czat głosowy Simple Voice Chat (autor: henkelmax). Na komputerze z co najmniej 12 GB pamięci instalator od razu daje grze 4 GB.
+- **Polski i angielski:** język wybierasz w instalatorze albo w panelu (przycisk z globusem), zmiana działa od razu.
+- **Aktualizacje:** mod sam sprawdza, czy jest nowsza wersja, pobiera ją w tle i wgrywa po zamknięciu gry. Plik musi mieć podpis autora. W *Ekran → Motyw → Aktualizacje* możesz zostawić samo powiadomienie albo wszystko wyłączyć.
 
-[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/commits/develop
+[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.0...develop
+[1.0.0]: https://github.com/krusejdzik/krs-visuals/releases/tag/v1.0.0

@@ -22,13 +22,19 @@ Po każdym wydaniu i każdym nightly GitHub Actions publikuje na GitHub Pages tr
     "download": "https://github.com/krusejdzik/krs-visuals/releases/download/v1.0.0/krs-visuals-1.0.0.jar",
     "size": 5000000,
     "sha256": "…",
+    "packs": {
+      "installer": "https://github.com/krusejdzik/krs-visuals/releases/download/v1.0.0/KRS-Visuals.exe",
+      "mac": "https://github.com/krusejdzik/krs-visuals/releases/download/v1.0.0/KRS-Visuals-Mac.zip",
+      "modrinth": "https://github.com/krusejdzik/krs-visuals/releases/download/v1.0.0/KRS-Visuals-1.0.0.mrpack",
+      "folder": "https://github.com/krusejdzik/krs-visuals/releases/download/v1.0.0/KRS-Visuals-1.0.0-wersja.zip"
+    },
     "notes": "opis zmian w Markdownie"
   }
 }
 ```
 
 - Przed pierwszym wydaniem `released` to `false`, a `release` to `null`.
-- `sha256` może być `null`.
+- `sha256` może być `null`, tak samo każdy adres w `packs` (instalator, instalator dla Maca, Modrinth, folder do `versions`).
 - Dopóki zmiany tylko dodają pola, `schema` zostaje `1`.
 - GitHub trzyma kopię plików do 10 minut, więc nowa wersja może pojawić się z takim opóźnieniem.
 - `notes` to tekst: przed wstawieniem do strony przepuść go przez bezpieczny renderer Markdownu, nie przez `innerHTML`.
@@ -43,7 +49,7 @@ Po każdym wydaniu i każdym nightly GitHub Actions publikuje na GitHub Pages tr
     const r = await fetch('https://krusejdzik.github.io/krs-visuals/api/latest.json');
     const { release } = await r.json();
     if (release) {
-      a.href = release.download;
+      a.href = release.packs?.installer ?? release.download;
       a.textContent = `Pobierz ${release.version}`;
     } else {
       a.textContent = 'Już niebawem';

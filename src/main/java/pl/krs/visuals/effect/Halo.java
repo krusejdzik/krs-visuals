@@ -21,7 +21,6 @@ public class Halo extends Module {
     private final ModeSetting model = add(new ModeSetting("Halo model", "Golden halo", ModelHalos.NAMES).when(() -> kind.is("Minecraft")));
     private final NumberSetting size = add(new NumberSetting("Size", 0.32, 0.2, 0.6, 0.02));
     private final NumberSetting height = add(new NumberSetting("Height", 0.22, 0.1, 0.6, 0.02));
-    private final BoolSetting others = add(new BoolSetting("Others", false));
     private final BoolSetting useTheme = add(new BoolSetting("Use theme", true));
     private final ColorSetting color = add(new ColorSetting("Colour", 0xFFFFD479));
 
@@ -29,20 +28,22 @@ public class Halo extends Module {
         super("Halo", "Glowing halo above your head.", Category.PLAYER);
     }
 
+    /** How far it reaches above what is on the head, in blocks. */
+    double reach() { return height.get() + 0.10; }
+
     @Override
     public void onWorldRender(Render3D.Ctx c) {
         render(c, mc.player);
-        if (others.isOn()) for (AbstractClientPlayerEntity p : mc.world.getPlayers()) if (p != mc.player) render(c, p);
     }
 
     private int col(double phase, float alpha) {
         return VisualUtil.color(useTheme.isOn(), color, (float) (phase - Math.floor(phase)), alpha);
     }
 
-    private void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
+    void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
         BodyPose pose = BodyPose.of(p, c.tickDelta);
         if (pose == null) return;
-        double t = VisualUtil.now(), r = size.get() * (1 + MusicPulse.aura()), h = height.get() + ConeHat.above(p) + (p == mc.player && Ride.inside() ? 0.34 : 0) + 0.015 * Math.sin(t * 1.8);
+        double t = VisualUtil.now(), r = size.get() * (foreign() ? 1 : 1 + MusicPulse.aura()), h = height.get() + ConeHat.above(p) + (Ride.inside(p) ? 0.34 : 0) + 0.015 * Math.sin(t * 1.8);
         if (kind.is("Minecraft")) {
             ModelHalos.draw(c, p, model.get(), r, h, this::col);
             return;

@@ -116,6 +116,21 @@ public final class Render3D {
             this.camUp = up;
         }
 
+        /** A view of its own, away from the world and its daylight. */
+        public Ctx(MatrixStack matrices, VertexConsumerProvider consumers, float tickDelta, Vec3d camera, org.joml.Quaternionf turned) {
+            this.matrices = matrices; this.consumers = consumers; this.tickDelta = tickDelta; this.camera = camera; this.daylight = 0;
+            camRight = new Vector3f(1, 0, 0).rotate(turned);
+            camUp = new Vector3f(0, 1, 0).rotate(turned);
+        }
+
+        private Ctx(Ctx of, VertexConsumerProvider consumers) {
+            matrices = of.matrices; tickDelta = of.tickDelta; camera = of.camera; daylight = of.daylight; camRight = of.camRight; camUp = of.camUp;
+            this.consumers = consumers;
+        }
+
+        /** The same view, drawn somewhere else. */
+        public Ctx into(VertexConsumerProvider other) { return new Ctx(this, other); }
+
         public VertexConsumer buffer(RenderLayer layer) { return consumers.getBuffer(layer); }
         public Matrix4f matrix() { return matrices.peek().getPositionMatrix(); }
 
@@ -228,6 +243,7 @@ public final class Render3D {
 
     /** Camera-facing soft round glow: full colour in the centre, transparent at the edge. */
     public static void glowDot(Ctx c, double x, double y, double z, double r, int argb) {
+        if (Vtx.behind(x - c.camera.x, y - c.camera.y, z - c.camera.z, r)) return;
         float d = c.daylight;
         int tip = argb & 0xFFFFFF;
         if (d > 0f) {
@@ -242,6 +258,7 @@ public final class Render3D {
 
     /** Camera-facing neon ring. */
     public static void glowRingFacing(Ctx c, double x, double y, double z, double r, double core, double glow, int argb) {
+        if (Vtx.behind(x - c.camera.x, y - c.camera.y, z - c.camera.z, r + core + glow)) return;
         int half = fade(argb, 0.45f), none = argb & 0xFFFFFF;
         double r0 = Math.max(0, r - core - glow), r1 = Math.max(0, r - core), r2 = r + core, r3 = r + core + glow;
         float d = c.daylight;

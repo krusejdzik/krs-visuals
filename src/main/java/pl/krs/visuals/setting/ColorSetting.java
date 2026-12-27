@@ -60,6 +60,10 @@ public class ColorSetting extends Setting<Integer> {
     /** Replaces the colour but keeps the opacity. */
     public void setRgb(int rgb) { value = ColorUtil.withAlpha(rgb, ColorUtil.alpha(value)); }
 
+    @Override
+    public boolean isDefault() { return super.isDefault() && rainbow == defaultRainbow && !gradient && second == DEFAULT_SECOND; }
+
+    @Override
     public void reset() {
         value = getDefault();
         rainbow = defaultRainbow;

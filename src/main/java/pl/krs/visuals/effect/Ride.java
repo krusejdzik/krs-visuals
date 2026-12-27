@@ -116,7 +116,7 @@ public class Ride extends Module {
     private final GlowParticles sparks = new GlowParticles();
     private final Vec3d[][] tracks = new Vec3d[2][];
 
-    public Ride() { super("Ride", "You seem to ride a vehicle of your choice. The jump key does tricks. Only you see it; you walk as fast as always.", Category.PLAYER); }
+    public Ride() { super("Ride", "You seem to ride a vehicle of your choice. The jump key does tricks. You walk as fast as always.", Category.PLAYER); }
 
     /** The key: gets on or off. */
     public static void call() {
@@ -125,8 +125,28 @@ public class Ride extends Module {
         if (m != null && !away) m.fetch = true;
     }
 
+    /** Whether the others should see it: chosen, and not sent away with the key. */
+    static boolean shared() { Ride m = ModuleManager.get(Ride.class); return m != null && m.isEnabled() && !away; }
+
+    /** What this player rides, null when nothing: the player of this computer, or somebody who shares their effects. */
+    private static Ride of(PlayerEntity p) {
+        if (p == mc.player) { Ride m = ModuleManager.get(Ride.class); return m != null && m.isEnabled() && m.last != null ? m : null; }
+        Ride m = p == null ? null : SharedEffects.ride(p.getId());
+        return m != null && m.last != null ? m : null;
+    }
+    private static Ride of(PlayerEntityRenderState s) {
+        if (mc.player == null) return null;
+        if (s.id == mc.player.getId()) return of(mc.player);
+        Ride m = SharedEffects.ride(s.id);
+        return m != null && m.last != null ? m : null;
+    }
+    /** The live edit has the figure of this player for itself. */
+    private boolean edit() { return !foreign() && LiveEdit.active(); }
+    private Dance.Body body() { return foreign() ? SharedEffects.body(me().getId()) : Dance.MINE; }
+    private final Hops hops = new Hops();
+
     @Override protected void onEnable() { fetch = true; }
-    @Override protected void onDisable() { reset(); garage = null; parked = null; chosen = -1; RideSound.stop(); Dance.ride(null, null, 0, 0); }
+    @Override protected void onDisable() { reset(); garage = null; parked = null; chosen = -1; RideSound.stop(); Dance.MINE.ride(null, null, 0, 0); }
 
     private void reset() {
         old = new double[COUNT];
@@ -134,6 +154,7 @@ public class Ride extends Module {
         last = null;
         trick = -1;
         board = null;
+        dropped = null;
         puffs.clear();
         sparks.clear();
         tracks[0] = tracks[1] = null;
@@ -209,16 +230,16 @@ public class Ride extends Module {
     /** How a rider changes the things around him: half of the width and length and the height of all of it, how high he stands, how fast he goes (1 a sprint) and how far a trick has got (0-1-0). */
     record Around(int kind, double wide, double deep, double tall, double lift, double fast, double trick, double yaw, double how) {}
     static Around around(PlayerEntity p, double td) {
-        Ride m = ModuleManager.get(Ride.class);
-        if (m == null || !m.isEnabled() || p != mc.player || m.last == null || m.now[SEATED] <= 0.01) return null;
+        Ride m = of(p);
+        if (m == null || m.now[SEATED] <= 0.01) return null;
         double[] b = BOX[m.kind];
         double lift = m.at(LIFT, td) + (plank(m.kind) || m.kind == SCOOTER || m.kind == UNI ? m.seat.m31() * 0.8 : 0);
         return new Around(m.kind, b[0], b[1], b[2], lift, Math.min(1.2, m.at(FAST, td)), m.trick < 0 ? 0 : bell(m.at(TRICK, td)), MathHelper.lerpAngleDegrees((float) td, (float) m.old[YAW], (float) m.now[YAW]), smooth(m.at(SEATED, td)));
     }
     /** How wings sit on this vehicle: turned to the back (radians), higher, further back, how far they open to the sides (1 = as always), size. Under a roof they fold away completely. */
     static double[] wings(PlayerEntity p, double td) {
-        Ride m = ModuleManager.get(Ride.class);
-        if (m == null || !m.isEnabled() || p != mc.player || m.last == null || LiveEdit.active()) return null;
+        Ride m = of(p);
+        if (m == null || m.edit()) return null;
         // somebody getting in folds them on the way to the door
         double how = smooth(m.board != null ? m.board.folds(td) : m.at(SEATED, td) * 1.6);
         if (how <= 0.001) return null;
@@ -238,7 +259,7 @@ public class Ride extends Module {
         return w;
     }
     /** Somebody sits under a roof. */
-    static boolean inside() { Ride m = ModuleManager.get(Ride.class); return m != null && m.isEnabled() && m.kind == COUPE && m.now[SEATED] > 0.5 && !LiveEdit.active(); }
+    static boolean inside(PlayerEntity p) { Ride m = of(p); return m != null && m.kind == COUPE && m.now[SEATED] > 0.5 && !m.edit(); }
 
     // ------------------------------------------------------------------ once per tick
 
@@ -248,9 +269,10 @@ public class Ride extends Module {
 
     @Override
     public void onTick() {
-        var p = mc.player;
+        var p = me();
         if (p == null || mc.world == null) return;
-        boolean stage = ModuleManager.onStage(), fp = !stage && VisualUtil.firstPerson(), edit = LiveEdit.active();
+        if (foreign()) hops.tick(p);
+        boolean stage = ModuleManager.onStage(), fp = !stage && !foreign() && VisualUtil.firstPerson(), edit = edit();
         if (world != mc.world) { world = mc.world; reset(); marks.clear(); garage = null; parked = null; ground = true; kind = -1; fetch = chosen >= 0 && fetch; }
         int next = kind(p, stage);
         if (chosen != chosenKind()) { if (chosen >= 0 && next == chosenKind()) fetch = true; chosen = chosenKind(); }
@@ -264,7 +286,12 @@ public class Ride extends Module {
         }
         age++;
         Vec3d at = p.getEntityPos();
-        boolean fits = fits(p, kind), want = fits && (stage || !away) && !edit;
+        boolean fits = fits(p, kind) && !(foreign() && hops.floats && !flies(kind)), want = fits && (stage || foreign() || !away) && !edit;
+        if (!stage && Duel.fights(p)) { // in a fight everybody has to see where the player really stands
+            if (want && !fp && board == null && now[SEATED] > 0.5) drop(at);
+            want = false;
+        }
+        if (dropped != null && ++dropAge > DROP) { vanish(dropped.add(dropWay)); dropped = null; }
         if (edit && !slid && now[SEATED] > 0.6) { park(board == null ? at : board.vehicle(at, 1)); board = null; }
         slid = edit;
         if (parked != null) {
@@ -276,7 +303,8 @@ public class Ride extends Module {
                 fetch = false;
             }
         }
-        if (stage) { fetch = false; garage = null; }
+        // another player is never moved from their real place, so nobody gets in: the vehicle comes in a cloud
+        if (stage || foreign()) { fetch = false; garage = null; }
         if (away || !isEnabled()) fetch = false;
         if (fetch && want && garage == null) {
             if (!garageOn.isOn()) fetch = false;
@@ -330,14 +358,15 @@ public class Ride extends Module {
         double shown = now[SHOWN];
         now[SHOWN] = clamp(shown + (want ? 0.11 : -0.16), 0, 1);
         now[SEATED] = board != null ? board.seated(1) : want ? Math.min(now[SHOWN], now[SEATED] + 0.13) : Math.min(now[SEATED], now[SHOWN]);
-        if (now[SHOWN] <= 0) { now[YAW] = p.bodyYaw; last = at; lastY = at.y; ground = p.isOnGround(); trick = -1; if (garage == null || !garage.rolls() || garage.here) RideSound.stop(); move(); return; }
+        if (now[SHOWN] <= 0) { if (dropped != null) now[SEATED] = Math.max(0, old[SEATED] - 0.17); now[YAW] = p.bodyYaw; last = at; lastY = at.y; ground = p.isOnGround(); trick = -1; if (!foreign() && (garage == null || !garage.rolls() || garage.here)) RideSound.stop(); move(); return; }
         if (shown == 0 && want) { now[YAW] = old[YAW] = p.bodyYaw; for (int i = 0; i < 10; i++) puff(at.add((rnd.nextDouble() - 0.5) * 1.2, 0.1, (rnd.nextDouble() - 0.5) * 1.6), Vec3d.ZERO, 0.22, 0.6, 225); }
         if (shown > 0.99 && !want) for (int i = 0; i < 12; i++) puff(at.add((rnd.nextDouble() - 0.5) * 1.2, 0.2 + 0.4 * rnd.nextDouble(), (rnd.nextDouble() - 0.5) * 1.6), Vec3d.ZERO, 0.26, 0.7, 225);
 
         double dx = at.x - last.x, dz = at.z - last.z, dy = at.y - lastY, v = Math.hypot(dx, dz);
         last = at;
         lastY = at.y;
-        boolean on = p.isOnGround() || kind == JET, jumped = ground && !on && dy > 0.12, landed = !ground && on;
+        boolean on = p.isOnGround() || kind == JET, jumped = foreign() ? hops.jumped : ground && !on && dy > 0.12, landed = !ground && on;
+        ground = on;
         // the front points where the player goes; when he walks backwards the vehicle reverses
         double way = 1, target = now[YAW];
         if (board != null && board.rolls(1) < 0.55) { if (board.rolls(1) > 0) target = board.heading(me); }
@@ -359,7 +388,9 @@ public class Ride extends Module {
         standing = v < 0.02 ? standing + 1 : 0;
 
         // the key: a tap is a trick in the air, holding it is something else on every vehicle
-        boolean key = stage ? kind == SCOOTER ? jumped : age % 190 > 60 && age % 190 < 140 || age % 95 == 30 : demoHold || mc.options.jumpKey.isPressed() && mc.currentScreen == null;
+        boolean key = stage ? kind == SCOOTER ? jumped : age % 190 > 60 && age % 190 < 140 || age % 95 == 30 
+                : foreign() ? hops.held || jumped // another player's key is not known: a jump is a tap, hops without a break are the key held
+                : demoHold || mc.options.jumpKey.isPressed() && mc.currentScreen == null;
         if (!tricks.isOn() || board != null) key = false;
         int held = pressed;
         pressed = key ? pressed + 1 : 0;
@@ -375,7 +406,7 @@ public class Ride extends Module {
         to(HOLD, hold ? 1 : 0, 0.35);
         // while the key is held the wheels stay on the ground, although the player hops
         if (on) groundY = at.y;
-        to(HOP, hold && !fp && !flies(kind) && kind != JET ? 1 : 0, 0.30);
+        to(HOP, hold && !fp && !foreign() && !flies(kind) && kind != JET ? 1 : 0, 0.30);
         double hop = Math.max(0, at.y - groundY);
         if (hop > 1.6) hop = 0;
         // steps and slabs are taken softly
@@ -470,9 +501,42 @@ public class Ride extends Module {
             if (ribbon.isEmpty() || ribbon.peekLast().at.squaredDistanceTo(back) > 0.01) { double a = Math.toRadians(now[YAW]); ribbon.add(new Glow(back, new Vec3d(-Math.cos(a), 0, -Math.sin(a)), System.nanoTime())); }
         }
         if (stage) RideSound.stop();
-        else RideSound.run(kind, sound.get() * now[SHOWN], v / 0.28, burns ? 1 : kind == SNOW && hold && moving ? 0.8 : 0, hold);
+        else if (!foreign()) RideSound.run(kind, sound.get() * now[SHOWN], v / 0.28, burns ? 1 : kind == SNOW && hold && moving ? 0.8 : 0, hold);
         move();
         p.bodyYaw = (float) (board != null && board.seated(1) < 1 ? board.face() : now[YAW]);
+    }
+
+    // ------------------------------------------------------------------ out of the way of a fight
+
+    private static final int DROP = 13;
+    private Vec3d dropped, dropWay = Vec3d.ZERO;
+    private double dropYaw;
+    private int dropAge;
+
+    /** The rider hops off where he stands and the vehicle rolls away from under him, to the side of whoever watches, and is gone in a moment. */
+    private void drop(Vec3d at) {
+        trick = -1;
+        now[SHOWN] = old[SHOWN] = 0;
+        if (flies(kind)) { vanish(at); now[SEATED] = 0; return; }
+        dropped = at.add(0, at(LIFT, 1), 0);
+        dropAge = 0;
+        dropYaw = now[YAW];
+        Vec3d to = at.subtract(mc.gameRenderer.getCamera().getCameraPos()), ahead = Boarding.ahead(dropYaw), aside = new Vec3d(-to.z, 0, to.x);
+        aside = aside.lengthSquared() < 0.01 ? ahead : aside.normalize();
+        if (aside.dotProduct(ahead) < 0) aside = aside.multiply(-1);
+        Vec3d way = aside.add(ahead.multiply(0.5)).normalize();
+        double free = 0;
+        for (double d = 0.4; d <= 3.4 + BOX[kind][1]; d += 0.4) {
+            BlockPos b = BlockPos.ofFloored(at.add(way.multiply(d)).add(0, 0.5, 0));
+            if (!mc.world.getBlockState(b).getCollisionShape(mc.world, b).isEmpty()) break;
+            free = d;
+        }
+        dropWay = way.multiply(Math.max(0, free - BOX[kind][1]));
+    }
+
+    private void dropping(Render3D.Ctx c, double td) {
+        double k = Fx.clamp((dropAge + td) / DROP), e = Fx.out(k), side = dropWay.dotProduct(Boarding.ahead(dropYaw + 90)) < 0 ? 1 : -1;
+        idle(c, dropped.add(dropWay.multiply(e)), dropYaw, td, 2 * e, 1, 1, stands(kind) ? side * 1.2 * smooth(k) : 0, 1 - smooth((k - 0.6) / 0.4));
     }
 
     /** The vehicle goes in a cloud. */
@@ -869,7 +933,7 @@ public class Ride extends Module {
                 about(sit, 0, 0.70, 0, q -> q.rotateX((float) (-0.22 - 0.15 * Math.min(1, Math.abs(speed) * 4))));
             }
             default -> { // in the air the body lies under the sail, or hangs on the pack
-                double look = mc.player == null ? 0 : Math.toRadians(mc.player.getLerpedPitch((float) td)), sway = 0.03 * Math.sin(seconds * 1.6);
+                double look = me() == null ? 0 : Math.toRadians(me().getLerpedPitch((float) td)), sway = 0.03 * Math.sin(seconds * 1.6);
                 m.translate(0, -0.70f, 0);
                 about(m, 0, 1.0, 0, q -> q.rotateZ((float) (-lean + sway)).rotateX((float) (kind == GLIDER ? -look * 0.9 : 0)));
                 if (t > 0) { double k = t; about(m, 0, 1.0, 0, q -> q.rotateZ((float) (-side * k * TAU))); }
@@ -1003,20 +1067,22 @@ public class Ride extends Module {
 
     /** Called right before the figure of a player is drawn. */
     public static void before(PlayerEntityRenderState s) {
-        var me = mc.player;
-        if (me == null || s.id != me.getId()) return;
-        Ride m = ModuleManager.get(Ride.class);
-        if (m == null || !m.isEnabled() || m.board == null && m.now[SEATED] <= 0 && m.old[SEATED] <= 0 || m.last == null || LiveEdit.active()) { Dance.ride(null, null, 0, 0); return; }
-        m.sit(clamp(s.age - me.age, 0, 1));
+        Ride m = of(s);
+        if (m == null || m.board == null && m.now[SEATED] <= 0 && m.old[SEATED] <= 0 || m.edit()) {
+            Dance.Body b = mc.player != null && s.id == mc.player.getId() ? Dance.MINE : SharedEffects.body(s.id);
+            if (b != null) b.ride(null, null, 0, 0);
+            return;
+        }
+        if (m.body() == null) return;
+        m.sit(clamp(s.age - m.me().age, 0, 1));
         if (m.board != null) s.shadowPieces.clear();
-        if ((!m.items.isOn() || inside()) && m.now[HANDS] > 0.6 && (m.board == null || m.now[SEATED] > 0.3)) { s.rightHandItemState.clear(); s.leftHandItemState.clear(); }
+        if ((!m.items.isOn() || inside(m.me())) && m.now[HANDS] > 0.6 && (m.board == null || m.now[SEATED] > 0.3)) { s.rightHandItemState.clear(); s.leftHandItemState.clear(); }
     }
 
     /** Before the game turns the figure: a swimmer or somebody gliding sits or hangs on the vehicle instead, and nothing of cloth cuts through it. */
     public static void calm(PlayerEntityRenderState s) {
-        var me = mc.player;
-        Ride m = ModuleManager.get(Ride.class);
-        if (me == null || s.id != me.getId() || m == null || !m.isEnabled() || m.now[SEATED] <= 0 || m.last == null || LiveEdit.active()) return;
+        Ride m = of(s);
+        if (m == null || m.now[SEATED] <= 0 || m.edit()) return;
         if (m.kind == JET) { s.leaningPitch = 0; s.isSwimming = false; s.touchingWater = false; }
         if (flies(m.kind)) {
             s.isGliding = false; s.glidingTicks = 0; s.applyFlyingRotation = false; s.leaningPitch = 0;
@@ -1025,15 +1091,13 @@ public class Ride extends Module {
         if (slides(m.kind) || m.kind == NEON || flies(m.kind)) s.capeVisible = false;
         s.isInSneakingPose = false;
     }
-    /** Whether capes would cut through the seat. */
-    static boolean noCape() { Ride m = ModuleManager.get(Ride.class); return m != null && m.isEnabled() && m.now[SEATED] > 0.3 && (slides(m.kind) || m.kind == NEON || flies(m.kind)) && !LiveEdit.active(); }
     /** The figure stands on something although the game lets it swim or glide. */
-    static boolean steady() { Ride m = ModuleManager.get(Ride.class); return m != null && m.isEnabled() && m.kind == JET && m.now[SEATED] > 0.5 && !LiveEdit.active(); }
+    static boolean steady(PlayerEntity p) { Ride m = of(p); return m != null && m.kind == JET && m.now[SEATED] > 0.5 && !m.edit(); }
 
     private void sit(double td) {
-        double k = smooth(at(SEATED, td) * (kind == COUPE ? 1.7 : 1)), hop = now[SEATED] > old[SEATED] && kind != COUPE ? 0.45 * bell(at(SEATED, td)) : 0;
+        double k = smooth(at(SEATED, td) * (kind == COUPE ? 1.7 : 1)), hop = dropped != null ? 0.40 * bell(at(SEATED, td)) : now[SEATED] > old[SEATED] && kind != COUPE ? 0.45 * bell(at(SEATED, td)) : 0;
         place(td, false);
-        var p = mc.player;
+        var p = me();
         double body = MathHelper.lerpAngleDegrees((float) td, p.lastBodyYaw, p.bodyYaw), look = wrap(MathHelper.lerpAngleDegrees((float) td, p.lastHeadYaw, p.headYaw) - body);
         if (board != null) {
             Vec3d me = Render3D.lerpPos(p, (float) td), car = board.vehicle(me, td).subtract(me);
@@ -1044,18 +1108,18 @@ public class Ride extends Module {
             double turned = Math.toDegrees(Math.atan2(where.m20(), where.m22()));
             double rel = wrap(look + turned);
             pose.yaw[HEAD] += (float) Math.toRadians(clamp(rel, -70, 70) - look);
-            Dance.ride(pose, where, board.how(td), at(HANDS, td));
+            body().ride(pose, where, board.how(td), at(HANDS, td));
             return;
         }
         if (!plank(kind)) pose.yaw[HEAD] += (float) Math.toRadians(clamp(look, -85, 85) - look);
         Matrix4f where = new Matrix4f().translation(0, (float) (at(LIFT, td) + hop), 0).mul(seat);
-        Dance.ride(pose, new Matrix4f().lerp(where, (float) k), k, at(HANDS, td));
+        body().ride(pose, new Matrix4f().lerp(where, (float) k), k, at(HANDS, td));
     }
 
     /** How far beside the player the figure is while it gets in; things that float around it follow. */
     static Vec3d aside(PlayerEntity p, double td) {
-        Ride m = ModuleManager.get(Ride.class);
-        return m == null || m.board == null || p != mc.player || !m.isEnabled() || LiveEdit.active() ? Vec3d.ZERO : m.board.aside();
+        Ride m = of(p);
+        return m == null || m.board == null || m.edit() ? Vec3d.ZERO : m.board.aside();
     }
 
     /** How far the view from outside goes down with the vehicle while the player hops with the key held. */
@@ -1076,9 +1140,14 @@ public class Ride extends Module {
 
     @Override
     public void onWorldRender(Render3D.Ctx c) {
-        var p = mc.player;
+        render(c, true);
+    }
+
+    /** seen is false when only what was left behind can be in the picture. */
+    void render(Render3D.Ctx c, boolean seen) {
+        var p = me();
         if (p == null || last == null) return;
-        boolean fp = VisualUtil.firstPerson();
+        boolean fp = !foreign() && VisualUtil.firstPerson();
         float td = c.tickDelta;
         black(c);
         dirt.render(c);
@@ -1087,14 +1156,15 @@ public class Ride extends Module {
             garage.draw(c, td, paint(1) | 0xFF000000);
             if (!garage.here) idle(c, garage.pos(td), garage.yaw(td), td, garage.travelled(td), garage.brake(td), garage.house && !garage.rolls() ? 0 : 1);
         }
-        if (parked != null && LiveEdit.active()) {
+        if (parked != null && edit()) {
             double k = Math.min(17, parkAge + td - 1) / 17.0, e = Fx.out(Math.max(0, k));
             idle(c, parkFrom.add(parkWay.multiply(Math.min(1, e))), parkYaw - Math.toDegrees(parkTurn * 2.5 * e), td, -3 * e, 1 - k * 0.6, 1);
             if (parkAge == 17) parkYaw -= Math.toDegrees(0);
         }
+        if (dropped != null && seen) dropping(c, td);
         jump(c);
         double shown = at(SHOWN, td);
-        if (shown > 0.01 && (!fp || fpShown.isOn()) && !LiveEdit.active()) {
+        if (seen && shown > 0.01 && (!fp || fpShown.isOn()) && !edit()) {
             place(td, fp);
             Vec3d feet = Render3D.lerpPos(p, td);
             feet = (board == null ? feet : board.vehicle(feet, td)).add(0, at(LIFT, td), 0);
@@ -1124,7 +1194,10 @@ public class Ride extends Module {
     }
 
     /** The vehicle without a rider: on the way out of the garage, or parked beside a live edit. */
-    private void idle(Render3D.Ctx c, Vec3d at, double yaw, double td, double travelled, double brake, double on) {
+    private void idle(Render3D.Ctx c, Vec3d at, double yaw, double td, double travelled, double brake, double on) { idle(c, at, yaw, td, travelled, brake, on, 0, 1); }
+
+    private void idle(Render3D.Ctx c, Vec3d at, double yaw, double td, double travelled, double brake, double on, double falls, double size) {
+        if (size <= 0.01) return;
         Vehicles.State s = state;
         s.all.identity(); s.deck.identity();
         s.front = -travelled / RADIUS_FRONT[kind]; s.rear = -travelled / RADIUS_REAR[kind];
@@ -1132,8 +1205,8 @@ public class Ride extends Module {
         if (garage != null) s.dive = garage.dive(td);
         s.brake = brake;
         double shake = kind == BIKE || slides(kind) || kind == QUAD ? 0.0014 * Math.sin((age + td) * 4.7) : 0;
-        if (stands(kind)) s.all.rotateZ((float) (0.10 * (garage == null ? 1 : garage.rest(td)))); // on its stand
-        Matrix4f base = new Matrix4f().translation((float) (at.x - c.camera.x), (float) (at.y - c.camera.y + shake), (float) (at.z - c.camera.z)).rotateY((float) Math.toRadians(180 - yaw));
+        if (stands(kind)) s.all.rotateZ((float) (falls != 0 ? falls : 0.10 * (garage == null ? 1 : garage.rest(td)))); // on its stand
+        Matrix4f base = new Matrix4f().translation((float) (at.x - c.camera.x), (float) (at.y - c.camera.y + shake), (float) (at.z - c.camera.z)).rotateY((float) Math.toRadians(180 - yaw)).scale((float) size);
         s.light = Fx.light(at.add(0, 0.6, 0));
         if (garage != null && garage.house) s.light = Math.max(s.light & 0xFFFF, 11 << 4) | s.light & 0xFFFF0000;
         s.accent = paint(1) | 0xFF000000;
@@ -1141,7 +1214,7 @@ public class Ride extends Module {
         s.lights &= on > 0;
         Vehicles.draw(kind, c, base, s);
         MoreVehicles.glass(kind, c, base, s);
-        if (s.lights) { underneath(c, base, 1); shine(c, new Matrix4f(base).mul(s.all), at, false, 1); }
+        if (s.lights) { underneath(c, base, size); shine(c, new Matrix4f(base).mul(s.all), at, false, size); }
     }
 
     private static boolean stands(int k) { return k == BIKE || k == SCOOTER || k == BMX || k == UNI; }
@@ -1168,7 +1241,7 @@ public class Ride extends Module {
     }
 
     private void ripples(Render3D.Ctx c, Vec3d feet) {
-        double top = surface(mc.player);
+        double top = surface(me());
         if (Double.isNaN(top)) return;
         for (int i = 0; i < 3; i++) { double k = (state.time * 0.7 + i / 3.0) % 1; int col = ColorUtil.withAlpha(0xFFDDF4FF, (int) (120 * (1 - k))); Render3D.glowRing(c, feet.x, top + 0.02, feet.z, 0.3 + 1.3 * k, 0.012, 0.07, 36, a -> col); }
     }
@@ -1202,7 +1275,7 @@ public class Ride extends Module {
     /** Light and dust where the rider lands after jumping off. */
     private void jump(Render3D.Ctx c) {
         double t = (System.nanoTime() - leapAt) / 1.45e9;
-        if (t < 0.6 || t > 1.4 || !LiveEdit.active()) return;
+        if (t < 0.6 || t > 1.4 || !edit()) return;
         if (!leapt) { leapt = true; dust(mc.player.getEntityPos(), 12); }
         int col = paint(1);
         Fx.shockwave(c, mc.player.getEntityPos(), 2.6, (t - 0.6) / 0.5, 0.35, i -> col);

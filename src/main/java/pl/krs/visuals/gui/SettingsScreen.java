@@ -12,6 +12,7 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.config.ConfigManager;
+import pl.krs.visuals.config.History;
 import pl.krs.visuals.config.Presets;
 import pl.krs.visuals.effect.Theme;
 import pl.krs.visuals.gui.Gfx.Icon;
@@ -21,8 +22,8 @@ import pl.krs.visuals.effect.LivingSky;
 import pl.krs.visuals.hud.HudEditor;
 import pl.krs.visuals.hud.HudWidget;
 import pl.krs.visuals.preview.Preview;
+import pl.krs.visuals.render.Glass;
 import pl.krs.visuals.render.MenuScene;
-import pl.krs.visuals.hud.HudWidget;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
@@ -36,6 +37,7 @@ import pl.krs.visuals.setting.Setting;
 import pl.krs.visuals.setting.TextSetting;
 import pl.krs.visuals.util.ColorUtil;
 import pl.krs.visuals.util.KeyNames;
+import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
 
 import java.awt.Color;
@@ -50,19 +52,20 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Settings page of KRS Visuals: category navigation on the left, a list of effect rows on the right.
+ * Settings page of KRS Visuals. The usual arrangement, a list and the settings of one effect with the figure between them, is drawn by
+ * {@link TwoPanels}; the three older ones are here: category navigation on the left, a list of effect rows on the right.
  * A row expands inline to its settings. Drawn immediate-mode through {@link Gfx}; every interactive element
  * registers a hit region while it is drawn, and mouse events are dispatched against the previous frame's regions.
  */
 public class SettingsScreen extends Screen {
-    private static final int LEFT = GLFW.GLFW_MOUSE_BUTTON_LEFT;
-    private static final int RIGHT = GLFW.GLFW_MOUSE_BUTTON_RIGHT;
+    static final int LEFT = GLFW.GLFW_MOUSE_BUTTON_LEFT;
+    static final int RIGHT = GLFW.GLFW_MOUSE_BUTTON_RIGHT;
     private static final long OPEN_MS = 300L;
     private static final long CLOSE_MS = 170L;
 
 
     // animation slots
-    private static final int A_EXPAND = 0, A_TOGGLE = 1, A_HOVER = 2, A_BOOL = 3, A_SLIDER = 4, A_SEG = 5,
+    static final int A_EXPAND = 0, A_TOGGLE = 1, A_HOVER = 2, A_BOOL = 3, A_SLIDER = 4, A_SEG = 5,
             A_COLOR = 6, A_RAINBOW = 7, A_NAV = 8, A_GRADIENT = 9;
 
     private static Category savedCategory = Category.PLAYER;
@@ -73,67 +76,77 @@ public class SettingsScreen extends Screen {
     /** Where the player left each page: the open effect and the scroll position. Kept until the game closes. */
     private static final Map<Category, Module> savedExpanded = new EnumMap<>(Category.class);
     private static final Map<Category, Float> savedScroll = new EnumMap<>(Category.class);
-    private static final Set<ColorSetting> colorOpen = new HashSet<>();
+    static final Set<ColorSetting> colorOpen = new HashSet<>();
 
     // ------------------------------------------------------------------ state
 
     private Category category = savedCategory;
-    private Module expanded;
+    Module expanded;
     private Module reveal;
     private boolean snapReveal;
-    private String query = "";
-    private boolean searchFocused;
-    private Module bindingModule;
+    String query = "";
+    boolean searchFocused;
+    Module bindingModule;
     /** The "Use theme" switch that belongs to a colour; picking a colour turns it off. */
-    private final Map<ColorSetting, BoolSetting> themeOf = new IdentityHashMap<>();
+    final Map<ColorSetting, BoolSetting> themeOf = new IdentityHashMap<>();
     private final Set<ColorSetting> editSecond = new HashSet<>();
     private ColorSetting hexEdit;
     /** A colour picker that was just opened and should be scrolled into view. */
-    private ColorSetting revealColor;
+    ColorSetting revealColor;
     private String hexText = "";
     private final Map<ColorSetting, Hsb> hsbs = new IdentityHashMap<>();
 
-    private ModeSetting popup;
-    private boolean popupSeen;
+    ModeSetting popup;
+    boolean popupSeen;
     private float popupX, popupY, popupW, popupH;
 
-    private float scroll, scrollTarget, maxScroll;
+    float scroll, scrollTarget, maxScroll;
 
     /** One column of the "Columns" layout: how far it is scrolled, and where its list is on the screen. */
     private static final class Column { float scroll, target, max, x, y, w, h; }
     private static final Map<Category, Column> columns = new EnumMap<>(Category.class);
     /** This frame: a panel at the edge of the screen with a narrow strip of icons, or one column per category. */
     private boolean rail, split;
-    private String tip;
-    private float tipX, tipY;
+    /** The arrangement drawn by {@link TwoPanels}; null in the older ones. */
+    private TwoPanels duo;
+    /** A window in the middle takes all clicks while it is open; inside is true while it is being drawn. */
+    boolean modal, inside;
+    String tip;
+    float tipX, tipY;
 
     private long openTimeMs;
     /** When the cards of the current page started to slide in. */
     private long pageTimeMs;
-    private boolean closing;
+    boolean closing;
     private long closeTimeMs;
     private long lastNs = System.nanoTime();
 
     private final Map<AnimKey, Float> anims = new HashMap<>();
     private final List<Hit> hits = new ArrayList<>();
-    private Drag drag;
+    Drag drag;
     private NumberSetting dragNumber;
 
     // per-frame
-    private Gfx g;
-    private float dt;
-    private double mx, my;
-    private int accent;
+    Gfx g;
+    float dt;
+    double mx, my;
+    int accent;
     private boolean compact;
     private float px, py, pw, ph, sideW, pad;
-    private float viewX, viewY, viewW, viewH;
+    float viewX, viewY, viewW, viewH;
 
     public SettingsScreen() {
         super(Text.literal(KrsVisuals.NAME));
         this.openTimeMs = System.currentTimeMillis();
         this.pageTimeMs = openTimeMs + 70;
-        restorePage();
+        if (Theme.panelLayout().equals("Two panels")) {
+            duo = new TwoPanels(this);
+            expanded = TwoPanels.last();
+        } else restorePage();
     }
+
+    @Override
+    protected void init() { History.begin(); }
 
     private void restorePage() {
         expanded = savedExpanded.get(category);
@@ -142,7 +155,7 @@ public class SettingsScreen extends Screen {
     }
 
     private void rememberPage() {
-        if (split) return; // the columns write to savedExpanded themselves
+        if (duo != null || split) return; // the columns write to savedExpanded themselves
         if (!query.isBlank()) {
             // opened from the search results: come back to that effect on its own page
             if (expanded == null) return;
@@ -168,6 +181,7 @@ public class SettingsScreen extends Screen {
     public static void openForTest(Category c, String expandedModuleName, String colorSettingName) {
         SettingsScreen s = new SettingsScreen();
         s.openTimeMs = s.pageTimeMs = 0L;
+        TwoPanels.wholeList();
         Module m = null;
         if (expandedModuleName != null) {
             m = ModuleManager.getByName(expandedModuleName);
@@ -224,7 +238,7 @@ public class SettingsScreen extends Screen {
         return Ui.easeOut((System.currentTimeMillis() - pageTimeMs - Math.min(order, 9) * 28L) / 240f);
     }
 
-    private float openAlpha() {
+    float openAlpha() {
         long now = System.currentTimeMillis();
         float t = closing
                 ? 1f - Ui.clamp01((now - closeTimeMs) / (float) CLOSE_MS)
@@ -237,7 +251,7 @@ public class SettingsScreen extends Screen {
         float a = openAlpha();
         arrange();
         // beside the side panel and between the columns the game stays clear, to watch the effects
-        boolean window = !rail && !split;
+        boolean window = !rail && !split && duo == null;
         if (window && Theme.guiBlur()) this.applyBlur(context);
         int tint = Math.round((window ? 120 : split ? 60 : 0) * a);
         if (tint > 0) context.fill(0, 0, this.width, this.height, tint << 24);
@@ -246,17 +260,42 @@ public class SettingsScreen extends Screen {
     private void arrange() {
         String l = Theme.panelLayout();
         boolean stage = Theme.preview();
+        if (l.equals("Two panels") != (duo != null)) switchTo(duo == null);
+        if (duo != null) {
+            rail = split = false;
+            return;
+        }
         rail = stage || l.equals("Side"); // the figure needs the free place beside the panel
         split = !stage && l.equals("Columns") && !presetsPage; // the saved sets open in the window
+    }
+
+    /** Between the two panels and the older arrangements the open effect stays the same. */
+    private void switchTo(boolean two) {
+        popup = null;
+        modal = false;
+        query = "";
+        pageTimeMs = System.currentTimeMillis();
+        if (two) {
+            duo = new TwoPanels(this);
+            if (expanded == null) expanded = TwoPanels.last();
+            return;
+        }
+        duo.leave();
+        duo = null;
+        presetsPage = false;
+        if (expanded == null) return;
+        category = savedCategory = expanded.getCategory();
+        savedExpanded.put(category, expanded);
+        reveal = expanded;
     }
 
     // ------------------------------------------------------------------ preview
 
     /** True while the figure is shown beside the panel instead of the game. */
-    public boolean staged() { return Theme.preview() && !closing && Preview.fits(expanded) && !Preview.broken(); }
+    public boolean staged() { return (Theme.preview() || duo != null && MinecraftClient.getInstance().world == null) && !closing && Preview.fits(expanded) && !Preview.broken() && (duo == null || duo.hasMiddle()); }
 
-    private float freeLeft() { return Theme.panelOnRight() ? 0 : stagePw() + 8f; }
-    private float freeWidth() { return this.width - stagePw() - 8f; }
+    private float freeLeft() { return duo != null ? duo.left() : Theme.panelOnRight() ? 0 : stagePw() + 8f; }
+    private float freeWidth() { return duo != null ? duo.right() - duo.left() : this.width - stagePw() - 8f; }
     private float stagePw() { return (float) Math.floor(Math.max(236f, Math.min(this.width * 0.36f, 320f))); }
 
     /** Called before the panel is drawn, straight to the screen. */
@@ -274,12 +313,15 @@ public class SettingsScreen extends Screen {
     }
 
     private void drawStageNotes() {
-        float w = freeWidth(), cx = freeLeft() + w / 2f, low = this.height - 24f;
+        float w = freeWidth(), cx = freeLeft() + w / 2f, low = duo != null ? duo.low() : this.height - 24f;
         boolean world = Preview.needsWorld(expanded);
         float a = world ? 1f : 1f - Ui.clamp01((System.currentTimeMillis() - openTimeMs - 6000) / 900f);
         if (a <= 0.01f || expanded instanceof HudWidget) return;
         String s = world ? UiText.PREVIEW_WORLD : UiText.PREVIEW_HINT;
-        float size = world ? 1f : 0.85f, tw = g.textWidth(s, Weight.MEDIUM, size), old = g.alpha();
+        float size = world ? 1f : 0.85f, tw = g.textWidth(s, Weight.MEDIUM, size), room = w - (duo != null ? 24f : 32f), old = g.alpha();
+        // on a small screen the last hints give way first, then the letters get smaller
+        for (int cut; tw > room && (cut = s.lastIndexOf("   ·   ")) > 0; tw = g.textWidth(s, Weight.MEDIUM, size)) s = s.substring(0, cut);
+        if (tw > room) { size *= room / tw; tw = room; }
         g.setAlpha(old * a);
         g.rrect(cx - tw / 2f - 10f, low - 9f, tw + 20f, 18f, 9f, 0x80101118);
         g.textMid(s, cx - tw / 2f, low, Weight.MEDIUM, size, 0xFFE4E6EE);
@@ -295,7 +337,7 @@ public class SettingsScreen extends Screen {
         if (!split) restorePage();
     }
 
-    private void nextLayout() {
+    void nextLayout() {
         rememberPage();
         Theme.nextPanelLayout();
         popup = null;
@@ -330,15 +372,18 @@ public class SettingsScreen extends Screen {
         if (staged()) drawStageSamples(ctx);
         g = new Gfx(ctx, this.textRenderer);
         g.setAlpha(a);
-        float k = rail ? 1f : openScale();
+        float k = rail || duo != null ? 1f : openScale();
+        if (duo != null && Theme.guiBlur()) Glass.update();
         boolean zoomed = Math.abs(k - 1f) > 0.0005f;
         if (zoomed) g.beginZoom(k, this.width / 2f, this.height / 2f);
         g.begin();
         try {
             computeGeometry(a);
-            if (split) drawColumns();
+            if (duo != null) duo.draw(a);
+            else if (split) drawColumns();
             else drawWindow();
             if (staged()) drawStageNotes();
+            if (duo != null) duo.drawOver();
             drawPopup();
             drawTip();
         } finally {
@@ -356,7 +401,7 @@ public class SettingsScreen extends Screen {
         py = Math.round((h - ph) / 2f) + (closing ? 0f : (1f - openA) * 14f);
         sideW = pw < 360 ? 96f : (compact ? 108f : 164f);
         pad = compact ? 12f : 24f;
-        if (split) compact = true;
+        if (split || duo != null) compact = true;
         if (rail) {
             compact = true;
             pw = (float) Math.floor(Math.max(236f, Math.min(w * 0.36f, 320f)));
@@ -385,7 +430,7 @@ public class SettingsScreen extends Screen {
 
     // ------------------------------------------------------------------ sidebar
 
-    private void openPresets() {
+    void openPresets() {
         rememberPage();
         presetsPage = true;
         query = "";
@@ -405,15 +450,16 @@ public class SettingsScreen extends Screen {
 
     private static String lookName() { return UiText.LOOK + ": " + Pl.t(Theme.panelLayout()).toLowerCase(Locale.ROOT); }
 
-    private static void openPlayer() { MinecraftClient.getInstance().setScreen(new PlayerScreen(new SettingsScreen())); }
+    static void openPlayer() { MinecraftClient.getInstance().setScreen(new PlayerScreen(new SettingsScreen())); }
 
-    private static void openLayoutEditor() { MinecraftClient.getInstance().setScreen(new HudEditor(new SettingsScreen())); }
+    static void openLayoutEditor() { MinecraftClient.getInstance().setScreen(new HudEditor(new SettingsScreen())); }
 
     /** The strip of icons of the side panel; names appear next to the pointed icon. */
     private void drawRail() {
-        float s = 28f, x = px + (sideW - s) / 2f, y = py + 10f;
+        // smaller icons on a low window, so that the last one still fits
+        float s = Math.clamp((ph - 26f) / (Category.values().length + 6) - 4f, 14f, 28f), x = px + (sideW - s) / 2f, y = py + 10f;
         for (Category c : Category.values()) {
-            railItem(c, icon(c), c.displayName, query.isBlank() && !presetsPage && c == category, x, y, s, () -> selectCategory(c));
+            railItem(c, icon(c), c.displayName(), query.isBlank() && !presetsPage && c == category, x, y, s, () -> selectCategory(c));
             y += s + 4f;
         }
         y += 3f;
@@ -427,10 +473,14 @@ public class SettingsScreen extends Screen {
         y += s + 4f;
         railItem("preview", Icon.EYE, UiText.PREVIEW, Theme.preview(), x, y, s, this::togglePreview);
         y += s + 4f;
-        if (!Theme.preview()) railItem("look", Icon.PANELS, lookName(), false, x, y, s, this::nextLayout);
+        if (!Theme.preview()) {
+            railItem("look", Icon.PANELS, lookName(), false, x, y, s, this::nextLayout);
+            y += s + 4f;
+        }
+        railItem("lang", Icon.GLOBE, Lang.t("Zmień język na angielski", "Change language to Polish"), false, x, y, s, () -> Lang.choose(!Lang.polish()));
     }
 
-    private void railItem(Object key, Icon icon, String label, boolean selected, float x, float y, float s, Runnable action) {
+    void railItem(Object key, Icon icon, String label, boolean selected, float x, float y, float s, Runnable action) {
         boolean hv = hov(x, y, s, s);
         float sel = anim(key, A_NAV, selected ? 1f : 0f, 16f), hover = anim(key, A_HOVER, hv ? 1f : 0f, 18f), show = Math.max(sel, hover * 0.8f);
         if (show > 0.01f) g.rrect(x, y, s, s, 8f, Ui.fade(Ui.mix(Ui.NAV_HOVER, Ui.NAV_SELECTED, sel), show));
@@ -449,6 +499,9 @@ public class SettingsScreen extends Screen {
         if (rail) {
             x = Theme.panelOnRight() ? px - w - 6f : px + pw + 6f;
             y = tipY - h / 2f;
+        } else if (tipY < 60f) {
+            x = Math.max(4f, Math.min(this.width - w - 4f, tipX - w / 2f));
+            y = tipY + 20f;
         } else {
             x = Math.max(4f, Math.min(this.width - w - 4f, tipX - w / 2f));
             y = tipY - 18f - h;
@@ -522,7 +575,7 @@ public class SettingsScreen extends Screen {
         g.rrectBorder(x, y, w, head + list + in, 10f, Ui.WIN, Ui.BORDER, hair);
         boolean grip = hov(x, y, w, head);
         g.icon(icon(c), x + 15f, y + head / 2f, 12f, grip ? Ui.TEXT : accent);
-        g.textMid(g.fit(c.displayName, Weight.SEMIBOLD, 1.05f, w - 34f), x + 26f, y + head / 2f, Weight.SEMIBOLD, 1.05f, Ui.TEXT);
+        g.textMid(g.fit(c.displayName(), Weight.SEMIBOLD, 1.05f, w - 34f), x + 26f, y + head / 2f, Weight.SEMIBOLD, 1.05f, Ui.TEXT);
         hit(x, y, w, head, (hx, hy, bt) -> {
             popup = null;
             if (bt == RIGHT) place.set(null);
@@ -534,6 +587,7 @@ public class SettingsScreen extends Screen {
         col.max = Math.max(0f, total - list);
         col.target = Math.max(0f, Math.min(col.max, col.target));
         col.scroll = Math.max(0f, Math.min(col.max, Ui.approach(col.scroll, col.target, 20f, dt)));
+        viewY = col.y; viewH = list; // an open list closes when its button leaves this part
         g.pushClip(x, col.y, w, list);
         float cy = col.y - col.scroll;
         for (int i = 0; i < n; i++) {
@@ -550,7 +604,7 @@ public class SettingsScreen extends Screen {
 
     /** Search and the other pages, at the bottom of the screen. */
     private void drawBar() {
-        float s = 24f, w = 150f + 6 * (s + 4f) + 12f, x = Math.round((this.width - w) / 2f), y = this.height - 38f;
+        float s = 24f, w = 150f + 7 * (s + 4f) + 12f, x = Math.round((this.width - w) / 2f), y = this.height - 38f;
         g.rrectBorder(x, y, w, 32f, 10f, Ui.WIN, Ui.BORDER, g.hair());
         drawSearch(x + 5f, y + 4f, 150f, s);
         x += 150f + 11f;
@@ -559,8 +613,9 @@ public class SettingsScreen extends Screen {
         x += s + 4f;
         railItem("layout", Icon.MOVE, UiText.LAYOUT, false, x + s + 4f, y + 4f, s, SettingsScreen::openLayoutEditor);
         railItem("look", Icon.PANELS, lookName(), false, x + 2 * (s + 4f), y + 4f, s, this::nextLayout);
-        railItem("preview", Icon.EYE, UiText.PREVIEW, false, x + 3 * (s + 4f), y + 4f, s, this::togglePreview);
-        railItem("close", Icon.CLOSE, UiText.CLOSE, false, x + 4 * (s + 4f), y + 4f, s, this::close);
+        railItem("lang", Icon.GLOBE, Lang.t("Zmień język na angielski", "Change language to Polish"), false, x + 3 * (s + 4f), y + 4f, s, () -> Lang.choose(!Lang.polish()));
+        railItem("preview", Icon.EYE, UiText.PREVIEW, false, x + 4 * (s + 4f), y + 4f, s, this::togglePreview);
+        railItem("close", Icon.CLOSE, UiText.CLOSE, false, x + 5 * (s + 4f), y + 4f, s, this::close);
     }
 
     private void drawSidebar() {
@@ -588,8 +643,12 @@ public class SettingsScreen extends Screen {
         drawSearch(fx, y, fw, fh);
         y += fh + (compact ? 8f : 14f);
 
-        float navH = compact ? 24f : 30f;
         float gap = 2f;
+        int count = Category.values().length;
+        // lower rows on a low window, and when that is not enough, one row of icons instead of the tools
+        float room = py + ph - 6f - y - (compact ? 5f : 13f), least = 17f, icon = Math.min(fw / 6f, 20f);
+        boolean icons = room / (count + 6) - gap < least;
+        float navH = Math.clamp(icons ? (room - icon) / count - gap : room / (count + 6) - gap, 12f, compact ? 24f : 30f);
         for (Category c : Category.values()) {
             drawNavItem(c, fx, y, fw, navH);
             y += navH + gap;
@@ -597,6 +656,16 @@ public class SettingsScreen extends Screen {
         y += compact ? 2f : 6f;
         g.hline(fx + 4f, y, fw - 8f, Ui.BORDER);
         y += compact ? 3f : 7f;
+        if (icons) {
+            float step = (fw - icon) / 5f;
+            railItem("presets", Icon.LAYERS, UiText.PRESETS, presetsPage && query.isBlank(), fx, y, icon, this::openPresets);
+            railItem("player", Icon.NOTE, UiText.PLAYER, false, fx + step, y, icon, SettingsScreen::openPlayer);
+            railItem("layout", Icon.MOVE, UiText.LAYOUT, false, fx + step * 2, y, icon, SettingsScreen::openLayoutEditor);
+            railItem("look", Icon.PANELS, lookName(), false, fx + step * 3, y, icon, this::nextLayout);
+            railItem("lang", Icon.GLOBE, Lang.t("Zmień język na angielski", "Change language to Polish"), false, fx + step * 4, y, icon, () -> Lang.choose(!Lang.polish()));
+            railItem("preview", Icon.EYE, UiText.PREVIEW, Theme.preview(), fx + step * 5, y, icon, this::togglePreview);
+            return;
+        }
         navRow("presets", Icon.LAYERS, UiText.PRESETS, presetsPage && query.isBlank(), fx, y, fw, navH, this::openPresets);
         y += navH + gap;
         navRow("player", Icon.NOTE, UiText.PLAYER, false, fx, y, fw, navH, SettingsScreen::openPlayer);
@@ -605,7 +674,9 @@ public class SettingsScreen extends Screen {
         y += navH + gap;
         navRow("look", Icon.PANELS, UiText.LOOK, false, fx, y, fw, navH, this::nextLayout);
         y += navH + gap;
-        navRow("preview", Icon.EYE, "Podgląd", false, fx, y, fw, navH, this::togglePreview);
+        navRow("lang", Icon.GLOBE, Lang.t("Język: polski", "Language: English"), false, fx, y, fw, navH, () -> Lang.choose(!Lang.polish()));
+        y += navH + gap;
+        navRow("preview", Icon.EYE, Lang.t("Podgląd", "Preview"), false, fx, y, fw, navH, this::togglePreview);
         y += navH + gap;
 
         float footY = py + ph - sp - g.lineHeight(0.8f) + 2f;
@@ -615,7 +686,7 @@ public class SettingsScreen extends Screen {
     }
 
     private void drawNavItem(Category c, float x, float y, float w, float h) {
-        navRow(c, icon(c), c.displayName, query.isBlank() && !presetsPage && c == category, x, y, w, h, () -> selectCategory(c));
+        navRow(c, icon(c), c.displayName(), query.isBlank() && !presetsPage && c == category, x, y, w, h, () -> selectCategory(c));
     }
 
     private void navRow(Object c, Icon icon, String label, boolean selected, float x, float y, float w, float h, Runnable action) {
@@ -653,7 +724,7 @@ public class SettingsScreen extends Screen {
         restorePage();
     }
 
-    private void drawSearch(float x, float y, float w, float h) {
+    void drawSearch(float x, float y, float w, float h) {
         boolean hv = hov(x, y, w, h);
         float focus = anim("search", A_HOVER, searchFocused ? 1f : 0f, 18f);
         int border = Ui.mix(hv ? Ui.BORDER_STRONG : Ui.BORDER, accent, focus);
@@ -691,7 +762,7 @@ public class SettingsScreen extends Screen {
         }
     }
 
-    private static boolean caretOn() {
+    static boolean caretOn() {
         return (System.currentTimeMillis() / 530L) % 2L == 0L;
     }
 
@@ -716,7 +787,7 @@ public class SettingsScreen extends Screen {
         float ty = py + (compact ? 14f : 24f);
         float titleScale = compact ? 1.25f : 1.5f;
         boolean slots = presetsPage && !searching;
-        String title = searching ? UiText.SEARCH_RESULTS : slots ? UiText.PRESETS : category.displayName;
+        String title = searching ? UiText.SEARCH_RESULTS : slots ? UiText.PRESETS : category.displayName();
         float closeS = compact ? 22f : 26f;
         float closeX = px + pw - (compact ? 10f : 16f) - closeS;
         float closeY = py + (compact ? 8f : 16f);
@@ -872,7 +943,7 @@ public class SettingsScreen extends Screen {
     }
 
     /** Right-aligned button; returns its left edge. */
-    private float button(String text, float right, float y, float h, boolean strong, Runnable action) {
+    float button(String text, float right, float y, float h, boolean strong, Runnable action) {
         float tw = g.textWidth(text, Weight.MEDIUM, 0.95f), w = tw + 26f, x = right - w;
         boolean hv = hov(x, y, w, h);
         g.rrectBorder(x, y, w, h, 8f, hv ? Ui.FIELD_HOVER : Ui.FIELD, strong ? accent : Ui.BORDER, strong ? 1.5f : g.hair());
@@ -888,7 +959,7 @@ public class SettingsScreen extends Screen {
         g.icon(Icon.SEARCH, x + w / 2f, cy - 18f, 22f, Ui.TEXT3);
         String a = UiText.NO_RESULTS;
         g.text(a, x + (w - g.textWidth(a, Weight.SEMIBOLD, 1.1f)) / 2f, cy, Weight.SEMIBOLD, 1.1f, Ui.TEXT);
-        String b = g.fit("„" + query.trim() + "”", Weight.MEDIUM, 0.9f, w - 20f);
+        String b = g.fit(Lang.polish() ? "„" + query.trim() + "”" : "“" + query.trim() + "”", Weight.MEDIUM, 0.9f, w - 20f);
         g.text(b, x + (w - g.textWidth(b, Weight.MEDIUM, 0.9f)) / 2f, cy + 16f, Weight.MEDIUM, 0.9f, Ui.TEXT2);
     }
 
@@ -969,7 +1040,7 @@ public class SettingsScreen extends Screen {
         }
     }
 
-    private void drawSwitch(float x, float y, float w, float h, float on, boolean hover) {
+    void drawSwitch(float x, float y, float w, float h, float on, boolean hover) {
         int track = Ui.mix(hover ? 0xFF4A4B54 : Ui.TRACK, accent, on);
         g.rrect(x, y, w, h, h / 2f, track);
         float r = h / 2f - 3.2f;
@@ -979,7 +1050,7 @@ public class SettingsScreen extends Screen {
 
     // ------------------------------------------------------------------ expanded body: layout
 
-    private static final class Cell {
+    static final class Cell {
         Setting<?> s;
         float x, y, w, h, open;
     }
@@ -988,14 +1059,19 @@ public class SettingsScreen extends Screen {
         final List<Cell> cells = new ArrayList<>();
         float gridH, h;
         boolean oneRow;
+        List<String> note = List.of();
     }
+
+    private static final float NOTE = 0.92f;
 
     private Body layoutBody(Module m, float bw) {
         Body b = new Body();
         int cols = bw >= 540f ? 2 : 1;
         float colGap = 28f;
         float vgap = compact ? 5f : 10f;
-        float cy = 0f, rowMax = 0f;
+        String note = m.getNote();
+        if (note != null) b.note = g.wrap(note, Weight.MEDIUM, NOTE, bw - 24f, 4);
+        float cy = b.note.isEmpty() ? 0f : b.note.size() * (g.lineHeight(NOTE) + 2f) + 14f + vgap, rowMax = 0f;
         int col = 0;
         BoolSetting theme = null;
         for (Setting<?> s : m.getSettings()) if (s instanceof BoolSetting bs && bs.getName().equals("Use theme")) theme = bs;
@@ -1038,11 +1114,14 @@ public class SettingsScreen extends Screen {
         return b;
     }
 
-    private float cellHeight(Cell c, float w) {
+    float cellHeight(Cell c, float w) {
         Setting<?> s = c.s;
         if (s instanceof BoolSetting) return compact ? 28f : 32f;
         if (s instanceof NumberSetting) return compact ? 38f : 42f;
-        if (s instanceof ModeSetting ms) return modeKind(ms, w) % 2 == 1 ? 58f : 34f;
+        if (s instanceof ModeSetting ms) {
+            int kind = modeKind(ms, w);
+            return kind % 2 == 0 ? 34f : duo == null ? 58f : kind == 1 ? 52f : 46f;
+        }
         if (s instanceof ColorSetting cs) {
             c.open = anim(cs, A_COLOR, colorOpen.contains(cs) ? 1f : 0f, 14f);
             return 32f + pickerHeight(cs) * Ui.easeInOut(c.open);
@@ -1054,31 +1133,37 @@ public class SettingsScreen extends Screen {
         return compact ? 54f : 78f;
     }
 
-    private float pickerHeight(ColorSetting cs) {
+    float pickerHeight(ColorSetting cs) {
         return (themeOf.containsKey(cs) ? 32f : 0f) + 6f + sbHeight() + 10f + 12f + 10f + 12f + 10f + 22f + 2f;
     }
 
     // ------------------------------------------------------------------ expanded body: drawing
 
     private void drawBody(Module m, Body body, float bx, float by, float bw) {
-        for (Cell c : body.cells) {
-            float x = bx + c.x, y = by + c.y;
-            Setting<?> s = c.s;
-            if (s instanceof BoolSetting b) drawBool(b, x, y, c.w, c.h);
-            else if (s instanceof NumberSetting n) drawNumber(n, x, y, c.w, c.h);
-            else if (s instanceof ModeSetting ms) drawMode(ms, x, y, c.w, c.h);
-            else if (s instanceof ColorSetting cs) drawColor(cs, c, x, y, c.w);
-            else if (s instanceof ActionSetting a) {
-                float left = button(Pl.t(a.getLabel()), x + c.w, y + 3f, c.h - 6f, true, a::run);
-                g.textMid(g.fit(Pl.t(a.getName()), Weight.MEDIUM, 1f, left - x - 10f), x, y + c.h / 2f, Weight.MEDIUM, 1f, Ui.TEXT);
-            }
+        if (!body.note.isEmpty()) {
+            float line = g.lineHeight(NOTE) + 2f;
+            g.rrect(bx, by, bw, body.note.size() * line + 14f, 8f, Ui.fade(accent, 0.14f));
+            for (int i = 0; i < body.note.size(); i++) g.text(body.note.get(i), bx + 12f, by + 8f + i * line, Weight.MEDIUM, NOTE, Ui.TEXT);
         }
+        for (Cell c : body.cells) drawCell(c, bx + c.x, by + c.y);
         float fy = by + body.gridH + (body.cells.isEmpty() ? 0f : 10f);
         g.hline(bx, fy, bw, Ui.SEP);
         drawFooter(m, bx, fy + 1f + 8f, bw, body.oneRow);
     }
 
-    private void drawBool(BoolSetting b, float x, float y, float w, float h) {
+    void drawCell(Cell c, float x, float y) {
+        Setting<?> s = c.s;
+        if (s instanceof BoolSetting b) drawBool(b, x, y, c.w, c.h);
+        else if (s instanceof NumberSetting n) drawNumber(n, x, y, c.w, c.h);
+        else if (s instanceof ModeSetting ms) drawMode(ms, x, y, c.w, c.h);
+        else if (s instanceof ColorSetting cs) drawColor(cs, c, x, y, c.w);
+        else if (s instanceof ActionSetting a) {
+            float left = button(Pl.t(a.getLabel()), x + c.w, y + 3f, c.h - 6f, true, a::run);
+            g.textMid(g.fit(Pl.t(a.getName()), Weight.MEDIUM, 1f, left - x - 10f), x, y + c.h / 2f, Weight.MEDIUM, 1f, Ui.TEXT);
+        }
+    }
+
+    void drawBool(BoolSetting b, float x, float y, float w, float h) {
         float cy = y + h / 2f;
         float swW = 32f, swH = 18f;
         g.textMid(g.fit(Pl.t(b.getName()), Weight.MEDIUM, 1f, w - swW - 14f), x, cy, Weight.MEDIUM, 1f, Ui.TEXT);
@@ -1090,8 +1175,8 @@ public class SettingsScreen extends Screen {
         });
     }
 
-    private void drawNumber(NumberSetting n, float x, float y, float w, float h) {
-        String val = n.format().replace('.', ',');
+    void drawNumber(NumberSetting n, float x, float y, float w, float h) {
+        String val = Lang.polish() ? n.format().replace('.', ',') : n.format();
         float vw = g.textWidth(val, Weight.MEDIUM, 0.95f);
         float labelCy = y + 9f;
         g.textMid(g.fit(Pl.t(n.getName()), Weight.MEDIUM, 1f, w - vw - 14f), x, labelCy, Weight.MEDIUM, 1f, Ui.TEXT);
@@ -1134,19 +1219,24 @@ public class SettingsScreen extends Screen {
     /** 0 = segmented control next to the label, 1 = segmented control below it, 2 = dropdown. */
     private int modeKind(ModeSetting ms, float w) {
         List<String> modes = ms.getModes();
+        boolean tight = tight(w);
+        float side = tight ? 14f : 22f;
         float labelW = g.textWidth(Pl.t(ms.getName()), Weight.MEDIUM, 1f);
         float total = 4f, widest = 0f;
         for (String mode : modes) {
             float tw = g.textWidth(Pl.t(mode), Weight.MEDIUM, 0.95f);
-            total += tw + 22f;
+            total += tw + side;
             widest = Math.max(widest, tw);
         }
-        if (total <= w - labelW - 20f) return 0;
-        if (modes.size() <= 4 && modes.size() * (widest + 22f) + 4f <= w) return 1;
-        return labelW + 116f > w ? 3 : 2;    // 3: no room beside the label, the list goes under it
+        if (total <= w - labelW - (tight ? 8f : 20f)) return 0;
+        if (modes.size() <= 4 && modes.size() * (widest + side) + 4f <= w) return 1;
+        return labelW + (tight ? widest + 58f : 116f) > w ? 3 : 2;    // 3: no room beside the label, the list goes under it
     }
 
-    private void drawMode(ModeSetting ms, float x, float y, float w, float h) {
+    /** Two panels in a small window leave little room for each setting. */
+    private boolean tight(float w) { return duo != null && w < 170f; }
+
+    void drawMode(ModeSetting ms, float x, float y, float w, float h) {
         int kind = modeKind(ms, w);
         List<String> modes = ms.getModes();
         int n = modes.size();
@@ -1156,7 +1246,7 @@ public class SettingsScreen extends Screen {
             float labelW = g.textWidth(label, Weight.MEDIUM, 1f);
             float cy = kind == 3 ? y + 18f + ctrlH / 2f : y + h / 2f;
             String cur = Pl.t(ms.get());
-            float bw = kind == 3 ? w : Math.max(100f, Math.min(w - labelW - 16f, g.textWidth(cur, Weight.MEDIUM, 0.95f) + 42f));
+            float bw = kind == 3 ? w : Math.max(tight(w) ? 70f : 100f, Math.min(w - labelW - 16f, g.textWidth(cur, Weight.MEDIUM, 0.95f) + 42f));
             float bx = x + w - bw, by = cy - ctrlH / 2f;
             g.textMid(g.fit(label, Weight.MEDIUM, 1f, kind == 3 ? w : w - bw - 14f), x, kind == 3 ? y + 9f : cy, Weight.MEDIUM, 1f, Ui.TEXT);
             boolean open = popup == ms;
@@ -1170,7 +1260,7 @@ public class SettingsScreen extends Screen {
                 popupY = by;
                 popupW = bw;
                 popupH = ctrlH;
-                popupSeen = by >= viewY && by + ctrlH <= viewY + viewH;
+                popupSeen = cy >= viewY && cy <= viewY + viewH; // half of it in sight is enough
             }
             hit(bx, by, bw, ctrlH, (hx, hy, bt) -> {
                 if (bt == LEFT) popup = popup == ms ? null : ms;
@@ -1183,7 +1273,7 @@ public class SettingsScreen extends Screen {
         if (kind == 0) {
             float total = 4f;
             for (int i = 0; i < n; i++) {
-                segW[i] = g.textWidth(Pl.t(modes.get(i)), Weight.MEDIUM, 0.95f) + 22f;
+                segW[i] = g.textWidth(Pl.t(modes.get(i)), Weight.MEDIUM, 0.95f) + (tight(w) ? 14f : 22f);
                 total += segW[i];
             }
             bw = total;
@@ -1313,7 +1403,7 @@ public class SettingsScreen extends Screen {
         g.rrectC(x + w / 2f, y + t, half, h - 2 * t, 7f - t, Gfx.TR | Gfx.BR, b | 0xFF000000);
     }
 
-    private void drawColor(ColorSetting cs, Cell c, float x, float y, float w) {
+    void drawColor(ColorSetting cs, Cell c, float x, float y, float w) {
         float rowH = 32f;
         float cy = y + rowH / 2f;
         float swW = 36f, swH = 20f;
@@ -1557,7 +1647,7 @@ public class SettingsScreen extends Screen {
         });
     }
 
-    private void resetModule(Module m) {
+    void resetModule(Module m) {
         for (Setting<?> s : m.getSettings()) resetSetting(m, s);
     }
 
@@ -1609,21 +1699,21 @@ public class SettingsScreen extends Screen {
 
     // ------------------------------------------------------------------ hit testing + animation helpers
 
-    private record AnimKey(Object o, int slot) {}
+    record AnimKey(Object o, int slot) {}
 
     private record Hit(float x1, float y1, float x2, float y2, boolean overlay, Press press) {}
 
     @FunctionalInterface
-    private interface Press {
+    interface Press {
         void on(double mouseX, double mouseY, int button);
     }
 
     @FunctionalInterface
-    private interface Drag {
+    interface Drag {
         void to(double mouseX, double mouseY);
     }
 
-    private float anim(Object o, int slot, float target, float speed) {
+    float anim(Object o, int slot, float target, float speed) {
         AnimKey k = new AnimKey(o, slot);
         Float cur = anims.get(k);
         float v = cur == null ? target : Ui.approach(cur, target, speed, dt);
@@ -1632,18 +1722,18 @@ public class SettingsScreen extends Screen {
     }
 
     /** Mouse over the rectangle, inside the current clip, and not blocked by the open dropdown. */
-    private boolean hov(float x, float y, float w, float h) {
-        if (popup != null || closing) return false;
+    boolean hov(float x, float y, float w, float h) {
+        if (popup != null || closing || modal && !inside) return false;
         if (mx < x || mx >= x + w || my < y || my >= y + h) return false;
         int[] c = g.clip();
         return c == null || (mx >= c[0] && mx < c[2] && my >= c[1] && my < c[3]);
     }
 
-    private void hit(float x, float y, float w, float h, Press press) {
-        addHit(x, y, w, h, false, press);
+    void hit(float x, float y, float w, float h, Press press) {
+        addHit(x, y, w, h, inside, press);
     }
 
-    private void addHit(float x, float y, float w, float h, boolean overlay, Press press) {
+    void addHit(float x, float y, float w, float h, boolean overlay, Press press) {
         float x1 = x, y1 = y, x2 = x + w, y2 = y + h;
         if (!overlay) {
             int[] c = g.clip();
@@ -1684,11 +1774,17 @@ public class SettingsScreen extends Screen {
             else popup = null;
             return true;
         }
+        if (modal) {
+            Hit h = topHit(x, y, true);
+            if (h != null) h.press.on(x, y, button);
+            else modal = false;
+            return true;
+        }
         searchFocused = false;
         hexEdit = null;
         Hit h = topHit(x, y, false);
         if (h != null) h.press.on(x, y, button);
-        else if (staged() && (x < px || x >= px + pw)) {
+        else if (staged() && (duo != null || x < px || x >= px + pw)) {
             if (doubled) Preview.straighten();
             else {
                 double[] was = {x, y};
@@ -1702,6 +1798,7 @@ public class SettingsScreen extends Screen {
     public boolean mouseReleased(Click click) {
         drag = null;
         dragNumber = null;
+        if (duo != null) duo.settle();
         return true;
     }
 
@@ -1711,9 +1808,27 @@ public class SettingsScreen extends Screen {
         return true;
     }
 
+    /** For the showcase: opens the window with the sets. */
+    public void setsForTest() { if (duo != null) duo.openSets(); }
+
+    /** For the showcase: opens the list of this setting; then tells where it is and how far everything behind it has been scrolled. */
+    public double[] listForTest(Module m, String setting) {
+        for (Setting<?> s : m.getSettings()) if (setting != null && s instanceof ModeSetting ms && s.getName().equals(setting)) popup = ms;
+        Column col = columns.get(m.getCategory());
+        return new double[]{popupX, popupY, popupH, duo != null ? duo.scrolled() : split && col != null ? col.target : scrollTarget, popup == null ? 0 : 1};
+    }
+
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (closing) return true;
+        if (popup != null) { // an open list may stick out of its column: the wheel still moves what is behind it
+            mouseX = popupX + popupW / 2;
+            mouseY = popupY + popupH / 2;
+        }
+        if (duo != null) {
+            if (!modal && !duo.wheel(mouseX, mouseY, verticalAmount) && staged()) Preview.zoom(verticalAmount);
+            return true;
+        }
         if (split) for (Category c : Category.values()) {
             Column col = columns.get(c);
             if (col == null || mouseX < col.x || mouseX >= col.x + col.w || mouseY < col.y || mouseY >= col.y + col.h) continue;
@@ -1734,6 +1849,14 @@ public class SettingsScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyInput input) {
+        TwoPanels two = duo;
+        if (two != null && !closing && bindingModule == null && hexEdit == null && two.key(input)) return true;
+        boolean done = pressed(input);
+        if (two != null) two.settle();
+        return done;
+    }
+
+    private boolean pressed(KeyInput input) {
         int key = input.key();
         if (bindingModule != null) {
             if (key == GLFW.GLFW_KEY_BACKSPACE || key == GLFW.GLFW_KEY_DELETE) bindingModule.setKey(-1);
@@ -1787,6 +1910,8 @@ public class SettingsScreen extends Screen {
         return super.keyPressed(input);
     }
 
+    void hexOff() { hexEdit = null; }
+
     /** Adds hex digits; the colour applies as soon as all six are there. */
     private void typeHex(String text) {
         for (char ch : text.toCharArray()) {
@@ -1804,6 +1929,7 @@ public class SettingsScreen extends Screen {
         if (!input.isValidChar()) return true;
         if (hexEdit != null) {
             typeHex(input.asString());
+            if (duo != null) duo.settle();
             return true;
         }
         if (searchFocused) {
@@ -1832,6 +1958,7 @@ public class SettingsScreen extends Screen {
     @Override
     public void removed() {
         rememberPage();
+        if (duo != null) duo.leave();
         ConfigManager.save();
         super.removed();
     }
@@ -1848,6 +1975,7 @@ public class SettingsScreen extends Screen {
         o.addProperty("category", savedCategory.name());
         Module open = savedExpanded.get(savedCategory);
         if (open != null) o.addProperty("effect", open.getName());
+        TwoPanels.save(o);
         return o;
     }
 
@@ -1855,11 +1983,12 @@ public class SettingsScreen extends Screen {
     public static void loadLayout(JsonObject o) {
         if (o == null) return;
         try {
+            TwoPanels.load(o);
             JsonElement e = o.get("category");
             if (e == null || !e.isJsonPrimitive()) return;
             String s = e.getAsString();
             for (Category c : Category.values()) {
-                if (c.name().equalsIgnoreCase(s) || UiText.fold(c.displayName).equals(UiText.fold(s))) {
+                if (c.name().equalsIgnoreCase(s) || UiText.fold(c.displayName()).equals(UiText.fold(s))) {
                     savedCategory = c;
                     Module m = o.has("effect") ? ModuleManager.getByName(o.get("effect").getAsString()) : null;
                     if (m != null && m.getCategory() == c) savedExpanded.put(c, m);

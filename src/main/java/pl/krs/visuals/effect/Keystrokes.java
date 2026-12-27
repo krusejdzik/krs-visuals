@@ -9,6 +9,7 @@ import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ModeSetting;
 import pl.krs.visuals.util.ColorUtil;
 import pl.krs.visuals.util.Fonts;
+import pl.krs.visuals.util.Lang;
 
 /**
  * HUD widget showing the keys you are currently holding: WASD, space and (optionally) the
@@ -37,7 +38,7 @@ public class Keystrokes extends HudWidget {
     private long lastNs;
 
     public Keystrokes() {
-        super("Keystrokes", "Wciśnięte klawisze ruchu i myszy.");
+        super("Keystrokes", "Movement and mouse keys you are holding.");
     }
 
     /** On-screen height in pixels including the Scale setting (used for stacking next to InfoPanel). */
@@ -113,11 +114,11 @@ public class Keystrokes extends HudWidget {
         if (key == null || key.isUnbound()) return "?";
         String tk = key.getBoundKeyTranslationKey();
         if (tk.startsWith("key.mouse.")) {
-            if (tk.endsWith("left")) return "LPM";
-            if (tk.endsWith("right")) return "PPM";
-            if (tk.endsWith("middle")) return "ŚPM";
+            if (tk.endsWith("left")) return Lang.t("LPM", "LMB");
+            if (tk.endsWith("right")) return Lang.t("PPM", "RMB");
+            if (tk.endsWith("middle")) return Lang.t("ŚPM", "MMB");
         }
-        if (tk.equals("key.keyboard.space")) return "Spacja";
+        if (tk.equals("key.keyboard.space")) return Lang.t("Spacja", "Space");
         String s = key.getBoundKeyLocalizedText().getString();
         return s.isEmpty() ? "?" : s;
     }

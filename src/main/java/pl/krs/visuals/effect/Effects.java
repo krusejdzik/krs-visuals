@@ -17,19 +17,26 @@ public final class Effects {
         ModuleManager.register(new Aura());
         ModuleManager.register(new Cape());
         ModuleManager.register(new CustomSkin());
+        ModuleManager.register(new SharedEffects());
+        ModuleManager.register(new Emotes());
+        ModuleManager.register(new OwnBody());
         ModuleManager.register(new HitEffect());
         ModuleManager.register(new HitColor());
         ModuleManager.register(new SwingAnimation());
+        ModuleManager.register(new EnchantGlint());
         ModuleManager.register(new GlowMotes());
         ModuleManager.register(new BlockOutline());
         ModuleManager.register(new PlaceAnimation());
         ModuleManager.register(new GameMenu());
         ModuleManager.register(new Crosshair());
         ModuleManager.register(new Zoom());
+        ModuleManager.register(new Hotbar());
+        ModuleManager.register(new Windows());
         ModuleManager.register(new Keystrokes());
         ModuleManager.register(new InfoPanel());
         ModuleManager.register(new MusicPanel());
         ModuleManager.register(new Compass());
+        ModuleManager.register(new ChatPlace());
         ModuleManager.register(new ArmorStatus());
         ModuleManager.register(new PotionTimers());
         ModuleManager.register(new LowFire());
@@ -43,6 +50,7 @@ public final class Effects {
         ModuleManager.register(new SongText());
         ModuleManager.register(new Ambience());
         ModuleManager.register(new ViewModel());
+        ModuleManager.register(new HeldArm());
         ModuleManager.register(new DefeatEffect());
         ModuleManager.register(new Fatality());
         ModuleManager.register(new SwordTrail());
@@ -52,6 +60,10 @@ public final class Effects {
         ModuleManager.register(new Ride());
         ModuleManager.register(new MusicPulse());
         ModuleManager.register(new LiveEdit());
+        ModuleManager.register(new ServerPacks());
+        ModuleManager.register(new LiveMode());
         Deaths.init();
+        EnchantGlint.init();
+        Windows.init();
     }
 }

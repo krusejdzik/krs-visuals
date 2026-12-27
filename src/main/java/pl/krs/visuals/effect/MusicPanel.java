@@ -12,6 +12,7 @@ import pl.krs.visuals.hud.HudWidget;
 import pl.krs.visuals.music.NowPlaying;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.util.Fonts;
+import pl.krs.visuals.util.Lang;
 
 /** Small card with the song that is playing: cover, title, artist, how far it is, and buttons that can be clicked while the chat is open. */
 public class MusicPanel extends HudWidget {
@@ -62,7 +63,7 @@ public class MusicPanel extends HudWidget {
     @Override
     protected void draw(DrawContext ctx, int w, int h) {
         boolean none = NowPlaying.song() == null && !editing;
-        NowPlaying.Song s = none ? new NowPlaying.Song("Nic nie gra", "Włącz piosenkę na komputerze") : NowPlaying.song() == null ? new NowPlaying.Song("Tytuł piosenki", "Wykonawca") : NowPlaying.song();
+        NowPlaying.Song s = none ? new NowPlaying.Song(Lang.t("Nic nie gra", "Nothing is playing"), Lang.t("Włącz piosenkę na komputerze", "Play a song on your computer")) : NowPlaying.song() == null ? new NowPlaying.Song(Lang.t("Tytuł piosenki", "Song title"), Lang.t("Wykonawca", "Artist")) : NowPlaying.song();
         HudDraw.tile(ctx, 0, 0, w, h, 6, TILE);
         Identifier cover = NowPlaying.cover();
         if (cover != null) ctx.drawTexture(RenderPipelines.GUI_TEXTURED, cover, PAD, PAD, 0, 0, COVER, COVER, 96, 96, 96, 96);
@@ -72,7 +73,7 @@ public class MusicPanel extends HudWidget {
         line(ctx, s.artist(), false, x, 18, room, LABEL);
         if (none) return;
         double len = NowPlaying.length(), t = len > 0 ? Math.min(len, NowPlaying.time()) : NowPlaying.time();
-        Text clock = Fonts.medium(NowPlaying.isPlaying() || editing ? time(t) : "Pauza");
+        Text clock = Fonts.medium(NowPlaying.isPlaying() || editing ? time(t) : Lang.t("Pauza", "Paused"));
         int cw = mc.textRenderer.getWidth(clock), bar = room - cw - 6;
         ctx.drawText(mc.textRenderer, clock, w - PAD - cw, 29, LABEL, false);
         HudDraw.tile(ctx, x, 32, bar, 3, 1.5f, 0xFF3A3E48);
@@ -98,13 +99,23 @@ public class MusicPanel extends HudWidget {
 
     private static String time(double t) { return (int) t / 60 + ":" + (t % 60 < 10 ? "0" : "") + (int) (t % 60); }
 
+    private record Cut(String s, boolean bold, int room) {}
+    private final java.util.Map<Cut, Text> cuts = new java.util.HashMap<>();
+
     private void line(DrawContext ctx, String s, boolean bold, int x, int y, int room, int color) {
+        if (cuts.size() > 16) cuts.clear();
+        ctx.drawText(mc.textRenderer, cuts.computeIfAbsent(new Cut(s, bold, room), MusicPanel::fit), x, y, color, false);
+    }
+
+    private static Text fit(Cut c) {
+        String s = c.s;
+        boolean bold = c.bold;
         Text t = bold ? Fonts.semibold(s) : Fonts.medium(s);
-        for (int n = s.length(); mc.textRenderer.getWidth(t) > room && n > 1; ) {
+        for (int n = s.length(); mc.textRenderer.getWidth(t) > c.room && n > 1; ) {
             n--;
             String cut = s.substring(0, n).stripTrailing() + "…";
             t = bold ? Fonts.semibold(cut) : Fonts.medium(cut);
         }
-        ctx.drawText(mc.textRenderer, t, x, y, color, false);
+        return t;
     }
 }

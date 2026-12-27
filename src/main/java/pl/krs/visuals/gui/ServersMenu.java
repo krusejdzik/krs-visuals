@@ -23,6 +23,7 @@ import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
+import pl.krs.visuals.util.Lang;
 
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -37,7 +38,11 @@ import java.util.concurrent.Executors;
 /** The list of servers. Asking servers and joining is left to the game's own code. */
 public class ServersMenu extends CardsMenu<ServerInfo> {
     private static final ExecutorService ASK = Executors.newFixedThreadPool(10, r -> { Thread t = new Thread(r, "krs-servers"); t.setDaemon(true); return t; });
-    private static final String[] ORDERS = {"own", "players", "ping"}, ORDER_NAMES = {"Moja kolejność", "Gracze", "Ping"};
+    private static final String[] ORDERS = {"own", "players", "ping"};
+    /** The names of the orders in both languages; ORDERS holds the config keys. */
+    private static final String[][] ORDER_NAMES = {{"Moja kolejność", "My order"}, {"Gracze", "Players"}, {"Ping", "Ping"}};
+
+    private static String orderName(int i) { return Lang.t(ORDER_NAMES[i][0], ORDER_NAMES[i][1]); }
 
     private static final class Face { byte[] from; WorldIcon icon; int color; }
 
@@ -54,7 +59,7 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
     private float[] picture;
 
     public ServersMenu(Screen parent) {
-        super(parent, "Serwery");
+        super(parent, Lang.t("Serwery", "Servers"));
         var old = GameMenu.last();
         lastPlayed = old != null && old.kind().equals("server") ? old.id() : null;
         list = new ServerList(MinecraftClient.getInstance());
@@ -107,10 +112,10 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
                         NetworkingBackend.remote(mc().options.shouldUseNativeTransport()));
             } catch (UnknownHostException e) {
                 s.setStatus(ServerInfo.Status.UNREACHABLE);
-                s.label = Text.literal("Nie ma serwera pod tym adresem");
+                s.label = Text.literal(Lang.t("Nie ma serwera pod tym adresem", "No server at this address"));
             } catch (Exception e) {
                 s.setStatus(ServerInfo.Status.UNREACHABLE);
-                s.label = Text.literal("Serwer nie odpowiada");
+                s.label = Text.literal(Lang.t("Serwer nie odpowiada", "The server is not responding"));
             }
         });
     }
@@ -253,11 +258,11 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
         return l;
     }
 
-    @Override protected String hint() { return "Szukaj albo wpisz adres"; }
+    @Override protected String hint() { return Lang.t("Szukaj albo wpisz adres", "Search or type an address"); }
 
     @Override
     protected String[] nothing() {
-        return list.size() == 0 ? new String[]{"Nie masz jeszcze żadnego serwera", "Kliknij „Dodaj” albo wpisz adres u góry"} : new String[]{"Nic nie pasuje", "Pełny adres, np. serwer.pl, otworzysz od razu"};
+        return list.size() == 0 ? new String[]{Lang.t("Nie masz jeszcze żadnego serwera", "You have no servers yet"), Lang.t("Kliknij „Dodaj” albo wpisz adres u góry", "Click “Add” or type an address above")} : new String[]{Lang.t("Nic nie pasuje", "Nothing matches"), Lang.t("Pełny adres, np. serwer.pl, otworzysz od razu", "Type a full address, like server.pl, to join at once")};
     }
 
     @Override
@@ -265,18 +270,18 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
         long now = 0;
         for (ServerInfo s : all) now += online(s);
         people = roll(people, now, dt);
-        return all.isEmpty() ? "Dodaj pierwszy serwer" : many(all.size(), "serwer", "serwery", "serwerów") + (people < 1 ? "" : "  ·  " + many(Math.round(people), "gracz", "graczy", "graczy") + " w grze");
+        return all.isEmpty() ? Lang.t("Dodaj pierwszy serwer", "Add your first server") : many(all.size(), Lang.t("serwer", "server"), Lang.t("serwery", "servers"), Lang.t("serwerów", "servers")) + (people < 1 ? "" : "  ·  " + many(Math.round(people), Lang.t("gracz", "player"), Lang.t("graczy", "players"), Lang.t("graczy", "players")) + Lang.t(" w grze", " online"));
     }
 
     @Override
     protected float buttons(float right) {
-        right = button(Icon.PLUS, "Dodaj", right, y + 7, false, this::add) - 6;
-        right = button(Icon.REFRESH, "Odśwież", right, y + 7, false, this::refresh) - 6;
-        if (address()) return button(Icon.PLAY, "Wejdź", right, y + 7, true, this::joinTyped) - 6;
+        right = button(Icon.PLUS, Lang.t("Dodaj", "Add"), right, y + 7, false, this::add) - 6;
+        right = button(Icon.REFRESH, Lang.t("Odśwież", "Refresh"), right, y + 7, false, this::refresh) - 6;
+        if (address()) return button(Icon.PLAY, Lang.t("Wejdź", "Join"), right, y + 7, true, this::joinTyped) - 6;
         // how the list is sorted; the light slides to what has been picked
         float[] cell = new float[ORDERS.length];
         float all = 6;
-        for (int i = 0; i < cell.length; i++) all += cell[i] = g.textWidth(ORDER_NAMES[i], Weight.MEDIUM, 0.95f) + 16;
+        for (int i = 0; i < cell.length; i++) all += cell[i] = g.textWidth(orderName(i), Weight.MEDIUM, 0.95f) + 16;
         float at = right - all, px = at + 3;
         if (at < x + 290) return right;
         g.rrect(at, y + 7, all, 22, 8, Ui.FIELD_DEEP);
@@ -288,7 +293,7 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
         px = at + 3;
         for (int i = 0; i < cell.length; px += cell[i++]) {
             String pick = ORDERS[i];
-            g.textMid(ORDER_NAMES[i], px + 8, y + 18, Weight.MEDIUM, 0.95f, GameMenu.order().equals(pick) || over(px, y + 7, cell[i], 22) ? Ui.TEXT : Ui.TEXT2);
+            g.textMid(orderName(i), px + 8, y + 18, Weight.MEDIUM, 0.95f, GameMenu.order().equals(pick) || over(px, y + 7, cell[i], 22) ? Ui.TEXT : Ui.TEXT2);
             hit(px, y + 7, cell[i], 22, b -> GameMenu.order(pick));
         }
         return at - 6;
@@ -313,18 +318,19 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
         float room = cw - pic - signal - 28;
         String title = g.fit(title(s), Weight.SEMIBOLD, 1.15f, room - (recent ? 56 : 0));
         g.textMid(title, tx, cy + 11.5f, Weight.SEMIBOLD, 1.15f, dead ? Ui.TEXT2 : Ui.WHITE);
+        String late = Lang.t("ostatnio", "recent");
         if (recent) {
-            float rx = tx + g.textWidth(title, Weight.SEMIBOLD, 1.15f) + 8, rw = g.textWidth("ostatnio", Weight.MEDIUM, 0.8f) + 10;
+            float rx = tx + g.textWidth(title, Weight.SEMIBOLD, 1.15f) + 8, rw = g.textWidth(late, Weight.MEDIUM, 0.8f) + 10;
             g.rrect(rx, cy + 6, rw, 11, 5.5f, Ui.fade(own, 0.32f));
-            g.textMid("ostatnio", rx + 5, cy + 11.6f, Weight.MEDIUM, 0.8f, Ui.WHITE);
+            g.textMid(late, rx + 5, cy + 11.6f, Weight.MEDIUM, 0.8f, Ui.WHITE);
         }
         // the address beside the name, as long as there is room for it
-        float ax = tx + g.textWidth(title, Weight.SEMIBOLD, 1.15f) + (recent ? g.textWidth("ostatnio", Weight.MEDIUM, 0.8f) + 26 : 8), aw = tx + room - ax;
+        float ax = tx + g.textWidth(title, Weight.SEMIBOLD, 1.15f) + (recent ? g.textWidth(late, Weight.MEDIUM, 0.8f) + 26 : 8), aw = tx + room - ax;
         if (aw > 44 && !s.isLocal() && !mc().options.hideServerAddress && !s.address.equalsIgnoreCase(title(s))) g.textMid(g.fit(s.address, Weight.MEDIUM, 0.9f, aw), ax, cy + 12, Weight.MEDIUM, 0.9f, Ui.mix(Ui.TEXT3, SOFT, l.glow));
         picture(icon(s), cx + 9, cy + 6, pic, dead ? 0.45f : 1, start);
-        if (s.isLocal()) { g.textMid("W Twojej sieci", tx, cy + 28, Weight.MEDIUM, 0.95f, Ui.TEXT2); return; }
-        if (dead) g.textMid("Nie odpowiada", tx, cy + 28, Weight.MEDIUM, 0.95f, 0xFFD98B80);
-        else if (waits) g.textMid("Sprawdzam…", tx, cy + 28, Weight.MEDIUM, 0.95f, Ui.TEXT3);
+        if (s.isLocal()) { g.textMid(Lang.t("W Twojej sieci", "On your network"), tx, cy + 28, Weight.MEDIUM, 0.95f, Ui.TEXT2); return; }
+        if (dead) g.textMid(Lang.t("Nie odpowiada", "Not responding"), tx, cy + 28, Weight.MEDIUM, 0.95f, 0xFFD98B80);
+        else if (waits) g.textMid(Lang.t("Sprawdzam…", "Checking…"), tx, cy + 28, Weight.MEDIUM, 0.95f, Ui.TEXT3);
         else if (s.label != null) motd(s.label, tx, cy + 21, room, 0.9f);
         int strong = !answered(s) ? 0 : s.ping < 80 ? 5 : s.ping < 150 ? 4 : s.ping < 300 ? 3 : s.ping < 600 ? 2 : 1;
         l.bars = Ui.approach(l.bars, strong, 5, dt);
@@ -332,7 +338,7 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
         l.count = roll(l.count, online(s), dt);
         if (answered(s) && s.players != null) {
             g.textRight(number(Math.round(l.count)), cx + cw - 12, cy + 29, Weight.SEMIBOLD, 1.1f, Ui.WHITE);
-            g.textRight(limited(s) ? "z " + number(s.players.max()) : "graczy", cx + cw - 12, cy + 40, Weight.MEDIUM, 0.8f, Ui.TEXT3);
+            g.textRight(limited(s) ? Lang.t("z ", "of ") + number(s.players.max()) : Lang.t("graczy", "players"), cx + cw - 12, cy + 40, Weight.MEDIUM, 0.8f, Ui.TEXT3);
         }
     }
 
@@ -396,16 +402,16 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
     protected void details(ServerInfo s, float dx, float dy, float dw, float dh, int hue) {
         float pad = 14, tx = dx + pad, tw = dw - pad * 2, pic = Math.min(58, tw * 0.3f), cy = dy + pad, bottom = dy + dh - pad, was = g.alpha();
         picture = new float[]{tx, cy, pic};
-        head(icon(s), title(s), mc().options.hideServerAddress ? "Adres ukryty" : s.address, tx, cy, pic, tw, hue);
+        head(icon(s), title(s), mc().options.hideServerAddress ? Lang.t("Adres ukryty", "Address hidden") : s.address, tx, cy, pic, tw, hue);
         boolean other = s.getStatus() == ServerInfo.Status.INCOMPATIBLE, known = answered(s), dead = dead(s), low = dh < 235;
         cy += pic + 14;
         if (known && s.players != null) {
             float part = (tw - 12) / 3;
             boolean secret = secret(s);
             count = change < 0.1f ? online(s) * 0.4f : roll(count, online(s), dt);
-            tile(1, tx, cy, part, number(Math.round(count)), "graczy", Ui.WHITE);
-            tile(2, tx + part + 6, cy, part, String.valueOf(s.ping), "ms ping", s.ping < 150 ? GOOD : s.ping < 300 ? SO_SO : BAD);
-            tile(3, tx + (part + 6) * 2, cy, part, secret ? "—" : version(s), secret ? "bez wersji" : other ? "inna wersja" : "wersja", other && !secret ? SO_SO : Ui.WHITE);
+            tile(1, tx, cy, part, number(Math.round(count)), Lang.t("graczy", "players"), Ui.WHITE);
+            tile(2, tx + part + 6, cy, part, String.valueOf(s.ping), Lang.t("ms ping", "ms ping"), s.ping < 150 ? GOOD : s.ping < 300 ? SO_SO : BAD);
+            tile(3, tx + (part + 6) * 2, cy, part, secret ? "—" : version(s), secret ? Lang.t("bez wersji", "no version") : other ? Lang.t("inna wersja", "other version") : Lang.t("wersja", "version"), other && !secret ? SO_SO : Ui.WHITE);
             cy += 41;
             full = change < 0.1f ? 0 : Ui.approach(full, limited(s) ? Math.min(1, s.players.online() / (float) s.players.max()) : 1, 5, dt);
             g.rrect(tx, cy, tw, 4, 2, 0x66000000);
@@ -417,7 +423,7 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
             cy += 12;
         } else {
             g.rrect(tx, cy, tw, 34, 8, 0x66000000);
-            g.textMid(g.fit(s.isLocal() ? "Gra w Twojej sieci" : dead ? s.label == null ? "Serwer nie odpowiada" : s.label.getString() : "Sprawdzam serwer…", Weight.MEDIUM, 1, tw - 20), tx + 10, cy + 17, Weight.MEDIUM, 1, dead ? 0xFFE5907F : Ui.TEXT2);
+            g.textMid(g.fit(s.isLocal() ? Lang.t("Gra w Twojej sieci", "In your network") : dead ? s.label == null ? Lang.t("Serwer nie odpowiada", "The server is not responding") : s.label.getString() : Lang.t("Sprawdzam serwer…", "Checking the server…"), Weight.MEDIUM, 1, tw - 20), tx + 10, cy + 17, Weight.MEDIUM, 1, dead ? 0xFFE5907F : Ui.TEXT2);
             cy += 46;
         }
         if (known && !low && s.label != null && !s.label.getString().isBlank() && cy + 34 < bottom - 74) {
@@ -432,7 +438,7 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
             g.setAlpha(was * part(5));
             // many servers write a notice where the names of players belong
             boolean names = sample.stream().allMatch(t -> t.getString().strip().matches("\\.?\\w{2,20}|.*…|\\.\\.\\..*|.* \\d+ .*"));
-            g.textMid(names ? "Teraz w grze" : "Od serwera", tx, cy + 5, Weight.MEDIUM, 0.9f, Ui.TEXT3);
+            g.textMid(names ? Lang.t("Teraz w grze", "Now in game") : Lang.t("Od serwera", "From the server"), tx, cy + 5, Weight.MEDIUM, 0.9f, Ui.TEXT3);
             cy += 13;
             float px = tx;
             int n = 0;
@@ -449,12 +455,12 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
             }
         }
         g.setAlpha(was);
-        main("Dołącz", tx, bottom - 36, tw, () -> join(s));
+        main(Lang.t("Dołącz", "Join"), tx, bottom - 36, tw, () -> join(s));
         if (s.isLocal()) return;
         float row = bottom - 64;
         boolean sure = deleting == s && System.nanoTime() - deleteAt < 4e9;
-        float left = button(Icon.TRASH, sure ? "Na pewno?" : "Usuń", tx + tw, row, false, () -> delete(s));
-        left = button(Icon.EDIT, "Edytuj", left - 6, row, false, () -> edit(s));
+        float left = button(Icon.TRASH, sure ? Lang.t("Na pewno?", "Sure?") : Lang.t("Usuń", "Delete"), tx + tw, row, false, () -> delete(s));
+        left = button(Icon.EDIT, Lang.t("Edytuj", "Edit"), left - 6, row, false, () -> edit(s));
         if (left < tx + 50 || !movable(s)) return;
         for (int d = -1; d <= 1; d += 2) {
             float bx = tx + (d < 0 ? 0 : 25);

@@ -5,6 +5,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexFormats;
@@ -21,12 +22,11 @@ import pl.krs.visuals.effect.LiveEdit;
 import pl.krs.visuals.effect.MotionBlur;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 
-import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 /**
  * Effects over the finished picture of the world. They run before the hand and the screen elements are drawn, so those stay as they are.
- * Every shader gets a copy of the colour and the depth and replaces the whole picture.
+ * Every shader gets a copy of the colour and the depth itself and replaces the whole picture.
  */
 public final class ScreenPass {
     private static GpuBuffer triangle;
@@ -46,10 +46,12 @@ public final class ScreenPass {
         LiveEdit.draw(view);
     }
 
-    public static RenderPipeline pipeline(String name) {
+    public static RenderPipeline pipeline(String name) { return pipeline(name, "screen"); }
+
+    public static RenderPipeline pipeline(String name, String vertex) {
         return RenderPipeline.builder(RenderPipelinesAccessor.krs$transforms())
                 .withLocation(Identifier.of("krsvisuals", "pipeline/" + name))
-                .withVertexShader(Identifier.of("krsvisuals", "core/screen"))
+                .withVertexShader(Identifier.of("krsvisuals", "core/" + vertex))
                 .withFragmentShader(Identifier.of("krsvisuals", "core/" + name))
                 .withSampler("SceneColor")
                 .withSampler("SceneDepth")
@@ -73,15 +75,17 @@ public final class ScreenPass {
 
     /** The meaning of the parameters is described in each shader; the names are those of the standard transform block. */
     public static void draw(RenderPipeline pipeline, Matrix4fc modelView, Vector4f color, Vector3f offset, Matrix4fc texture) {
-        SceneCopy.update(true);
+        SceneCopy.update(true, false);
         var uniforms = RenderSystem.getDynamicUniforms().write(modelView, color, offset, texture);
         var target = MinecraftClient.getInstance().getFramebuffer();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "KRS screen effect",
-                target.getColorAttachmentView(), OptionalInt.empty(), target.getDepthAttachmentView(), OptionalDouble.empty())) {
+                target.getColorAttachmentView(), OptionalInt.empty())) {
             pass.setPipeline(pipeline);
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", uniforms);
-            SceneCopy.bind(pass, true);
+            SceneCopy.bindColor(pass);
+            // the depth is not part of this pass, so it can be read as it is, without a copy
+            pass.bindTexture("SceneDepth", target.getDepthAttachmentView(), RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
             pass.setVertexBuffer(0, triangle());
             pass.draw(0, 3);
         }

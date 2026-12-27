@@ -9,6 +9,7 @@ import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Identifier;
 import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.mixin.SkinRemapInvoker;
+import pl.krs.visuals.util.Lang;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -131,7 +132,7 @@ public final class Skins {
                 }
             }
             scan();
-            say(first == null ? "Skórka musi być plikiem PNG 64×64" : bad > 0 ? "Dodano, pominięto: " + bad : "Dodano skórkę");
+            say(first == null ? Lang.t("Skórka musi być plikiem PNG 64×64", "Skin must be a 64×64 PNG file") : bad > 0 ? Lang.t("Dodano, pominięto: ", "Added, skipped: ") + bad : Lang.t("Dodano skórkę", "Skin added"));
             String name = first;
             if (name != null) MinecraftClient.getInstance().execute(() -> done.accept(name));
         });
@@ -164,23 +165,23 @@ public final class Skins {
 
     /** Puts the skin used under this nick into the folder: first Ely.by, then the official one. */
     public static void fetch(String name, Consumer<String> done) {
-        if (!nick(name)) { say("To nie jest poprawny nick"); return; }
-        say("Szukam skórki…");
+        if (!nick(name)) { say(Lang.t("To nie jest poprawny nick", "That is not a valid username")); return; }
+        say(Lang.t("Szukam skórki…", "Looking for skin…"));
         WORK.execute(() -> {
             try {
                 Found f = ely(name);
                 if (f == null) f = official(name);
-                if (f == null) { say("Nie ma skórki dla: " + name); return; }
+                if (f == null) { say(Lang.t("Nie ma skórki dla: ", "No skin for: ") + name); return; }
                 check(f.png);
                 String file = name + " (pobrana)";
                 Files.createDirectories(DIR);
                 Files.write(DIR.resolve(file + ".png"), f.png);
                 scan();
-                say("Pobrano skórkę: " + name);
+                say(Lang.t("Pobrano skórkę: ", "Downloaded skin: ") + name);
                 MinecraftClient.getInstance().execute(() -> done.accept(file));
             } catch (Exception e) {
                 KrsVisuals.LOGGER.warn("KRS skins: {}", e.toString());
-                say("Nie udało się pobrać skórki");
+                say(Lang.t("Nie udało się pobrać skórki", "Could not download the skin"));
             }
         });
     }

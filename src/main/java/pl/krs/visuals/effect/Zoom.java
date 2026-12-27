@@ -10,6 +10,7 @@ import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.NumberSetting;
 import pl.krs.visuals.util.ColorUtil;
 import pl.krs.visuals.util.Fonts;
+import pl.krs.visuals.util.Lang;
 
 /**
  * Smooth zoom while the key is held; the wheel changes the magnification. The view turns slower the closer you look,
@@ -84,7 +85,7 @@ public class Zoom extends Module {
     public void onHudRender(DrawContext ctx, float tickDelta) {
         if (labelAlpha < 0.05f) return;
         double k = Math.exp(shown);
-        var text = Fonts.medium((k < 10 ? String.format(java.util.Locale.ROOT, "%.1f", k).replace('.', ',') : String.valueOf(Math.round(k))) + "×");
+        var text = Fonts.medium((k < 10 ? Lang.number(k, 1) : String.valueOf(Math.round(k))) + "×");
         int w = mc.textRenderer.getWidth(text) + 14, x = (ctx.getScaledWindowWidth() - w) / 2, y = ctx.getScaledWindowHeight() / 2 + 22;
         HudDraw.tile(ctx, x, y, w, 16, 8, ColorUtil.withAlpha(0xFF181A1F, 0.80f * labelAlpha));
         ctx.drawText(mc.textRenderer, text, x + 7, y + 4, ColorUtil.withAlpha(0xFFF1F5F9, labelAlpha), false);

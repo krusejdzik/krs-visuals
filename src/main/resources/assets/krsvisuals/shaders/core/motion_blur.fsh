@@ -11,6 +11,7 @@ uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
 
 in vec2 uv;
+flat in vec4 body;
 
 out vec4 fragColor;
 
@@ -35,15 +36,28 @@ void main() {
     if (pixels < 0.7) return;
     bool third = ColorModulator.b > 0.5;
     if (third) {
-        float body = isPlayer(uv);
-        if (body > 0.99) return;
-        move *= 1.0 - body;
+        // when nothing on the way of this pixel can be the player, the answer is known
+        vec2 reach = abs(move) * 0.5;
+        third = all(greaterThan(uv + reach, body.xy)) && all(lessThan(uv - reach, body.zw));
+    }
+    if (third) {
+        float own = isPlayer(uv);
+        if (own > 0.99) return;
+        move *= 1.0 - own;
     }
 
     int count = int(clamp(pixels * 0.5, 4.0, 16.0));
     float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 sum = sharp;
     float weight = 1.0;
+    vec2 span = abs(move) * 0.5;
+    if (!third && all(greaterThanEqual(uv - span, vec2(0.0))) && all(lessThanEqual(uv + span, vec2(1.0)))) {
+        // nearly every pixel: the whole way is on the screen and nothing on it has to be left out
+        vec2 step = move / float(count), at = uv + step * jitter - move * 0.5;
+        for (int i = 0; i < count; i++, at += step) sum += textureLod(SceneColor, at, 0.0).rgb;
+        fragColor = vec4(sum / float(count + 1), 1.0);
+        return;
+    }
     for (int i = 0; i < count; i++) {
         vec2 at = uv + move * ((float(i) + jitter) / float(count) - 0.5);
         if (at.x < 0.0 || at.y < 0.0 || at.x > 1.0 || at.y > 1.0) continue;

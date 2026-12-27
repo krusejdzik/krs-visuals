@@ -17,6 +17,7 @@ import net.minecraft.util.WorldSavePath;
 import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.util.Lang;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -26,7 +27,9 @@ import java.nio.file.Path;
  * the world opening in a circle. It only shows what the game is doing and never makes joining longer.
  */
 public final class JoinShow {
-    private static final String[] STEPS = {"Łączenie", "Logowanie", "Świat"};
+    private static final String[][] STEPS = {{"Łączenie", "Connecting"}, {"Logowanie", "Logging in"}, {"Świat", "World"}};
+
+    private static String step(int i) { return Lang.t(STEPS[i][0], STEPS[i][1]); }
 
     private static boolean active;
     private static ServerInfo server;
@@ -116,7 +119,7 @@ public final class JoinShow {
         if (!covers(s)) return false;
         if (step < 2) { step = 2; ring = 0; }
         MenuScene.fly(1);
-        draw(s, c, server == null ? "Wczytuję świat" : "Wczytuję okolicę", progress);
+        draw(s, c, server == null ? Lang.t("Wczytuję świat", "Loading world") : Lang.t("Wczytuję okolicę", "Loading the area"), progress);
         return true;
     }
 
@@ -184,7 +187,7 @@ public final class JoinShow {
         g.setAlpha(in);
         cy += (1 - in) * 10 * u;
         float y = cy + size * 1.02f + 22 * u;
-        String title = g.fit(name.isEmpty() ? server == null ? "Twój świat" : "Serwer" : name, Weight.SEMIBOLD, 2 * u, s.width - 40);
+        String title = g.fit(name.isEmpty() ? server == null ? Lang.t("Twój świat", "Your world") : Lang.t("Serwer", "Server") : name, Weight.SEMIBOLD, 2 * u, s.width - 40);
         g.textMid(title, cx - g.textWidth(title, Weight.SEMIBOLD, 2 * u) / 2, y, Weight.SEMIBOLD, 2 * u, Ui.WHITE);
         y += 18 * u;
         long seconds = (long) time;
@@ -203,7 +206,7 @@ public final class JoinShow {
                 float run = (float) (time * 0.9 % 1) * part * k, wide = Math.min(16 * u, part * k - run);
                 if (wide > 1) g.rrect(bx + run, y, wide, 3.2f * u, 1.6f * u, 0x90FFFFFF);
             }
-            g.textMid(STEPS[i], bx + part / 2 - g.textWidth(STEPS[i], Weight.MEDIUM, 0.86f * u) / 2, y + 12 * u, Weight.MEDIUM, 0.86f * u, i < step ? 0xFFC9CBD6 : i == step ? Ui.WHITE : 0x80FFFFFF);
+            g.textMid(step(i), bx + part / 2 - g.textWidth(step(i), Weight.MEDIUM, 0.86f * u) / 2, y + 12 * u, Weight.MEDIUM, 0.86f * u, i < step ? 0xFFC9CBD6 : i == step ? Ui.WHITE : 0x80FFFFFF);
         }
         g.end();
         return y + 12 * u;

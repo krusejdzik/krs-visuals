@@ -27,6 +27,8 @@ import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.preview.Preview;
 import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.update.Updater;
+import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
 
 import java.nio.file.Files;
@@ -44,6 +46,7 @@ public class TitleMenu extends TitleScreen {
     private final float[] links = new float[5];
     private float[] glow = new float[0];
     private final Doll doll = new Doll();
+    private float news;
     private float figure, mark = -1, marked, risen, driftX, driftY;
     private boolean turning, turned;
     private double pressX, pressY;
@@ -66,13 +69,13 @@ public class TitleMenu extends TitleScreen {
     protected void refreshWidgetPositions() {
         before = GameMenu.last();
         items.clear();
-        if (before != null) items.add(new Item("Kontynuuj", before.name(), Icon.PLAY, this::back));
+        if (before != null) items.add(new Item(Lang.t("Kontynuuj", "Continue"), before.name(), Icon.PLAY, this::back));
         picture();
-        items.add(new Item("Graj solo", "Twoje światy", Icon.PERSON, () -> mc().setScreen(new SelectWorldScreen(this))));
-        items.add(new Item("Serwery", "Graj z innymi", Icon.GLOBE, this::servers));
-        items.add(new Item("Opcje", "Obraz, dźwięk, klawisze", Icon.GEAR, () -> mc().setScreen(new OptionsScreen(this, mc().options))));
-        items.add(new Item("KRS Visuals", "Efekty i wygląd", Icon.SPARK, () -> mc().setScreen(new SettingsScreen())));
-        items.add(new Item("Wyjdź", "Do zobaczenia", Icon.POWER, () -> mc().scheduleStop()));
+        items.add(new Item(Lang.t("Graj solo", "Play solo"), Lang.t("Twoje światy", "Your worlds"), Icon.PERSON, () -> mc().setScreen(new SelectWorldScreen(this))));
+        items.add(new Item(Lang.t("Serwery", "Servers"), Lang.t("Graj z innymi", "Play with others"), Icon.GLOBE, this::servers));
+        items.add(new Item(Lang.t("Opcje", "Options"), Lang.t("Obraz, dźwięk, klawisze", "Video, sound, keys"), Icon.GEAR, () -> mc().setScreen(new OptionsScreen(this, mc().options))));
+        items.add(new Item("KRS Visuals", Lang.t("Efekty i wygląd", "Effects and looks"), Icon.SPARK, () -> mc().setScreen(new SettingsScreen())));
+        items.add(new Item(Lang.t("Wyjdź", "Quit"), Lang.t("Do zobaczenia", "See you"), Icon.POWER, () -> mc().scheduleStop()));
         if (glow.length != items.size()) glow = new float[items.size()];
     }
 
@@ -215,7 +218,7 @@ public class TitleMenu extends TitleScreen {
             if (icon != null) g.image(icon.getTextureId(), iconX, iconY, iconSize, 1);
             if (icon == null) g.icon(before.kind().equals("server") ? Icon.GLOBE : Icon.LAYERS, iconX + iconSize / 2, iconY + iconSize / 2, 17 * u, Ui.WHITE);
             float tx = iconX + iconSize + 10 * u, pr = 12 * u, room = cx + w - tx - pr * 2 - 14 * u;
-            g.textMid("Kontynuuj", tx, y + 16 * u, Weight.SEMIBOLD, 1.5f * u, Ui.WHITE);
+            g.textMid(Lang.t("Kontynuuj", "Continue"), tx, y + 16 * u, Weight.SEMIBOLD, 1.5f * u, Ui.WHITE);
             g.textMid(g.fit(it.hint, Weight.MEDIUM, 0.95f * u, room), tx, y + 32 * u, Weight.MEDIUM, 0.95f * u, 0xFFD6D3E6);
             float px = cx + w - pr - 9 * u;
             if (h > 0.02f) { float wave = (float) (now / 1e9 * 0.9 % 1); g.disc(px, y + ch / 2, pr * (1 + 0.9f * wave), Ui.fade(Ui.WHITE, 0.28f * h * (1 - wave))); }
@@ -252,6 +255,7 @@ public class TitleMenu extends TitleScreen {
         g.rect(left, by - 15 * u, width - left - Math.max(10, 24 * u), g.hair(), 0x26FFFFFF);
         g.textRight("KRS Visuals " + KrsVisuals.VERSION + "   ·   Minecraft " + SharedConstants.getGameVersion().name() + " © Mojang AB", right, by, Weight.MEDIUM, 0.82f * u, 0xB0FFFFFF);
         links(g, left, by, u, mx, my, dt);
+        news(g, right, Math.max(10, 20 * u), u, mx, my, dt);
 
         float fh = Math.min(height * 0.64f, 236 * u), fw = fh * 0.62f, fx = width - fw - 60 * u, fy = height / 2f - fh / 2 - 14 * u;
         boolean alone = !staged() && GameMenu.figure(), room = alone && fx > left + 230 * u;
@@ -264,8 +268,9 @@ public class TitleMenu extends TitleScreen {
             for (int i = 0; i < 30; i++) { float q = 1 - i / 30f, pw = fw * (0.16f + 0.80f * q), ph = 20 * u * (0.08f + 0.92f * q * q); g.rrect(fx2 - pw / 2, fy2 - ph / 2, pw, ph, ph / 2, Ui.fade(Ui.mix(Ui.accent(), Ui.WHITE, 0.3f), 0.018f + 0.012f * figure)); }
             if (figure > 0.02f) {
                 g.setAlpha(figure);
-                float sw = g.textWidth("Zmień skórkę", Weight.MEDIUM, 0.9f * u);
-                g.textMid("Zmień skórkę", fx + fw / 2 - sw / 2, fy + fh * 0.985f + 14 * u, Weight.MEDIUM, 0.9f * u, 0xFFE4E6EE);
+                String skin = Lang.t("Zmień skórkę", "Change skin");
+                float sw = g.textWidth(skin, Weight.MEDIUM, 0.9f * u);
+                g.textMid(skin, fx + fw / 2 - sw / 2, fy + fh * 0.985f + 14 * u, Weight.MEDIUM, 0.9f * u, 0xFFE4E6EE);
             }
             hits.add(new Hit(fx, fy, fw, fh + 30 * u, () -> mc().setScreen(new SkinScreen(this))));
         }
@@ -330,8 +335,27 @@ public class TitleMenu extends TitleScreen {
         g.setAlpha(1);
     }
 
+    /** A new version of the mod: a small card in the corner, only while there is something to say. */
+    private void news(Gfx g, float right, float y, float u, double mx, double my, float dt) {
+        if (Updater.state() == Updater.State.NONE) return;
+        String name = UpdateScreen.title(), says = UpdateScreen.says();
+        float w = 40 * u + Math.max(g.textWidth(name, Weight.SEMIBOLD, 1.05f * u), g.textWidth(says, Weight.MEDIUM, 0.88f * u)), h = 32 * u, x = right - w;
+        boolean over = mx >= x && mx < right && my >= y && my < y + h;
+        news = Ui.approach(news, over ? 1 : 0, 13, dt);
+        int a = Ui.accent();
+        g.glow(x + w / 2, y + h / 2, w * 0.65f, h, Ui.fade(a, 0.14f + 0.16f * news));
+        g.rrectBorder(x, y, w, h, 9 * u, Ui.fade(Ui.mix(0xFF1A1826, a, 0.12f + 0.16f * news), 0.92f), Ui.fade(a, 0.45f + 0.4f * news), g.hair());
+        boolean busy = Updater.state() == Updater.State.FETCHING;
+        g.turn(x + 16 * u, y + h / 2, busy ? (float) (System.nanoTime() / 1e9 * 200 % 360) : 0, 1 + 0.1f * news);
+        g.icon(busy ? Icon.REFRESH : Icon.SPARK, x + 16 * u, y + h / 2, 13 * u, Ui.WHITE);
+        g.unturn();
+        g.textMid(name, x + 30 * u, y + 11.5f * u, Weight.SEMIBOLD, 1.05f * u, Ui.WHITE);
+        g.textMid(says, x + 30 * u, y + 22 * u, Weight.MEDIUM, 0.88f * u, 0xFFD2D4DE);
+        hits.add(new Hit(x, y, w, h, () -> mc().setScreen(new UpdateScreen(this))));
+    }
+
     private void links(Gfx g, float x, float y, float u, double mx, double my, float dt) {
-        String[] name = {"Niebo: " + Pl.t(LivingSky.modes().get(GameMenu.get().sky())), "Skórka", "Odtwarzacz", "Realms", "Język"};
+        String[] name = {Lang.t("Niebo", "Sky") + ": " + Pl.t(LivingSky.modes().get(GameMenu.get().sky())), Lang.t("Skórka", "Skin"), Lang.t("Odtwarzacz", "Music player"), "Realms", Lang.t("Język", "Language")};
         Icon[] icon = {Icon.SPARK, Icon.PERSON, Icon.NOTE, Icon.BOX, Icon.GLOBE};
         Runnable[] press = {GameMenu.get()::nextSky, () -> mc().setScreen(new SkinScreen(this)), () -> mc().setScreen(new PlayerScreen(this)), () -> mc().setScreen(new RealmsMainScreen(this)), () -> mc().setScreen(new LanguageOptionsScreen(this, mc().options, mc().getLanguageManager()))};
         for (int i = 0; i < name.length; i++) {

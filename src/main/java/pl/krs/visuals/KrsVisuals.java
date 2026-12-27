@@ -28,30 +28,41 @@ public class KrsVisuals implements ClientModInitializer {
     public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID).map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
     public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
 
-    private static KeyBinding guiKey, playerKey, petKey, rideKey, knifeKey;
+    // M, N, H, V and G belong to Simple Voice Chat, which comes in the same packs
+    private static KeyBinding guiKey, playerKey, petKey, rideKey, knifeKey, emoteKey;
+    public static KeyBinding emoteKey() { return emoteKey; }
+    public static KeyBinding playerKey() { return playerKey; }
 
     @Override
     public void onInitializeClient() {
+        pl.krs.visuals.util.Lang.load();
         Effects.register();
         LOGGER.info("{} loaded {} effects", NAME, ModuleManager.getModules().size());
 
         ConfigManager.load();
+        pl.krs.visuals.gui.EmoteDolls.init();
+        pl.krs.visuals.update.Updater.init();
         // the tools for testing move, attack and type commands; they are not in the built jar at all (build.gradle)
         boolean dev = net.fabricmc.loader.api.FabricLoader.getInstance().isDevelopmentEnvironment();
         if (dev) {
             pl.krs.visuals.dev.SelfTest.init();
             pl.krs.visuals.dev.Showcase.init();
+            pl.krs.visuals.dev.WindowBench.init();
+            pl.krs.visuals.dev.PanelBench.init();
+            pl.krs.visuals.dev.Together.init();
         }
 
         KeyBinding.Category category = KeyBinding.Category.create(Identifier.of(MOD_ID, "main"));
         guiKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
         playerKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.krsvisuals.player", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_M, category));
+                "key.krsvisuals.player", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
         petKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.pet", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
         rideKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.ride", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
+        emoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.krsvisuals.emotes", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_U, category));
         if (pl.krs.visuals.effect.Knives.READY) knifeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.knife", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
         Player.load();
@@ -73,11 +84,13 @@ public class KrsVisuals implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ModuleManager.tick(client);
             Player.tick();
+            pl.krs.visuals.gui.UpdateScreen.tell(client);
             while (playerKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new PlayerScreen(null));
             }
             while (petKey.wasPressed()) pl.krs.visuals.effect.Companion.call();
             while (rideKey.wasPressed()) pl.krs.visuals.effect.Ride.call();
+            while (emoteKey.wasPressed()) pl.krs.visuals.effect.Emotes.open();
             while (knifeKey != null && knifeKey.wasPressed()) pl.krs.visuals.effect.Knives.look();
             while (guiKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new SettingsScreen());

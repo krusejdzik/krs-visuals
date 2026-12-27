@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import pl.krs.visuals.util.Lang;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -22,7 +23,9 @@ public record CrosshairStyle(String shape, double size, double gap, double lengt
     public static final int GRID = 15;
     static final String[] SHAPES = {"Cross", "T shape", "X shape", "Three arms", "Circle", "Circle and cross", "Square", "Corners", "Rhombus", "Chevron", "Arrows", "Side bars", "Only dot", "Own drawing"};
 
-    public record Named(String name, CrosshairStyle style) {}
+    public record Named(String name, String english, CrosshairStyle style) {
+        public String label() { return Lang.t(name, english); }
+    }
 
     // ------------------------------------------------------------------ drawing
 
@@ -176,36 +179,36 @@ public record CrosshairStyle(String shape, double size, double gap, double lengt
 
     private static final int WHITE = 0xFFFFFFFF, GREEN = 0xFF3DFF7A, RED = 0xFFFF4B55, CYAN = 0xFF35E9FF, YELLOW = 0xFFFFE14A, PINK = 0xFFFF6FD8, ORANGE = 0xFFFF9A3D;
 
-    private static Named of(String name, String shape, double gap, double length, double thickness, double turn, double dot, int color) {
-        return new Named(name, new CrosshairStyle(shape, 1, gap, length, thickness, turn, dot > 0, dot > 0 ? dot : 1, true, color == 0, color == 0 ? WHITE : color, ""));
+    private static Named of(String name, String english, String shape, double gap, double length, double thickness, double turn, double dot, int color) {
+        return new Named(name, english, new CrosshairStyle(shape, 1, gap, length, thickness, turn, dot > 0, dot > 0 ? dot : 1, true, color == 0, color == 0 ? WHITE : color, ""));
     }
-    private static Named drawn(String name, int color, String... rows) {
-        return new Named(name, new CrosshairStyle("Own drawing", 1, 2, 4, 1, 0, false, 1, true, color == 0, color == 0 ? WHITE : color, art(rows)));
+    private static Named drawn(String name, String english, int color, String... rows) {
+        return new Named(name, english, new CrosshairStyle("Own drawing", 1, 2, 4, 1, 0, false, 1, true, color == 0, color == 0 ? WHITE : color, art(rows)));
     }
 
     public static final List<Named> READY = List.of(
-            of("Klasyczny", "Cross", 0, 4.5, 1, 0, 1, WHITE),
-            of("Turniejowy", "Cross", 1.5, 3, 1, 0, 0, GREEN),
-            of("Precyzyjny", "Cross", 2, 2, 0.5, 0, 0.5, CYAN),
-            of("Szeroki", "Cross", 5, 5, 1, 0, 1, WHITE),
-            of("Gruby", "Cross", 1.5, 3, 2, 0, 0, YELLOW),
-            of("Kropka", "Only dot", 0, 1, 1, 0, 2, RED),
-            of("Celownik T", "T shape", 2, 4, 1, 0, 1, WHITE),
-            of("Iks", "X shape", 1.5, 4, 1, 0, 0, RED),
-            of("Trójząb", "Three arms", 1.5, 4, 1, 0, 1, CYAN),
-            of("Kółko", "Circle", 1, 4, 0.5, 0, 1, WHITE),
-            of("Łowca", "Circle and cross", 3, 5, 0.5, 0, 1, GREEN),
-            of("Kwadrat", "Square", 1, 3.5, 0.5, 0, 1, ORANGE),
-            of("Rogi", "Corners", 2, 4, 1, 0, 1, 0),
-            of("Romb", "Rhombus", 2, 4, 0.5, 0, 1, PINK),
-            of("Szewron", "Chevron", 0, 5, 1, 0, 0, RED),
-            of("Strzałki", "Arrows", 1.5, 4, 0.5, 0, 1, 0),
-            of("Pilot", "Side bars", 3, 4, 1, 0, 1, GREEN),
-            of("Wiatrak", "Cross", 2, 4, 1, 25, 1, 0),
-            drawn("Serce", RED, ".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."),
-            drawn("Gwiazda", YELLOW, "...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", ".#...#."),
-            drawn("Czaszka", WHITE, ".#####.", "#######", "#..#..#", "#..#..#", "###.###", ".#####.", ".#.#.#."),
-            drawn("Uśmiech", YELLOW, ".#...#.", ".#...#.", ".......", "#.....#", ".#...#.", "..###.."),
-            drawn("Miecz", CYAN, "......##", ".....###", "....###.", "#..###..", "######..", ".###....", "####....", "#..#...."),
-            drawn("Płatek śniegu", CYAN, "...#...", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "...#..."));
+            of("Klasyczny", "Classic", "Cross", 0, 4.5, 1, 0, 1, WHITE),
+            of("Turniejowy", "Tournament", "Cross", 1.5, 3, 1, 0, 0, GREEN),
+            of("Precyzyjny", "Precise", "Cross", 2, 2, 0.5, 0, 0.5, CYAN),
+            of("Szeroki", "Wide", "Cross", 5, 5, 1, 0, 1, WHITE),
+            of("Gruby", "Thick", "Cross", 1.5, 3, 2, 0, 0, YELLOW),
+            of("Kropka", "Dot", "Only dot", 0, 1, 1, 0, 2, RED),
+            of("Celownik T", "T shape", "T shape", 2, 4, 1, 0, 1, WHITE),
+            of("Iks", "X", "X shape", 1.5, 4, 1, 0, 0, RED),
+            of("Trójząb", "Trident", "Three arms", 1.5, 4, 1, 0, 1, CYAN),
+            of("Kółko", "Circle", "Circle", 1, 4, 0.5, 0, 1, WHITE),
+            of("Łowca", "Hunter", "Circle and cross", 3, 5, 0.5, 0, 1, GREEN),
+            of("Kwadrat", "Square", "Square", 1, 3.5, 0.5, 0, 1, ORANGE),
+            of("Rogi", "Corners", "Corners", 2, 4, 1, 0, 1, 0),
+            of("Romb", "Diamond", "Rhombus", 2, 4, 0.5, 0, 1, PINK),
+            of("Szewron", "Chevron", "Chevron", 0, 5, 1, 0, 0, RED),
+            of("Strzałki", "Arrows", "Arrows", 1.5, 4, 0.5, 0, 1, 0),
+            of("Pilot", "Pilot", "Side bars", 3, 4, 1, 0, 1, GREEN),
+            of("Wiatrak", "Windmill", "Cross", 2, 4, 1, 25, 1, 0),
+            drawn("Serce", "Heart", RED, ".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."),
+            drawn("Gwiazda", "Star", YELLOW, "...#...", "...#...", "#######", ".#####.", "..###..", ".##.##.", ".#...#."),
+            drawn("Czaszka", "Skull", WHITE, ".#####.", "#######", "#..#..#", "#..#..#", "###.###", ".#####.", ".#.#.#."),
+            drawn("Uśmiech", "Smile", YELLOW, ".#...#.", ".#...#.", ".......", "#.....#", ".#...#.", "..###.."),
+            drawn("Miecz", "Sword", CYAN, "......##", ".....###", "....###.", "#..###..", "######..", ".###....", "####....", "#..#...."),
+            drawn("Płatek śniegu", "Snowflake", CYAN, "...#...", ".#.#.#.", "..###..", "#######", "..###..", ".#.#.#.", "...#..."));
 }

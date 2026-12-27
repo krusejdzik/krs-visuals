@@ -30,7 +30,7 @@ public class HitColor extends Module {
     private static LivingEntity lastHit;
 
     public HitColor() {
-        super("HitColor", "Własny kolor i przebieg błysku przy trafieniu.", Category.COMBAT);
+        super("HitColor", "Your own color and flash animation on hit.", Category.COMBAT);
     }
 
     public static void onAttack(Entity target) { lastHit = target instanceof LivingEntity e ? e : null; }

@@ -30,7 +30,7 @@ import java.util.Map;
 final class Gfx {
     enum Weight { MEDIUM, SEMIBOLD }
 
-    enum Icon { SEARCH, CLOSE, CHEVRON_DOWN, CHEVRON_UP, PERSON, TARGET, GLOBE, MONITOR, LAYERS, MOVE, PANELS, PLAY, PAUSE, NEXT, BACK, SHUFFLE, REPEAT, VOLUME, NOTE, FOLDER, PLUS, GEAR, KEYBOARD, CHAT, EYE, BOX, POWER, REFRESH, EDIT, TRASH, SPARK, SIGNAL }
+    enum Icon { SEARCH, CLOSE, CHEVRON_DOWN, CHEVRON_UP, PERSON, TARGET, GLOBE, MONITOR, LAYERS, MOVE, PANELS, PLAY, PAUSE, NEXT, BACK, SHUFFLE, REPEAT, VOLUME, NOTE, FOLDER, PLUS, GEAR, KEYBOARD, CHAT, EYE, BOX, POWER, REFRESH, EDIT, TRASH, SPARK, SIGNAL, CHEVRON_RIGHT, CHEVRON_LEFT, CHECK, UNDO, REDO, SIDEBAR }
 
     static final int TL = 1, TR = 2, BL = 4, BR = 8, ALL = 15;
 
@@ -99,6 +99,22 @@ final class Gfx {
 
     private int p(float v) { return Math.round(v * F); }
 
+    /** The blurred game seen through a rounded rectangle; row after row of pixels at the corners, whose steps the edge drawn over them hides. */
+    void glass(float x, float y, float w, float h, float r) {
+        var win = MinecraftClient.getInstance().getWindow();
+        float W = win.getFramebufferWidth(), H = win.getFramebufferHeight();
+        int x1 = p(x), y1 = p(y), x2 = p(x + w), y2 = p(y + h), pr = Math.round(r * F), white = ma(0xFFFFFFFF);
+        Quads q = new Quads(ctx, pl.krs.visuals.render.Glass.view(), pl.krs.visuals.render.Glass.sampler());
+        q.add(x1, y1 + pr, x2, y2 - pr, x1 / W, 1 - (y1 + pr) / H, x2 / W, 1 - (y2 - pr) / H, white, white);
+        for (int i = 0; i < pr; i++) {
+            int in = (int) Math.ceil(pr - Math.sqrt(pr * pr - (pr - i - 0.5) * (pr - i - 0.5)));
+            float u1 = (x1 + in) / W, u2 = (x2 - in) / W;
+            q.add(x1 + in, y1 + i, x2 - in, y1 + i + 1, u1, 1 - (y1 + i) / H, u2, 1 - (y1 + i + 1) / H, white, white);
+            q.add(x1 + in, y2 - i - 1, x2 - in, y2 - i, u1, 1 - (y2 - i - 1) / H, u2, 1 - (y2 - i) / H, white, white);
+        }
+        q.submit(ctx);
+    }
+
     // ------------------------------------------------------------------ clipping
 
     /** Scissor in GUI pixels (snapped outwards). Matches {@link #popClip()}. */
@@ -142,7 +158,45 @@ final class Gfx {
 
     private void fillP(int x1, int y1, int x2, int y2, int color) {
         if (x2 <= x1 || y2 <= y1 || (color >>> 24) == 0) return;
-        ctx.fill(x1, y1, x2, y2, color);
+        if (gather) on(null).add(x1, y1, x2, y2, 0, 0, 0, 0, color, color);
+        else ctx.fill(x1, y1, x2, y2, color);
+    }
+
+    // ------------------------------------------------------------------ many pieces as one shape
+
+    private Quads open;
+    private boolean gather;
+
+    /**
+     * Until {@link #release} rectangles, rounded rectangles and outlines are collected, those of one kind and radius in a row as
+     * one shape. Nothing else may be drawn and the matrix may not change in between.
+     */
+    void gather() { gather = true; }
+
+    void release() {
+        gather = false;
+        flush();
+    }
+
+    private Quads on(Identifier picture) {
+        if (open == null || open.picture != picture) {
+            flush();
+            open = new Quads(ctx, picture);
+        }
+        return open;
+    }
+
+    private void flush() {
+        if (open != null) open.submit(ctx);
+        open = null;
+    }
+
+    /** A plain part of a shape, from the white point at u, v of its picture. */
+    private static void plain(Quads q, int x1, int y1, int x2, int y2, float u, float v, int top, int bottom) { q.add(x1, y1, x2, y2, u, v, u, v, top, bottom); }
+
+    /** One of the four quarters of a round picture, h pixels high. */
+    private static void quarter(Quads q, int x, int y, int u, int v, int size, float h, int color) {
+        q.add(x, y, x + size, y + size, u / (size * 2f), v / h, (u + size) / (size * 2f), (v + size) / h, color, color);
     }
 
     /** Fill between two x edges (so neighbouring spans never leave a one-pixel gap). */
@@ -175,7 +229,10 @@ final class Gfx {
     /** From left to right; slices share their edges, so no lines show. */
     void gradH(float x, float y, float w, float h, int left, int right) {
         int x1 = p(x), y1 = p(y), x2 = p(x + w), y2 = p(y + h), n = Math.min(64, x2 - x1);
+        boolean own = !gather;
+        gather = true;
         for (int i = 0; i < n; i++) fillP(x1 + (x2 - x1) * i / n, y1, x1 + (x2 - x1) * (i + 1) / n, y2, ma(Ui.mix(left, right, (i + 0.5f) / n)));
+        if (own) release();
     }
 
     void rrect(float x, float y, float w, float h, float r, int color) {
@@ -197,19 +254,77 @@ final class Gfx {
         }
         int topL = (corners & TL) != 0 ? pr : 0, topR = (corners & TR) != 0 ? pr : 0;
         int botL = (corners & BL) != 0 ? pr : 0, botR = (corners & BR) != 0 ? pr : 0;
-        fillP(x1 + topL, y1, x2 - topR, y1 + pr, color);
-        fillP(x1, y1 + pr, x2, y2 - pr, color);
-        fillP(x1 + botL, y2 - pr, x2 - botR, y2, color);
-        if (topL > 0) quad(d, x1, y1, 0, 0, pr, color);
-        if (topR > 0) quad(d, x2 - pr, y1, pr, 0, pr, color);
-        if (botL > 0) quad(d, x1, y2 - pr, 0, pr, pr, color);
-        if (botR > 0) quad(d, x2 - pr, y2 - pr, pr, pr, pr, color);
+        // the middle of a disc is white, a disc of one pixel has no such point
+        Quads q = on(pr > 1 ? d : null);
+        float mid = (pr + 0.5f) / (2 * pr);
+        plain(q, x1 + topL, y1, x2 - topR, y1 + pr, mid, mid, color, color);
+        plain(q, x1, y1 + pr, x2, y2 - pr, mid, mid, color, color);
+        plain(q, x1 + botL, y2 - pr, x2 - botR, y2, mid, mid, color, color);
+        q = on(d);
+        if (topL > 0) quarter(q, x1, y1, 0, 0, pr, 2 * pr, color);
+        if (topR > 0) quarter(q, x2 - pr, y1, pr, 0, pr, 2 * pr, color);
+        if (botL > 0) quarter(q, x1, y2 - pr, 0, pr, pr, 2 * pr, color);
+        if (botR > 0) quarter(q, x2 - pr, y2 - pr, pr, pr, pr, 2 * pr, color);
+        if (!gather) flush();
     }
 
     /** Opaque-fill rounded rectangle with a border of {@code t} GUI pixels drawn underneath. */
     void rrectBorder(float x, float y, float w, float h, float r, int fill, int border, float t) {
         rrect(x, y, w, h, r, border);
         rrect(x + t, y + t, w - 2 * t, h - 2 * t, Math.max(0f, r - t), fill);
+    }
+
+    /** Only the edge of a rounded rectangle, t thick, so what lies inside stays seen; the colour runs from the upper edge to the lower one. */
+    void outline(float x, float y, float w, float h, float r, float t, int top, int bottom) {
+        int x1 = p(x), y1 = p(y), x2 = p(x + w), y2 = p(y + h), pr = Math.min(Math.round(r * F), Math.min(x2 - x1, y2 - y1) / 2), pt = Math.max(1, Math.round(t * F));
+        Identifier d = ring(pr, pt);
+        if (d == null) return;
+        int a = ma(top), b = ma(bottom);
+        Quads q = on(d);
+        float h2 = 2 * pr + 2, white = (2 * pr + 1.5f) / h2;
+        plain(q, x1 + pr, y1, x2 - pr, y1 + pt, 0.5f, white, a, a);
+        plain(q, x1 + pr, y2 - pt, x2 - pr, y2, 0.5f, white, b, b);
+        plain(q, x1, y1 + pr, x1 + pt, y2 - pr, 0.5f, white, a, b);
+        plain(q, x2 - pt, y1 + pr, x2, y2 - pr, 0.5f, white, a, b);
+        quarter(q, x1, y1, 0, 0, pr, h2, a);
+        quarter(q, x2 - pr, y1, pr, 0, pr, h2, a);
+        quarter(q, x1, y2 - pr, 0, pr, pr, h2, b);
+        quarter(q, x2 - pr, y2 - pr, pr, pr, pr, h2, b);
+        if (!gather) flush();
+    }
+
+    /** The left and the right end of such an edge, each in its own colour. */
+    void ends(float x, float y, float w, float h, float r, float t, int left, int right) {
+        int x1 = p(x), y1 = p(y), x2 = p(x + w), y2 = p(y + h), pr = Math.round(r * F), pt = Math.max(1, Math.round(t * F));
+        Identifier d = ring(pr, pt);
+        if (d == null) return;
+        int a = ma(left), b = ma(right);
+        Quads q = on(d);
+        float h2 = 2 * pr + 2, white = (2 * pr + 1.5f) / h2;
+        plain(q, x1, y1 + pr, x1 + pt, y2 - pr, 0.5f, white, a, a);
+        plain(q, x2 - pt, y1 + pr, x2, y2 - pr, 0.5f, white, b, b);
+        quarter(q, x1, y1, 0, 0, pr, h2, a);
+        quarter(q, x1, y2 - pr, 0, pr, pr, h2, a);
+        quarter(q, x2 - pr, y1, pr, 0, pr, h2, b);
+        quarter(q, x2 - pr, y2 - pr, pr, pr, pr, h2, b);
+        if (!gather) flush();
+    }
+
+    private static final Map<Integer, Identifier> RINGS = new HashMap<>();
+    private static Identifier ring(int r, int t) {
+        if (r <= 0 || r > MAX_R || texturesBroken) return null;
+        return RINGS.computeIfAbsent(r * 256 + t, k -> {
+            // under the ring an empty row and a white one, for the straight parts of the outline
+            NativeImage img = new NativeImage(NativeImage.Format.RGBA, 2 * r, 2 * r + 2, true);
+            for (int x = 0; x < 2 * r; x++) img.setColorArgb(x, 2 * r + 1, 0xFFFFFFFF);
+            for (int y = 0; y < 2 * r; y++) for (int x = 0; x < 2 * r; x++) {
+                double d = Math.hypot(x + 0.5 - r, y + 0.5 - r), a = Math.clamp(r - d + 0.5, 0, 1) * Math.clamp(d - (r - t) + 0.5, 0, 1);
+                img.setColorArgb(x, y, (int) Math.round(255 * a) << 24 | 0xFFFFFF);
+            }
+            Identifier id = Identifier.of(KrsVisuals.MOD_ID, "gen/ring_" + r + "_" + t);
+            MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(() -> "krsvisuals ring", img));
+            return id;
+        });
     }
 
     /** Paints the area outside a rounded rectangle's corners (over content that was drawn as a plain rectangle). */
@@ -576,6 +691,19 @@ final class Gfx {
             }
             case SIGNAL:
                 return u >= 2.4 && u <= 4.4 && v >= 10 && v <= 13.4 || u >= 5.6 && u <= 7.6 && v >= 7.6 && v <= 13.4 || u >= 8.8 && u <= 10.8 && v >= 5.2 && v <= 13.4 || u >= 12 && u <= 14 && v >= 2.8 && v <= 13.4;
+            case CHEVRON_RIGHT:
+                return seg(u, v, 6, 3.6, 10.4, 8) <= s || seg(u, v, 10.4, 8, 6, 12.4) <= s;
+            case CHEVRON_LEFT:
+                return seg(u, v, 10, 3.6, 5.6, 8) <= s || seg(u, v, 5.6, 8, 10, 12.4) <= s;
+            case CHECK:
+                return seg(u, v, 3.2, 8.4, 6.6, 11.8) <= 1.05 || seg(u, v, 6.6, 11.8, 12.8, 4.6) <= 1.05;
+            case UNDO:
+                return seg(u, v, 2.6, 6.2, 9.6, 6.2) <= s || seg(u, v, 2.6, 6.2, 5.6, 3.2) <= s || seg(u, v, 2.6, 6.2, 5.6, 9.2) <= s
+                        || Math.abs(Math.hypot(u - 9.6, v - 9.6) - 3.4) <= s && u >= 9.6 || seg(u, v, 9.6, 13, 6.6, 13) <= s;
+            case REDO:
+                return inside(Icon.UNDO, 16 - u, v);
+            case SIDEBAR:
+                return inside(Icon.PANELS, 16 - u, v);
             default:
                 return false;
         }

@@ -43,8 +43,16 @@ public class JumpCircles extends Module {
         waves.clear();
     }
 
+    private final Hops hops = new Hops();
+
     @Override
     public void onTick() {
+        if (foreign()) {
+            hops.tick(me());
+            if (hops.ground) groundY = me().getY();
+            if ((hops.jumped || hops.landed && onLanding.isOn()) && !me().isInvisible()) spawn();
+            return;
+        }
         boolean ground = mc.player.isOnGround();
         if (ground) groundY = mc.player.getY();
         if (wasOnGround && !ground && mc.player.getVelocity().y > 0.08) {
@@ -56,7 +64,7 @@ public class JumpCircles extends Module {
     }
 
     private void spawn() {
-        Vec3d p = mc.player.getEntityPos();
+        Vec3d p = me().getEntityPos();
         long now = System.currentTimeMillis();
         long ms = Math.max(100L, Math.round(duration.get() * 1000.0));
         double r = radius.get();

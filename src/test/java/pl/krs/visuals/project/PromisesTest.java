@@ -45,11 +45,11 @@ class PromisesTest {
     @Test
     void talksOnlyToTheHostsFromSecurityMd() throws IOException {
         Set<String> found = new TreeSet<>();
-        for (String s : sources(".java", ".ps1").values()) for (Matcher m = ADDRESS.matcher(s); m.find(); ) found.add(m.group(1));
+        for (String s : sources(".java", ".ps1", ".js").values()) for (Matcher m = ADDRESS.matcher(s); m.find(); ) found.add(m.group(1));
         found.remove("apache.org"); // the name of a setting of the XML reader, not an address
         String page = Files.readString(Path.of("SECURITY.md"));
         for (String host : found) assertTrue(page.contains(host), host + " is not described in SECURITY.md");
-        assertEquals(Set.of("skinsystem.ely.by", "api.mojang.com", "sessionserver.mojang.com", "music.youtube.com", "open.spotify.com", "lrclib.net", "lyrics-api.boidu.dev"), found);
+        assertEquals(Set.of("skinsystem.ely.by", "api.mojang.com", "sessionserver.mojang.com", "music.youtube.com", "open.spotify.com", "lrclib.net", "lyrics-api.boidu.dev", "github.com", "krusejdzik.github.io", "api.krusejd.pl"), found);
     }
 
     @Test
@@ -59,8 +59,8 @@ class PromisesTest {
     }
 
     @Test
-    void startsOnlyTheMusicHelper() throws IOException {
-        assertEquals(Set.of("NowPlaying.java"), filesWith("ProcessBuilder|\\.exec\\("));
+    void startsOnlyTheMusicHelperAndTheSwapOfTheFile() throws IOException {
+        assertEquals(Set.of("NowPlaying.java", "Updater.java"), filesWith("ProcessBuilder|\\.exec\\("));
     }
 
     @Test
