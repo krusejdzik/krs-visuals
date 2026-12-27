@@ -52,6 +52,7 @@ public final class MenuShow {
         if (what.equals("world")) { world(); return; }
         if (what.equals("join")) { join(); return; }
         if (what.equals("lang")) { languages(); return; }
+        if (what.equals("options")) { options(); return; }
         if (what.startsWith("stage")) { stage(what); return; }
         step(45, "aurora", mc -> sky("Aurora"));
         step(72, "mglawica", mc -> sky("Nebula"));
@@ -149,6 +150,59 @@ public final class MenuShow {
             at += 40;
         }
         step(at, "", MinecraftClient::scheduleStop);
+        ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);
+    }
+
+    // ------------------------------------------------------------------ do the options stay the way they were set
+
+    private static net.minecraft.client.gui.widget.ClickableWidget find(net.minecraft.client.gui.ParentElement p, String text) {
+        for (var e : p.children()) {
+            if (e instanceof net.minecraft.client.gui.widget.ClickableWidget w && !(e instanceof net.minecraft.client.gui.ParentElement) && w.getMessage().getString().contains(text)) return w;
+            if (e instanceof net.minecraft.client.gui.ParentElement q) { var w = find(q, text); if (w != null) return w; }
+        }
+        return null;
+    }
+
+    /** Clicks a widget of the open screen, a slider at the given part of its width. */
+    private static void press(MinecraftClient mc, String key, double part) {
+        var w = find(mc.currentScreen, Text.translatable(key).getString());
+        if (w == null) { KrsVisuals.LOGGER.error("KRS OPCJE BŁĄD: nie ma {} na {}", key, mc.currentScreen.getClass().getSimpleName()); return; }
+        Click c = new Click(w.getX() + 4 + part * (w.getWidth() - 8), w.getY() + w.getHeight() / 2.0, new MouseInput(0, 0));
+        w.mouseClicked(c, false);
+        w.mouseReleased(c);
+    }
+
+    private static void same(String what, Object is, Object should) { KrsVisuals.LOGGER.info("KRS OPCJE {}: {} ({}, ma być {})", is.equals(should) ? "OK" : "BŁĄD", what, is, should); }
+
+    /** -Dkrs.menu=options (the log says OK or BŁĄD): sets things in one part of the options, goes back the way a player does and looks whether they stayed. */
+    private static void options() {
+        var master = net.minecraft.sound.SoundCategory.MASTER;
+        double[] set = new double[1];
+        Object[] far = new Object[2];
+        step(45, "", mc -> { GameMenu.get().setEnabled(true); GameMenu.get().getSettings().stream().filter(x -> x.getName().equals("Menu in Polish")).forEach(x -> ((pl.krs.visuals.setting.BoolSetting) x).set(false)); far[0] = mc.options.getViewDistance().getValue(); mc.options.getSoundVolumeOption(master).setValue(1.0); mc.options.getSprintToggled().setValue(false); mc.setScreen(new OptionsScreen(new TitleScreen(), mc.options)); });
+        step(50, "", mc -> same("nasz pierwszy ekran opcji", mc.currentScreen instanceof OptionsMenu, true));
+        // the way from the report: Sound, quieter, Done, back
+        step(55, "", mc -> OptionsMenu.open(2));
+        step(65, "o-dzwiek", mc -> { press(mc, "soundCategory.master", 0.3); set[0] = mc.options.getSoundVolumeOption(master).getValue(); same("suwak ściszył", set[0] < 0.4, true); });
+        step(75, "o-wrocil", mc -> press(mc, "gui.done", 0.5));
+        step(85, "", mc -> { same("po Gotowe widać pierwszy ekran opcji", mc.currentScreen instanceof OptionsMenu, true); same("głośność po Gotowe", mc.options.getSoundVolumeOption(master).getValue(), set[0]); mc.currentScreen.close(); });
+        step(95, "", mc -> same("głośność po wyjściu z opcji", mc.options.getSoundVolumeOption(master).getValue(), set[0]));
+        // by the column, a switch as well
+        step(100, "", mc -> { mc.setScreen(new OptionsScreen(new TitleScreen(), mc.options)); OptionsMenu.open(2); });
+        step(110, "", mc -> { press(mc, "soundCategory.master", 0.6); set[0] = mc.options.getSoundVolumeOption(master).getValue(); OptionsMenu.open(3); mc.options.getSprintToggled().setValue(true); });
+        step(120, "", mc -> OptionsMenu.open(0));
+        step(130, "o-kolumna", mc -> {
+            same("suwak pokazuje nową głośność", find(mc.currentScreen, Text.translatable("soundCategory.master").getString()).getMessage().getString().contains(Math.round(set[0] * 100) + "%"), true);
+            same("przełącznik pokazuje nową wartość", find(mc.currentScreen, Text.translatable("key.sprint").getString()).getMessage().getString().contains(Text.translatable("options.key.toggle").getString()), true);
+            // a slider that waits a moment before it is applied, left at once
+            press(mc, "options.renderDistance", 0.1);
+            OptionsMenu.open(2);
+            far[1] = mc.options.getViewDistance().getValue();
+            same("zasięg zmieniony tuż przed wyjściem", far[1].equals(far[0]), false);
+        });
+        step(140, "", mc -> { OptionsMenu.open(0); });
+        step(150, "", mc -> { mc.currentScreen.close(); same("zasięg został", mc.options.getViewDistance().getValue(), far[1]); same("głośność została", mc.options.getSoundVolumeOption(master).getValue(), set[0]); });
+        step(155, "", MinecraftClient::scheduleStop);
         ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);
     }
 
