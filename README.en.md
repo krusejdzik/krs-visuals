@@ -13,7 +13,7 @@
 
 [Polski](README.md) · **English**
 
-[Download](https://github.com/krusejdzik/krs-visuals/releases) · [Website](https://krusejd.pl) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md) · [Discord](https://dc.krusejd.pl)
+[Download on Discord](https://dc.krusejd.pl) · [Website](https://krusejd.pl) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md)
 
 <img src="docs/img/start.jpg" alt="Start screen: the character on an island under an aurora">
 
@@ -186,7 +186,7 @@ The panel, effects and mod menus work in Polish and American English. Choose the
 
 ## Installation
 
-You need a purchased copy of Minecraft: Java Edition. Files are attached to the [latest release](https://github.com/krusejdzik/krs-visuals/releases/latest).
+You need a purchased copy of Minecraft: Java Edition. Download the files on [Discord](https://dc.krusejd.pl), in the `pobierz-moda` channel (visible after you accept the rules).
 
 | You play through | Download | Next step |
 |---|---|---|
@@ -217,13 +217,13 @@ New features before a release are in the [nightly](https://github.com/krusejdzik
 ## Why you can trust it
 
 - **The code is open.** Every release is built from a tagged commit on GitHub's servers and has a signed provenance attestation.
-- **You can check the file yourself.** The release includes a SHA-256 checksum, and `gh attestation verify krs-visuals-X.Y.Z.jar --repo krusejdzik/krs-visuals` confirms that nobody replaced the file.
+- **You can check the file yourself.** The [release](https://github.com/krusejdzik/krs-visuals/releases/latest) includes a SHA-256 checksum (a file from Discord must have the same one), and `gh attestation verify krs-visuals-X.Y.Z.jar --repo krusejdzik/krs-visuals` confirms that nobody replaced the file.
 - **No telemetry or ads.** The mod does not read passwords, tokens or account files.
 - **Updates are signed.** The mod installs a new version only when it is signed with the author's key, which is not on GitHub. [How it works](SECURITY.md#aktualizacje) (in Polish).
-- **It connects to the internet for only three things**: a new version of the mod, song lyrics and skins. You can turn each of them off. [Full list of addresses](SECURITY.md#internet).
+- **It connects to the internet for only four things**: a new version of the mod, song lyrics, skins and players' effects, which let other players with the mod see what you wear. You can turn each of them off. [Full list of addresses](SECURITY.md#internet).
 - **A test enforces these promises.** A new address in the code or sending packets stops the build.
 
-Download only from here or [krusejd.pl](https://krusejd.pl).
+Download only from our [Discord](https://dc.krusejd.pl) or from this repository.
 
 ### Can I get banned?
 
