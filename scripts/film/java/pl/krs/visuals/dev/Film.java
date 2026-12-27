@@ -95,6 +95,8 @@ public final class Film {
     static { try { PTR = NativeImage.class.getDeclaredField("pointer"); PTR.setAccessible(true); } catch (Exception e) { throw new IllegalStateException(e); } }
     private static final Semaphore ROOM = new Semaphore(5);
     private static final ExecutorService WRITE = Executors.newSingleThreadExecutor();
+    /** The name of the figure and the picture it wears: a file of that name in config/krsvisuals-skiny. */
+    static final String NICK = System.getProperty("krs.film.nick", "KRS"), SKIN = NICK.equals("KRS") ? "krs-film" : NICK;
     static final List<Take> TAKES = new ArrayList<>();
     private static final double SCALE = Double.parseDouble(System.getProperty("krs.film.scale", "2"));
 
@@ -245,7 +247,7 @@ public final class Film {
         for (String s : take.sets) set(s);
         for (String m : take.modules) ModuleManager.getByName(m).setEnabled(true);
         if (mc.player == null) return;
-        pl.krs.visuals.effect.CustomSkin.get().choose("krs-film");
+        pl.krs.visuals.effect.CustomSkin.get().choose(SKIN);
         turn(mc, take.yaw, take.pitch);
         mc.player.setBodyYaw(take.yaw); mc.player.lastBodyYaw = take.yaw;
     }

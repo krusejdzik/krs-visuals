@@ -23,7 +23,7 @@ SETS = {  # name: (columns, cells)
 }
 pets = sorted(f[:-4] for f in os.listdir(A) if f.startswith('xx-towarzysze-') and f.endswith('.mkv'))
 SETS['towarzysze'] = (len(pets), pets)
-POSTER = {'garaz': 4.4, 'f0': 1.9, 'f1': 1.7, 'f2': 2.9, 'f3': 1.7, 'smok': 1.7, 'ogien': 2.6, 'menu': 1, 'panel': 1.6, 'laczenie': 2, 'edit': 4, 'moto': 2.8}
+POSTER = {'garaz': 4.4, 'f0': 1.9, 'f1': 1.7, 'f2': 2.9, 'f3': 1.7, 'smok': 1.7, 'ogien': 2.6, 'menu': 1, 'panel': 4.6, 'panel-en': 4.6, 'zestawy': 2.5, 'zestawy-en': 2.5, 'moja-gra': 4, 'moja-gra-en': 4, 'gracze': 3, 'zeskok-drift-coupe': 1.75, 'zeskok-motorcycle': 1.7, 'aktualizacja': 1.4, 'aktualizacja-en': 1.4, 'laczenie': 2, 'edit': 4, 'moto': 2.8}
 X = 0.5
 CUT = {'laczenie': 324}  # frames used; later the server that never answers is given up
 def run(*a):
