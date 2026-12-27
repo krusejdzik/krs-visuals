@@ -210,7 +210,7 @@ Po starcie gry mod sprawdza, czy jest nowsza wersja, i pokazuje to na ekranie st
 
 **Jeszcze płynniej** przy wielu mobach i skrzyniach: [EntityCulling](https://modrinth.com/mod/entityculling). Paczka `.mrpack` pobiera go z Modrinth, a do wersji z instalatora i ZIP-a dorzuć go do folderu `mods`, bo autor nie pozwala dołączać pliku.
 
-Mod działa z Sodium. Funkcje muzyczne działają na Windowsie i macOS, a taniec i efekty w rytm basu tylko na Windowsie. Wersja na Maca jest nowa i mało sprawdzona: [zgłoś](https://github.com/krusejdzik/krs-visuals/issues), gdy coś nie działa.
+Mod działa z Sodium. Funkcje muzyczne działają na Windowsie i macOS, a taniec i efekty w rytm basu tylko na Windowsie. Gdy coś nie działa, [zgłoś to](https://github.com/krusejdzik/krs-visuals/issues).
 
 Nowości przed wydaniem są w wersji [nightly](https://github.com/krusejdzik/krs-visuals/releases/tag/nightly). Powstaje automatycznie i może mieć błędy.
 
