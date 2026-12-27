@@ -6,7 +6,7 @@ Zgłoś lukę **prywatnie**: [Security → Report a vulnerability](https://githu
 
 ## Skąd pobierać
 
-Tylko z [wydań tego repozytorium](https://github.com/krusejdzik/krs-visuals/releases) i z [krusejd.pl](https://krusejd.pl), która odsyła do tych samych plików. Plik z innego miejsca może być podmieniony.
+Z naszego [Discorda](https://dc.krusejd.pl) (kanał `pobierz-moda`) albo z [wydań tego repozytorium](https://github.com/krusejdzik/krs-visuals/releases): to te same pliki, z tą samą sumą SHA-256. Plik z innego miejsca może być podmieniony.
 
 Każde wydanie buduje GitHub Actions z kodu, który tu widzisz. Możesz to sprawdzić:
 

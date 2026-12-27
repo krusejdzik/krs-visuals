@@ -13,7 +13,7 @@
 
 **Polski** · [English](README.en.md)
 
-[Pobierz](https://github.com/krusejdzik/krs-visuals/releases) · [Strona](https://krusejd.pl) · [Przewodnik](docs/przewodnik.md) · [Lista zmian](CHANGELOG.md) · [Discord](https://dc.krusejd.pl)
+[Pobierz na Discordzie](https://dc.krusejd.pl) · [Strona](https://krusejd.pl) · [Przewodnik](docs/przewodnik.md) · [Lista zmian](CHANGELOG.md)
 
 <img src="docs/img/start.jpg" alt="Ekran startowy: postać na wyspie pod zorzą">
 
@@ -186,7 +186,7 @@ Panel, efekty i menu moda działają po polsku i po angielsku. Język wybierasz 
 
 ## Instalacja
 
-Potrzebujesz kupionego Minecrafta Java. Pliki są przy [ostatnim wydaniu](https://github.com/krusejdzik/krs-visuals/releases/latest).
+Potrzebujesz kupionego Minecrafta Java. Pliki pobierzesz na [Discordzie](https://dc.krusejd.pl), z kanału `pobierz-moda` (widać go po zaakceptowaniu regulaminu).
 
 | Grasz przez | Pobierz | Co dalej |
 |---|---|---|
@@ -217,13 +217,13 @@ Nowości przed wydaniem są w wersji [nightly](https://github.com/krusejdzik/krs
 ## Dlaczego możesz mu zaufać
 
 - **Kod jest otwarty.** Każde wydanie powstaje z oznaczonego commita na serwerach GitHuba i ma podpisane poświadczenie pochodzenia.
-- **Plik sprawdzisz sam.** Przy wydaniu jest suma SHA-256, a `gh attestation verify krs-visuals-X.Y.Z.jar --repo krusejdzik/krs-visuals` potwierdza, że nikt go nie podmienił.
+- **Plik sprawdzisz sam.** Przy [wydaniu](https://github.com/krusejdzik/krs-visuals/releases/latest) jest suma SHA-256 (plik z Discorda ma mieć tę samą), a `gh attestation verify krs-visuals-X.Y.Z.jar --repo krusejdzik/krs-visuals` potwierdza, że nikt go nie podmienił.
 - **Nie ma telemetrii ani reklam.** Mod nie czyta haseł, tokenów ani plików kont.
 - **Aktualizacje są podpisane.** Mod wgra nową wersję tylko wtedy, gdy ma podpis kluczem autora, którego nie ma na GitHubie. [Jak to działa](SECURITY.md#aktualizacje).
-- **Z internetem łączy się tylko w trzech sprawach**: nowej wersji moda, tekstów piosenek i skórek. Każdą możesz wyłączyć. [Pełna lista adresów](SECURITY.md#internet).
+- **Z internetem łączy się tylko w czterech sprawach**: nowej wersji moda, tekstów piosenek, skórek i efektów graczy, dzięki którym inni gracze z modem widzą, co masz na sobie. Każdą możesz wyłączyć. [Pełna lista adresów](SECURITY.md#internet).
 - **Obietnic pilnuje test.** Nowy adres w kodzie albo wysyłanie pakietów zatrzymuje budowę.
 
-Pobieraj tylko stąd albo z [krusejd.pl](https://krusejd.pl).
+Pobieraj tylko z naszego [Discorda](https://dc.krusejd.pl) albo z tego repozytorium.
 
 ### Czy dostanę bana?
 

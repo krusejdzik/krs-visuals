@@ -82,6 +82,8 @@ def footer(version, p):
     return f'''
 ---
 
+Pliki, instrukcja i pomoc są na [Discordzie](https://dc.krusejd.pl), na kanale `pobierz-moda`. To te same pliki co poniżej.
+
 **Który plik pobrać?**
 
 | Grasz przez | Pobierz | Co dalej |
