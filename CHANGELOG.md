@@ -36,6 +36,9 @@ Pierwsze publiczne wydanie.
 - **Nowy panel ustawień:** z lewej lista efektów w pięciu grupach, z prawej ustawienia wybranego efektu, a pośrodku Twoja postać. Szukanie znajduje też pojedyncze ustawienia. Każdą zmianę cofniesz i ponowisz (Ctrl+Z, Ctrl+Y), a panel otwiera się tam, gdzie go zostawiłeś.
 - **Gotowe zestawy:** Spokojny, Do walki i Filmowy włączają pasujące do siebie efekty jednym kliknięciem. Mod zapamiętuje, co było wcześniej, i pozwala to przywrócić.
 - **Moja gra:** w panelu zamiast postaci na wyspie możesz widzieć siebie z zewnątrz we własnym świecie i od razu sprawdzać na sobie efekty.
+- **Tryb live:** na transmisje i nagrania. Ukrywa współrzędne w F3 i w panelu informacji, zamienia Twój nick na „NickProtect” (albo własny tekst) na czacie, liście graczy, tablicy wyników i w menu oraz zakrywa kropkami hasło wpisywane w `/login`, `/register` i podobnych komendach. Zmienia tylko to, co widać na Twoim ekranie.
+- **Postać w ekwipunku** nosi teraz to samo co w grze: skrzydła, czapkę, aureolę i aurę.
+- **Podgląd w panelu:** podczas jazdy postać nie wykonuje już sama emotek, a czapka nie ucieka z głowy.
 - **Poprzednie układy panelu** (z boku, kolumny, okno) wybierzesz w *Ekran → Motyw → Układ panelu*.
 - **Panel:** listę efektów przewiniesz także wtedy, gdy kursor jest nad rozwiniętą listą wyboru. W układzie kolumn listy wyboru znów się otwierają.
 - **Płynność:** koło emotek otwiera się bez szarpnięcia i kosztuje ułamek tego co wcześniej, a ciało z widoku z oczu nie jest liczone, gdy go nie widać. Wygląd jest ten sam.

@@ -275,11 +275,13 @@ public final class Preview {
             Rain.demo = opened instanceof Rain;
             Snow.demo = opened instanceof Snow;
             Zoom.demo = opened instanceof Zoom && age % 90 > 40;
+            Dance.swap();
             ModuleManager.enterStage(parts, opened);
         }
 
         void leave() {
             ModuleManager.leaveStage();
+            Dance.swap();
             Rain.demo = Snow.demo = Zoom.demo = false;
             Footprints.falling = null;
             mc.options.setPerspective(perspective);
@@ -328,6 +330,8 @@ public final class Preview {
         /** Whether an effect that is switched on takes part while another one is being shown. */
         private boolean also(Module m) {
             if (scene.act == Act.HAND) return false;
+            // emotes are played only where they are being chosen, and there nothing else holds the figure
+            if (m instanceof Emotes || m instanceof Ride && opened instanceof Emotes) return false;
             if (m instanceof Fatality || m instanceof DefeatEffect || m instanceof GreyWorld || m instanceof Rain || m instanceof Snow || m instanceof Fog || m instanceof MotionBlur || m instanceof BlockOutline || m instanceof PlaceAnimation) return false;
             return m.getCategory() != Category.COMBAT || scene.act == Act.FIGHT || scene.act == Act.KILL;
         }

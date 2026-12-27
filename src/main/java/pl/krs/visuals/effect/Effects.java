@@ -61,6 +61,7 @@ public final class Effects {
         ModuleManager.register(new MusicPulse());
         ModuleManager.register(new LiveEdit());
         ModuleManager.register(new ServerPacks());
+        ModuleManager.register(new LiveMode());
         Deaths.init();
         EnchantGlint.init();
         Windows.init();

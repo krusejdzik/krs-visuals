@@ -1,9 +1,7 @@
 package pl.krs.visuals.effect;
 
 import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
@@ -60,10 +58,12 @@ public class Wings extends Module {
         m.update(p, flap.get(), blazing);
         // armour and a cape make the back thicker; the wings sit on top of them
         double gap = 0.16 + (p.getEquippedStack(EquipmentSlot.CHEST).isEmpty() ? 0 : 0.05) + (p.getSkin().cape() == null ? 0 : 0.05);
-        int light = kind.is("Model") ? WorldRenderer.getLightmapCoordinates(p.getEntityWorld(), BlockPos.ofFloored(p.getCameraPosVec(c.tickDelta))) : 0;
+        int light = kind.is("Model") ? Fx.light(p.getCameraPosVec(c.tickDelta)) : 0;
         // how far the arms swing, the number the game uses for them; the wings give way a little ahead of the arms
         double stride = Math.min(1, p.limbAnimator.getAmplitude(c.tickDelta) * 2.2);
-        double[] ride = Ride.wings(p, c.tickDelta);
+        // in the narrow frame of the inventory they are smaller and spread to the sides, so that both can be seen
+        boolean framed = InventoryFigure.standsFor(p);
+        double[] ride = framed ? new double[]{-0.32, 0, 0, 0.95, 0.70 / Math.max(1, size.get())} : Ride.wings(p, c.tickDelta);
         if (ride != null && ride[4] < 0.04) return; // folded away under a roof
         for (int side = -1; side <= 1; side += 2) {
             Wing w = new Wing(pose, side, m, size.get() * (p == mc.player ? 1 + MusicPulse.wings() : 1) * (ride == null ? 1 : ride[4]), gap, stride, kind.is("Model") ? 0.17 : 0.24, blazing);

@@ -202,6 +202,7 @@ public class Emotes extends Module {
         frame = t;
         if (demo >= 0 && !foreign()) { now = last = demo; k = 1; }
         if (last < 0) return;
+        if (!foreign() && Dance.riding()) { now = last = -1; k = 0; return; } // the vehicle has the figure
         double at = time(), lasts = ALL.get(last).lasts();
         if (now >= 0 && (demo < 0 || foreign()) && lasts > 0 && at > lasts) { if (ModuleManager.onStage()) now = -1; else end(); }
         k = MathHelper.clamp(k + (now >= 0 ? dt / 0.22 : -dt / 0.30), 0, 1);

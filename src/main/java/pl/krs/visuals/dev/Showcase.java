@@ -351,6 +351,40 @@ public final class Showcase {
             if (t == 44) mc.setScreen(new pl.krs.visuals.hud.HudEditor(null));
             if (t == 59) { mc.setScreen(null); w.clearPlace(); hud.clear(false); }
         }, "ChatPlace");
+        scene("79-live", "Tryb live", "Nick, współrzędne i hasło znikają z ekranu", 100, View.FIRST, false, "", "", "LiveMode.Hide my nick=true", (mc, t) -> {
+            var hud = mc.inGameHud.getChatHud();
+            String me = mc.getSession().getUsername();
+            var ask = mc.debugHudEntryList;
+            if (t == 0) {
+                pl.krs.visuals.module.ModuleManager.getByName("InfoPanel").setEnabled(true);
+                set("InfoPanel.Coordinates=true");
+                hud.clear(false);
+                hud.addMessage(net.minecraft.text.Text.literal("<Ala> hej " + me + ", idziesz na arenę? " + me.toUpperCase() + " odpisz, bo czekamy już bardzo długo i zaraz zaczynamy bez Ciebie " + me));
+                hud.addMessage(net.minecraft.text.Text.literal("<").append(net.minecraft.text.Text.literal(me).styled(s -> s.withColor(0xFFAA00))).append("> już lecę"));
+                commands(mc, "scoreboard objectives add krs dummy", "scoreboard objectives setdisplay sidebar krs", "scoreboard players set " + me + " krs 7", "title @a actionbar {\"text\":\"Witaj " + me + "\"}");
+            }
+            if (t == 12) ask.setF3Enabled(true);
+            if (t == 30) { ask.setF3Enabled(false); mc.options.playerListKey.setPressed(true); }
+            if (t == 42) { mc.options.playerListKey.setPressed(false); mc.setScreen(new net.minecraft.client.gui.screen.ChatScreen("", false)); }
+            if (t >= 44 && t < 60 && mc.currentScreen instanceof net.minecraft.client.gui.screen.ChatScreen) { String all = "/login tajne1234"; mc.currentScreen.charTyped(new net.minecraft.client.input.CharInput(all.charAt(t - 44), 0)); }
+            if (t == 72 && mc.currentScreen instanceof net.minecraft.client.gui.screen.ChatScreen) mc.currentScreen.keyPressed(new net.minecraft.client.input.KeyInput(257, 28, 0));
+            if (t == 88) SettingsScreen.openForTest(Category.SCREEN, "LiveMode");
+            if (t == 99) { mc.setScreen(null); hud.clear(false); commands(mc, "scoreboard objectives remove krs"); pl.krs.visuals.module.ModuleManager.getByName("InfoPanel").setEnabled(false); }
+        }, "LiveMode");
+        for (String[] w : new String[][]{{"bez", ""}, {"skrzydla", "Wings.Kind=Model"}, {"laser", ""}, {"korona", ""}, {"wszystko", "Wings.Kind=Model"}, {"jazda", ""}}) {
+            String way = w[0];
+            scene("80-postac-" + way, "Postać w ekwipunku", "Ma na sobie to samo co w grze", 40, View.FIRST, false, "", "", w[1], (mc, t) -> {
+                if (t == 0) commands(mc, "clear @a", "gamemode survival @a");
+                if (t == 14) mc.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(mc.player));
+                if (t == 28) { commands(mc, "gamemode creative @a"); mc.setScreen(null); }
+                if (t == 39) mc.setScreen(null);
+            }, switch (way) { case "bez" -> new String[0]; case "skrzydla", "laser" -> new String[]{"Wings"}; case "korona" -> new String[]{"ConeHat", "Halo"}; case "jazda" -> new String[]{"Ride", "ConeHat", "Wings"}; default -> new String[]{"Wings", "ConeHat", "Halo", "Aura"}; });
+        }
+        scene("81-jazda-podglad", "Jazda na podglądzie", "Emotki nie wchodzą w drogę", 260, View.BACK, false, "", "", "Wings.Kind=Model;Wings.Model wings=Phoenix", (mc, t) -> {
+            if (t == 4) SettingsScreen.openForTest(Category.PLAYER, "Ride");
+            if (t == 200) SettingsScreen.openForTest(Category.PLAYER, "Emotes");
+            if (t == 240) mc.setScreen(null); // the real figure goes on as it was
+        }, "Ride", "ConeHat", "Wings", "Emotes");
         scene("77-elementy", "Elementy ekranu", "Każdy robi miejsce pozostałym", 40, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
             if (t == 0) {
                 for (var m : pl.krs.visuals.module.ModuleManager.getModules()) if (m instanceof pl.krs.visuals.hud.HudWidget w) w.clearPlace();

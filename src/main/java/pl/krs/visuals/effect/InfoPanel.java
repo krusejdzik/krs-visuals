@@ -61,7 +61,7 @@ public class InfoPanel extends HudWidget {
         if (showFps.isOn()) rows.add(row(tr, "FPS", String.valueOf(mc.getCurrentFps())));
         if (showPing.isOn()) rows.add(row(tr, "Ping", ping()));
         if (showClock.isOn()) rows.add(row(tr, Lang.t("Godzina", "Clock"), clock()));
-        if (showCoords.isOn()) {
+        if (showCoords.isOn() && !LiveMode.hidesPlace()) {
             var bp = mc.player == null ? net.minecraft.util.math.BlockPos.ORIGIN : mc.player.getBlockPos();
             rows.add(row(tr, Lang.t("Pozycja", "Coordinates"), bp.getX() + " / " + bp.getY() + " / " + bp.getZ()));
         }

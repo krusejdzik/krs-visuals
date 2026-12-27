@@ -116,6 +116,13 @@ public final class Render3D {
             this.camUp = up;
         }
 
+        /** A view of its own, away from the world and its daylight. */
+        public Ctx(MatrixStack matrices, VertexConsumerProvider consumers, float tickDelta, Vec3d camera, org.joml.Quaternionf turned) {
+            this.matrices = matrices; this.consumers = consumers; this.tickDelta = tickDelta; this.camera = camera; this.daylight = 0;
+            camRight = new Vector3f(1, 0, 0).rotate(turned);
+            camUp = new Vector3f(0, 1, 0).rotate(turned);
+        }
+
         private Ctx(Ctx of, VertexConsumerProvider consumers) {
             matrices = of.matrices; tickDelta = of.tickDelta; camera = of.camera; daylight = of.daylight; camRight = of.camRight; camUp = of.camUp;
             this.consumers = consumers;
