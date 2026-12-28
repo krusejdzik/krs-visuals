@@ -4,6 +4,10 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+### Zmienione
+- **Aktualizacja w Modrinth App jednym kliknięciem:** przycisk „Zaktualizuj” sam pobiera nową wersję, a po zamknięciu gry podmienia plik. Wcześniej otwierał stronę GitHuba.
+- Gdy nowa wersja potrzebuje nowszego Fabrica, przycisk „Pobierz” od razu pobiera instalator albo paczkę do Modrinth.
+
 ## [1.0.2] - 2026-12-28
 
 ### Poprawione

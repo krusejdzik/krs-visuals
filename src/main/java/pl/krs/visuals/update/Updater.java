@@ -37,8 +37,8 @@ import java.util.zip.ZipFile;
  * after the game has been closed. "Updates" in the Theme turns it all off.
  */
 public final class Updater {
-    /** NEWS: updated a moment ago. FOUND: can be fetched. PACK: needs a newer Fabric, so the installer. PAGE: another program looks after the files. */
-    public enum State { NONE, NEWS, FOUND, FETCHING, READY, PACK, PAGE, FAILED }
+    /** NEWS: updated a moment ago. FOUND: can be fetched. PACK: needs a newer Fabric, so the installer or the pack for the Modrinth App. */
+    public enum State { NONE, NEWS, FOUND, FETCHING, READY, PACK, FAILED }
     private enum Kind { FOLDER, LOOSE, MODRINTH }
 
     private static final String LIST = "https://krusejdzik.github.io/krs-visuals/api/latest.json", FILES = "https://github.com/krusejdzik/krs-visuals/releases/download/";
@@ -61,9 +61,16 @@ public final class Updater {
     public static float part() { return part; }
     /** The file could not be changed after the last game. */
     public static boolean stuck() { return stuck; }
+    /** The file with everything the new version needs, for the place this one runs from; the page of the release where there is none. */
+    public static String pack() { return pack(inModrinth(), System.getProperty("os.name"), version); }
+    static String pack(boolean modrinth, String os, String v) {
+        if (modrinth) return FILES + "v" + v + "/KRS-Visuals-" + v + ".mrpack";
+        return os.startsWith("Windows") ? PAGE + "/download/KRS-Visuals.exe" : os.startsWith("Mac") ? PAGE + "/download/KRS-Visuals-Mac.zip" : PAGE;
+    }
+    public static boolean inModrinth() { return mine != null && kind(mine) == Kind.MODRINTH; }
     /** True once: for the message in the corner when the start screen is not ours. */
     public static boolean tell() {
-        if (told || state != State.READY && state != State.FOUND && state != State.PACK && state != State.PAGE) return false;
+        if (told || state != State.READY && state != State.FOUND && state != State.PACK) return false;
         return told = true;
     }
 
@@ -109,7 +116,7 @@ public final class Updater {
         try { Files.deleteIfExists(p); } catch (IOException e) { KrsVisuals.LOGGER.info("KRS update: {}", e.toString()); }
     }
 
-    /** Who put the file where it is. */
+    /** Who put the file where it is. The Modrinth App notices a changed file by itself, so there one click is enough, like for a loose file. */
     private static Kind kind(Path jar) {
         for (Path p : jar) {
             String n = p.toString();
@@ -140,7 +147,7 @@ public final class Updater {
             state = State.NONE;
             version = r.version();
             notes = changes(r.notes());
-            state = kind == Kind.MODRINTH ? State.PAGE : fits(r) && !same(unfit(), unfitting(version)) ? State.FOUND : State.PACK;
+            state = fits(r) && !same(unfit(), unfitting(version)) ? State.FOUND : State.PACK;
             if (state == State.FOUND && kind == Kind.FOLDER && Theme.updates().equals("In the background")) take();
         } catch (Exception e) {
             KrsVisuals.LOGGER.info("KRS update: {}", e.toString());

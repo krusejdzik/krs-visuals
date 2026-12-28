@@ -24,10 +24,10 @@ public class UpdateScreen extends PlainWindow {
     static String says() {
         return switch (Updater.state()) {
             case NEWS -> Lang.t("Zaktualizowano. Zobacz, co nowego", "Updated. See what's new");
-            case FOUND, PAGE -> Lang.t("Zobacz, co nowego", "See what's new");
+            case FOUND -> Lang.t("Gotowa do pobrania", "Ready to download");
             case FETCHING -> Lang.t("Pobieranie", "Downloading") + " " + Math.round(Updater.part() * 100) + "%";
             case READY -> Updater.stuck() ? Lang.t("Nie wgrała się. Ponowię po zamknięciu gry", "Not installed yet. Retrying after you close the game") : Lang.t("Wgra się po zamknięciu gry", "Installs when you close the game");
-            case PACK -> Lang.t("Uruchom nowy instalator", "Run the new installer");
+            case PACK -> Updater.inModrinth() ? Lang.t("Zaimportuj nową paczkę", "Import the new pack") : Lang.t("Uruchom nowy instalator", "Run the new installer");
             case FAILED -> Lang.t("Nie udało się pobrać", "The download failed");
             case NONE -> "";
         };
@@ -41,7 +41,7 @@ public class UpdateScreen extends PlainWindow {
         SystemToast.show(mc.getToastManager(), SystemToast.Type.PERIODIC_NOTIFICATION, Text.literal("KRS Visuals"), Text.literal(title() + ". " + says()));
     }
 
-    private static void page() { Util.getOperatingSystem().open(URI.create(Updater.PAGE)); }
+    private static void page() { Util.getOperatingSystem().open(URI.create(Updater.pack())); }
 
     @Override
     protected void body(float right) {
@@ -85,7 +85,7 @@ public class UpdateScreen extends PlainWindow {
             }
             case FOUND -> to = button(Icon.REFRESH, Lang.t("Zaktualizuj", "Update"), to, foot, true, Updater::fetch);
             case FAILED -> to = button(Icon.REFRESH, Lang.t("Spróbuj ponownie", "Try again"), to, foot, true, Updater::fetch);
-            case PACK, PAGE -> to = button(Icon.GLOBE, Lang.t("Strona wydania", "Release page"), to, foot, true, UpdateScreen::page);
+            case PACK -> to = button(Icon.GLOBE, Lang.t("Pobierz", "Download"), to, foot, true, UpdateScreen::page);
             default -> to = button(null, Lang.t("Zamknij", "Close"), to, foot, false, this::close);
         }
         g.textMid(Lang.t("Masz ", "You have ") + KrsVisuals.VERSION, in, foot + 11, Weight.MEDIUM, 0.9f, Ui.TEXT3);

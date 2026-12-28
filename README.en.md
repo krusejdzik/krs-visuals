@@ -202,7 +202,7 @@ In the game, press **Right Shift**. The [guide](docs/guide.md) describes the res
 
 ### Updates
 
-After the game starts, the mod checks for a newer version and shows it on the start screen together with the list of changes. If you installed it with `KRS-Visuals.exe` or the ZIP, it downloads the new version in the background and installs it when you close the game. A single file in `mods` is updated with one button, and in the Modrinth App the mod only tells you. Your settings stay. Change this in *Screen → Theme → Updates*.
+After the game starts, the mod checks for a newer version and shows it on the start screen together with the list of changes. If you installed it with `KRS-Visuals.exe` or the ZIP, it downloads the new version in the background and installs it when you close the game. In the Modrinth App, or with a single file in `mods`, you click "Update" and the rest happens by itself. Your settings stay. Change this in *Screen → Theme → Updates*.
 
 **Voice chat** works on servers that have Simple Voice Chat and in worlds opened to LAN. Press **V** to choose your microphone. You can switch it off in the installer, or delete `mods/voicechat.jar` from the ready-made folder.
 
