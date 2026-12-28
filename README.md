@@ -202,7 +202,7 @@ W grze naciśnij **prawy Shift**. Resztę opisuje [przewodnik](docs/przewodnik.m
 
 ### Aktualizacje
 
-Po starcie gry mod sprawdza, czy jest nowsza wersja, i pokazuje to na ekranie startowym razem z listą zmian. Przy instalacji z `KRS-Visuals.exe` albo ZIP-a pobiera ją w tle i wgrywa po zamknięciu gry. Pojedynczy plik w `mods` aktualizujesz jednym przyciskiem, a w Modrinth App mod tylko powiadamia. Ustawienia zostają. Zmienisz to w *Ekran → Motyw → Aktualizacje*.
+Po starcie gry mod sprawdza, czy jest nowsza wersja, i pokazuje to na ekranie startowym razem z listą zmian. Przy instalacji z `KRS-Visuals.exe` albo ZIP-a pobiera ją w tle i wgrywa po zamknięciu gry. W Modrinth App i przy pojedynczym pliku w `mods` klikasz „Zaktualizuj”, a reszta dzieje się sama. Ustawienia zostają. Zmienisz to w *Ekran → Motyw → Aktualizacje*.
 
 **Czat głosowy** działa na serwerach, które mają Simple Voice Chat, i w świecie otwartym dla sieci LAN. Naciśnij **V**, żeby wybrać mikrofon. W instalatorze możesz go wyłączyć, a z gotowego folderu usunąć plik `mods/voicechat.jar`.
 

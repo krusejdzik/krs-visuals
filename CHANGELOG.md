@@ -4,6 +4,15 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+## [1.0.3] - 2026-12-29
+
+### Dodane
+- **Aktualizacja także w panelu moda:** gdy czeka nowa wersja, panel pokazuje ją na górze listy (w innych układach jako podświetloną ikonę). Działa też wtedy, gdy masz wyłączone nasze menu gry.
+
+### Zmienione
+- **Aktualizacja w Modrinth App jednym kliknięciem:** przycisk „Zaktualizuj” sam pobiera nową wersję, a po zamknięciu gry podmienia plik. Wcześniej otwierał stronę GitHuba.
+- Gdy nowa wersja potrzebuje nowszego Fabrica, przycisk „Pobierz” od razu pobiera instalator albo paczkę do Modrinth.
+
 ## [1.0.2] - 2026-12-28
 
 ### Poprawione
@@ -39,7 +48,8 @@ Pierwsze publiczne wydanie.
 - **Polski i angielski:** język wybierasz w instalatorze albo w panelu (przycisk z globusem), zmiana działa od razu.
 - **Aktualizacje:** mod sam sprawdza, czy jest nowsza wersja, pobiera ją w tle i wgrywa po zamknięciu gry. Plik musi mieć podpis autora. W *Ekran → Motyw → Aktualizacje* możesz zostawić samo powiadomienie albo wszystko wyłączyć.
 
-[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.2...develop
+[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.3...develop
+[1.0.3]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/krusejdzik/krs-visuals/releases/tag/v1.0.0
