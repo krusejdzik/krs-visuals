@@ -66,6 +66,15 @@ class UpdateTest {
     }
 
     @Test
+    void theButtonGivesTheFileItself() {
+        assertTrue(Updater.pack(true, "Windows 11", "1.2.0").endsWith("/v1.2.0/KRS-Visuals-1.2.0.mrpack"));
+        assertTrue(Updater.pack(false, "Windows 11", "1.2.0").endsWith("/latest/download/KRS-Visuals.exe"));
+        assertTrue(Updater.pack(false, "Mac OS X", "1.2.0").endsWith("/latest/download/KRS-Visuals-Mac.zip"));
+        assertEquals(Updater.PAGE, Updater.pack(false, "Linux", "1.2.0"));
+        for (String os : new String[]{"Windows 11", "Mac OS X", "Linux"}) for (boolean m : new boolean[]{true, false}) assertTrue(Updater.OURS.test(URI.create(Updater.pack(m, os, "1.2.0"))));
+    }
+
+    @Test
     void asksOnlyOurHosts() throws Exception {
         for (String ok : new String[]{"https://github.com/a", "https://krusejdzik.github.io/a", "https://release-assets.githubusercontent.com/a"}) assertTrue(Updater.OURS.test(URI.create(ok)), ok);
         for (String no : new String[]{"http://github.com/a", "https://github.com.example.org/a", "https://evilgithubusercontent.com/a", "https://example.org/github.com", "file:///a"}) assertFalse(Updater.OURS.test(URI.create(no)), no);

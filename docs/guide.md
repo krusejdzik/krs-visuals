@@ -147,13 +147,13 @@ The image shows one wing (preferably 32×32, at most 64×64, with a transparent 
 
 ## Updates
 
-When there is a new version, a card appears in the corner of the start screen; click it to see the list of changes. *Screen → Theme → Updates*:
+When there is a new version, a card appears in the corner of the start screen; click it to see the list of changes. The same is in the mod's panel, above the list of effects. *Screen → Theme → Updates*:
 
-- **In the background** – the mod downloads the new version by itself and installs it when you close the game. This applies to installations from `KRS-Visuals.exe` or the ZIP; a single file in `mods` is updated with a button.
+- **In the background** – the mod downloads the new version by itself and installs it when you close the game. This applies to installations from `KRS-Visuals.exe` or the ZIP; in the Modrinth App, or with a single file in `mods`, you click "Update".
 - **Only tell me** – you always decide about the download.
 - **Off** – the mod asks for nothing.
 
-In the Modrinth App the mod only tells you. The previous version stays in `config/krsvisuals-aktualizacja/poprzednia.kopia`: to go back to it, turn updates off, close the game and copy it over the file of the mod, under that file's name.
+The previous version stays in `config/krsvisuals-aktualizacja/poprzednia.kopia`: to go back to it, turn updates off, close the game and copy it over the file of the mod, under that file's name.
 
 ## Configuration
 

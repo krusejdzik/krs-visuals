@@ -147,13 +147,13 @@ Obrazek pokazuje jedno skrzydło (najlepiej 32×32, najwyżej 64×64, tło przez
 
 ## Aktualizacje
 
-Gdy jest nowa wersja, w rogu ekranu startowego pojawia się karta; kliknij ją, żeby zobaczyć listę zmian. *Ekran → Motyw → Aktualizacje*:
+Gdy jest nowa wersja, w rogu ekranu startowego pojawia się karta; kliknij ją, żeby zobaczyć listę zmian. To samo jest w panelu moda, na górze listy efektów. *Ekran → Motyw → Aktualizacje*:
 
-- **Pobieraj w tle** – mod sam pobiera nową wersję i wgrywa ją po zamknięciu gry. Dotyczy instalacji z `KRS-Visuals.exe` albo ZIP-a; pojedynczy plik w `mods` aktualizujesz przyciskiem.
+- **Pobieraj w tle** – mod sam pobiera nową wersję i wgrywa ją po zamknięciu gry. Dotyczy instalacji z `KRS-Visuals.exe` albo ZIP-a; w Modrinth App i przy pojedynczym pliku w `mods` klikasz „Zaktualizuj”.
 - **Tylko powiadom** – o pobraniu zawsze decydujesz Ty.
 - **Wyłączone** – mod o nic nie pyta.
 
-W Modrinth App mod tylko powiadamia. Poprzednia wersja zostaje w `config/krsvisuals-aktualizacja/poprzednia.kopia`: żeby do niej wrócić, wyłącz aktualizacje, zamknij grę i skopiuj ją w miejsce pliku moda pod jego nazwą.
+Poprzednia wersja zostaje w `config/krsvisuals-aktualizacja/poprzednia.kopia`: żeby do niej wrócić, wyłącz aktualizacje, zamknij grę i skopiuj ją w miejsce pliku moda pod jego nazwą.
 
 ## Konfiguracja
 

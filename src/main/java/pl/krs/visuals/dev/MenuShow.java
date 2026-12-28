@@ -53,6 +53,7 @@ public final class MenuShow {
         if (what.equals("join")) { join(); return; }
         if (what.equals("lang")) { languages(); return; }
         if (what.equals("options")) { options(); return; }
+        if (what.equals("update")) { update(); return; }
         if (what.startsWith("stage")) { stage(what); return; }
         step(45, "aurora", mc -> sky("Aurora"));
         step(72, "mglawica", mc -> sky("Nebula"));
@@ -120,13 +121,42 @@ public final class MenuShow {
         ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);
     }
 
+    /** -Dkrs.menu=update: a new version on the start screen, in its window and in every arrangement of the panel. */
+    private static void update() {
+        var states = pl.krs.visuals.update.Updater.State.values();
+        if (Boolean.getBoolean("krs.menu.small")) step(20, "", mc -> { mc.getWindow().setWindowedSize(854, 480); mc.options.getGuiScale().setValue(2); mc.onResolutionChanged(); });
+        step(30, "", mc -> { pl.krs.visuals.util.Lang.choose(true); ModuleManager.getByName("GameMenu").setEnabled(true); });
+        int at = 45;
+        for (var s : states) {
+            step(at, "", mc -> { pl.krs.visuals.update.Updater.pretend(s, s == states[0] ? "" : "1.1.0", s == states[0] ? "" : "### Dodane\n- Dwa pojazdy: rower i sanki.", 0.62f); mc.setScreen(new TitleScreen()); });
+            step(at + 40, "n-karta-" + s, mc -> {});
+            step(at + 41, "", mc -> {});
+            step(at + 44, "", mc -> mc.setScreen(new pl.krs.visuals.gui.UpdateScreen(mc.currentScreen)));
+            step(at + 64, "n-okno-" + s, mc -> {});
+            step(at + 65, "", mc -> {});
+            at += 70;
+        }
+        for (String look : new String[]{"Two panels", "Columns", "Side", "Window"}) {
+            step(at, "", mc -> {
+                pl.krs.visuals.update.Updater.pretend(pl.krs.visuals.update.Updater.State.FOUND, "1.1.0", "", 0);
+                for (int i = 0; i < 4 && !Theme.panelLayout().equals(look); i++) Theme.nextPanelLayout();
+                mc.setScreen(new SettingsScreen());
+            });
+            step(at + 40, "n-panel-" + look, mc -> {});
+            step(at + 41, "", mc -> {});
+            at += 45;
+        }
+        step(at, "", MinecraftClient::scheduleStop);
+        ClientTickEvents.END_CLIENT_TICK.register(MenuShow::tick);
+    }
+
     /** Every screen of ours in English and then, without opening it again, in Polish; -Dkrs.menu.small=true in a low window. */
     private static void languages() {
         Map<String, Consumer<MinecraftClient>> all = new LinkedHashMap<>();
         all.put("tytul", mc -> mc.setScreen(new TitleScreen()));
         for (var s : pl.krs.visuals.update.Updater.State.values()) if (s != pl.krs.visuals.update.Updater.State.NONE) all.put("wersja-" + s, mc -> {
             pl.krs.visuals.update.Updater.pretend(s, "1.1.0", "### Dodane\n- **Nowe skrzydła:** trzy pary z papieru, z ruchomymi piórami, które składają się przy wsiadaniu do pojazdu.\n- Dwa pojazdy: rower i sanki.\n\n### Poprawione\n- Śnieg nie znika przy krawędzi chunka.", 0.62f);
-            mc.setScreen(s.ordinal() % 2 == 0 ? new TitleScreen() : new pl.krs.visuals.gui.UpdateScreen(new TitleScreen()));
+            mc.setScreen(s.ordinal() % 4 == 0 ? new TitleScreen() : new pl.krs.visuals.gui.UpdateScreen(new TitleScreen()));
         });
         all.put("serwery", mc -> mc.setScreen(new MultiplayerScreen(new TitleScreen())));
         all.put("swiaty", mc -> mc.setScreen(new SelectWorldScreen(new TitleScreen())));

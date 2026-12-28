@@ -35,6 +35,7 @@ import pl.krs.visuals.setting.NumberSetting;
 import pl.krs.visuals.setting.PosSetting;
 import pl.krs.visuals.setting.Setting;
 import pl.krs.visuals.setting.TextSetting;
+import pl.krs.visuals.update.Updater;
 import pl.krs.visuals.util.ColorUtil;
 import pl.krs.visuals.util.KeyNames;
 import pl.krs.visuals.util.Lang;
@@ -452,12 +453,15 @@ public class SettingsScreen extends Screen {
 
     static void openPlayer() { MinecraftClient.getInstance().setScreen(new PlayerScreen(new SettingsScreen())); }
 
+    static void openUpdate() { MinecraftClient.getInstance().setScreen(new UpdateScreen(new SettingsScreen())); }
+
     static void openLayoutEditor() { MinecraftClient.getInstance().setScreen(new HudEditor(new SettingsScreen())); }
 
     /** The strip of icons of the side panel; names appear next to the pointed icon. */
     private void drawRail() {
         // smaller icons on a low window, so that the last one still fits
-        float s = Math.clamp((ph - 26f) / (Category.values().length + 6) - 4f, 14f, 28f), x = px + (sideW - s) / 2f, y = py + 10f;
+        boolean fresh = Updater.waits();
+        float s = Math.clamp((ph - 26f) / (Category.values().length + (fresh ? 7 : 6)) - 4f, 14f, 28f), x = px + (sideW - s) / 2f, y = py + 10f;
         for (Category c : Category.values()) {
             railItem(c, icon(c), c.displayName(), query.isBlank() && !presetsPage && c == category, x, y, s, () -> selectCategory(c));
             y += s + 4f;
@@ -478,7 +482,10 @@ public class SettingsScreen extends Screen {
             y += s + 4f;
         }
         railItem("lang", Icon.GLOBE, Lang.t("Zmień język na angielski", "Change language to Polish"), false, x, y, s, () -> Lang.choose(!Lang.polish()));
+        if (fresh) railItem("update", Icon.REFRESH, updateName(), true, x, y + s + 4f, s, SettingsScreen::openUpdate);
     }
+
+    private static String updateName() { return UpdateScreen.title() + ". " + UpdateScreen.says(); }
 
     void railItem(Object key, Icon icon, String label, boolean selected, float x, float y, float s, Runnable action) {
         boolean hv = hov(x, y, s, s);
@@ -604,7 +611,8 @@ public class SettingsScreen extends Screen {
 
     /** Search and the other pages, at the bottom of the screen. */
     private void drawBar() {
-        float s = 24f, w = 150f + 7 * (s + 4f) + 12f, x = Math.round((this.width - w) / 2f), y = this.height - 38f;
+        boolean fresh = Updater.waits();
+        float s = 24f, w = 150f + (fresh ? 8 : 7) * (s + 4f) + 12f, x = Math.round((this.width - w) / 2f), y = this.height - 38f;
         g.rrectBorder(x, y, w, 32f, 10f, Ui.WIN, Ui.BORDER, g.hair());
         drawSearch(x + 5f, y + 4f, 150f, s);
         x += 150f + 11f;
@@ -615,6 +623,10 @@ public class SettingsScreen extends Screen {
         railItem("look", Icon.PANELS, lookName(), false, x + 2 * (s + 4f), y + 4f, s, this::nextLayout);
         railItem("lang", Icon.GLOBE, Lang.t("Zmień język na angielski", "Change language to Polish"), false, x + 3 * (s + 4f), y + 4f, s, () -> Lang.choose(!Lang.polish()));
         railItem("preview", Icon.EYE, UiText.PREVIEW, false, x + 4 * (s + 4f), y + 4f, s, this::togglePreview);
+        if (fresh) {
+            railItem("update", Icon.REFRESH, updateName(), true, x + 5 * (s + 4f), y + 4f, s, SettingsScreen::openUpdate);
+            x += s + 4f;
+        }
         railItem("close", Icon.CLOSE, UiText.CLOSE, false, x + 5 * (s + 4f), y + 4f, s, this::close);
     }
 
@@ -644,11 +656,12 @@ public class SettingsScreen extends Screen {
         y += fh + (compact ? 8f : 14f);
 
         float gap = 2f;
-        int count = Category.values().length;
+        boolean fresh = Updater.waits();
+        int count = Category.values().length, tools = fresh ? 7 : 6;
         // lower rows on a low window, and when that is not enough, one row of icons instead of the tools
-        float room = py + ph - 6f - y - (compact ? 5f : 13f), least = 17f, icon = Math.min(fw / 6f, 20f);
-        boolean icons = room / (count + 6) - gap < least;
-        float navH = Math.clamp(icons ? (room - icon) / count - gap : room / (count + 6) - gap, 12f, compact ? 24f : 30f);
+        float room = py + ph - 6f - y - (compact ? 5f : 13f), least = 17f, icon = Math.min(fw / tools, 20f);
+        boolean icons = room / (count + tools) - gap < least;
+        float navH = Math.clamp(icons ? (room - icon) / count - gap : room / (count + tools) - gap, 12f, compact ? 24f : 30f);
         for (Category c : Category.values()) {
             drawNavItem(c, fx, y, fw, navH);
             y += navH + gap;
@@ -657,13 +670,14 @@ public class SettingsScreen extends Screen {
         g.hline(fx + 4f, y, fw - 8f, Ui.BORDER);
         y += compact ? 3f : 7f;
         if (icons) {
-            float step = (fw - icon) / 5f;
+            float step = (fw - icon) / (tools - 1);
             railItem("presets", Icon.LAYERS, UiText.PRESETS, presetsPage && query.isBlank(), fx, y, icon, this::openPresets);
             railItem("player", Icon.NOTE, UiText.PLAYER, false, fx + step, y, icon, SettingsScreen::openPlayer);
             railItem("layout", Icon.MOVE, UiText.LAYOUT, false, fx + step * 2, y, icon, SettingsScreen::openLayoutEditor);
             railItem("look", Icon.PANELS, lookName(), false, fx + step * 3, y, icon, this::nextLayout);
             railItem("lang", Icon.GLOBE, Lang.t("Zmień język na angielski", "Change language to Polish"), false, fx + step * 4, y, icon, () -> Lang.choose(!Lang.polish()));
             railItem("preview", Icon.EYE, UiText.PREVIEW, Theme.preview(), fx + step * 5, y, icon, this::togglePreview);
+            if (fresh) railItem("update", Icon.REFRESH, updateName(), true, fx + step * 6, y, icon, SettingsScreen::openUpdate);
             return;
         }
         navRow("presets", Icon.LAYERS, UiText.PRESETS, presetsPage && query.isBlank(), fx, y, fw, navH, this::openPresets);
@@ -678,6 +692,10 @@ public class SettingsScreen extends Screen {
         y += navH + gap;
         navRow("preview", Icon.EYE, Lang.t("Podgląd", "Preview"), false, fx, y, fw, navH, this::togglePreview);
         y += navH + gap;
+        if (fresh) {
+            navRow("update", Icon.REFRESH, UpdateScreen.title(), true, fx, y, fw, navH, SettingsScreen::openUpdate);
+            y += navH + gap;
+        }
 
         float footY = py + ph - sp - g.lineHeight(0.8f) + 2f;
         if (footY > y + 8f) {
