@@ -72,32 +72,37 @@ public class Keystrokes extends HudWidget {
         float dt = lastNs == 0L ? 0f : Math.min(0.1f, (now - lastNs) / 1_000_000_000f);
         lastNs = now;
 
-        boolean[] down = {
-                mc.options.forwardKey.isPressed(), mc.options.backKey.isPressed(),
-                mc.options.leftKey.isPressed(), mc.options.rightKey.isPressed(),
-                mc.options.jumpKey.isPressed(), mc.options.attackKey.isPressed(),
-                mc.options.useKey.isPressed()};
+        // one place per key, for its light and its label alike
+        KeyBinding[] keys = new KeyBinding[KEYS];
+        keys[KW] = mc.options.forwardKey;
+        keys[KA] = mc.options.leftKey;
+        keys[KS] = mc.options.backKey;
+        keys[KD] = mc.options.rightKey;
+        keys[K_SPACE] = mc.options.jumpKey;
+        keys[K_LMB] = mc.options.attackKey;
+        keys[K_RMB] = mc.options.useKey;
         for (int i = 0; i < KEYS; i++) {
             boolean tracked = i < K_LMB || mouse.isOn();
-            anim[i] = HudDraw.approach(anim[i], tracked && down[i] ? 1f : 0f, 16f, dt);
+            anim[i] = HudDraw.approach(anim[i], tracked && keys[i].isPressed() ? 1f : 0f, 16f, dt);
         }
 
         int row2 = KEY + GAP;
         int row3 = row2 + KEY + GAP;
-        drawTile(context, tr, KEY + GAP, 0, KEY, KEY, label(mc.options.forwardKey), anim[KW]);
-        drawTile(context, tr, 0, row2, KEY, KEY, label(mc.options.leftKey), anim[KA]);
-        drawTile(context, tr, KEY + GAP, row2, KEY, KEY, label(mc.options.backKey), anim[KS]);
-        drawTile(context, tr, 2 * (KEY + GAP), row2, KEY, KEY, label(mc.options.rightKey), anim[KD]);
-        drawTile(context, tr, 0, row3, BASE_W, SPACE_H, label(mc.options.jumpKey), anim[K_SPACE]);
+        drawTile(context, tr, KEY + GAP, 0, KEY, KEY, keys, KW);
+        drawTile(context, tr, 0, row2, KEY, KEY, keys, KA);
+        drawTile(context, tr, KEY + GAP, row2, KEY, KEY, keys, KS);
+        drawTile(context, tr, 2 * (KEY + GAP), row2, KEY, KEY, keys, KD);
+        drawTile(context, tr, 0, row3, BASE_W, SPACE_H, keys, K_SPACE);
         if (mouse.isOn()) {
             int row4 = row3 + SPACE_H + GAP;
-            drawTile(context, tr, 0, row4, MOUSE_W, KEY, label(mc.options.attackKey), anim[K_LMB]);
-            drawTile(context, tr, MOUSE_W + GAP, row4, BASE_W - MOUSE_W - GAP, KEY,
-                    label(mc.options.useKey), anim[K_RMB]);
+            drawTile(context, tr, 0, row4, MOUSE_W, KEY, keys, K_LMB);
+            drawTile(context, tr, MOUSE_W + GAP, row4, BASE_W - MOUSE_W - GAP, KEY, keys, K_RMB);
         }
     }
 
-    private void drawTile(DrawContext ctx, TextRenderer tr, int x, int y, int w, int h, String text, float t) {
+    private void drawTile(DrawContext ctx, TextRenderer tr, int x, int y, int w, int h, KeyBinding[] keys, int key) {
+        String text = label(keys[key]);
+        float t = anim[key];
         int accent = Theme.primary();
         int bg = ColorUtil.lerp(IDLE_BG, ColorUtil.withAlpha(accent, 180), t);
         HudDraw.tile(ctx, x, y, w, h, RADIUS, bg);

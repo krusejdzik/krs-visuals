@@ -385,6 +385,11 @@ public final class Showcase {
             if (t == 200) SettingsScreen.openForTest(Category.PLAYER, "Emotes");
             if (t == 240) mc.setScreen(null); // the real figure goes on as it was
         }, "Ride", "ConeHat", "Wings", "Emotes");
+        scene("82-klawisze", "Podgląd klawiszy", "Świeci ten, który trzymasz", 70, View.FIRST, false, "", "", "Keystrokes.Scale=2", (mc, t) -> {
+            var o = mc.options;
+            net.minecraft.client.option.KeyBinding[] all = {o.forwardKey, o.leftKey, o.backKey, o.rightKey, o.jumpKey, o.attackKey, o.useKey};
+            for (int i = 0; i < all.length; i++) all[i].setPressed(t / 10 == i && t % 10 < 8);
+        }, "Keystrokes");
         scene("77-elementy", "Elementy ekranu", "Każdy robi miejsce pozostałym", 40, View.FIRST, false, "", "diamond_sword", "", (mc, t) -> {
             if (t == 0) {
                 for (var m : pl.krs.visuals.module.ModuleManager.getModules()) if (m instanceof pl.krs.visuals.hud.HudWidget w) w.clearPlace();
