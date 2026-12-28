@@ -50,6 +50,7 @@ public final class Updater {
     private static volatile float part;
     private static Path mine;
     private static boolean told, stuck;
+    private static volatile boolean asked;
 
     private Updater() {}
 
@@ -61,6 +62,10 @@ public final class Updater {
     public static float part() { return part; }
     /** The file could not be changed after the last game. */
     public static boolean stuck() { return stuck; }
+    /** Something for the player to do or to know before the next start; the panel shows it. */
+    public static boolean waits() { return state != State.NONE && state != State.NEWS; }
+    /** The list of versions has been read since the start. */
+    public static boolean asked() { return asked; }
     /** The file with everything the new version needs, for the place this one runs from; the page of the release where there is none. */
     public static String pack() { return pack(inModrinth(), System.getProperty("os.name"), version); }
     static String pack(boolean modrinth, String os, String v) {
@@ -137,7 +142,8 @@ public final class Updater {
             if (!kept.isEmpty()) { version = kept; state = State.READY; }
             Release r = Release.read(new String(get(LIST, 1 << 20), StandardCharsets.UTF_8));
             if (r == null) return;
-            if (r.version().equals(version)) notes = changes(r.notes());
+            asked = true;
+            if (r.version().equals(version) || version.isEmpty() && r.version().equals(KrsVisuals.VERSION)) notes = changes(r.notes());
             if (!Release.newer(r.version(), KrsVisuals.VERSION) || r.version().equals(kept)) return;
             // without a signature the release is not finished yet; without a good one nothing is said about it at all
             String sign = new String(get(file(r.version()) + ".sig", 1 << 10), StandardCharsets.US_ASCII);

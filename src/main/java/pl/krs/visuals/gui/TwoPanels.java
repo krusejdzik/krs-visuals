@@ -26,6 +26,7 @@ import pl.krs.visuals.setting.NumberSetting;
 import pl.krs.visuals.setting.PosSetting;
 import pl.krs.visuals.setting.Setting;
 import pl.krs.visuals.setting.TextSetting;
+import pl.krs.visuals.update.Updater;
 import pl.krs.visuals.util.KeyNames;
 import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
@@ -373,6 +374,10 @@ final class TwoPanels {
         float y = top + in + 24f + 6f;
         boolean searching = !s.query.isBlank();
         if (!searching) {
+            if (Updater.waits()) {
+                update(x + in, y, w - 2 * in);
+                y += 30f + 6f;
+            }
             segments(x + in, y, w - 2 * in);
             y += 22f + 5f;
         }
@@ -382,6 +387,16 @@ final class TwoPanels {
         float from = list.y - list.scroll, end = searching ? results(x + in, from, w - 2 * in) : groups(x + in, from, w - 2 * in);
         g.popClip();
         finish(list, end - from);
+    }
+
+    /** A new version waits: the same words as on the card of the start screen, which not everybody has on. */
+    private void update(float x, float y, float w) {
+        float k = s.anim("update", A_HOVER, s.hov(x, y, w, 30f) ? 1f : 0f, 18f);
+        g.rrect(x, y, w, 30f, 8f, Ui.fade(Ui.accent(), 0.28f + 0.16f * k));
+        g.icon(Icon.REFRESH, x + 14f, y + 15f, 12f, Ui.TEXT);
+        g.textMid(g.fit(UpdateScreen.title(), Weight.SEMIBOLD, 0.95f, w - 34f), x + 27f, y + 10f, Weight.SEMIBOLD, 0.95f, Ui.TEXT);
+        g.textMid(g.fit(UpdateScreen.says(), Weight.MEDIUM, 0.8f, w - 34f), x + 27f, y + 21f, Weight.MEDIUM, 0.8f, Ui.TEXT2);
+        s.hit(x, y, w, 30f, (hx, hy, bt) -> { if (bt == SettingsScreen.LEFT) SettingsScreen.openUpdate(); });
     }
 
     private void segments(float x, float y, float w) {
@@ -455,7 +470,7 @@ final class TwoPanels {
         return switch (group.key()) {
             case "music" -> List.of(() -> action(UiText.PLAYER, null, x, w, SettingsScreen::openPlayer));
             case "screen" -> List.of(() -> action(UiText.LAYOUT, null, x, w, SettingsScreen::openLayoutEditor));
-            case "settings" -> List.of(() -> action(Lang.t("Aktualizacje", "Updates"), null, x, w, () -> MinecraftClient.getInstance().setScreen(new UpdateScreen(new SettingsScreen()))),
+            case "settings" -> List.of(() -> action(Lang.t("Aktualizacje", "Updates"), null, x, w, SettingsScreen::openUpdate),
                     () -> action(Lang.t("Język", "Language"), Lang.t("Polski", "English"), x, w, () -> Lang.choose(!Lang.polish())));
             default -> List.of();
         };

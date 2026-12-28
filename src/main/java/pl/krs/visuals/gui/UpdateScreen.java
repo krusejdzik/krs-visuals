@@ -29,11 +29,14 @@ public class UpdateScreen extends PlainWindow {
             case READY -> Updater.stuck() ? Lang.t("Nie wgrała się. Ponowię po zamknięciu gry", "Not installed yet. Retrying after you close the game") : Lang.t("Wgra się po zamknięciu gry", "Installs when you close the game");
             case PACK -> Updater.inModrinth() ? Lang.t("Zaimportuj nową paczkę", "Import the new pack") : Lang.t("Uruchom nowy instalator", "Run the new installer");
             case FAILED -> Lang.t("Nie udało się pobrać", "The download failed");
-            case NONE -> "";
+            case NONE -> !Updater.asked() ? Lang.t("Nie sprawdzono nowej wersji", "New version not checked") : Lang.t("Masz najnowszą wersję", "You have the newest version");
         };
     }
 
-    static String title() { return (Updater.state() == Updater.State.NEWS ? "KRS Visuals " : Lang.t("Nowa wersja ", "New version ")) + Updater.version(); }
+    static String title() {
+        if (Updater.state() == Updater.State.NONE) return "KRS Visuals " + KrsVisuals.VERSION;
+        return (Updater.state() == Updater.State.NEWS ? "KRS Visuals " : Lang.t("Nowa wersja ", "New version ")) + Updater.version();
+    }
 
     /** With the game's own start screen there is no card, so the message comes the game's own way. */
     public static void tell(MinecraftClient mc) {
