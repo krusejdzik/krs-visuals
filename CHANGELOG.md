@@ -4,6 +4,9 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+### Poprawione
+- **Podgląd klawiszy:** A i S świeciły na odwrót. Teraz podświetla się ten klawisz, który naprawdę trzymasz.
+
 ## [1.0.1] - 2026-12-27
 
 ### Poprawione
