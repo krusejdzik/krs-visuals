@@ -573,6 +573,38 @@ public final class Showcase {
                 mc.player.setYaw(-20 + t);
                 if (t == 39) commands(mc, "fill -16 -59 -11 16 -53 18 air");
             }, "LivingSky");
+        for (String air : List.of("cisza", "deszcz", "burza", "snieg", "noc", "gora", "spacer"))
+            scene("34-trawa-" + air, "Żywa trawa", "Trawa, kwiaty i zboże ruszają się inaczej w każdą pogodę", 100, View.FIRST, air.equals("noc"), "", "",
+                    air.equals("deszcz") || air.equals("burza") ? "Rain.When=Always" : air.equals("snieg") ? "Snow.When=Always" : "LivingGrass.Wind strength=1", (mc, t) -> {
+                boolean wet = air.equals("deszcz") || air.equals("burza"), cold = air.equals("snieg");
+                pl.krs.visuals.effect.Rain.demo = wet && t < 99;
+                pl.krs.visuals.effect.Snow.demo = cold && t < 99;
+                if (t < 99) ModuleManager.get(pl.krs.visuals.effect.LivingGrass.class).now(wet ? 1 : 0, air.equals("burza") ? 1 : 0, cold ? 1 : 0);
+                if (t == 0) {
+                    List<String> c = new ArrayList<>(List.of("fill -16 -60 -11 16 -60 18 grass_block", "fill 7 -59 8 12 -57 13 grass_block", "fill 9 -56 10 12 -55 13 grass_block", "fill -9 -60 9 -5 -60 14 farmland[moisture=7]", "fill -9 -59 9 -5 -59 14 wheat[age=7]", "tp @a 0.5 -59 -2 0 14"));
+                    String[] plants = {"short_grass", "short_grass", "short_grass", "short_grass", "fern", "poppy", "dandelion", "oxeye_daisy", "cornflower", "azure_bluet", "red_tulip", "pink_petals[flower_amount=4]", "wildflowers[flower_amount=3]", "tall_grass", "peony", "sunflower", "lilac", "oak_sapling"};
+                    var random = new java.util.Random(7);
+                    for (int z = -8; z < 17; z++) for (int x = -14; x < 15; x++) {
+                        if (random.nextInt(100) > 42 || x > 6 && z > 7 || x < -4 && x > -10 && z > 8 && z < 15 || Math.abs(x) < 2 && z < 1) continue;
+                        String p = plants[random.nextInt(plants.length)];
+                        c.add("setblock " + x + " -59 " + z + " " + p);
+                        if (List.of("tall_grass", "peony", "sunflower", "lilac").contains(p)) c.add("setblock " + x + " -58 " + z + " " + p + "[half=upper]");
+                    }
+                    commands(mc, c.toArray(String[]::new));
+                }
+                if (t == 99) commands(mc, "fill -16 -59 -11 16 -53 18 air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+                if (air.equals("spacer")) mc.options.forwardKey.setPressed(t > 20 && t < 60);
+                mc.player.setYaw(air.equals("gora") ? 0 : -12 + t * 0.12f);
+                mc.player.setPitch(air.equals("gora") ? 62 : air.equals("spacer") ? 38 : 14);
+            }, air.equals("deszcz") || air.equals("burza") ? new String[]{"LivingGrass", "Rain"} : air.equals("snieg") ? new String[]{"LivingGrass", "Snow"} : new String[]{"LivingGrass"});
+        for (boolean cold : new boolean[]{false, true})
+            scene("33-drzewo-" + (cold ? "snieg" : "deszcz"), "Ziemia spod ściętego drzewa", cold ? "Bieleje stopniowo" : "Moknie stopniowo, plamami", 330, View.FIRST, false, "", "", (cold ? "Snow" : "Rain") + ".When=Always", (mc, t) -> {
+                if (cold) pl.krs.visuals.effect.Snow.demo = t < 329; else pl.krs.visuals.effect.Rain.demo = t < 329;
+                if (t == 0) commands(mc, "fill -16 -60 -11 16 -60 18 grass_block", "fill -3 -56 4 3 -55 10 oak_leaves[persistent=true]", "fill 0 -59 7 0 -56 7 oak_log", "tp @a 0.5 -59 -2 0 24");
+                if (t == 40) commands(mc, "fill -3 -59 4 3 -55 10 air");
+                if (t == 329) commands(mc, "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+                mc.player.setYaw(0); mc.player.setPitch(24);
+            }, cold ? "Snow" : "Rain");
         Act white = (mc, t) -> { pl.krs.visuals.effect.Snow.demo = t < 59; mc.player.setPitch(6); mc.player.setYaw(-30 + t); };
         scene("33-snieg", "Śnieg", "Pojedyncze płatki i biała warstwa na ziemi; tu w trybie „zawsze”", 60, View.FIRST, false, "", "", "Snow.When=Always", white, "Snow");
         scene("33-snieg-zamiec", "Śnieg: zamieć", "Silny wiatr i mgła ze śniegu", 60, View.FIRST, false, "", "", "Snow.When=Always;Snow.Wind=1;Snow.Amount of snow=1;Snow.Haze in the distance=0.9", white, "Snow");

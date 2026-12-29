@@ -23,7 +23,7 @@ A **Fabric** mod for **Minecraft 1.21.11**. Purely cosmetic: it does not fight, 
 
 ## What it does
 
-The panel has **53 effects** in four categories. They are all listed below, with the names used in the game.
+The panel has **54 effects** in four categories. They are all listed below, with the names used in the game.
 
 <details>
 <summary><strong>Player — 14 effects</strong></summary>
@@ -62,7 +62,7 @@ The panel has **53 effects** in four categories. They are all listed below, with
 </details>
 
 <details>
-<summary><strong>World — 13 effects</strong></summary>
+<summary><strong>World — 14 effects</strong></summary>
 
 | Effect | What it does |
 |---|---|
@@ -71,6 +71,7 @@ The panel has **53 effects** in four categories. They are all listed below, with
 | **Place animation** | Animates the placed block's model in 14 ways, including fading, assembling, scanning and a jelly wave. |
 | **Living sky** | Has 8 animated night skies and 8 day skies with smooth transitions; Regular keeps the game's daytime sky. |
 | **Rain** | Draws realistic drops, puddles with reflections and ripples, with 3 quality modes: Automatic, Full and Light. |
+| **Living grass** | Moves grass, flowers and crops in the wind, differently in each weather, and adds blades on grass blocks. |
 | **Snow** | Adds individual flakes in the wind and a white layer that grows on the ground, stairs and leaves for about 40 seconds, then melts over about 90 seconds. |
 | **Fog** | Colors and thickens the game's fog and adds ground mist 1 to 8 blocks high, never making the vanilla fog thinner. |
 | **Gray world** | Removes color beyond an adjustable area of 2 to 48 blocks around you, with a soft or glowing edge. |

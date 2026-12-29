@@ -12,6 +12,7 @@ uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
 uniform sampler2D SmallDepth; // for the search, the exact place comes from the full one
 uniform sampler2D Noise;
+uniform sampler2D Soaked; // how long the sky has reached the ground, see render/GroundMap
 uniform sampler2D Ripples; // slope of the drop rings
 
 in vec3 rel;
@@ -84,7 +85,10 @@ vec3 reflection(vec3 at, vec3 dir, float jitter, bool water) {
 }
 
 void main() {
-    float dist = length(rel), wet = ColorModulator.a, footprint = length(fwidth(fine)) * 0.5;
+    // ground that has just come out from under a tree gets wet in spots that grow together
+    float reached = texture(Soaked, fine / 128.0).r;
+    reached = smoothstep(0.0, 1.0, clamp(reached * 1.5 - 0.5 * noise(ground * 2.7 + 19.0), 0.0, 1.0));
+    float dist = length(rel), wet = ColorModulator.a * reached, footprint = length(fwidth(fine)) * 0.5;
     float fade = 1.0 - smoothstep(TextureMat[1].w * 0.45, TextureMat[1].w, dist);
     float n = noise(ground * 0.33) * 0.62 + noise(ground * 0.91 + 7.0) * 0.27 + noise(ground * 3.1 + 3.0) * 0.11;
     float level = mix(0.86, mix(0.70, 0.40, TextureMat[1].x), wet);

@@ -137,7 +137,7 @@ public final class Preview {
         PARTS.put(Companion.class, Companion::new);
         PARTS.put(Footprints.class, Footprints::new);
 
-        for (var c : java.util.List.of(Fullbright.class, Ambience.class, SongText.class, LiveEdit.class, OwnBody.class)) WORLDLY.put(c, true);
+        for (var c : java.util.List.of(Fullbright.class, Ambience.class, LivingGrass.class, SongText.class, LiveEdit.class, OwnBody.class)) WORLDLY.put(c, true);
         for (var c : java.util.List.of(GreyWorld.class, MotionBlur.class, LivingSky.class, Rain.class, Snow.class, Fog.class, Zoom.class, LowFire.class)) WORLDLY.put(c, false);
     }
 

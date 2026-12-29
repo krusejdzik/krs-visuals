@@ -1,7 +1,11 @@
 package pl.krs.visuals.render;
 
+import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
+import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -28,10 +32,20 @@ public final class GroundMap {
     private final byte[] kinds = new byte[SIZE * SIZE];
     private final BlockState[] states = new BlockState[SIZE * SIZE];
     private final BlockPos.Mutable pos = new BlockPos.Mutable();
+    /** How long the sky has reached the ground there, 0 to 1: what was under a tree or has just been dug out gets wet and white step by step. */
+    private final float[] soak = new float[SIZE * SIZE];
+    private int drying;
+    private long soakedAt = -1;
+    private boolean painted;
+    private static NativeImageBackedTexture picture;
+    private static GroundMap inPicture;
     private int row, round, changes;
     private long sweptAt = -1;
 
-    private GroundMap() { java.util.Arrays.fill(keys, Long.MIN_VALUE); }
+    private GroundMap() {
+        java.util.Arrays.fill(keys, Long.MIN_VALUE);
+        java.util.Arrays.fill(soak, 1f);
+    }
 
     public static GroundMap of(ClientWorld world) { return MAPS.computeIfAbsent(world, w -> new GroundMap()); }
 
@@ -73,15 +87,53 @@ public final class GroundMap {
         }
     }
 
+    /** Once per tick while rain or snow lies: fresh ground takes about thirteen seconds of it to become like the rest. */
+    public void soak(ClientWorld w, boolean falls) {
+        if (soakedAt == w.getTime()) return;
+        soakedAt = w.getTime();
+        if (drying == 0 || !falls) return;
+        drying = 0;
+        for (int i = 0; i < soak.length; i++) if (soak[i] < 1f) {
+            soak[i] = Math.min(1f, soak[i] + 1 / 260f);
+            if (soak[i] < 1f) drying++;
+        }
+        painted = false;
+    }
+
+    /** The picture of it for shaders, one point per column, repeated after 128 blocks: red for the ground, where the shade of a tree makes a soft edge, green for whatever is on top. Has to be up to date before the pass begins. */
+    public static void paint(ClientWorld w) {
+        GroundMap map = of(w);
+        if (picture == null) picture = new NativeImageBackedTexture("krsvisuals soaked ground", SIZE, SIZE, false);
+        if (inPicture == map && map.painted) return;
+        for (int i = 0; i < map.soak.length; i++) picture.getImage().setColorArgb(i & MASK, i >> 7, 0xFF000000 | Math.round(map.soak[i] * 255) * 0x100
+                | (map.states[i] != null && map.states[i].getBlock() instanceof LeavesBlock ? 0 : Math.round(map.soak[i] * 255) << 16));
+        picture.upload();
+        inPicture = map;
+        map.painted = true;
+    }
+
+    public static void bind(RenderPass pass) {
+        pass.bindTexture("Soaked", picture.getGlTextureView(), RenderSystem.getSamplerCache().getRepeated(FilterMode.LINEAR));
+    }
+
+    /** Showcase only. */
+    public static float soaked(ClientWorld w, int x, int z) { return of(w).soak[at(x, z)]; }
+
     private void look(ClientWorld w, int x, int z, int i) {
         long key = (long) x << 32 | z & 0xFFFFFFFFL;
         int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z);
         BlockState state = w.getBlockState(pos.set(x, y - 1, z));
         if (keys[i] == key && heights[i] == y && states[i] == state && (round & 7) != 0) return;
+        boolean known = keys[i] == key, fresh = known && heights[i] != y;
         keys[i] = w.getChunkManager().isChunkLoaded(x >> 4, z >> 4) ? key : Long.MIN_VALUE;
         heights[i] = y;
+        if (states[i] != state) painted = false;
         states[i] = state;
         tops[i] = y <= w.getBottomY() ? NONE : top(w, state, y);
+        float was = soak[i];
+        soak[i] = fresh ? 0f : known ? was : 1f;
+        if (soak[i] != was) painted = false;
+        if (fresh) drying++;
         kinds[i] = (byte) RainMap.kind(w, pos.set(x, y, z)).ordinal();
     }
 

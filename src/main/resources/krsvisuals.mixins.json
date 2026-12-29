@@ -19,6 +19,7 @@
     "GameRendererAccessor",
     "HeldItemRendererMixin",
     "HiddenBlocksMixin",
+    "MeadowMixin",
     "HiddenBlocksSodiumMixin",
     "HideBodyMixin",
     "HitColorRenderMixin",
