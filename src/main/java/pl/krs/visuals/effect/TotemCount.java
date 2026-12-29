@@ -50,7 +50,7 @@ public class TotemCount extends HudWidget {
 
     @Override
     public void onTick() {
-        if (mc.player == null) { wait = -1; carried = false; return; }
+        if (mc.player == null) { wait = -1; had = 0; carried = false; return; }
         int n = count();
         if (n != had) { had = n; changed = System.nanoTime(); }
         if (n > 0) carried = true;

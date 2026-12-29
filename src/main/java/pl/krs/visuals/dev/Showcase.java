@@ -392,6 +392,21 @@ public final class Showcase {
                 if (f == 6) pl.krs.visuals.effect.Totems.pop(mc.player);
                 if (t == 40 * after.length - 1) commands(mc, "item replace entity @p weapon.offhand with air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
             }, "Totems");
+        for (View v : new View[]{View.FIRST, View.FRONT})
+            scene("85-tarcza" + (v == View.FIRST ? "" : "-z-przodu"), "Kolor tarczy", "Czerwona, gdy topór ją zablokuje", 150, v, false, "", "diamond_sword", "", (mc, t) -> {
+                if (t == 0) commands(mc, "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with shield");
+                if (t == 75) commands(mc, "item replace entity @p weapon.offhand with shield[base_color=blue,banner_patterns=[{pattern:creeper,color:white}]]");
+                if (t % 75 == 20) mc.getServer().execute(() -> mc.getServer().getPlayerManager().getPlayerList().getFirst().getItemCooldownManager().set(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD), 35));
+                if (t == 149) commands(mc, "item replace entity @p weapon.offhand with air");
+            }, "ShieldColour");
+        for (boolean on : new boolean[]{false, true})
+            scene("86-widok-" + (on ? "czysty" : "z-gry"), "Czysty widok", on ? "Mniej dymu, mały totem, niższa tarcza" : "Tak wygląda gra", 110, View.FIRST, false, "", "end_crystal", "", (mc, t) -> {
+                if (t == 0) commands(mc, "effect give @a resistance 60 255 true", "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 6", "item replace entity @p weapon.offhand with shield", "effect give @a strength 60 1");
+                if (t % 26 == 6 && t < 80) commands(mc, "summon end_crystal 0.5 -59 6.5 {ShowBottom:0b}");
+                if (t % 26 == 14 && t < 80) commands(mc, "damage @e[type=end_crystal,limit=1] 1 player_attack by @p");
+                if (t == 56) new net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket(mc.player, (byte) 35).apply(mc.getNetworkHandler());
+                if (t == 109) commands(mc, "effect clear @a", "item replace entity @p weapon.offhand with air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+            }, on ? new String[]{"ClearView"} : new String[0]);
         // the real way: the server takes the totem and tells about it
         scene("84-ostatni-totem", "Licznik totemów", "Ostrzeżenie po ostatnim", 230, View.FIRST, false, "", "diamond_sword", "Totems.Kind=Skin;Totems.Effect after use=Golden shell", (mc, t) -> {
             if (t == 0) commands(mc, "gamemode survival @p", "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with totem_of_undying", "give @p totem_of_undying 2");

@@ -54,6 +54,7 @@ public class Totems extends Module {
 
     private static final class Pop { Entity who; Vec3d at; double height; long start = System.nanoTime(), seed = ThreadLocalRandom.current().nextLong(); String what, dust; Figure soul; TotemModels.Look look; boolean own; int spat, step; }
 
+    private net.minecraft.world.World world;
     private final List<Pop> pops = new ArrayList<>();
     private final GlowParticles glow = new GlowParticles();
     private final Debris debris = new Debris();
@@ -174,6 +175,7 @@ public class Totems extends Module {
 
     @Override
     public void onTick() {
+        if (world != mc.world) { world = mc.world; onDisable(); }
         long now = System.nanoTime();
         for (Pop p : pops) {
             if (p.dust.equals(GAME) || p.dust.equals("None") || p.spat >= 16) continue;

@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.minecraft.client.render.entity.state.EndCrystalEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.decoration.EndCrystalEntity;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 import pl.krs.visuals.module.Category;
@@ -63,7 +64,6 @@ public class Crystals extends Module {
     public Crystals() { super("Crystals", "End crystals with a new look and a new explosion.", Category.COMBAT); }
 
     public static void init() {
-        ClientEntityEvents.ENTITY_LOAD.register((e, w) -> { if (e instanceof EndCrystalEntity) remember(e.getX(), e.getY(), e.getZ()); });
         ClientEntityEvents.ENTITY_UNLOAD.register((e, w) -> { if (e instanceof EndCrystalEntity) remember(e.getX(), e.getY(), e.getZ()); });
     }
 
@@ -80,6 +80,16 @@ public class Crystals extends Module {
     private boolean own() { return kind.is("Laser") || !model.is(GAME); }
     private String what() { return kind.is("Laser") ? laserBoom.get() : modelBoom.get(); }
     private int col(double phase, double alpha) { return VisualUtil.color(useTheme.isOn(), color, (float) (phase - Math.floor(phase)), (float) alpha); }
+
+    private net.minecraft.world.World world;
+
+    @Override
+    public void onTick() {
+        if (world == mc.world) return;
+        world = mc.world;
+        onDisable();
+        for (double[] p : PLACES) p[3] = 0;
+    }
 
     @Override
     protected void onDisable() { booms.clear(); glow.clear(); debris.clear(); count = 0; }
@@ -107,12 +117,15 @@ public class Crystals extends Module {
         Crystals c = ModuleManager.get(Crystals.class);
         if (c == null || !c.isEnabled() || c.what().equals(GAME)) return false;
         double now = System.nanoTime() / 1e9;
+        // still standing, or taken away a moment ago; anything else exploding at that spot keeps the look of the game
+        boolean crystal = mc.world != null && !mc.world.getEntitiesByClass(EndCrystalEntity.class, Box.of(at, 1.2, 1.2, 1.2), e -> e.squaredDistanceTo(at) < 1).isEmpty();
         for (double[] p : PLACES) {
-            if (p[3] == 0 || Math.abs(p[0] - at.x) > 0.6 || Math.abs(p[1] - at.y) > 0.6 || Math.abs(p[2] - at.z) > 0.6) continue;
-            c.boom(at);
-            return true;
+            if (crystal) break;
+            if (p[3] == 0 || now - p[3] > 1 || Math.abs(p[0] - at.x) > 0.6 || Math.abs(p[1] - at.y) > 0.6 || Math.abs(p[2] - at.z) > 0.6) continue;
+            crystal = true;
         }
-        return false;
+        if (crystal) c.boom(at);
+        return crystal;
     }
 
     /** For the preview, where nothing really explodes. */

@@ -23,10 +23,10 @@ A **Fabric** mod for **Minecraft 1.21.11**. Purely cosmetic: it does not fight, 
 
 ## What it does
 
-The panel has **54 effects** in four categories. They are all listed below, with the names used in the game.
+The panel has **60 effects** in four categories. They are all listed below, with the names used in the game.
 
 <details>
-<summary><strong>Player — 14 effects</strong></summary>
+<summary><strong>Player — 15 effects</strong></summary>
 
 | Effect | What it does |
 |---|---|
@@ -44,11 +44,12 @@ The panel has **54 effects** in four categories. They are all listed below, with
 | **Companion** | Gives you one of 16 pets with tricks and sleep behavior; in first person it can appear when called, when you stand still or always. |
 | **Footprints** | Leaves natural or glowing prints on 5 ground types: sand, earth, grass, clay and snow. |
 | **Vehicle** | Has 12 selectable vehicles plus a jet ski, hang glider and jet pack, 6 paint jobs and 3–13 tricks depending on the model. |
+| **Players' effects** | Players with KRS Visuals see each other's wings, hats, halos, auras, capes, companions, vehicles, emotes and fatalities. On from the start, one switch turns it off; nothing is sent to the game server ([what is sent](SECURITY.md#efekty-graczy)). |
 
 </details>
 
 <details>
-<summary><strong>Hits — 6 effects</strong></summary>
+<summary><strong>Hits — 11 effects</strong></summary>
 
 | Effect | What it does |
 |---|---|
@@ -58,6 +59,11 @@ The panel has **54 effects** in four categories. They are all listed below, with
 | **Defeat effect** | After you defeat a player, plays one of 7 laser effects or one of 4 models, such as dissolving into pixels, a soul or a gravestone. |
 | **Fatality** | Has 24 short scenes at the defeated player's position, random or selected, for your own kills or all kills within 64 blocks. |
 | **Sword trail** | Draws one of 8 trails behind the blade and works with weapons alone or tools too, in first and third person. |
+| **Crystals** | Gives end crystals a new look: 9 laser and 10 blocky models, with size, spin, floating, small crystals around and light on the ground. The explosion has 11 versions of its own; only the picture changes. |
+| **Totems** | Shows the totem with your skin or any player's skin after you type their name, 8 blocky models and 6 of light. After use, its own particles fly and one of 8 effects plays, such as a soul, a golden shell, a ring of totems and a phoenix; you also see them on other players. |
+| **Totem counter** | Shows how many totems you carry beside the hotbar, and a clear warning on screen after the last one. |
+| **Shield color** | Your shield turns red while an axe has blocked it and flashes green when it works again; the colors are yours to choose, and it works on a shield with a banner. |
+| **Clear view** | Less smoke and dust from explosions, a smaller totem flying over the screen (or at the bottom, in the corner or hidden), a shield held lower and no swirls from your own potions. |
 
 </details>
 
@@ -106,7 +112,6 @@ The panel has **54 effects** in four categories. They are all listed below, with
 | **Hand position** | Provides 7 sliders: translation and rotation on three axes plus scale for the first-person hand. |
 | **Visible arm** | In first person, shows the arm that holds your sword, totem and other items and moves with every swing animation. |
 | **Chat position** | Moves and scales the chat anywhere on the screen; links and tooltips keep working. |
-| **Players' effects** | Players with KRS Visuals see each other's wings, hats, halos, auras, capes, companions, vehicles, emotes and fatalities. On from the start, one switch turns it off; nothing is sent to the game server ([what is sent](SECURITY.md#efekty-graczy)). |
 | **Skip packs** | Declines server resource packs without asking. A required pack is loaded, but your textures stay on top. |
 | **Live mode** | For streams: hides your coordinates, shows another text in place of your nick and covers passwords typed in the chat. Only on your screen. |
 

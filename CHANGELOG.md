@@ -9,6 +9,8 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 - **Kryształy** (dział Walka): kryształy end z nowym wyglądem. Dziewięć laserowych (między innymi tesserakt, pryzmat, czarna dziura, kula plazmowa) i dziesięć z klocków (królewski, oko endera, magma, serce, czaszka, planeta i inne). Do wyboru wielkość, obrót, bujanie, małe kryształy wokół i światło na ziemi. Wybuch ma jedenaście własnych wersji zamiast dymu z gry. Zmienia się tylko obraz: miejsce, trafianie i siła wybuchu zostają bez zmian.
 - **Totemy** (dział Walka): totem z Twoją skórką albo ze skórką dowolnego gracza, wystarczy wpisać nick. Do tego osiem modeli z klocków (złoty i obsydianowy bożek, anioł, król czaszek i inne) oraz sześć ze światła. Po użyciu totemu lecą własne cząsteczki i gra jeden z ośmiu efektów, między innymi dusza, złota skorupa, krąg totemów i feniks. Widać je też na innych graczach.
 - **Licznik totemów** (dział Walka): ile totemów masz przy sobie, obok paska ekwipunku. Gdy zużyjesz ostatni, na ekranie pojawia się wyraźne ostrzeżenie.
+- **Kolor tarczy** (dział Walka): Twoja tarcza robi się czerwona, gdy topór ją zablokuje, a gdy znów działa, błyska na zielono. Kolory do wyboru. Działa też na tarczach z banerem.
+- **Czysty widok** (dział Walka): mniej dymu i pyłu z wybuchów, mniejszy totem lecący przez ekran (albo na dole, w rogu lub ukryty), niżej trzymana tarcza i bez bąbelków Twoich mikstur przed oczami.
 
 ### Zmienione
 - **Ziemia spod ściętego drzewa moknie i bieleje stopniowo:** przy żywym deszczu i śniegu nie ma już ostrej granicy między suchym a mokrym miejscem.

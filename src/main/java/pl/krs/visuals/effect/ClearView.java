@@ -1,10 +1,16 @@
 package pl.krs.visuals.effect;
 
+import net.minecraft.entity.Entity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import org.joml.Vector3f;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.setting.BoolSetting;
+import pl.krs.visuals.setting.ModeSetting;
 import pl.krs.visuals.setting.NumberSetting;
 
 import java.util.ArrayList;
@@ -15,8 +21,14 @@ import java.util.concurrent.ThreadLocalRandom;
 public class ClearView extends Module {
     /** The cloud of a big explosion in the game: six puffs in each of eight ticks. */
     private static final int PUFFS = 6, TICKS = 8;
-    private final NumberSetting smoke = add(new NumberSetting("Explosion smoke", 25, 0, 100, 5));
-    private final NumberSetting dust = add(new NumberSetting("Block dust", 40, 0, 100, 5));
+    private final NumberSetting smoke = add(new NumberSetting("Explosion smoke", 15, 0, 100, 5));
+    private final NumberSetting dust = add(new NumberSetting("Block dust", 15, 0, 100, 5));
+
+    private final NumberSetting totemDust = add(new NumberSetting("Totem particles", 30, 0, 100, 5));
+    private final ModeSetting totem = add(new ModeSetting("Flying totem", "Smaller", "Smaller", "At the bottom", "In the corner", "From the game", "Hidden"));
+    private final NumberSetting totemSize = add(new NumberSetting("Flying totem size", 45, 15, 100, 5).when(() -> !totem.is("From the game") && !totem.is("Hidden")));
+    private final NumberSetting shield = add(new NumberSetting("Shield lower by", 25, 0, 60, 5));
+    private final BoolSetting bubbles = add(new BoolSetting("Hide my potion swirls", true));
 
     private static final class Cloud { double x, y, z, owed; int age; }
     private final List<Cloud> clouds = new ArrayList<>();
@@ -45,6 +57,40 @@ public class ClearView extends Module {
     public static float dust() {
         ClearView v = on();
         return v == null ? 1 : v.dust.getFloat() / 100;
+    }
+
+    /** The totem that flies over the screen after it has worked: false leaves it out. at is measured from the eye, z runs away from it. */
+    public static boolean totem(Vector3f at) {
+        ClearView v = on();
+        if (v == null || v.totem.is("From the game")) return true;
+        if (v.totem.is("Hidden")) return false;
+        // the further away, the wider the view
+        if (v.totem.is("At the bottom")) at.y += at.z * 0.42f;
+        if (v.totem.is("In the corner")) { at.x -= at.z * 0.85f; at.y -= at.z * 0.36f; }
+        return true;
+    }
+
+    /** For how many ticks the totem of the game throws its particles. */
+    public static int totemDust(int ticks) {
+        ClearView v = on();
+        return v == null ? ticks : Math.round(ticks * v.totemDust.getFloat() / 100);
+    }
+
+    public static float totemSize() {
+        ClearView v = on();
+        return v == null || v.totem.is("From the game") ? 1 : v.totemSize.getFloat() / 100;
+    }
+
+    /** How far down the shield goes in the first person, in blocks. */
+    static float shield(ItemStack stack) {
+        ClearView v = on();
+        return v == null || !stack.isOf(Items.SHIELD) ? 0 : v.shield.getFloat() / 100;
+    }
+
+    /** The swirls of the player's own potions fly right before the eyes; from outside they stay. */
+    public static boolean swirls(Entity who) {
+        ClearView v = on();
+        return v == null || !v.bubbles.isOn() || who != mc.player || !mc.options.getPerspective().isFirstPerson();
     }
 
     @Override protected void onDisable() { clouds.clear(); }
