@@ -38,6 +38,9 @@ public abstract class HudWidget extends Module {
     /** Always called right after {@link #measure}, so what that has found out can be used again. */
     protected abstract void draw(DrawContext ctx, int w, int h);
 
+    /** Drawn over the whole screen, also when the element itself has nothing to show. */
+    protected void around(DrawContext ctx) {}
+
     /** Default top left corner in screen pixels for an element of the given scaled size. */
     protected abstract int[] home(int screenW, int screenH, int w, int h);
 
@@ -127,6 +130,7 @@ public abstract class HudWidget extends Module {
     @Override
     public final void onHudRender(DrawContext ctx, float tickDelta) {
         if (!inGame() && !editing) return;
+        if (!editing) around(ctx);
         int[] size = measure(), b = bounds(size, ctx.getScaledWindowWidth(), ctx.getScaledWindowHeight());
         drawn = b;
         drawnAt = System.nanoTime();

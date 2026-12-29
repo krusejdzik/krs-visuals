@@ -47,6 +47,9 @@ public final class HiddenBlocks {
         mc.worldRenderer.updateBlock(mc.world, pos, s, s, 8);
     }
 
+    /** Also true for the plants that render/Meadow draws. */
+    public static boolean leavesOut(int x, int y, int z, BlockState real) { return has(x, y, z) || Meadow.hides(x, y, z, real); }
+
     /** What is there instead: nothing, or the water the block stands in. */
     public static BlockState instead(BlockState real) { return real.getFluidState().getBlockState(); }
 

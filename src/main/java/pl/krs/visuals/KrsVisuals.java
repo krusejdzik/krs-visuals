@@ -37,6 +37,7 @@ public class KrsVisuals implements ClientModInitializer {
     public void onInitializeClient() {
         pl.krs.visuals.util.Lang.load();
         Effects.register();
+        pl.krs.visuals.effect.Crystals.init();
         LOGGER.info("{} loaded {} effects", NAME, ModuleManager.getModules().size());
 
         ConfigManager.load();
@@ -49,6 +50,8 @@ public class KrsVisuals implements ClientModInitializer {
             pl.krs.visuals.dev.Showcase.init();
             pl.krs.visuals.dev.WindowBench.init();
             pl.krs.visuals.dev.PanelBench.init();
+            pl.krs.visuals.dev.GrassBench.init();
+            pl.krs.visuals.dev.FightBench.init();
             pl.krs.visuals.dev.Together.init();
         }
 
@@ -70,6 +73,13 @@ public class KrsVisuals implements ClientModInitializer {
         pl.krs.visuals.preview.Preview.init();
         if (dev) pl.krs.visuals.dev.MenuShow.init();
 
+
+        // after the solid blocks, before water and glass
+        WorldRenderEvents.BEFORE_ENTITIES.register(context -> {
+            var client = net.minecraft.client.MinecraftClient.getInstance();
+            if (client.player == null || client.world == null) return;
+            pl.krs.visuals.effect.LivingGrass.draw(new Render3D.Ctx(context.matrices(), Render3D.buffers(), client.getRenderTickCounter().getTickProgress(true), Render3D.cameraPos()));
+        });
 
         WorldRenderEvents.END_MAIN.register(context -> {
             var client = net.minecraft.client.MinecraftClient.getInstance();

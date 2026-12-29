@@ -8,6 +8,7 @@
 
 uniform sampler2D Noise;
 uniform sampler2D Light;
+uniform sampler2D Soaked; // how long the sky has reached the ground, see render/GroundMap
 
 in vec3 rel;
 in vec3 ground;
@@ -31,7 +32,7 @@ void main() {
     float grain = texelFetch(Noise, ivec2(cell.xz + cell.y * vec2(17.0, 53.0)) & 255, 0).r;
     float hills = smooth2(at.xz * 0.55) * 0.6 + smooth2(at.xz * 1.9 + 31.0) * 0.4;
     float reach = 1.0 - smoothstep(ColorModulator.a * 0.62, ColorModulator.a * 0.98, length(rel.xz));
-    float full = ColorModulator.g * 1.42 * reach - hills * 0.78 - 0.14 * grain;
+    float full = ColorModulator.g * texture(Soaked, at.xz / 128.0).g * 1.42 * reach - hills * 0.78 - 0.14 * grain;
     if (full < 0.0) discard;
     float shade = 1.0;
     if (!top) {

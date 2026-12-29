@@ -45,6 +45,7 @@ public final class SnowCover {
             .withVertexShader(SHADER)
             .withFragmentShader(SHADER)
             .withSampler("Noise")
+            .withSampler("Soaked")
             .withSampler("Light")
             .withBlend(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
             .withDepthWrite(false)
@@ -184,6 +185,7 @@ public final class SnowCover {
     public void draw(Render3D.Ctx ctx, float amount, float sparkles, int range, Vector3f sun) {
         if (mesh == null || amount <= 0.01f) return;
         Noise.picture();
+        GroundMap.paint(MinecraftClient.getInstance().world);
         Matrix4f extra = new Matrix4f().zero();
         extra.setColumn(0, new Vector4f(Math.floorMod(origin.getX(), 256), Math.floorMod(origin.getY(), 256), Math.floorMod(origin.getZ(), 256), 0));
         extra.setColumn(1, new Vector4f(sun, 0));
@@ -198,6 +200,7 @@ public final class SnowCover {
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", uniforms);
             Noise.bind(pass);
+            GroundMap.bind(pass);
             pass.bindTexture("Light", mc.gameRenderer.getLightmapTextureManager().getGlTextureView(), RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
             pass.setVertexBuffer(0, mesh);
             pass.draw(0, vertices);

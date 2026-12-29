@@ -40,7 +40,8 @@ class PanelPlanTest {
     void firstSettingsExist() throws IOException {
         for (var e : PanelPlan.FIRST.entrySet()) {
             String code = Files.readString(EFFECTS.resolve(e.getKey() + ".java"));
-            assertTrue(e.getValue().size() <= 4, e.getKey());
+            // four at once; an effect in two kinds shows only the half that belongs to the chosen one
+            assertTrue(e.getValue().size() <= (e.getValue().contains("Kind") ? 6 : 4), e.getKey());
             for (String s : e.getValue()) assertTrue(code.contains("Setting(\"" + s + "\""), e.getKey() + ": " + s);
         }
     }

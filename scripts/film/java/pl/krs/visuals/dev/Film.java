@@ -124,7 +124,7 @@ public final class Film {
         });
     }
 
-    public static boolean clean() { return take != null && take.hand; }
+    public static boolean clean() { return take != null && take.hand && !take.hud; }
     static Vec3d dir(double yaw, double pitch) { double a = Math.toRadians(yaw), b = Math.toRadians(pitch); return new Vec3d(-Math.sin(a) * Math.cos(b), -Math.sin(b), Math.cos(a) * Math.cos(b)); }
     /** Looks at a point from the given side: yaw 0 is from behind a player who faces south, pitch above 0 is from above. */
     static Cam orbit(Vec3d target, double yaw, double pitch, double dist, double fov) { return new Cam(target.subtract(dir(yaw, pitch).multiply(dist)), target, fov, 0); }

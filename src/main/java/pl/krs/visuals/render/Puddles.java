@@ -39,6 +39,7 @@ public final class Puddles {
             .withSampler("SceneDepth")
             .withSampler("SmallDepth")
             .withSampler("Noise")
+            .withSampler("Soaked")
             .withSampler("Ripples")
             .withBlend(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
             .withDepthWrite(false)
@@ -114,6 +115,7 @@ public final class Puddles {
     public void draw(Render3D.Ctx ctx, int sky, float wet, float rain, float time, float amount, float reflections, boolean ripples, int range, boolean half) {
         if (mesh == null || wet <= 0.01f) return;
         SceneCopy.update(true);
+        GroundMap.paint(MinecraftClient.getInstance().world);
         SceneCopy.shrink(1);
         Ripples.update(time, ripples ? rain : 0);
         Matrix4f extra = new Matrix4f().zero();
@@ -133,6 +135,7 @@ public final class Puddles {
             SceneCopy.bind(pass, true);
             SceneCopy.bindSmall(pass, 1);
             Noise.bind(pass);
+            GroundMap.bind(pass);
             Ripples.bind(pass);
             pass.setVertexBuffer(0, mesh);
             pass.draw(0, vertices);

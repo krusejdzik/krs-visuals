@@ -23,12 +23,15 @@ public class ViewModel extends Module {
         super("ViewModel", "Move, rotate and scale your first-person hand.", Category.SCREEN);
     }
 
-    public static void beforeRender(MatrixStack matrices) {
+    public static void beforeRender(MatrixStack matrices, net.minecraft.item.ItemStack stack) {
         pushed = false;
         ViewModel m = ModuleManager.get(ViewModel.class);
-        if (m == null || !m.isEnabled()) return;
+        float low = ClearView.shield(stack);
+        if (low == 0 && (m == null || !m.isEnabled())) return;
         matrices.push();
         pushed = true;
+        if (low != 0) matrices.translate(0, -low, 0);
+        if (m == null || !m.isEnabled()) return;
         matrices.translate(m.x.getFloat(), m.y.getFloat(), m.z.getFloat());
         float rx = m.rotX.getFloat();
         if (rx != 0f) matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(rx));

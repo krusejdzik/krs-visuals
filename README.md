@@ -23,10 +23,10 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 
 ## Co potrafi
 
-Panel ma **53 efekty** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
+Panel ma **61 efektów** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
 
 <details>
-<summary><strong>Postać — 14 efektów</strong></summary>
+<summary><strong>Postać — 15 efektów</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -44,11 +44,12 @@ Panel ma **53 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | **Towarzysz** | Przydziela Ci jednego z 16 stworków ze sztuczkami i snem; w widoku z oczu może przybyć na zawołanie, gdy stoisz albo być zawsze. |
 | **Ślady stóp** | Zostawia naturalne albo świecące ślady na 5 rodzajach podłoża: piasku, ziemi, trawie, glinie i śniegu. |
 | **Pojazd** | Ma 12 pojazdów do wyboru oraz skuter wodny, lotnię i plecak odrzutowy, 6 malowań i od 3 do 13 trików zależnie od modelu. |
+| **Efekty graczy** | Gracze z KRS Visuals widzą nawzajem swoje skrzydła, czapki, aureole, aury, peleryny, towarzyszy, pojazdy, emotki i fatality. Włączone od początku, wyłączysz jednym przełącznikiem; serwer gry nic nie dostaje ([co jest wysyłane](SECURITY.md#efekty-graczy)). |
 
 </details>
 
 <details>
-<summary><strong>Trafienia — 6 efektów</strong></summary>
+<summary><strong>Trafienia — 11 efektów</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -58,11 +59,17 @@ Panel ma **53 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | **Efekt pokonania** | Po Twoim pokonaniu gracza odtwarza jeden z 7 laserowych efektów albo jeden z 4 modeli, na przykład rozpad na piksele, duszka lub nagrobek. |
 | **Fatality** | Ma 24 krótkie sceny w miejscu ciała pokonanego gracza, losowane albo wybrane, dla pokonań własnych lub wszystkich w promieniu 64 bloków. |
 | **Smuga miecza** | Ciągnie za ostrzem jedną z 8 smug i działa z samą bronią albo także z narzędziami, w pierwszej i trzeciej osobie. |
+| **Kryształy** | Daje kryształom end nowy wygląd: 9 laserowych i 10 z klocków, z wielkością, obrotem, bujaniem, małymi kryształami wokół i światłem na ziemi. Wybuch ma 11 własnych wersji; zmienia się tylko obraz. |
+| **Totemy** | Pokazuje totem z Twoją skórką albo ze skórką dowolnego gracza po wpisaniu nicku, 8 modeli z klocków i 6 ze światła. Po użyciu lecą własne cząsteczki i gra jeden z 8 efektów, między innymi dusza, złota skorupa, krąg totemów i feniks; widać je też na innych graczach. |
+| **Licznik totemów** | Pokazuje obok paska ekwipunku, ile masz totemów, a po zużyciu ostatniego wyraźne ostrzeżenie na ekranie. |
+| **Tarcze** | Osiem modeli z klocków, między innymi królewska, smocza i z magmy, oraz sześć ze światła; laserowe rozbłyskują po podniesieniu i mniej zasłaniają widok. |
+| **Kolor tarczy** | Twoja tarcza robi się czerwona, gdy topór ją zablokuje, a gdy znów działa, błyska na zielono; kolory do wyboru, działa też na tarczy z banerem. |
+| **Czysty widok** | Mniej dymu i pyłu z wybuchów, mniejszy totem lecący przez ekran (albo na dole, w rogu lub ukryty), niżej trzymana tarcza i bez bąbelków Twoich mikstur. |
 
 </details>
 
 <details>
-<summary><strong>Świat — 13 efektów</strong></summary>
+<summary><strong>Świat — 14 efektów</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -70,6 +77,7 @@ Panel ma **53 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | **Obrys bloku** | Zastępuje obrys bloku, na który patrzysz, jednym z 3 wariantów: świecącą linią, wypełnieniem albo obydwoma, z płynnym przejściem między blokami. |
 | **Stawianie bloków** | Animuje model postawionego bloku na 14 sposobów, między innymi przez przenikanie, składanie, skanowanie i falę. |
 | **Żywe niebo** | Ma 8 animowanych nieb nocy i 8 dnia z płynnym przejściem, a „Zwykłe” pozwala zostawić dzienne niebo z gry. |
+| **Żywa trawa** | Porusza trawą, kwiatami i zbożem na wietrze, w każdą pogodę inaczej, i dodaje źdźbła na blokach trawy. |
 | **Deszcz i kałuże** | Rysuje realistyczne krople, kałuże z odbiciami i kręgami oraz oferuje 3 tryby jakości: automatyczną, pełną i lekką. |
 | **Śnieg** | Dodaje pojedyncze płatki na wietrze i białą warstwę rosnącą około 40 sekund na ziemi, schodach oraz liściach, a potem topniejącą przez około 90 sekund. |
 | **Mgła** | Koloruje i zagęszcza mgłę gry oraz dodaje opar przy ziemi o wysokości od 1 do 8 bloków, bez zmniejszania mgły z gry. |
@@ -105,7 +113,6 @@ Panel ma **53 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | **Pozycja dłoni** | Daje 7 suwaków: przesunięcie i obrót w trzech osiach oraz skalę dłoni z widoku z oczu. |
 | **Widoczna ręka** | W widoku z oczu pokazuje rękę, która trzyma miecz, totem i inne przedmioty i rusza się z każdą animacją uderzenia. |
 | **Miejsce czatu** | Przesuwa i skaluje czat w dowolne miejsce ekranu; linki i podpowiedzi dalej działają. |
-| **Efekty graczy** | Gracze z KRS Visuals widzą nawzajem swoje skrzydła, czapki, aureole, aury, peleryny, towarzyszy, pojazdy, emotki i fatality. Włączone od początku, wyłączysz jednym przełącznikiem; serwer gry nic nie dostaje ([co jest wysyłane](SECURITY.md#efekty-graczy)). |
 | **Pomiń paczki** | Odmawia paczek tekstur serwera bez pytania. Wymagana paczka się wczyta, ale na wierzchu zostaną Twoje tekstury. |
 | **Tryb live** | Na transmisje: ukrywa Twoje współrzędne, zamienia Twój nick na inny tekst i zakrywa hasła wpisywane na czacie. Tylko na Twoim ekranie. |
 

@@ -22,6 +22,8 @@ public final class Effects {
         ModuleManager.register(new OwnBody());
         ModuleManager.register(new HitEffect());
         ModuleManager.register(new HitColor());
+        ModuleManager.register(new Crystals());
+        ModuleManager.register(new Totems());
         ModuleManager.register(new SwingAnimation());
         ModuleManager.register(new EnchantGlint());
         ModuleManager.register(new GlowMotes());
@@ -38,10 +40,15 @@ public final class Effects {
         ModuleManager.register(new Compass());
         ModuleManager.register(new ChatPlace());
         ModuleManager.register(new ArmorStatus());
+        ModuleManager.register(new TotemCount());
+        ModuleManager.register(new ClearView());
+        ModuleManager.register(new Shields());
+        ModuleManager.register(new ShieldColour());
         ModuleManager.register(new PotionTimers());
         ModuleManager.register(new LowFire());
         ModuleManager.register(new MotionBlur());
         ModuleManager.register(new LivingSky());
+        ModuleManager.register(new LivingGrass());
         ModuleManager.register(new Rain()); // before the fog, which covers the puddles
         ModuleManager.register(new Snow());
         ModuleManager.register(new Fog());

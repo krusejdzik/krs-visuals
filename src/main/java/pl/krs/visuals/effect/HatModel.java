@@ -1,9 +1,12 @@
 package pl.krs.visuals.effect;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
-
+import org.lwjgl.system.MemoryUtil;
+import pl.krs.visuals.mixin.BufferBuilderAccessor;
 import pl.krs.visuals.render.Vtx;
 
 import java.util.ArrayList;
@@ -25,6 +28,8 @@ final class HatModel {
     /** The same for the second colour of a painted vehicle, {@link #second}. */
     static final int ACCENT2 = 0x02000000;
     static int second = 0xFFF1F3F7;
+    /** A colour laid over the whole model while it is drawn, its alpha being how much of it. */
+    static int wash;
     static int accent2(int brightness) { return ACCENT2 | brightness; }
 
     private record Quad(float[] p, int color, float nx, float ny, float nz) {}
@@ -281,19 +286,53 @@ final class HatModel {
 
     /** The colours as they are sent, worked out again only when the player's colours change. */
     private int[] ready;
-    private int readyAccent, readySecond, readyAlpha;
+    private int readyAccent, readySecond, readyAlpha, readyWash;
     private void dye(int accent, int alpha) {
         if (ready == null || ready.length != colors.length) ready = new int[colors.length];
-        readyAccent = accent; readySecond = second; readyAlpha = alpha;
+        readyAccent = accent; readySecond = second; readyAlpha = alpha; readyWash = wash;
         int last = 0, made = 0;
         for (int i = 0; i < colors.length; i++) {
             int c = colors[i];
             if (i == 0 || c != last) {
                 int mark = c & 0xFF000000;
                 last = c;
-                made = (mark == ACCENT ? shade(accent, (c & 255) / 255f) : mark == ACCENT2 ? shade(second, (c & 255) / 255f) : c) & 0xFFFFFF | alpha << 24;
+                made = mark == ACCENT ? shade(accent, (c & 255) / 255f) : mark == ACCENT2 ? shade(second, (c & 255) / 255f) : c;
+                // the light and dark places stay where they were
+                if (wash != 0) made = mix(made, shade(wash, 0.35f + 0.75f * Math.max(made >> 16 & 255, Math.max(made >> 8 & 255, made & 255)) / 255f), (wash >>> 24) / 255.0 * 0.8);
+                made = made & 0xFFFFFF | alpha << 24;
             }
             ready[i] = made;
+        }
+    }
+
+    /** The same faces once more for the shine of an enchanted thing; it only lies where the model has just been drawn. pixel is the size of a cube in pixels of the game. */
+    void glint(org.joml.Matrix4f p, VertexConsumer vc, float pixel) {
+        if (colors == null || colors.length != quads.size()) bake();
+        float[] a = at;
+        if (a.length == 0) return;
+        float k = pixel / 64;
+        float m00 = p.m00(), m01 = p.m01(), m02 = p.m02(), m10 = p.m10(), m11 = p.m11(), m12 = p.m12(), m20 = p.m20(), m21 = p.m21(), m22 = p.m22(), m30 = p.m30(), m31 = p.m31(), m32 = p.m32();
+        if (vc instanceof BufferBuilderAccessor b && b.krs$mode() == VertexFormat.DrawMode.QUADS && b.krs$format() == VertexFormats.POSITION_TEXTURE) {
+            // the same bytes the game would write, without its questions at every corner (as in Recorded)
+            int size = b.krs$format().getVertexSize(), n = a.length / 3;
+            b.krs$check();
+            b.krs$end();
+            long to = b.krs$allocator().allocate(n * size);
+            for (int i = 0; i < a.length; i += 3, to += size) {
+                float x = a[i], y = a[i + 1], z = a[i + 2];
+                MemoryUtil.memPutFloat(to, m00 * x + m10 * y + m20 * z + m30);
+                MemoryUtil.memPutFloat(to + 4, m01 * x + m11 * y + m21 * z + m31);
+                MemoryUtil.memPutFloat(to + 8, m02 * x + m12 * y + m22 * z + m32);
+                MemoryUtil.memPutFloat(to + 12, (x + z) * k);
+                MemoryUtil.memPutFloat(to + 16, (z * 0.5f - y) * k);
+            }
+            b.krs$last(to - size);
+            b.krs$count(b.krs$count() + n);
+            return;
+        }
+        for (int i = 0; i < a.length; i += 3) {
+            float x = a[i], y = a[i + 1], z = a[i + 2];
+            vc.vertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32).texture((x + z) * k, (z * 0.5f - y) * k);
         }
     }
 
@@ -319,7 +358,7 @@ final class HatModel {
             sy = Vtx.SLACK * (float) Math.sqrt(BACK.m01() * BACK.m01() + BACK.m11() * BACK.m11() + BACK.m21() * BACK.m21());
             sz = Vtx.SLACK * (float) Math.sqrt(BACK.m02() * BACK.m02() + BACK.m12() * BACK.m12() + BACK.m22() * BACK.m22());
         }
-        if (ready == null || ready.length != colors.length || readyAccent != accent || readySecond != second || readyAlpha != alpha) dye(accent, alpha);
+        if (ready == null || ready.length != colors.length || readyAccent != accent || readySecond != second || readyAlpha != alpha || readyWash != wash) dye(accent, alpha);
         float[] a = at;
         float m00 = p.m00(), m01 = p.m01(), m02 = p.m02(), m10 = p.m10(), m11 = p.m11(), m12 = p.m12(), m20 = p.m20(), m21 = p.m21(), m22 = p.m22(), m30 = p.m30(), m31 = p.m31(), m32 = p.m32();
         for (int i = 0, n = colors.length; i < n; i++) {
