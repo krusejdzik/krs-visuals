@@ -167,7 +167,7 @@ public final class TotemModels {
     private static final float[] ROW = new float[80];
 
     /** Lines given for one side only; the other is its mirror picture. Drawn twice, one behind the other, and joined at the corners. */
-    private static void lines(LaserPen p, float[][] all, float deep, float core, float soft, int a, int b) {
+    static void lines(LaserPen p, float[][] all, float deep, float core, float soft, int a, int b) {
         for (int n = 0; n < all.length; n++) {
             float[] l = all[n];
             int m = l.length / 2, c = n % 2 == 0 ? a : b, d = n % 2 == 0 ? b : a, dim = ColorUtil.withAlpha(b, (b >>> 24) * 45 / 100);

@@ -183,7 +183,7 @@ public class Totems extends Module {
             Random r = ThreadLocalRandom.current();
             Vec3d at = place(p, 1);
             boolean eyes = eyes(p);
-            int n = (int) Math.round(amount.get() * (eyes ? 3 : 5) / Math.max(1, pops.size() - 1) + r.nextDouble() * .5);
+            int n = (int) Math.floor((amount.get() * (eyes ? 3 : 5) / Math.max(1, pops.size() - 1) + .25) * ClearView.totemShare() + r.nextDouble());
             for (int i = 0; i < n; i++) {
                 double a = r.nextDouble() * Math.PI * 2, up = r.nextDouble() * p.height, far = eyes ? 0.9 : 0.35;
                 Vec3d from = at.add(Math.cos(a) * far, up, Math.sin(a) * far), fly = new Vec3d(Math.cos(a) * (1.4 + r.nextDouble() * 2.4), 2 + r.nextDouble() * 3.6, Math.sin(a) * (1.4 + r.nextDouble() * 2.4));

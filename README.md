@@ -23,7 +23,7 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 
 ## Co potrafi
 
-Panel ma **60 efektów** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
+Panel ma **61 efektów** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
 
 <details>
 <summary><strong>Postać — 15 efektów</strong></summary>
@@ -62,6 +62,7 @@ Panel ma **60 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 | **Kryształy** | Daje kryształom end nowy wygląd: 9 laserowych i 10 z klocków, z wielkością, obrotem, bujaniem, małymi kryształami wokół i światłem na ziemi. Wybuch ma 11 własnych wersji; zmienia się tylko obraz. |
 | **Totemy** | Pokazuje totem z Twoją skórką albo ze skórką dowolnego gracza po wpisaniu nicku, 8 modeli z klocków i 6 ze światła. Po użyciu lecą własne cząsteczki i gra jeden z 8 efektów, między innymi dusza, złota skorupa, krąg totemów i feniks; widać je też na innych graczach. |
 | **Licznik totemów** | Pokazuje obok paska ekwipunku, ile masz totemów, a po zużyciu ostatniego wyraźne ostrzeżenie na ekranie. |
+| **Tarcze** | Osiem modeli z klocków, między innymi królewska, smocza i z magmy, oraz sześć ze światła; laserowe rozbłyskują po podniesieniu i mniej zasłaniają widok. |
 | **Kolor tarczy** | Twoja tarcza robi się czerwona, gdy topór ją zablokuje, a gdy znów działa, błyska na zielono; kolory do wyboru, działa też na tarczy z banerem. |
 | **Czysty widok** | Mniej dymu i pyłu z wybuchów, mniejszy totem lecący przez ekran (albo na dole, w rogu lub ukryty), niżej trzymana tarcza i bez bąbelków Twoich mikstur. |
 

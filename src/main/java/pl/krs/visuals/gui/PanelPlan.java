@@ -27,7 +27,7 @@ final class PanelPlan {
 
     static final List<Group> GROUPS = List.of(
             new Group("figure", Icon.PERSON, List.of("Wings", "ConeHat", "Halo", "Aura", "Cape", "CustomSkin", "Companion", "Trails", "Footprints", "JumpCircles", "Ride", "Emotes")),
-            new Group("fight", Icon.TARGET, List.of("HitEffect", "HitColor", "TargetMarker", "Fatality", "DefeatEffect", "Crystals", "Totems", "TotemCount", "ShieldColour", "ClearView", "SwordTrail", "SwingAnimation", "HeldArm", "ViewModel", "EnchantGlint")),
+            new Group("fight", Icon.TARGET, List.of("HitEffect", "HitColor", "TargetMarker", "Fatality", "DefeatEffect", "Crystals", "Totems", "TotemCount", "Shields", "ShieldColour", "ClearView", "SwordTrail", "SwingAnimation", "HeldArm", "ViewModel", "EnchantGlint")),
             new Group("world", Icon.GLOBE, List.of("LivingSky", "LivingGrass", "Ambience", "Rain", "Snow", "Fog", "Fullbright", "GlowMotes", "GreyWorld", "PlaceAnimation", "BlockOutline")),
             new Group("music", Icon.NOTE, List.of("MusicPanel", "SongText", "MusicPulse", "LiveEdit")),
             new Group("screen", Icon.MONITOR, List.of("Crosshair", "Hotbar", "ArmorStatus", "PotionTimers", "Compass", "InfoPanel", "Keystrokes", "ChatPlace", "Windows", "Zoom", "OwnBody", "MotionBlur", "LowFire")),
@@ -50,6 +50,7 @@ final class PanelPlan {
             Map.entry("Fatality", List.of("Fatality", "Whose kills", "Volume")),
             Map.entry("Crystals", List.of("Kind", "Crystal model", "Laser crystal", "Model explosion", "Laser explosion", "Size")),
             Map.entry("Totems", List.of("Kind", "Skin on the totem", "Totem model", "Laser totem", "Totem particles", "Effect after use")),
+            Map.entry("Shields", List.of("Kind", "Shield model", "Laser shield", "Size")),
             Map.entry("ClearView", List.of("Explosion smoke", "Block dust", "Flying totem", "Shield lower by")),
             Map.entry("TotemCount", List.of("Warn after the last one", "See the warning", "Red edges", "Also with none left")),
             Map.entry("ViewModel", List.of("X", "Y", "Z", "Scale")),
@@ -60,7 +61,7 @@ final class PanelPlan {
             Map.entry("Snow", List.of("When", "Amount of snow", "Snow on the ground", "Range")));
 
     /** Seen from the eyes only, so the camera stays there while they are being set. */
-    static final List<String> FROM_THE_EYES = List.of("HeldArm", "ViewModel", "SwingAnimation", "EnchantGlint", "TotemCount", "ShieldColour", "ClearView", "Zoom", "Crosshair", "Hotbar", "OwnBody", "LowFire", "ArmorStatus", "PotionTimers",
+    static final List<String> FROM_THE_EYES = List.of("HeldArm", "ViewModel", "SwingAnimation", "EnchantGlint", "TotemCount", "Shields", "ShieldColour", "ClearView", "Zoom", "Crosshair", "Hotbar", "OwnBody", "LowFire", "ArmorStatus", "PotionTimers",
             "Compass", "InfoPanel", "Keystrokes", "ChatPlace", "LiveMode", "Windows", "MusicPanel", "SongText", "BlockOutline", "PlaceAnimation", "MotionBlur");
 
     private PanelPlan() {}

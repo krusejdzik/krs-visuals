@@ -399,6 +399,29 @@ public final class Showcase {
                 if (t % 75 == 20) mc.getServer().execute(() -> mc.getServer().getPlayerManager().getPlayerList().getFirst().getItemCooldownManager().set(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD), 35));
                 if (t == 149) commands(mc, "item replace entity @p weapon.offhand with air");
             }, "ShieldColour");
+        // the clear view with an own shield and an own totem; the axe puts the shield out of use near the end
+        for (boolean on : new boolean[]{false, true}) for (boolean arm : new boolean[]{false, true}) {
+            List<String> with = new java.util.ArrayList<>(List.of("Shields", "Totems", "ShieldColour"));
+            if (on) with.add("ClearView");
+            if (arm) with.add("HeldArm");
+            scene("88-wlasne-" + (on ? "czysty" : "zwykly") + (arm ? "-reka" : ""), "Czysty widok", on ? "Własna tarcza i totem, czysty widok" : "Własna tarcza i totem", 120, View.FIRST, false, "", "diamond_sword", "Shields.Kind=Minecraft;Shields.Shield model=Royal shield;Totems.Kind=Skin;Totems.Totem particles=Small totems;Totems.Effect after use=Rings of light", (mc, t) -> {
+                if (t == 0) commands(mc, "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with shield");
+                mc.options.useKey.setPressed(t >= 20 && t < 40);
+                if (t == 50) new net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket(mc.player, (byte) 35).apply(mc.getNetworkHandler());
+                if (t == 96) mc.player.getItemCooldownManager().set(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD), 18);
+                if (t == 119) commands(mc, "item replace entity @p weapon.offhand with air");
+            }, with.toArray(new String[0]));
+        }
+        // every shield for a while, then raised
+        for (boolean light : new boolean[]{false, true}) for (View v : new View[]{View.FRONT, View.FIRST}) {
+            List<String> all = light ? List.of("Neon shield", "Honeycomb", "Energy disc", "Rune shield", "Winged shield", "Prism shield") : List.of("Royal shield", "Viking shield", "Dragon shield", "Obsidian shield", "Frost shield", "Magma shield", "Skull shield", "Golden sun");
+            scene("87-tarcze-" + (light ? "laser" : "model") + (v == View.FIRST ? "-oczy" : ""), light ? "Tarcze laserowe" : "Tarcze", "Opuszczona i podniesiona", all.size() * 50, v, false, "", "diamond_sword", "Shields.Kind=" + (light ? "Laser" : "Minecraft"), (mc, t) -> {
+                if (t == 0) commands(mc, "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with shield");
+                if (t % 50 == 0) set("Shields." + (light ? "Laser shield=" : "Shield model=") + all.get(t / 50));
+                mc.options.useKey.setPressed(t % 50 >= 26 && t % 50 < 48);
+                if (t == all.size() * 50 - 1) { mc.options.useKey.setPressed(false); commands(mc, "item replace entity @p weapon.offhand with air"); }
+            }, "Shields");
+        }
         for (boolean on : new boolean[]{false, true})
             scene("86-widok-" + (on ? "czysty" : "z-gry"), "Czysty widok", on ? "Mniej dymu, mały totem, niższa tarcza" : "Tak wygląda gra", 110, View.FIRST, false, "", "end_crystal", "", (mc, t) -> {
                 if (t == 0) commands(mc, "effect give @a resistance 60 255 true", "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 6", "item replace entity @p weapon.offhand with shield", "effect give @a strength 60 1");

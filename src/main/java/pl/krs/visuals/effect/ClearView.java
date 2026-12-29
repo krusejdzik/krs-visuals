@@ -76,6 +76,12 @@ public class ClearView extends Module {
         return v == null ? ticks : Math.round(ticks * v.totemDust.getFloat() / 100);
     }
 
+    /** The same for the particles of an own totem. */
+    static float totemShare() {
+        ClearView v = on();
+        return v == null ? 1 : v.totemDust.getFloat() / 100;
+    }
+
     public static float totemSize() {
         ClearView v = on();
         return v == null || v.totem.is("From the game") ? 1 : v.totemSize.getFloat() / 100;
