@@ -7,6 +7,8 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 ### Dodane
 - **Żywa trawa** (dział Świat): trawa, kwiaty i zboże kołyszą się na wietrze, a z bloków trawy wyrastają źdźbła. W pogodny dzień to lekki powiew z podmuchami, w deszczu krople uderzają w rośliny i ciążą im, w burzy wiatr je kładzie, a pod śniegiem uginają się i bieleją. Trawa ustępuje też pod nogami. Działa bez shaderów, z Sodium i bez niego. Domyślnie wyłączona.
 - **Kryształy** (dział Walka): kryształy end z nowym wyglądem. Dziewięć laserowych (między innymi tesserakt, pryzmat, czarna dziura, kula plazmowa) i dziesięć z klocków (królewski, oko endera, magma, serce, czaszka, planeta i inne). Do wyboru wielkość, obrót, bujanie, małe kryształy wokół i światło na ziemi. Wybuch ma jedenaście własnych wersji zamiast dymu z gry. Zmienia się tylko obraz: miejsce, trafianie i siła wybuchu zostają bez zmian.
+- **Totemy** (dział Walka): totem z Twoją skórką albo ze skórką dowolnego gracza, wystarczy wpisać nick. Do tego osiem modeli z klocków (złoty i obsydianowy bożek, anioł, król czaszek i inne) oraz sześć ze światła. Po użyciu totemu lecą własne cząsteczki i gra jeden z ośmiu efektów, między innymi dusza, złota skorupa, krąg totemów i feniks. Widać je też na innych graczach.
+- **Licznik totemów** (dział Walka): ile totemów masz przy sobie, obok paska ekwipunku. Gdy zużyjesz ostatni, na ekranie pojawia się wyraźne ostrzeżenie.
 
 ### Zmienione
 - **Ziemia spod ściętego drzewa moknie i bieleje stopniowo:** przy żywym deszczu i śniegu nie ma już ostrej granicy między suchym a mokrym miejscem.

@@ -55,7 +55,7 @@ final class FilmTakes {
     static void all() {
         if ("2".equals(System.getProperty("krs.film.menu"))) { tour(); return; }
         if (System.getProperty("krs.film.menu") != null) { menus(); return; }
-        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); company(); soils(); arm(); fight();
+        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); company(); soils(); arm(); fight(); totems();
     }
 
     // ---- crystals ----
@@ -90,6 +90,42 @@ final class FilmTakes {
                     .cam((s, p) -> orbit(new Vec3d(0.5, -57.9, 4.5), -16 + 32 * s / (booms.length * 1.9), 9, 5.6, 56));
             if (light) boom.night(); else boom.time(1500).clear();
         }
+    }
+
+    // ---- totems ----
+
+    private static void totems() {
+        for (boolean light : new boolean[]{false, true}) {
+            String[] looks = light ? pl.krs.visuals.effect.TotemModels.LASERS : pl.krs.visuals.effect.TotemModels.MODELS;
+            int n = looks.length + (light ? 0 : 1);
+            Take row = take("to-dlon-" + (light ? "laser" : "minecraft"), 1920, 1080, n * 1.1).at(0.5, -59, 0, 0).cmd("fill -14 -59 -10 20 -52 16 air", FLOOR, "item replace entity @a weapon.offhand with totem_of_undying").item("totem_of_undying").end(GRASS, "clear @a").on("Totems").set("Totems.Kind=" + (light ? "Laser" : "Skin"))
+                    .tick((mc, t) -> {
+                        if (t < 0 || t % 22 != 0) return;
+                        int i = Math.min(n - 1, t / 22) - (light ? 0 : 1);
+                        if (i >= 0) { if (!light) Film.set("Totems.Kind=Minecraft"); Film.set((light ? "Totems.Laser totem=" : "Totems.Totem model=") + looks[i]); }
+                    })
+                    .cam((s, p) -> orbit(p.add(0, 0.95, 0.3), 16 * Math.sin(s / (n * 1.1) * TAU), 6, 1.9, 50));
+            if (light) row.night(); else row.time(1500).clear();
+        }
+        String[] after = {"Leaving soul", "Golden shell", "Rising totem", "Ring of totems", "Rings of light", "Pillar of light", "Dome of light", "Phoenix"}, dust = {"In your colours", "Small totems", "Hearts", "Stars", "Sparks", "In your colours", "Small totems", "Sparks"};
+        for (int half = 0; half < 2; half++) {
+            int from = half * 4;
+            Take use = take("to-uzycie-" + (half + 1), 1920, 1080, 4 * 1.9).at(0.5, -59, 0, 0).cmd("fill -14 -59 -10 20 -52 16 air", FLOOR).item("totem_of_undying").end(GRASS, "clear @a").on("Totems").set("Totems.Kind=Skin")
+                    .tick((mc, t) -> {
+                        int i = Math.max(0, t) / 38, f = Math.floorMod(t, 38);
+                        if (i > 3) return;
+                        if (t == -10 || t > 0 && f == 0) { Film.set("Totems.Effect after use=" + after[from + i]); Film.set("Totems.Totem particles=" + dust[from + i]); }
+                        if (t >= 0 && f == 7) pl.krs.visuals.effect.Totems.pop(mc.player);
+                    })
+                    .cam((s, p) -> orbit(p.add(0, 1.55, 0), -20 + 40 * s / 7.6, 7, 5.4, 56));
+            if (half == 1) use.night(); else use.time(1500).clear();
+        }
+        take("to-ostatni", 1920, 1080, 8.5).time(1500).clear().at(0.5, -59, -4, 0).pitch(4).hand().hud().item("diamond_sword").on("Totems", "TotemCount", "HeldArm").set("Totems.Kind=Skin", "Totems.Effect after use=Golden shell")
+                .cmd("gamemode survival @a", "item replace entity @a weapon.offhand with totem_of_undying", "give @a totem_of_undying 1")
+                .tick((mc, t) -> {
+                    if (t == 14 || t == 80) commands(mc, "effect clear @a", "damage @p 100 generic");
+                    if (t == 46) commands(mc, "clear @a totem_of_undying", "item replace entity @a weapon.offhand with totem_of_undying");
+                }).end("effect clear @a", "effect give @a instant_health 1 10 true", "gamemode creative @a", "clear @a");
     }
 
     // ---- the visible arm ----

@@ -24,13 +24,19 @@ public class SkinScreen extends PlainWindow {
     private final Doll doll = new Doll();
     private int ticks, page;
 
-    public SkinScreen(Screen parent) { super(parent, Lang.t("Własna skórka", "Custom skin"), 480, 310); }
+    public SkinScreen(Screen parent) { this(parent, Lang.t("Własna skórka", "Custom skin")); }
+    protected SkinScreen(Screen parent, String title) { super(parent, title, 480, 310); }
+
+    /** What the chosen file is for; an empty name stands for the first tile. */
+    protected String chosen() { return CustomSkin.get().isEnabled() ? CustomSkin.get().chosen() : ""; }
+    protected void choose(String name) { CustomSkin.get().choose(name); }
+    protected String plain() { return Lang.t("Zwykła", "Default"); }
 
     @Override protected void init() { Skins.refresh(); }
     @Override public void tick() { if (++ticks % 40 == 0) Skins.refresh(); }
     @Override public void close() { ConfigManager.save(); super.close(); }
-    @Override public void onFilesDropped(List<Path> files) { Skins.add(files, CustomSkin.get()::choose); }
-    @Override protected void enter() { if (!typed.isBlank()) Skins.fetch(typed.strip(), CustomSkin.get()::choose); }
+    @Override public void onFilesDropped(List<Path> files) { Skins.add(files, this::choose); }
+    @Override protected void enter() { if (!typed.isBlank()) Skins.fetch(typed.strip(), this::choose); }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double across, double down) { page += down < 0 ? 1 : -1; return true; }
@@ -42,9 +48,8 @@ public class SkinScreen extends PlainWindow {
 
     @Override
     protected void body(float right) {
-        CustomSkin m = CustomSkin.get();
         right = button(Icon.FOLDER, Lang.t("Folder", "Folder"), right, y + 12, false, SkinScreen::folder) - 6;
-        button(Icon.PLUS, Lang.t("Dodaj", "Add"), right, y + 12, true, () -> files(Lang.t("Wybierz skórkę", "Choose a skin"), "*.png", Lang.t("Skórka PNG", "PNG skin"), l -> Skins.add(l, m::choose)));
+        button(Icon.PLUS, Lang.t("Dodaj", "Add"), right, y + 12, true, () -> files(Lang.t("Wybierz skórkę", "Choose a skin"), "*.png", Lang.t("Skórka PNG", "PNG skin"), l -> Skins.add(l, this::choose)));
 
         float side = Math.min(130, w * 0.3f), bx = x + 14, bw = w - 28 - side - 12, top = y + 44, foot = 62, bh = h - 44 - foot - 8;
         List<Skins.Skin> all = Skins.list();
@@ -57,15 +62,15 @@ public class SkinScreen extends PlainWindow {
             String name = s == null ? "" : s.name();
             int n = i - page * each;
             float tx = bx + n % cols * (tw + gap), ty = top + n / cols * (th + gap);
-            boolean hv = over(tx, ty, tw, th), on = m.isEnabled() ? m.chosen().equalsIgnoreCase(name) : s == null;
+            boolean hv = over(tx, ty, tw, th), on = chosen().equalsIgnoreCase(name);
             g.rrectBorder(tx, ty, tw, th, 8, hv ? Ui.CARD_HOVER : Ui.CARD, on ? Ui.accent() : Ui.BORDER, on ? 1.5f : g.hair());
-            centred(s == null ? Lang.t("Zwykła", "Default") : name, tx + 4, tw - 8, ty + th - 8, 0.85f, on ? Ui.TEXT : Ui.TEXT2);
+            centred(s == null ? plain() : name, tx + 4, tw - 8, ty + th - 8, 0.85f, on ? Ui.TEXT : Ui.TEXT2);
             if (s == null) g.icon(Icon.PERSON, tx + tw / 2, ty + (th - 12) / 2, 24, Ui.TEXT3);
             else {
                 float k = Math.min((th - 22) / 32, (tw - 8) / 16);
                 later.add(c -> front(c, s.id(), s.slim(), tx + tw / 2 - 8 * k, ty + 5, k));
             }
-            hit(tx, ty, tw, th, b -> { if (b == 0) m.choose(name); });
+            hit(tx, ty, tw, th, b -> { if (b == 0) choose(name); });
         }
         float fy = y + h - foot;
         g.hline(x + g.hair(), fy, w - 2 * g.hair(), Ui.BORDER);
@@ -74,7 +79,11 @@ public class SkinScreen extends PlainWindow {
         String note = Skins.notice(), hint = pages > 1 ? Lang.t("Strona " + (page + 1) + " z " + pages + ", przewijaj kółkiem", "Page " + (page + 1) + " of " + pages + ", scroll to browse") : Lang.t("Przeciągnij na okno plik PNG 64×64", "Drop a 64×64 PNG file on the window");
         g.textMid(g.fit(note.isEmpty() ? hint : note, Weight.MEDIUM, 0.95f, bw), bx, fy + 44, Weight.MEDIUM, 0.95f, note.isEmpty() ? Ui.TEXT2 : Ui.accent());
 
-        float px = x + w - 14 - side, ph = h - 44 - foot - 8;
+        side(x + w - 14 - side, top, side, h - 44 - foot - 8, fy);
+    }
+
+    /** What stands beside the tiles: how it looks when worn. */
+    protected void side(float px, float top, float side, float ph, float fy) {
         g.rrect(px, top, side, ph, 10, Ui.FIELD_DEEP);
         var player = MinecraftClient.getInstance().player;
         if (player == null) later.add(c -> doll.draw(c, px + 8, top + 12, side - 16, ph - 24, mx, my, 0, 0.016f));

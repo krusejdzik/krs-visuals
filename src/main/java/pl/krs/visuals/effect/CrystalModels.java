@@ -118,8 +118,10 @@ final class CrystalModels {
         });
     }
 
-    private static HatModel skull() {
-        return solid(4, -5, 4, 4, (x, y, z) -> {
+    private static HatModel skull() { return solid(4, -5, 4, 4, skullCell()); }
+
+    static HatModel.Cell skullCell() {
+        return (x, y, z) -> {
             int ax = Math.abs(x), ay = Math.abs(y);
             if (y < -2 ? ax > 3 || z > 1 : ax == 4 && (y == 4 || z == 4 || z == -4 && y < 0) || y == 4 && z == 4) return 0;
             if (z == -4) {
@@ -128,7 +130,7 @@ final class CrystalModels {
                 if (y < -2 && ax % 2 == 1) return 0xFF2A2F38;
             }
             return shade(y < -2 ? 0xD3CDBB : 0xEDE8D8, (y > 2 ? 1.04f : .98f) + Voxels.grain(x, y, z, 7) * .16f);
-        });
+        };
     }
 
     /** Spikes growing out of one point. */

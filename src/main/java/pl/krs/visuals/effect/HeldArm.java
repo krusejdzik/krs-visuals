@@ -39,6 +39,9 @@ import java.util.Map;
  * ({@link ArmSwings}). The place the game gives the item is undone with the numbers of its model files, so the item lies exactly in the hand.
  */
 public class HeldArm extends Module {
+    /** The thing being drawn now grows out of the visible fist. */
+    static boolean inFist;
+
     private final BoolSetting weapons = add(new BoolSetting("Weapons and tools", true));
     private final BoolSetting totem = add(new BoolSetting("Totem", true));
     private final BoolSetting rest = add(new BoolSetting("Other items", true));
@@ -330,7 +333,9 @@ public class HeldArm extends Module {
             if (kind == Kind.BOW) archer(p, which, side, pull, s.used * s.used * (3 - 2 * s.used), matrices, queue, light);
             matrices.multiplyPositionMatrix(item.mul(undo(kind, side, action == UseAction.BLOCK)));
         }
+        inFist = true;
         game.renderItem(p, stack, side > 0 ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, matrices, queue, light);
+        inFist = false;
         matrices.pop();
         float busy = Math.max(both, action == UseAction.CROSSBOW ? s.used : 0);
         if (kind == Kind.CROSSBOW && busy > 0) load(p, which, side, action == UseAction.CROSSBOW ? pull : 1, both, busy, matrices, queue, light);

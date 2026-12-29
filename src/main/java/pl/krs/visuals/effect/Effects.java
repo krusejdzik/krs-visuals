@@ -23,6 +23,7 @@ public final class Effects {
         ModuleManager.register(new HitEffect());
         ModuleManager.register(new HitColor());
         ModuleManager.register(new Crystals());
+        ModuleManager.register(new Totems());
         ModuleManager.register(new SwingAnimation());
         ModuleManager.register(new EnchantGlint());
         ModuleManager.register(new GlowMotes());
@@ -39,6 +40,7 @@ public final class Effects {
         ModuleManager.register(new Compass());
         ModuleManager.register(new ChatPlace());
         ModuleManager.register(new ArmorStatus());
+        ModuleManager.register(new TotemCount());
         ModuleManager.register(new PotionTimers());
         ModuleManager.register(new LowFire());
         ModuleManager.register(new MotionBlur());

@@ -97,6 +97,11 @@ public final class FightBench {
             for (int i = 0; i < 12; i++) c[2 + i] = "summon end_crystal " + (i % 4 * 2 - 3) + " 200 " + (5 + i / 4 * 2) + " {ShowBottom:0b}";
             run(mc, c);
         }
+        // two totems in the hands and one used every second, told the way a server does
+        if (k % 20 == 1 && Boolean.getBoolean("krs.bench.totem")) {
+            run(mc, "item replace entity @p weapon.mainhand with totem_of_undying", "item replace entity @p weapon.offhand with totem_of_undying");
+            new net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket(mc.player, (byte) 35).apply(mc.getNetworkHandler());
+        }
         if (k % 20 == 12) for (int i = 0; i < 12; i++) run(mc, "damage @e[type=end_crystal,limit=1] 1 player_attack by @p");
         if (k == FROM) { frames = 0; spent = card = cards = 0; }
         if (k == STEP - 1) {

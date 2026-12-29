@@ -361,6 +361,45 @@ public final class Showcase {
                 if (t == 34 * 6 - 1) commands(mc, "effect clear @a", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
             }, "Crystals");
         }
+        for (String kind : List.of("Skin", "Minecraft", "Laser")) {
+            String[] looks = kind.equals("Skin") ? new String[]{""} : kind.equals("Laser") ? pl.krs.visuals.effect.TotemModels.LASERS : pl.krs.visuals.effect.TotemModels.MODELS;
+            for (View v : new View[]{View.FIRST, View.FRONT})
+                scene("83-totem-" + id(kind) + (v == View.FIRST ? "" : "-z-przodu"), "Totemy", "Skórka gracza, modele i światło", 24 * looks.length, v, kind.equals("Laser"), "", "totem_of_undying", "Totems.Kind=" + kind, (mc, t) -> {
+                    if (t == 0) commands(mc, "item replace entity @p weapon.offhand with totem_of_undying", "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 4");
+                    if (t % 24 == 0 && !kind.equals("Skin")) set("Totems." + (kind.equals("Laser") ? "Laser totem=" : "Totem model=") + looks[t / 24]);
+                    if (t == 24 * looks.length - 1) commands(mc, "item replace entity @p weapon.offhand with air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+                }, "Totems");
+        }
+        scene("83-totem-okno", "Totemy", "Skórka z nicku gracza", 60, View.FIRST, false, "", "totem_of_undying", "Totems.Kind=Skin", (mc, t) -> {
+            if (t == 4) mc.setScreen(new pl.krs.visuals.gui.TotemScreen(null));
+            if (t == 59) mc.setScreen(null);
+        }, "Totems");
+        scene("83-totem-w-dloni", "Totemy", "Z widoczną ręką", 96, View.FIRST, false, "", "totem_of_undying", "", (mc, t) -> {
+            if (t == 0) commands(mc, "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with totem_of_undying");
+            if (t % 24 == 0) { set("Totems.Kind=" + List.of("Skin", "Minecraft", "Laser", "From the game").get(t / 24)); set("Totems.Totem model=Golden idol"); set("Totems.Laser totem=Phoenix"); }
+            if (t == 95) commands(mc, "item replace entity @p weapon.offhand with air");
+        }, "Totems", "HeldArm");
+        String[] after = {"Leaving soul", "Golden shell", "Rising totem", "Ring of totems", "Rings of light", "Pillar of light", "Dome of light", "Phoenix"}, dust = {"In your colours", "Small totems", "Hearts", "Stars", "Sparks", "In your colours", "Small totems", "Stars"};
+        for (View v : new View[]{View.FIRST, View.FRONT})
+            scene("83-uzycie" + (v == View.FIRST ? "" : "-z-przodu"), "Totemy", "Efekt i cząsteczki po użyciu", 40 * after.length, v, false, "", "", "Totems.Kind=Skin", (mc, t) -> {
+                int i = t / 40, f = t % 40;
+                if (t == 0) commands(mc, "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 4");
+                if (f == 0) {
+                    set("Totems.Effect after use=" + after[i]);
+                    set("Totems.Totem particles=" + dust[i]);
+                    commands(mc, "item replace entity @p weapon.offhand with totem_of_undying");
+                }
+                if (f == 6) pl.krs.visuals.effect.Totems.pop(mc.player);
+                if (t == 40 * after.length - 1) commands(mc, "item replace entity @p weapon.offhand with air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+            }, "Totems");
+        // the real way: the server takes the totem and tells about it
+        scene("84-ostatni-totem", "Licznik totemów", "Ostrzeżenie po ostatnim", 230, View.FIRST, false, "", "diamond_sword", "Totems.Kind=Skin;Totems.Effect after use=Golden shell", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @p", "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with totem_of_undying", "give @p totem_of_undying 2");
+            if (t == 30 || t == 80 || t == 130) commands(mc, "effect clear @p", "damage @p 100 generic");
+            if (t == 60) commands(mc, "clear @p totem_of_undying", "item replace entity @p weapon.offhand with totem_of_undying", "give @p totem_of_undying 1");
+            if (t == 110) commands(mc, "clear @p totem_of_undying", "item replace entity @p weapon.offhand with totem_of_undying");
+            if (t == 229) commands(mc, "effect clear @p", "effect give @p instant_health 1 10 true", "gamemode creative @p");
+        }, "Totems", "TotemCount");
         scene("75-czat", "Miejsce czatu", "Czat tam, gdzie chcesz, a linki dalej działają", 60, View.FIRST, false, "", "", "", (mc, t) -> {
             var w = pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.ChatPlace.class);
             int sw = mc.getWindow().getScaledWidth(), sh = mc.getWindow().getScaledHeight();

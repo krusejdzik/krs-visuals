@@ -59,6 +59,8 @@ final class LaserPen {
         Vtx.put(glow, view, dx, dy, dz, fade(cd, night));
     }
 
+    /** Seen without perspective, as an icon in a window. */
+    boolean flat;
     private final Vector3f was = new Vector3f();
     private boolean joined;
 
@@ -72,7 +74,8 @@ final class LaserPen {
         at.transformPosition(x1, y1, z1, b);
         b.sub(a, t);
         // the eye is at the origin
-        s.set(t).cross(-(a.x + b.x) / 2, -(a.y + b.y) / 2, -(a.z + b.z) / 2);
+        if (flat) s.set(t).cross(0, 0, 1);
+        else s.set(t).cross(-(a.x + b.x) / 2, -(a.y + b.y) / 2, -(a.z + b.z) / 2);
         float l = s.length();
         if (l < 1e-7f) return;
         s.div(l);
@@ -86,6 +89,50 @@ final class LaserPen {
         int ha = fade(ca, 0.4f), hb = fade(cb, 0.4f), na = ca & 0xFFFFFF, nb = cb & 0xFFFFFF;
         quad(a.x + ex, a.y + ey, a.z + ez, ha, b.x + cx, b.y + cy, b.z + cz, hb, b.x + gx, b.y + gy, b.z + gz, nb, a.x + ox * w, a.y + oy * w, a.z + oz * w, na);
         quad(a.x - ox * w, a.y - oy * w, a.z - oz * w, na, b.x - gx, b.y - gy, b.z - gz, nb, b.x - cx, b.y - cy, b.z - cz, hb, a.x - ex, a.y - ey, a.z - ez, ha);
+    }
+
+    private static final int LONGEST = 40;
+    private final float[] px = new float[LONGEST], py = new float[LONGEST], pz = new float[LONGEST], nx = new float[LONGEST], ny = new float[LONGEST], nz = new float[LONGEST];
+
+    /** One line through n flat points (x, y, x, y...) at the depth z, mitred at the corners, so neither the thread nor its glow opens there. */
+    void path(float[] p, int n, boolean closed, float z, float core, float soft, int ca, int cb) {
+        int parts = closed ? n : n - 1;
+        for (int i = 0; i < n; i++) {
+            at.transformPosition(p[i * 2], p[i * 2 + 1], z, a);
+            px[i] = a.x; py[i] = a.y; pz[i] = a.z;
+        }
+        for (int i = 0; i < parts; i++) {
+            int j = (i + 1) % n;
+            t.set(px[j] - px[i], py[j] - py[i], pz[j] - pz[i]);
+            if (flat) s.set(t).cross(0, 0, 1);
+            else s.set(t).cross(-(px[i] + px[j]) / 2, -(py[i] + py[j]) / 2, -(pz[i] + pz[j]) / 2);
+            float l = s.length();
+            if (l > 1e-7f) s.div(l);
+            nx[i] = s.x; ny[i] = s.y; nz[i] = s.z;
+        }
+        float w = core + soft;
+        for (int i = 0; i < parts; i++) {
+            int j = (i + 1) % n;
+            corner(i, closed ? (i + n - 1) % n : i - 1, a);
+            corner(i, closed ? j : j < parts ? j : -1, b);
+            float u = closed ? 1 - Math.abs(2f * i / n - 1) : (float) i / parts, v = closed ? 1 - Math.abs(2f * (i + 1) / n - 1) : (float) (i + 1) / parts;
+            int ci = ColorUtil.lerp(ca, cb, u), cj = ColorUtil.lerp(ca, cb, v);
+            float ax = px[i], ay = py[i], az = pz[i], bx = px[j], by = py[j], bz = pz[j];
+            quad(ax - a.x * core, ay - a.y * core, az - a.z * core, ci, bx - b.x * core, by - b.y * core, bz - b.z * core, cj, bx + b.x * core, by + b.y * core, bz + b.z * core, cj, ax + a.x * core, ay + a.y * core, az + a.z * core, ci);
+            int hi = fade(ci, 0.4f), hj = fade(cj, 0.4f), oi = ci & 0xFFFFFF, oj = cj & 0xFFFFFF;
+            for (int side = -1; side <= 1; side += 2) {
+                float c = core * side, g = w * side;
+                quad(ax + a.x * c, ay + a.y * c, az + a.z * c, hi, bx + b.x * c, by + b.y * c, bz + b.z * c, hj, bx + b.x * g, by + b.y * g, bz + b.z * g, oj, ax + a.x * g, ay + a.y * g, az + a.z * g, oi);
+            }
+        }
+    }
+
+    /** Across the line at a corner of the part i: half way to its neighbour there, longer the sharper the turn. */
+    private void corner(int i, int next, Vector3f to) {
+        to.set(nx[i], ny[i], nz[i]);
+        if (next < 0) return;
+        float x = to.x + nx[next], y = to.y + ny[next], z = to.z + nz[next], q = x * x + y * y + z * z;
+        if (q > 0.35f) to.set(x, y, z).mul(2 / q);
     }
 
     /** A see-through face; give the last corner twice for a triangle. */
