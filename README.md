@@ -23,7 +23,7 @@ Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie
 
 ## Co potrafi
 
-Panel ma **53 efekty** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
+Panel ma **54 efekty** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
 
 <details>
 <summary><strong>Postać — 14 efektów</strong></summary>
@@ -62,7 +62,7 @@ Panel ma **53 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 </details>
 
 <details>
-<summary><strong>Świat — 13 efektów</strong></summary>
+<summary><strong>Świat — 14 efektów</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -70,6 +70,7 @@ Panel ma **53 efekty** w czterech działach. Poniżej są wszystkie, z nazwami t
 | **Obrys bloku** | Zastępuje obrys bloku, na który patrzysz, jednym z 3 wariantów: świecącą linią, wypełnieniem albo obydwoma, z płynnym przejściem między blokami. |
 | **Stawianie bloków** | Animuje model postawionego bloku na 14 sposobów, między innymi przez przenikanie, składanie, skanowanie i falę. |
 | **Żywe niebo** | Ma 8 animowanych nieb nocy i 8 dnia z płynnym przejściem, a „Zwykłe” pozwala zostawić dzienne niebo z gry. |
+| **Żywa trawa** | Porusza trawą, kwiatami i zbożem na wietrze, w każdą pogodę inaczej, i dodaje źdźbła na blokach trawy. |
 | **Deszcz i kałuże** | Rysuje realistyczne krople, kałuże z odbiciami i kręgami oraz oferuje 3 tryby jakości: automatyczną, pełną i lekką. |
 | **Śnieg** | Dodaje pojedyncze płatki na wietrze i białą warstwę rosnącą około 40 sekund na ziemi, schodach oraz liściach, a potem topniejącą przez około 90 sekund. |
 | **Mgła** | Koloruje i zagęszcza mgłę gry oraz dodaje opar przy ziemi o wysokości od 1 do 8 bloków, bez zmniejszania mgły z gry. |

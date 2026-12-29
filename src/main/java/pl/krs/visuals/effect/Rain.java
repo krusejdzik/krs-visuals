@@ -60,6 +60,9 @@ public class Rain extends Module {
         return m != null && m.isEnabled() ? m : null;
     }
 
+    /** How wet the ground is, or -1 when this effect is off. */
+    static float wetness() { Rain m = on(); return m == null ? -1 : m.wet; }
+
     /** Rain strength for drawing the drops. */
     public static float drops(float real) {
         Rain m = on();
@@ -119,7 +122,10 @@ public class Rain extends Module {
         // about ten seconds to fill, forty to dry
         wet = Math.max(0f, Math.min(1f, wet + (rain > 0.2f ? 0.005f : -0.00125f)));
         if (demo) { wet = 1; fake = when.is("Always") ? 1 : fake; }
-        if (wet > 0 || rain > 0) GroundMap.of(mc.world).sweep(mc.world, mc.gameRenderer.getCamera().getCameraPos(), range.getInt());
+        if (wet > 0 || rain > 0) {
+            GroundMap.of(mc.world).sweep(mc.world, mc.gameRenderer.getCamera().getCameraPos(), range.getInt());
+            GroundMap.of(mc.world).soak(mc.world, rain > 0.2f);
+        }
     }
 
     @Override

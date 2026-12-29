@@ -4,6 +4,12 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+### Dodane
+- **Żywa trawa** (dział Świat): trawa, kwiaty i zboże kołyszą się na wietrze, a z bloków trawy wyrastają źdźbła. W pogodny dzień to lekki powiew z podmuchami, w deszczu krople uderzają w rośliny i ciążą im, w burzy wiatr je kładzie, a pod śniegiem uginają się i bieleją. Trawa ustępuje też pod nogami. Działa bez shaderów, z Sodium i bez niego. Domyślnie wyłączona.
+
+### Zmienione
+- **Ziemia spod ściętego drzewa moknie i bieleje stopniowo:** przy żywym deszczu i śniegu nie ma już ostrej granicy między suchym a mokrym miejscem.
+
 ### Poprawione
 - **Żywe niebo nie przebija przez dach:** u części graczy niebo malowało się na suficie i ścianach domu. Teraz zasłania je wszystko, co stoi w świecie.
 

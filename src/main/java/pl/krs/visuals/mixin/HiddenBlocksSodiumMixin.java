@@ -20,7 +20,7 @@ import pl.krs.visuals.render.HiddenBlocks;
 public abstract class HiddenBlocksSodiumMixin {
     @Inject(method = "getBlockState(III)Lnet/minecraft/class_2680;", at = @At("RETURN"), cancellable = true, require = 0, remap = false)
     private void krs$hide(int x, int y, int z, CallbackInfoReturnable<BlockState> cir) {
-        if (HiddenBlocks.has(x, y, z)) cir.setReturnValue(HiddenBlocks.instead(cir.getReturnValue()));
+        if (HiddenBlocks.leavesOut(x, y, z, cir.getReturnValue())) cir.setReturnValue(HiddenBlocks.instead(cir.getReturnValue()));
     }
 
     @Inject(method = "method_8314(Lnet/minecraft/class_1944;Lnet/minecraft/class_2338;)I", at = @At("RETURN"), cancellable = true, require = 0, remap = false)

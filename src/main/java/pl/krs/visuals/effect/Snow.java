@@ -57,6 +57,9 @@ public class Snow extends Module {
 
     private static boolean sky() { return mc.world != null && mc.world.getDimension().hasSkyLight(); }
 
+    /** How much snow lies on the ground, or -1 when this effect is off. */
+    static float lying() { Snow m = on(); return m == null ? -1 : m.cover.isOn() ? m.lies : m.lies * 0.6f; }
+
     /** Our own snow falls in every biome that has a sky, in place of rain too. */
     public static Biome.Precipitation kind(Biome.Precipitation real) {
         Snow m = on();
@@ -90,7 +93,10 @@ public class Snow extends Module {
         // about forty seconds to whiten the ground, a minute and a half to melt
         lies = Math.max(0f, Math.min(1f, lies + (snow > 0.2f ? 0.00125f * (0.5f + amount.getFloat()) : -0.00055f)));
         if (demo) lies = fake = 1;
-        if (lies > 0 || snow > 0) GroundMap.of(mc.world).sweep(mc.world, mc.gameRenderer.getCamera().getCameraPos(), range.getInt());
+        if (lies > 0 || snow > 0) {
+            GroundMap.of(mc.world).sweep(mc.world, mc.gameRenderer.getCamera().getCameraPos(), range.getInt());
+            GroundMap.of(mc.world).soak(mc.world, snow > 0.2f);
+        }
     }
 
     @Override

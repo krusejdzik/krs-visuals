@@ -28,7 +28,7 @@ final class PanelPlan {
     static final List<Group> GROUPS = List.of(
             new Group("figure", Icon.PERSON, List.of("Wings", "ConeHat", "Halo", "Aura", "Cape", "CustomSkin", "Companion", "Trails", "Footprints", "JumpCircles", "Ride", "Emotes")),
             new Group("fight", Icon.TARGET, List.of("HitEffect", "HitColor", "TargetMarker", "Fatality", "DefeatEffect", "SwordTrail", "SwingAnimation", "HeldArm", "ViewModel", "EnchantGlint")),
-            new Group("world", Icon.GLOBE, List.of("LivingSky", "Ambience", "Rain", "Snow", "Fog", "Fullbright", "GlowMotes", "GreyWorld", "PlaceAnimation", "BlockOutline")),
+            new Group("world", Icon.GLOBE, List.of("LivingSky", "LivingGrass", "Ambience", "Rain", "Snow", "Fog", "Fullbright", "GlowMotes", "GreyWorld", "PlaceAnimation", "BlockOutline")),
             new Group("music", Icon.NOTE, List.of("MusicPanel", "SongText", "MusicPulse", "LiveEdit")),
             new Group("screen", Icon.MONITOR, List.of("Crosshair", "Hotbar", "ArmorStatus", "PotionTimers", "Compass", "InfoPanel", "Keystrokes", "ChatPlace", "Windows", "Zoom", "OwnBody", "MotionBlur", "LowFire")),
             new Group("settings", Icon.GEAR, List.of("Theme", "LiveMode", "GameMenu", "SharedEffects", "ServerPacks")));
@@ -52,6 +52,7 @@ final class PanelPlan {
             Map.entry("GreyWorld", List.of("Greyness", "Colours around you", "Colour radius", "Grey sky")),
             Map.entry("Windows", List.of("Look", "Background opacity")),
             Map.entry("Rain", List.of("When", "Rain amount", "Puddles", "Quality")),
+            Map.entry("LivingGrass", List.of("Wind strength", "Grass blades", "Blade height", "Blade density")),
             Map.entry("Snow", List.of("When", "Amount of snow", "Snow on the ground", "Range")));
 
     /** Seen from the eyes only, so the camera stays there while they are being set. */

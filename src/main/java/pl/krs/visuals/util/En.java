@@ -7,6 +7,8 @@ final class En {
     private En() {}
     static final Map<String, String> T = Map.ofEntries(
             Map.entry("A wheel of emotes under a key.", "A wheel of 32 emotes under the U key. The server gets nothing."),
+            Map.entry("LivingGrass", "Living grass"),
+            Map.entry("Grass blades", "Blades on grass blocks"),
             Map.entry("Islands", "Separate slots"),
             Map.entry("Windows", "Inventory windows"),
             Map.entry("Parchment", "Old map"),
