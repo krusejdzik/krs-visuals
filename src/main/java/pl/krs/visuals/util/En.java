@@ -82,6 +82,7 @@ final class En {
             Map.entry("Coloured fog and mist drifting near the ground.", "Colored fog and mist drifting near the ground."),
             Map.entry("Colour strength", "Color strength"),
             Map.entry("HitColor", "Hit color"),
+            Map.entry("ClearView", "Clear view"),
             Map.entry("SwingAnimation", "Swing animation"),
             Map.entry("Finish", "Skin"),
             Map.entry("Hand", "Hand with fingers"),

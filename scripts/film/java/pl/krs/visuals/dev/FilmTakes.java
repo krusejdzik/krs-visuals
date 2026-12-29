@@ -55,7 +55,41 @@ final class FilmTakes {
     static void all() {
         if ("2".equals(System.getProperty("krs.film.menu"))) { tour(); return; }
         if (System.getProperty("krs.film.menu") != null) { menus(); return; }
-        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); company(); soils(); arm();
+        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); company(); soils(); arm(); fight();
+    }
+
+    // ---- crystals ----
+
+    private static final String FLOOR = "fill -14 -60 -10 20 -60 16 obsidian", GRASS = "fill -14 -60 -10 20 -60 16 grass_block";
+
+    private static void fight() {
+        for (String kind : List.of("Laser", "Minecraft")) {
+            boolean light = kind.equals("Laser");
+            int n = light ? 9 : 10;
+            double last = -3.3 + (n - 1) * 1.9;
+            Take row = take("kr-rzad-" + id(kind), 1920, 1080, 9).at(0.5, -59, -9, 0).cmd("fill -14 -59 -10 20 -52 16 air", FLOOR).end(GRASS).on("Crystals").set("Crystals.Kind=" + kind)
+                    .tick((mc, t) -> {
+                        if (t == -30) for (int i = 0; i < n; i++) commands(mc, "summon end_crystal " + (-3.3 + i * 1.9) + " -59 4.6 {ShowBottom:0b}");
+                        pl.krs.visuals.effect.Crystals.demo = t < 178 ? 0 : -1;
+                    })
+                    .cam((s, p) -> { double x = -2.4 + (last + 1.5) * ease(-1.5, 10.5, s); return orbit(new Vec3d(x, -57.9, 4.6), 14 - 28 * s / 9, 7, 3.9, 56); });
+            if (light) row.night(); else row.time(1500).clear();
+            String[] booms = light ? new String[]{"Shockwave", "Rays", "Spiral", "Implosion", "Lightning"} : new String[]{"Crystal pieces", "Pixel fire", "Hearts", "Stars", "Snowflakes", "Big skull"};
+            String[] looks = light ? new String[]{"Tesseract", "Prism", "Double helix", "Black hole", "Plasma ball"} : new String[]{"Royal crystal", "Magma", "Heart", "Nether star", "Ice crystal", "Skull"};
+            Take boom = take("kr-wybuch-" + id(kind), 1920, 1080, booms.length * 1.9).at(0.5, -59, -13, 0).cmd("fill -14 -59 -10 20 -52 16 air", FLOOR, "effect give @a resistance 120 255 true").end(GRASS, "effect clear @a").on("Crystals").set("Crystals.Kind=" + kind)
+                    .tick((mc, t) -> {
+                        int i = Math.max(0, t) / 38, f = Math.floorMod(t, 38);
+                        if (i >= booms.length) return;
+                        if (t == -10 || t > 0 && f == 0) {
+                            for (String kv : new String[]{(light ? "Laser" : "Model") + " explosion=" + booms[i], (light ? "Laser crystal=" : "Crystal model=") + looks[i]})
+                                for (var s : ModuleManager.getByName("Crystals").getSettings()) if (kv.startsWith(s.getName() + "=")) s.fromJson(new com.google.gson.JsonPrimitive(kv.substring(kv.indexOf('=') + 1)));
+                            commands(mc, "tp @a 0.5 -59 -13 0 0", "summon end_crystal 0.5 -59 4.5 {ShowBottom:0b}");
+                        }
+                        if (t > 0 && f == 15) commands(mc, "damage @e[type=end_crystal,limit=1] 1 player_attack by @p");
+                    })
+                    .cam((s, p) -> orbit(new Vec3d(0.5, -57.9, 4.5), -16 + 32 * s / (booms.length * 1.9), 9, 5.6, 56));
+            if (light) boom.night(); else boom.time(1500).clear();
+        }
     }
 
     // ---- the visible arm ----

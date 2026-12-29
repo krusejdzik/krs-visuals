@@ -27,7 +27,7 @@ final class PanelPlan {
 
     static final List<Group> GROUPS = List.of(
             new Group("figure", Icon.PERSON, List.of("Wings", "ConeHat", "Halo", "Aura", "Cape", "CustomSkin", "Companion", "Trails", "Footprints", "JumpCircles", "Ride", "Emotes")),
-            new Group("fight", Icon.TARGET, List.of("HitEffect", "HitColor", "TargetMarker", "Fatality", "DefeatEffect", "SwordTrail", "SwingAnimation", "HeldArm", "ViewModel", "EnchantGlint")),
+            new Group("fight", Icon.TARGET, List.of("HitEffect", "HitColor", "TargetMarker", "Fatality", "DefeatEffect", "Crystals", "SwordTrail", "SwingAnimation", "HeldArm", "ViewModel", "EnchantGlint")),
             new Group("world", Icon.GLOBE, List.of("LivingSky", "LivingGrass", "Ambience", "Rain", "Snow", "Fog", "Fullbright", "GlowMotes", "GreyWorld", "PlaceAnimation", "BlockOutline")),
             new Group("music", Icon.NOTE, List.of("MusicPanel", "SongText", "MusicPulse", "LiveEdit")),
             new Group("screen", Icon.MONITOR, List.of("Crosshair", "Hotbar", "ArmorStatus", "PotionTimers", "Compass", "InfoPanel", "Keystrokes", "ChatPlace", "Windows", "Zoom", "OwnBody", "MotionBlur", "LowFire")),
@@ -48,6 +48,7 @@ final class PanelPlan {
             Map.entry("LiveMode", List.of("Hide my coordinates", "Hide my nick", "Instead of my nick", "Hide passwords")),
             Map.entry("SharedEffects", List.of("Show mine to others", "Seen from")),
             Map.entry("Fatality", List.of("Fatality", "Whose kills", "Volume")),
+            Map.entry("Crystals", List.of("Kind", "Crystal model", "Laser crystal", "Model explosion", "Laser explosion", "Size")),
             Map.entry("ViewModel", List.of("X", "Y", "Z", "Scale")),
             Map.entry("GreyWorld", List.of("Greyness", "Colours around you", "Colour radius", "Grey sky")),
             Map.entry("Windows", List.of("Look", "Background opacity")),

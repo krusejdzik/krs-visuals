@@ -12,12 +12,12 @@ import java.util.List;
  */
 public enum ReadySets {
     CALM("LivingSky", "Crosshair", "Hotbar"),
-    FIGHT("SwordTrail", "HitEffect", "HitColor", "TargetMarker", "Fatality", "HeldArm", "Crosshair", "ArmorStatus"),
+    FIGHT("SwordTrail", "HitEffect", "HitColor", "TargetMarker", "Fatality", "Crystals", "HeldArm", "Crosshair", "ArmorStatus"),
     FILM("LivingSky", "Rain", "Wings", "Aura", "MotionBlur");
 
     /** The decorations a set may switch off; the rest is a matter of habit or comfort. */
     public static final List<String> DECORATIONS = List.of("Wings", "ConeHat", "Halo", "Aura", "Cape", "Companion", "Trails", "Footprints", "JumpCircles", "HitEffect", "HitColor", "TargetMarker",
-            "Fatality", "DefeatEffect", "SwordTrail", "HeldArm", "LivingSky", "LivingGrass", "Rain", "Snow", "Fog", "GlowMotes", "GreyWorld", "PlaceAnimation", "SongText", "MusicPulse", "LiveEdit", "Crosshair",
+            "Fatality", "DefeatEffect", "Crystals", "SwordTrail", "HeldArm", "LivingSky", "LivingGrass", "Rain", "Snow", "Fog", "GlowMotes", "GreyWorld", "PlaceAnimation", "SongText", "MusicPulse", "LiveEdit", "Crosshair",
             "Hotbar", "ArmorStatus", "MotionBlur");
 
     public final List<String> effects;

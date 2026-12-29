@@ -37,6 +37,7 @@ public class KrsVisuals implements ClientModInitializer {
     public void onInitializeClient() {
         pl.krs.visuals.util.Lang.load();
         Effects.register();
+        pl.krs.visuals.effect.Crystals.init();
         LOGGER.info("{} loaded {} effects", NAME, ModuleManager.getModules().size());
 
         ConfigManager.load();
@@ -50,6 +51,7 @@ public class KrsVisuals implements ClientModInitializer {
             pl.krs.visuals.dev.WindowBench.init();
             pl.krs.visuals.dev.PanelBench.init();
             pl.krs.visuals.dev.GrassBench.init();
+            pl.krs.visuals.dev.FightBench.init();
             pl.krs.visuals.dev.Together.init();
         }
 

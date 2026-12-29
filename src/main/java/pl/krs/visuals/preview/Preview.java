@@ -61,7 +61,7 @@ import java.util.function.Supplier;
  */
 public final class Preview {
     /** What the figure does. */
-    private enum Act { REST, RUN, SHOW, FIGHT, KILL, BUILD, LOOK, HAND }
+    private enum Act { REST, RUN, SHOW, FIGHT, KILL, BUILD, LOOK, HAND, CRYSTAL }
 
     /** yaw is the side the camera looks from: 0 from behind, 90 from the figure's left, 180 from the front; high is the point it looks at. */
     private record Scene(Act act, double yaw, double pitch, double far, double high) {}
@@ -88,6 +88,7 @@ public final class Preview {
         SCENES.put(TargetMarker.class, new Scene(Act.FIGHT, 62, 14, 6.0, 1.0));
         SCENES.put(HitEffect.class, new Scene(Act.FIGHT, 66, 10, 5.7, 1.1));
         SCENES.put(HitColor.class, new Scene(Act.FIGHT, 46, 8, 5.4, 1.0));
+        SCENES.put(Crystals.class, new Scene(Act.CRYSTAL, 62, 14, 6.4, 1.1));
         SCENES.put(SwordTrail.class, new Scene(Act.FIGHT, 112, 10, 5.7, 1.3));
         SCENES.put(DefeatEffect.class, new Scene(Act.KILL, 52, 12, 6.4, 1.1));
         SCENES.put(Fatality.class, new Scene(Act.KILL, 62, 12, 6.8, 1.2));
@@ -133,6 +134,7 @@ public final class Preview {
         PARTS.put(MusicPulse.class, MusicPulse::new);
         PARTS.put(DefeatEffect.class, DefeatEffect::new);
         PARTS.put(Fatality.class, Fatality::new);
+        PARTS.put(Crystals.class, Crystals::new);
         PARTS.put(SwordTrail.class, SwordTrail::new);
         PARTS.put(Companion.class, Companion::new);
         PARTS.put(Footprints.class, Footprints::new);
@@ -310,7 +312,7 @@ public final class Preview {
                 for (Iterator<Entity> it = world.extras.iterator(); it.hasNext(); ) {
                     Entity e = it.next();
                     e.tick();
-                    if (e.isRemoved() || e.age > 40) it.remove();
+                    if (e.isRemoved() || e.age > 40 && !(e instanceof net.minecraft.entity.decoration.EndCrystalEntity)) it.remove();
                 }
             } finally { leave(); }
         }
@@ -353,7 +355,7 @@ public final class Preview {
             world.extras.clear();
             if (foe != null) { world.actors.remove(foe); foe = null; }
             boolean armed = scene.act == Act.FIGHT || scene.act == Act.KILL || scene.act == Act.HAND;
-            me.equipStack(EquipmentSlot.MAINHAND, armed ? new ItemStack(Items.DIAMOND_SWORD) : scene.act == Act.BUILD ? new ItemStack(Items.STONE_BRICKS) : ItemStack.EMPTY);
+            me.equipStack(EquipmentSlot.MAINHAND, armed ? new ItemStack(Items.DIAMOND_SWORD) : scene.act == Act.BUILD ? new ItemStack(Items.STONE_BRICKS) : scene.act == Act.CRYSTAL ? new ItemStack(Items.END_CRYSTAL) : ItemStack.EMPTY);
             wear();
             me.setOnFire(m instanceof LowFire);
             world.setRainGradient(m instanceof Rain || m instanceof Snow ? 1 : 0);
@@ -405,6 +407,7 @@ public final class Preview {
                 case KILL -> kill();
                 case BUILD -> build();
                 case LOOK -> look();
+                case CRYSTAL -> crystal();
                 case HAND -> { if (opened instanceof Knives) {
                     // first a look, then the three blows, then the other look
                     int step = t % 270;
@@ -546,6 +549,25 @@ public final class Preview {
             PlaceAnimation.onStage(p, s);
         }
 
+        /** A crystal on obsidian: it turns for a while, then a blow sets it off. */
+        private void crystal() {
+            BlockPos p = spot(0, 0);
+            if (world.built.isEmpty()) world.built.put(p, Blocks.OBSIDIAN.getDefaultState());
+            int k = t % 100;
+            if (k == 2 && world.extras.isEmpty()) {
+                me.swing();
+                var e = new net.minecraft.entity.decoration.EndCrystalEntity(world, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5);
+                e.setShowBottom(false);
+                world.extras.add(e);
+            }
+            if (k == 72) me.swing();
+            if (k == 74 && !world.extras.isEmpty()) {
+                Vec3d at = world.extras.getFirst().getEntityPos();
+                world.extras.clear();
+                Crystals.onStage(at);
+            }
+        }
+
         private void look() {
             if (world.built.isEmpty()) {
                 world.built.put(spot(-1, 0), Blocks.OAK_LOG.getDefaultState());
@@ -581,7 +603,7 @@ public final class Preview {
             double room = MathHelper.clamp(1.15 / Math.max(0.3, width * mc.getWindow().getFramebufferWidth() / Math.max(1, mc.getWindow().getFramebufferHeight())), 1, 2);
             far += (scene.far * room - far) * k;
             high += (scene.high - high) * k;
-            ahead += ((pair ? 1.15 : scene.act == Act.BUILD || scene.act == Act.LOOK ? 1.4 : scene.act == Act.RUN ? -0.8 : 0) - ahead) * k;
+            ahead += ((pair ? 1.15 : scene.act == Act.BUILD || scene.act == Act.LOOK || scene.act == Act.CRYSTAL ? 1.4 : scene.act == Act.RUN ? -0.8 : 0) - ahead) * k;
             side += ((hand ? 0 : middle) - side) * k;
 
             Vec3d feet = hand ? me.getLerpedPos(td) : new Vec3d(MathHelper.lerp(td, me.lastX, x), 0, MathHelper.lerp(td, me.lastZ, z));

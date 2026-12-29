@@ -339,6 +339,28 @@ public final class Showcase {
         }, "ViewModel");
         for (String[] m : new String[][]{{"Smooth", "płynna"}, {"Slide", "cięcie"}, {"Sweep", "szeroki zamach"}, {"Chop", "rąbnięcie z góry"}, {"Uppercut", "cios od dołu"}, {"Push", "pchnięcie"}, {"Spin", "obrót"}, {"Flip", "salto"}, {"Double slash", "podwójne cięcie"}, {"Whirlwind", "wir"}, {"Hammer", "młot"}, {"Reverse grip", "odwrócony chwyt"}, {"Thrust combo", "seria pchnięć"}, {"Backhand", "z bekhendu"}, {"Meteor", "meteor"}, {"Katana", "katana"}})
             scene("18-" + id(m[0]), "Animacja uderzenia: " + m[1], "Inny zamach ręką, sam cios bez zmian", 38, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=" + m[0], swing, "SwingAnimation");
+        for (String kind : List.of("Laser", "Minecraft")) {
+            scene("82-krysztaly-" + id(kind), "Kryształy", "Dwa rodzaje, dziewiętnaście wyglądów", 180, View.FIRST, kind.equals("Laser"), "", "", "Crystals.Kind=" + kind, (mc, t) -> {
+                if (t % 90 == 0) {
+                    commands(mc, "kill @e[type=end_crystal]", "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 4");
+                    for (int i = 0; i < 5; i++) commands(mc, "summon end_crystal " + (-3.3 + i * 1.9) + " -59 4.6 {ShowBottom:0b}");
+                    pl.krs.visuals.effect.Crystals.demo = t / 90 * 5;
+                }
+                if (t == 179) { pl.krs.visuals.effect.Crystals.demo = -1; commands(mc, "kill @e[type=end_crystal]", "fill -16 -60 -11 16 -60 18 deepslate_tiles"); }
+            }, "Crystals");
+            String[] booms = kind.equals("Laser") ? new String[]{"Shockwave", "Rays", "Spiral", "Implosion", "Lightning", "From the game"} : new String[]{"Crystal pieces", "Pixel fire", "Hearts", "Stars", "Snowflakes", "Big skull"};
+            String[] looks = kind.equals("Laser") ? new String[]{"Tesseract", "Prism", "Double helix", "Black hole", "Plasma ball", "Atom"} : new String[]{"Royal crystal", "Magma", "Heart", "Nether star", "Ice crystal", "Skull"};
+            scene("82-wybuch-" + id(kind), "Kryształy", "Własny wybuch zamiast dymu", 34 * 6, View.FIRST, kind.equals("Laser"), "", "", "Crystals.Kind=" + kind, (mc, t) -> {
+                int i = t / 34, f = t % 34;
+                if (f == 0) {
+                    commands(mc, "effect give @a resistance 60 255 true", "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 6", "summon end_crystal 0.5 -59 6.5 {ShowBottom:0b}");
+                    set("Crystals." + kind.replace("Minecraft", "Model") + " explosion=" + booms[i]);
+                    set("Crystals." + (kind.equals("Laser") ? "Laser crystal=" : "Crystal model=") + looks[i]);
+                }
+                if (f == 11) commands(mc, "damage @e[type=end_crystal,limit=1] 1 player_attack by @p");
+                if (t == 34 * 6 - 1) commands(mc, "effect clear @a", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+            }, "Crystals");
+        }
         scene("75-czat", "Miejsce czatu", "Czat tam, gdzie chcesz, a linki dalej działają", 60, View.FIRST, false, "", "", "", (mc, t) -> {
             var w = pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.ChatPlace.class);
             int sw = mc.getWindow().getScaledWidth(), sh = mc.getWindow().getScaledHeight();
@@ -1010,7 +1032,7 @@ public final class Showcase {
             mc.options.hudHidden = false;
             mc.options.setPerspective(Perspective.FIRST_PERSON);
             KrsVisuals.LOGGER.info("KRS SHOWCASE DONE");
-            if (record) mc.scheduleStop();
+            if (record || Boolean.getBoolean("krs.showcase.close")) mc.scheduleStop();
             else SettingsScreen.openForTest(Category.PLAYER, null);
             return;
         }

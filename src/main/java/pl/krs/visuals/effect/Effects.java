@@ -22,6 +22,7 @@ public final class Effects {
         ModuleManager.register(new OwnBody());
         ModuleManager.register(new HitEffect());
         ModuleManager.register(new HitColor());
+        ModuleManager.register(new Crystals());
         ModuleManager.register(new SwingAnimation());
         ModuleManager.register(new EnchantGlint());
         ModuleManager.register(new GlowMotes());
