@@ -33,6 +33,9 @@ public class Shields extends Module {
     private final BoolSetting useTheme = add(new BoolSetting("Use theme", true));
     private final ColorSetting color = add(new ColorSetting("Colour", 0xFF3FA9FF, false));
 
+    public static String[] models() { return ShieldModels.MODELS; }
+    public static String[] lasers() { return ShieldModels.LASERS; }
+
     public Shields() { super("Shields", "Your shield as a carved model or made of light.", Category.COMBAT); }
 
     /** All that changes the look, because the game keeps the picture of an icon for as long as nothing in it changes. */
@@ -48,6 +51,9 @@ public class Shields extends Module {
         return new Worn(laser, laser ? s.laser.get() : s.model.get(), a, ColorUtil.lerp(a, 0xFFFFFFFF, .45f), s.size.getFloat(), raised);
     }
 
+    /** The shine goes over what is already there. */
+    static boolean glinting(net.minecraft.client.render.RenderLayer l) { return l == net.minecraft.client.render.RenderLayers.entityGlint() || l == pl.krs.visuals.render.Render3D.GLINT_LIGHT; }
+
     public static final SpecialModelRenderer<Worn> ITEM = new SpecialModelRenderer<>() {
         @Override
         public void render(Worn w, ItemDisplayContext where, MatrixStack m, OrderedRenderCommandQueue queue, int light, int overlay, boolean glint, int outline) {
@@ -56,7 +62,7 @@ public class Shields extends Module {
             // the shield of the game looks towards positive z, models the other way
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180));
             m.scale(w.size, w.size, w.size);
-            ShieldModels.draw(w.laser, w.design, m, (layer, part) -> queue.submitCustom(m, layer, part), light, w.a, w.b, ShieldColour.tint(where), where == ItemDisplayContext.GUI, w.raised);
+            ShieldModels.draw(w.laser, w.design, m, (layer, part) -> queue.getBatchingQueue(glinting(layer) ? 1 : 0).submitCustom(m, layer, part), light, w.a, w.b, ShieldColour.tint(where), where == ItemDisplayContext.GUI, w.raised, glint);
             m.pop();
         }
 

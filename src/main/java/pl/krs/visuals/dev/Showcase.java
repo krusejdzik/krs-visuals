@@ -412,6 +412,25 @@ public final class Showcase {
                 if (t == 119) commands(mc, "item replace entity @p weapon.offhand with air");
             }, with.toArray(new String[0]));
         }
+        // every shield in the visible arm, enchanted; the left hand, then the right one
+        for (boolean light : new boolean[]{false, true}) for (int way = 0; way < 4; way++) {
+            boolean right = way == 1, outside = way == 2, plain = way == 3;
+            List<String> all = List.of(light ? pl.krs.visuals.effect.Shields.lasers() : pl.krs.visuals.effect.Shields.models());
+            scene("89-tarcze-" + (light ? "laser" : "model") + (right ? "-prawa" : outside ? "-z-przodu" : plain ? "-bez-reki" : "-lewa"), "Tarcze", "Zaklęte, w widocznej ręce", all.size() * 30, outside ? View.FRONT : View.FIRST, false, "", right ? "shield[enchantments={unbreaking:3}]" : "diamond_sword", "Shields.Kind=" + (light ? "Laser" : "Minecraft"), (mc, t) -> {
+                if (t == 0) commands(mc, "tp @a 0.5 -59 0.5 0 4", right ? "item replace entity @p weapon.offhand with air" : "item replace entity @p weapon.offhand with shield[enchantments={unbreaking:3}]");
+                if (t % 30 == 0) set("Shields." + (light ? "Laser shield=" : "Shield model=") + all.get(t / 30));
+                mc.options.useKey.setPressed(t % 30 >= 14 && t % 30 < 28);
+                if (t == all.size() * 30 - 1) { mc.options.useKey.setPressed(false); commands(mc, "item replace entity @p weapon.offhand with air"); }
+            }, plain ? new String[]{"Shields", "EnchantGlint"} : new String[]{"Shields", "EnchantGlint", "HeldArm"});
+        }
+        for (View v : new View[]{View.FRONT, View.FIRST}) {
+            String[] looks = {"Kind=Skin", "Kind=Minecraft;Totem model=Golden idol", "Kind=Minecraft;Totem model=Skull king", "Kind=Laser;Laser totem=Neon totem", "Kind=Laser;Laser totem=Phoenix", "Kind=Laser;Laser totem=Rune", "Kind=Laser;Laser totem=Prism"};
+            scene("89-totemy" + (v == View.FIRST ? "-oczy" : ""), "Totemy", "Z połyskiem", looks.length * 20, v, false, "", "totem_of_undying[enchantment_glint_override=true]", "", (mc, t) -> {
+                if (t == 0) commands(mc, "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with totem_of_undying");
+                if (t % 20 == 0) for (String s : looks[t / 20].split(";")) set("Totems." + s);
+                if (t == looks.length * 20 - 1) commands(mc, "item replace entity @p weapon.offhand with air");
+            }, "Totems", "EnchantGlint", "HeldArm");
+        }
         // every shield for a while, then raised
         for (boolean light : new boolean[]{false, true}) for (View v : new View[]{View.FRONT, View.FIRST}) {
             List<String> all = light ? List.of("Neon shield", "Honeycomb", "Energy disc", "Rune shield", "Winged shield", "Prism shield") : List.of("Royal shield", "Viking shield", "Dragon shield", "Obsidian shield", "Frost shield", "Magma shield", "Skull shield", "Golden sun");

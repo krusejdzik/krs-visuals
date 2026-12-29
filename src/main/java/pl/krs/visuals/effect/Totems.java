@@ -120,7 +120,7 @@ public class Totems extends Module {
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(icon ? 204 : HeldArm.inFist ? where.isLeftHand() ? 58 : 130 : eyes ? where.isLeftHand() ? 138 : 222 : 180));
             if (eyes) m.scale(0.8f, 0.8f, 0.8f);
             if (icon) m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-10));
-            TotemModels.draw((TotemModels.Look) w.look, m, (layer, part) -> queue.submitCustom(m, layer, part), light, w.a, w.b, icon);
+            TotemModels.draw((TotemModels.Look) w.look, m, (layer, part) -> queue.getBatchingQueue(Shields.glinting(layer) ? 1 : 0).submitCustom(m, layer, part), light, w.a, w.b, icon, glint);
             m.pop();
         }
 

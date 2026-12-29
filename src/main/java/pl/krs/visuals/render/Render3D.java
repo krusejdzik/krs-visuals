@@ -59,6 +59,17 @@ public final class Render3D {
                     .withCull(true)
                     .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS)
                     .build()).expectedBufferSize(1 << 16).build());
+    /** The shine of enchanted things for shapes of light: the game's own lies only on what has left its depth, and light leaves none. */
+    public static final RenderLayer GLINT_LIGHT = RenderLayerInvoker.krs$of("krs_glint_light", RenderSetup.builder(
+            RenderPipeline.builder(RenderPipelinesAccessor.krs$transforms(), RenderPipelinesAccessor.krs$fog(), RenderPipelinesAccessor.krs$globals())
+                    .withLocation(Identifier.of("krsvisuals", "pipeline/glint_light"))
+                    .withVertexShader("core/glint").withFragmentShader("core/glint").withSampler("Sampler0")
+                    .withBlend(BlendFunction.GLINT)
+                    .withDepthWrite(false)
+                    .withCull(false)
+                    .withVertexFormat(VertexFormats.POSITION_TEXTURE, VertexFormat.DrawMode.QUADS)
+                    .build()).texture("Sampler0", net.minecraft.client.render.item.ItemRenderer.ITEM_ENCHANTMENT_GLINT)
+            .textureTransform(net.minecraft.client.render.TextureTransform.ENTITY_GLINT_TEXTURING).build());
     public static final RenderLayer QUADS = RenderLayers.debugQuads();
     public static final RenderLayer LINES = RenderLayers.lines();
 

@@ -10,6 +10,12 @@ public interface RenderPipelinesAccessor {
     @Accessor("POSITION_COLOR_SNIPPET")
     static RenderPipeline.Snippet krs$positionColor() { throw new AssertionError(); }
 
+    @Accessor("FOG_SNIPPET")
+    static RenderPipeline.Snippet krs$fog() { throw new AssertionError(); }
+
+    @Accessor("GLOBALS_SNIPPET")
+    static RenderPipeline.Snippet krs$globals() { throw new AssertionError(); }
+
     @Accessor("TRANSFORMS_AND_PROJECTION_SNIPPET")
     static RenderPipeline.Snippet krs$transforms() { throw new AssertionError(); }
 }

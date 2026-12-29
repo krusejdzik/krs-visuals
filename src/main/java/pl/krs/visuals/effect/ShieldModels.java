@@ -1,5 +1,7 @@
 package pl.krs.visuals.effect;
 
+import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
 import pl.krs.visuals.render.Render3D;
@@ -357,12 +359,49 @@ final class ShieldModels {
         }
     }
 
+    static void spot(VertexConsumer vc, Matrix4f m, float x, float y) {
+        vc.vertex(m.m00() * x + m.m10() * y + m.m30(), m.m01() * x + m.m11() * y + m.m31(), m.m02() * x + m.m12() * y + m.m32()).texture(x / 64, -y / 64);
+    }
+
+    /** The surface inside half an outline and its mirror picture, seen from a point within. */
+    static void sheet(VertexConsumer vc, Matrix4f m, float[] half, float x, float y) {
+        for (int side = -1; side <= 1; side += 2) for (int i = 0; i + 3 < half.length; i += 2) {
+            spot(vc, m, x * side, y);
+            spot(vc, m, half[i] * side, half[i + 1]);
+            spot(vc, m, half[i + 2] * side, half[i + 3]);
+            spot(vc, m, half[i + 2] * side, half[i + 3]);
+        }
+    }
+
+    static void disc(VertexConsumer vc, Matrix4f m, float r) {
+        for (int i = 0; i < 16; i++) {
+            spot(vc, m, 0, 0);
+            for (int k = 0; k < 3; k++) { double w = (i * 2 + k) * Math.PI / 16; spot(vc, m, (float) Math.cos(w) * r, (float) Math.sin(w) * r); }
+        }
+    }
+
+    /** The surface of a shield of light, for the shine of an enchanted one. */
+    private static void shine(VertexConsumer vc, Matrix4f m, String design) {
+        switch (design) {
+            case "Honeycomb" -> {
+                for (int i = 0; i < CELLS.length; i += 2) for (int half = 0; half < 2; half++) for (int k = 0; k < 4; k++) {
+                    double w = (half * 3 + k + .5) * Math.PI / 3;
+                    spot(vc, m, CELLS[i] + (float) Math.cos(w) * 1.92f, CELLS[i + 1] + (float) Math.sin(w) * 1.92f);
+                }
+            }
+            case "Energy disc" -> disc(vc, m, 8.6f);
+            case "Rune shield" -> disc(vc, m, 8.8f);
+            case "Prism shield" -> { for (int i = 0; i < 6; i += 2) { spot(vc, m, 0, 0); for (int k = 0; k < 3; k++) spot(vc, m, RIM[(i + k) % 6 * 2], RIM[(i + k) % 6 * 2 + 1]); } }
+            default -> sheet(vc, m, design.equals("Winged shield") ? SMALL[0] : EDGE, 0, 1);
+        }
+    }
+
     private static final float[] ROW = new float[40];
     private static final Matrix4f SAME = new Matrix4f();
     private static final org.joml.Vector4f V4 = new org.joml.Vector4f();
 
     /** wash: a colour laid over all of it, its alpha being how much. flat: seen without perspective, as an icon. */
-    static void draw(boolean laser, String design, MatrixStack m, TotemModels.Out out, int light, int a, int b, int wash, boolean flat, boolean raised) {
+    static void draw(boolean laser, String design, MatrixStack m, TotemModels.Out out, int light, int a, int b, int wash, boolean flat, boolean raised, boolean glint) {
         m.push();
         if (laser) {
             float k = (wash >>> 24) / 255f;
@@ -376,6 +415,7 @@ final class ShieldModels {
                 light(p, design, (flat ? .022f : .013f) * s, (flat ? .06f : .046f) * s, flat ? .5 : (System.nanoTime() / 1_000_000 % 1_000_000) / 1000.0, ca, cb, raised);
                 p.flat = false;
             });
+            if (glint) out.draw(Render3D.GLINT_LIGHT, (e, vc) -> shine(vc, new Matrix4f(e.getPositionMatrix()).scale(1 / 16f).translate(0, 0, -1.6f), design));
         } else {
             HatModel h = model(design);
             m.scale(CELL / 16, CELL / 16, CELL / 16);
@@ -386,6 +426,7 @@ final class ShieldModels {
                 h.draw(own, vc, light, a | 0xFF000000, 255);
                 HatModel.wash = 0;
             });
+            if (glint) out.draw(RenderLayers.entityGlint(), (e, vc) -> h.glint(e.getPositionMatrix(), vc, CELL));
         }
         m.pop();
     }

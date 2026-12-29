@@ -97,7 +97,7 @@ public final class FightBench {
             for (int i = 0; i < 12; i++) c[2 + i] = "summon end_crystal " + (i % 4 * 2 - 3) + " 200 " + (5 + i / 4 * 2) + " {ShowBottom:0b}";
             run(mc, c);
         }
-        if (k % 20 == 1 && Boolean.getBoolean("krs.bench.shield")) run(mc, "item replace entity @p weapon.offhand with shield");
+        if (k % 20 == 1 && Boolean.getBoolean("krs.bench.shield")) run(mc, "item replace entity @p weapon.offhand with shield[enchantments={unbreaking:3}]");
         // two totems in the hands and one used every second, told the way a server does
         if (k % 20 == 1 && Boolean.getBoolean("krs.bench.totem")) {
             run(mc, "item replace entity @p weapon.mainhand with totem_of_undying", "item replace entity @p weapon.offhand with totem_of_undying");

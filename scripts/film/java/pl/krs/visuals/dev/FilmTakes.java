@@ -161,6 +161,23 @@ final class FilmTakes {
                 else t.cam((s, p) -> orbit(p.add(0, 1.0, 0), -14 + 24 * Math.sin(s * 1.1), 5, 2.5, 50));
             }
         }
+        // enchanted ones, raised by the visible arm
+        for (boolean eyes : new boolean[]{true, false}) {
+            List<String> some = List.of("Minecraft/Royal shield", "Minecraft/Obsidian shield", "Minecraft/Magma shield", "Laser/Neon shield", "Laser/Honeycomb", "Laser/Prism shield");
+            Take t = take("ta-polysk" + (eyes ? "-oczy" : ""), 1920, 1080, some.size() * 2).time(eyes ? 1200 : 13200).clear().at(0.5, -59, -4, eyes ? 0 : 180).item("diamond_sword")
+                    .cmd("item replace entity @a weapon.offhand with shield[enchantments={unbreaking:3}]").on("Shields", "EnchantGlint")
+                    .tick((mc, n) -> {
+                        if (n < 0) return;
+                        String[] it = some.get(Math.min(some.size() - 1, n / 40)).split("/");
+                        if (n % 40 == 0) for (var s : pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.Shields.class).getSettings()) {
+                            if (s.getName().equals("Kind")) ((pl.krs.visuals.setting.ModeSetting) s).set(it[0]);
+                            if (s.getName().equals(it[0].equals("Laser") ? "Laser shield" : "Shield model")) ((pl.krs.visuals.setting.ModeSetting) s).set(it[1]);
+                        }
+                        mc.options.useKey.setPressed(n % 40 >= 10 && n % 40 < 32 && n < some.size() * 40 - 2);
+                    }).end("clear @a");
+            if (eyes) t.pitch(4).hand().hud().on("HeldArm");
+            else t.cam((s, p) -> orbit(p.add(0, 1.0, 0), -14 + 24 * Math.sin(s * 1.1), 5, 2.5, 50));
+        }
         java.util.function.BiConsumer<MinecraftClient, Integer> blow = (mc, n) -> {
             if (n == 70) commands(mc, "item replace entity @a weapon.offhand with shield[base_color=blue,banner_patterns=[{pattern:creeper,color:white}]]");
             if (n == 16 || n == 86) mc.player.getItemCooldownManager().set(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD), 32);
