@@ -1,9 +1,12 @@
 package pl.krs.visuals.effect;
 
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
-
+import org.lwjgl.system.MemoryUtil;
+import pl.krs.visuals.mixin.BufferBuilderAccessor;
 import pl.krs.visuals.render.Vtx;
 
 import java.util.ArrayList;
@@ -299,6 +302,37 @@ final class HatModel {
                 made = made & 0xFFFFFF | alpha << 24;
             }
             ready[i] = made;
+        }
+    }
+
+    /** The same faces once more for the shine of an enchanted thing; it only lies where the model has just been drawn. pixel is the size of a cube in pixels of the game. */
+    void glint(org.joml.Matrix4f p, VertexConsumer vc, float pixel) {
+        if (colors == null || colors.length != quads.size()) bake();
+        float[] a = at;
+        if (a.length == 0) return;
+        float k = pixel / 64;
+        float m00 = p.m00(), m01 = p.m01(), m02 = p.m02(), m10 = p.m10(), m11 = p.m11(), m12 = p.m12(), m20 = p.m20(), m21 = p.m21(), m22 = p.m22(), m30 = p.m30(), m31 = p.m31(), m32 = p.m32();
+        if (vc instanceof BufferBuilderAccessor b && b.krs$mode() == VertexFormat.DrawMode.QUADS && b.krs$format() == VertexFormats.POSITION_TEXTURE) {
+            // the same bytes the game would write, without its questions at every corner (as in Recorded)
+            int size = b.krs$format().getVertexSize(), n = a.length / 3;
+            b.krs$check();
+            b.krs$end();
+            long to = b.krs$allocator().allocate(n * size);
+            for (int i = 0; i < a.length; i += 3, to += size) {
+                float x = a[i], y = a[i + 1], z = a[i + 2];
+                MemoryUtil.memPutFloat(to, m00 * x + m10 * y + m20 * z + m30);
+                MemoryUtil.memPutFloat(to + 4, m01 * x + m11 * y + m21 * z + m31);
+                MemoryUtil.memPutFloat(to + 8, m02 * x + m12 * y + m22 * z + m32);
+                MemoryUtil.memPutFloat(to + 12, (x + z) * k);
+                MemoryUtil.memPutFloat(to + 16, (z * 0.5f - y) * k);
+            }
+            b.krs$last(to - size);
+            b.krs$count(b.krs$count() + n);
+            return;
+        }
+        for (int i = 0; i < a.length; i += 3) {
+            float x = a[i], y = a[i + 1], z = a[i + 2];
+            vc.vertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32).texture((x + z) * k, (z * 0.5f - y) * k);
         }
     }
 

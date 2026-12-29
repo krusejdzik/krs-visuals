@@ -162,6 +162,7 @@ public final class TotemModels {
             {0, 3.4f, 1.4f, 5.6f, 3.6f, 6.6f, 6, 5.8f, 7.2f, 3.4f, 6.6f, .4f, 4, -3.4f, 0, -7.4f}, {0, 3.4f, 2.4f, 1.6f, 0, -7.4f}, {2.4f, 1.6f, 3.6f, 6.6f}, {2.4f, 1.6f, 7.2f, 3.4f}, {2.4f, 1.6f, 4, -3.4f}};
     private static final float[][] SKULL = {
             {0, 7.4f, 3.6f, 6.8f, 5.8f, 4.4f, 5.8f, .8f, 4.4f, -1.6f, 3.4f, -2.2f, 3.4f, -6, 0, -6.6f}, {1.2f, 2.4f, 2.4f, 3.4f, 4.4f, 2.6f, 4, .4f, 1.8f, .2f, 1.2f, 2.4f}, {0, -.4f, .9f, -2, 0, -1.7f}, {1.2f, -3.6f, 1.2f, -6.4f}};
+    private static final float[] DIAMOND = {0, 7.3f, 4.6f, 0, 0, -7.3f};
     private static final float[][] TRIANGLE = {{0, 5.6f, 4.9f, -2.9f, 0, -2.9f}, {0, 1.6f, 1.9f, 0, 0, -1.6f}};
 
     private static final float[] ROW = new float[80];
@@ -219,7 +220,10 @@ public final class TotemModels {
     private static final Matrix4f SAME = new Matrix4f();
 
     /** The totem stands around the origin of the matrices, a block high, its face at negative z. flat: seen without perspective, as an icon. */
-    static void draw(Look l, MatrixStack m, Out out, int light, int a, int b, boolean flat) {
+    static void draw(Look l, MatrixStack m, Out out, int light, int a, int b, boolean flat) { draw(l, m, out, light, a, b, flat, false); }
+
+    /** glint: enchanted, as some servers have them. */
+    static void draw(Look l, MatrixStack m, Out out, int light, int a, int b, boolean flat, boolean glint) {
         m.push();
         if (l.kind.equals("Laser")) {
             out.draw(Render3D.GLOW, (e, vc) -> {
@@ -230,6 +234,17 @@ public final class TotemModels {
                 float k = at.getColumn(1, V4).length();
                 light(p, l.design, (flat ? .021f : .012f) * k, (flat ? .055f : .042f) * k, flat ? .5 : (System.nanoTime() / 1_000_000 % 1_000_000) / 1000.0, a, b);
                 p.flat = false;
+            });
+            if (glint) out.draw(Render3D.GLINT_LIGHT, (e, vc) -> {
+                Matrix4f at = new Matrix4f(e.getPositionMatrix()).scale(1 / 17f);
+                switch (l.design) {
+                    case "Phoenix" -> { ShieldModels.sheet(vc, at, WINGS[0], 0, 0); ShieldModels.sheet(vc, at, WINGS[1], 4.4f, 3); }
+                    case "Crystal heart" -> ShieldModels.sheet(vc, at, HEART[0], 0, 1);
+                    case "Skull of light" -> ShieldModels.sheet(vc, at, SKULL[0], 0, 1);
+                    case "Rune" -> ShieldModels.disc(vc, at, 7.6f);
+                    case "Prism" -> ShieldModels.sheet(vc, at, DIAMOND, 0, 0);
+                    default -> ShieldModels.sheet(vc, at, TOTEM[0], 0, -.5f);
+                }
             });
         } else if (l.kind.equals("Skin") && l.skin != null) {
             Figure f = FIGURES.computeIfAbsent(l.skin, id -> {
@@ -242,6 +257,7 @@ public final class TotemModels {
             m.translate(0, -0.42f, 0);
             m.scale(1 / 40f, 1 / 40f, 1 / 40f);
             out.draw(RenderLayers.entityCutoutNoCull(l.skin), (e, vc) -> f.paint(e, vc, light, null));
+            if (glint) out.draw(RenderLayers.entityGlint(), (e, vc) -> f.paint(e, vc, light, null));
             out.draw(Fx.solid(), (e, vc) -> carved(PLINTH, e, vc, light, a));
         } else {
             HatModel h = model(l.design);
@@ -249,6 +265,7 @@ public final class TotemModels {
             if (k < 1 / 18f) m.translate(0, -0.06f, 0);
             m.scale(k, k, k);
             out.draw(Fx.solid(), (e, vc) -> carved(h, e, vc, light, a));
+            if (glint) out.draw(RenderLayers.entityGlint(), (e, vc) -> h.glint(e.getPositionMatrix(), vc, 1));
         }
         m.pop();
         // skins are thrown away when their files change

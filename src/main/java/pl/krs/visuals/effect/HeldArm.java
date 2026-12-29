@@ -286,7 +286,8 @@ public class HeldArm extends Module {
         s.age += dt;
         // digging or hitting right after the change would keep the item down
         if (equip < 0.02f || s.age > 0.35f) s.ready = true;
-        boolean waits = main && s.ready && p.getMainHandStack().isOf(stack.getItem());
+        // and it drops what the other hand starts to use, though that hand only has to be raised
+        boolean waits = s.ready && (main ? p.getMainHandStack().isOf(stack.getItem()) : use != null || s.used > 0);
         s.down += ((waits ? 0 : equip) - s.down) * Math.min(1, dt * 22);
         matrices.push();
         matrices.translate(0, m.height.getFloat() - s.down * 0.75f, 0);
