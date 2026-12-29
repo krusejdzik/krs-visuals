@@ -65,14 +65,26 @@ public class ShieldColour extends Module {
     /** The colour of the wood under it; white leaves it as it is. */
     public static int under(int tint) { return tint == 0 ? -1 : ColorUtil.lerp(0xFFFFFFFF, tint | 0xFF000000, (tint >>> 24) / 255f * 0.8f) | 0xFF000000; }
 
-    /** A thin coat over the front and back, so also a shield with a banner on it changes colour. */
+    /** Colour of the banner being drawn on a shield, 0 when there is none to change. */
+    private static int banner;
+
+    public static void banner(int tint) { banner = tint; }
+
+    /** One dye of that banner: pulled towards the colour, but not all the way, so the pattern can still be read. */
+    public static int dye(int colour) { return banner == 0 ? colour : ColorUtil.lerp(colour | 0xFF000000, banner | 0xFF000000, (banner >>> 24) / 255f * 0.82f) | 0xFF000000; }
+
+    /** The frame around it. */
+    public static int frame(int colour) { return banner == 0 ? colour : under(banner); }
+
+    /** A thin coat over the front and back of a shield without a banner. */
     public static void coat(int tint, ModelPart plate, Identifier atlas, Sprite plain, MatrixStack m, OrderedRenderCommandQueue queue, int light) {
         m.push();
         // the board is one pixel thick and lies a pixel and a half from the middle; the coat goes out on both sides of it
         m.translate(0, 0, -1.5f / 16);
         m.scale(1.006f, 1.004f, 1.12f);
         m.translate(0, 0, 1.5f / 16);
-        queue.getBatchingQueue(1).submitModelPart(plate, m, RenderLayers.entityTranslucent(atlas), light, OverlayTexture.packUv(OverlayTexture.getU(0.15f), 10), plain, false, false, ColorUtil.withAlpha(tint, (tint >>> 24) * 7 / 10), null, 0);
+        // after the board itself
+        queue.getBatchingQueue(32).submitModelPart(plate, m, RenderLayers.entityTranslucent(atlas), light, OverlayTexture.packUv(OverlayTexture.getU(0.15f), 10), plain, false, false, ColorUtil.withAlpha(tint, (tint >>> 24) * 7 / 10), null, 0);
         m.pop();
     }
 }

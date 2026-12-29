@@ -146,7 +146,7 @@ final class FilmTakes {
         }
         java.util.function.BiConsumer<MinecraftClient, Integer> blow = (mc, n) -> {
             if (n == 70) commands(mc, "item replace entity @a weapon.offhand with shield[base_color=blue,banner_patterns=[{pattern:creeper,color:white}]]");
-            if (n == 16 || n == 86) mc.getServer().execute(() -> mc.getServer().getPlayerManager().getPlayerList().getFirst().getItemCooldownManager().set(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD), 32));
+            if (n == 16 || n == 86) mc.player.getItemCooldownManager().set(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD), 32);
         };
         take("ta-oczy", 1920, 1080, 7).time(1200).clear().at(0.5, -59, -4, 0).pitch(4).hand().hud().item("diamond_sword").cmd("item replace entity @a weapon.offhand with shield").on("ShieldColour", "HeldArm").tick(blow).end("clear @a");
         take("ta-postac", 1920, 1080, 7).time(1200).clear().at(0.5, -59, -4, 180).item("diamond_sword").cmd("item replace entity @a weapon.offhand with shield").on("ShieldColour").tick(blow)

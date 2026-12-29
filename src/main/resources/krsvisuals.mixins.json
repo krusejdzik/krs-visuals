@@ -18,6 +18,7 @@
     "TotemPopMixin",
     "FlyingTotemMixin",
     "PotionSwirlsMixin",
+    "ShieldBannerMixin",
     "ShieldColourMixin",
     "ShieldHolderMixin",
     "FireOverlayMixin",
