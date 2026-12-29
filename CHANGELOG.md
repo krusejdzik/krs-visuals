@@ -4,6 +4,8 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+## [1.0.4] - 2026-12-30
+
 ### Dodane
 - **Żywa trawa** (dział Świat): trawa, kwiaty i zboże kołyszą się na wietrze, a z bloków trawy wyrastają źdźbła. W pogodny dzień to lekki powiew z podmuchami, w deszczu krople uderzają w rośliny i ciążą im, w burzy wiatr je kładzie, a pod śniegiem uginają się i bieleją. Trawa ustępuje też pod nogami. Działa bez shaderów, z Sodium i bez niego. Domyślnie wyłączona.
 - **Kryształy** (dział Walka): kryształy end z nowym wyglądem. Dziewięć laserowych (między innymi tesserakt, pryzmat, czarna dziura, kula plazmowa) i dziesięć z klocków (królewski, oko endera, magma, serce, czaszka, planeta i inne). Do wyboru wielkość, obrót, bujanie, małe kryształy wokół i światło na ziemi. Wybuch ma jedenaście własnych wersji zamiast dymu z gry. Zmienia się tylko obraz: miejsce, trafianie i siła wybuchu zostają bez zmian.
@@ -64,7 +66,8 @@ Pierwsze publiczne wydanie.
 - **Polski i angielski:** język wybierasz w instalatorze albo w panelu (przycisk z globusem), zmiana działa od razu.
 - **Aktualizacje:** mod sam sprawdza, czy jest nowsza wersja, pobiera ją w tle i wgrywa po zamknięciu gry. Plik musi mieć podpis autora. W *Ekran → Motyw → Aktualizacje* możesz zostawić samo powiadomienie albo wszystko wyłączyć.
 
-[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.3...develop
+[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.4...develop
+[1.0.4]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.0...v1.0.1
