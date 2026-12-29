@@ -55,7 +55,102 @@ final class FilmTakes {
     static void all() {
         if ("2".equals(System.getProperty("krs.film.menu"))) { tour(); return; }
         if (System.getProperty("krs.film.menu") != null) { menus(); return; }
-        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); company(); soils(); arm();
+        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); company(); soils(); arm(); fight(); totems(); clear();
+    }
+
+    // ---- crystals ----
+
+    private static final String FLOOR = "fill -14 -60 -10 20 -60 16 obsidian", GRASS = "fill -14 -60 -10 20 -60 16 grass_block";
+
+    private static void fight() {
+        for (String kind : List.of("Laser", "Minecraft")) {
+            boolean light = kind.equals("Laser");
+            int n = light ? 9 : 10;
+            double last = -3.3 + (n - 1) * 1.9;
+            Take row = take("kr-rzad-" + id(kind), 1920, 1080, 9).at(0.5, -59, -9, 0).cmd("fill -14 -59 -10 20 -52 16 air", FLOOR).end(GRASS).on("Crystals").set("Crystals.Kind=" + kind)
+                    .tick((mc, t) -> {
+                        if (t == -30) for (int i = 0; i < n; i++) commands(mc, "summon end_crystal " + (-3.3 + i * 1.9) + " -59 4.6 {ShowBottom:0b}");
+                        pl.krs.visuals.effect.Crystals.demo = t < 178 ? 0 : -1;
+                    })
+                    .cam((s, p) -> { double x = -2.4 + (last + 1.5) * ease(-1.5, 10.5, s); return orbit(new Vec3d(x, -57.9, 4.6), 14 - 28 * s / 9, 7, 3.9, 56); });
+            if (light) row.night(); else row.time(1500).clear();
+            String[] booms = light ? new String[]{"Shockwave", "Rays", "Spiral", "Implosion", "Lightning"} : new String[]{"Crystal pieces", "Pixel fire", "Hearts", "Stars", "Snowflakes", "Big skull"};
+            String[] looks = light ? new String[]{"Tesseract", "Prism", "Double helix", "Black hole", "Plasma ball"} : new String[]{"Royal crystal", "Magma", "Heart", "Nether star", "Ice crystal", "Skull"};
+            Take boom = take("kr-wybuch-" + id(kind), 1920, 1080, booms.length * 1.9).at(0.5, -59, -13, 0).cmd("fill -14 -59 -10 20 -52 16 air", FLOOR, "effect give @a resistance 120 255 true").end(GRASS, "effect clear @a").on("Crystals").set("Crystals.Kind=" + kind)
+                    .tick((mc, t) -> {
+                        int i = Math.max(0, t) / 38, f = Math.floorMod(t, 38);
+                        if (i >= booms.length) return;
+                        if (t == -10 || t > 0 && f == 0) {
+                            for (String kv : new String[]{(light ? "Laser" : "Model") + " explosion=" + booms[i], (light ? "Laser crystal=" : "Crystal model=") + looks[i]})
+                                for (var s : ModuleManager.getByName("Crystals").getSettings()) if (kv.startsWith(s.getName() + "=")) s.fromJson(new com.google.gson.JsonPrimitive(kv.substring(kv.indexOf('=') + 1)));
+                            commands(mc, "tp @a 0.5 -59 -13 0 0", "summon end_crystal 0.5 -59 4.5 {ShowBottom:0b}");
+                        }
+                        if (t > 0 && f == 15) commands(mc, "damage @e[type=end_crystal,limit=1] 1 player_attack by @p");
+                    })
+                    .cam((s, p) -> orbit(new Vec3d(0.5, -57.9, 4.5), -16 + 32 * s / (booms.length * 1.9), 9, 5.6, 56));
+            if (light) boom.night(); else boom.time(1500).clear();
+        }
+    }
+
+    // ---- totems ----
+
+    private static void totems() {
+        for (boolean light : new boolean[]{false, true}) {
+            String[] looks = light ? pl.krs.visuals.effect.TotemModels.LASERS : pl.krs.visuals.effect.TotemModels.MODELS;
+            int n = looks.length + (light ? 0 : 1);
+            Take row = take("to-dlon-" + (light ? "laser" : "minecraft"), 1920, 1080, n * 1.1).at(0.5, -59, 0, 180).cmd("fill -14 -59 -10 20 -52 16 air", FLOOR, "item replace entity @a weapon.offhand with totem_of_undying").item("totem_of_undying").end(GRASS, "clear @a").on("Totems").set("Totems.Kind=" + (light ? "Laser" : "Skin"))
+                    .tick((mc, t) -> {
+                        if (t < 0 || t % 22 != 0) return;
+                        int i = Math.min(n - 1, t / 22) - (light ? 0 : 1);
+                        if (i >= 0) { if (!light) Film.set("Totems.Kind=Minecraft"); Film.set((light ? "Totems.Laser totem=" : "Totems.Totem model=") + looks[i]); }
+                    })
+                    .cam((s, p) -> orbit(p.add(0, 0.95, -0.3), 16 * Math.sin(s / (n * 1.1) * TAU), 6, 1.9, 50));
+            if (light) row.night(); else row.time(1500).clear();
+        }
+        String[] after = {"Leaving soul", "Golden shell", "Rising totem", "Ring of totems", "Rings of light", "Pillar of light", "Dome of light", "Phoenix"}, dust = {"In your colours", "Small totems", "Hearts", "Stars", "Sparks", "In your colours", "Small totems", "Sparks"};
+        for (int half = 0; half < 2; half++) {
+            int from = half * 4;
+            Take use = take("to-uzycie-" + (half + 1), 1920, 1080, 4 * 1.9).at(0.5, -59, 0, 180).cmd("fill -14 -59 -10 20 -52 16 air", FLOOR).item("totem_of_undying").end(GRASS, "clear @a").on("Totems").set("Totems.Kind=Skin")
+                    .tick((mc, t) -> {
+                        int i = Math.max(0, t) / 38, f = Math.floorMod(t, 38);
+                        if (i > 3) return;
+                        if (t == -10 || t > 0 && f == 0) { Film.set("Totems.Effect after use=" + after[from + i]); Film.set("Totems.Totem particles=" + dust[from + i]); }
+                        if (t >= 0 && f == 7) pl.krs.visuals.effect.Totems.pop(mc.player);
+                    })
+                    .cam((s, p) -> orbit(p.add(0, 1.55, 0), -20 + 40 * s / 7.6, 7, 5.4, 56));
+            if (half == 1) use.night(); else use.time(1500).clear();
+        }
+        take("to-ostatni", 1920, 1080, 8.5).time(1500).clear().at(0.5, -59, -4, 0).pitch(4).hand().hud().item("diamond_sword").on("Totems", "TotemCount", "HeldArm").set("Totems.Kind=Skin", "Totems.Effect after use=Golden shell")
+                .cmd("gamemode survival @a", "item replace entity @a weapon.offhand with totem_of_undying", "give @a totem_of_undying 1")
+                .tick((mc, t) -> {
+                    if (t == 14 || t == 80) commands(mc, "effect clear @a", "damage @p 100 generic");
+                    if (t == 46) commands(mc, "clear @a totem_of_undying", "item replace entity @a weapon.offhand with totem_of_undying");
+                }).end("effect clear @a", "effect give @a instant_health 1 10 true", "gamemode creative @a", "clear @a");
+    }
+
+    // ---- a clear view and the shield ----
+
+    private static void clear() {
+        for (boolean on : new boolean[]{false, true}) {
+            Take t = take("cz-widok-" + (on ? "po" : "przed"), 1920, 1080, 7).time(1500).clear().at(0.5, -59, 0, 0).pitch(6).hand().hud().item("end_crystal")
+                    .cmd("fill -14 -59 -10 20 -52 16 air", FLOOR, "effect give @a resistance 60 255 true", "effect give @a strength 60 1", "item replace entity @a weapon.offhand with shield")
+                    .tick((mc, n) -> {
+                        if (n < 0) return;
+                        mc.player.setVelocity(0, 0, 0);
+                        mc.player.setPosition(0.5, -59, 0.5);
+                        if (n % 28 == 4 && n < 110) commands(mc, "summon end_crystal 0.5 -59 6.5 {ShowBottom:0b}");
+                        if (n % 28 == 16 && n < 126) commands(mc, "damage @e[type=end_crystal,limit=1] 1 player_attack by @p");
+                        if (n == 62) new net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket(mc.player, (byte) 35).apply(mc.getNetworkHandler());
+                    }).end(GRASS, "effect clear @a", "clear @a");
+            if (on) t.on("ClearView");
+        }
+        java.util.function.BiConsumer<MinecraftClient, Integer> blow = (mc, n) -> {
+            if (n == 70) commands(mc, "item replace entity @a weapon.offhand with shield[base_color=blue,banner_patterns=[{pattern:creeper,color:white}]]");
+            if (n == 16 || n == 86) mc.player.getItemCooldownManager().set(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD), 32);
+        };
+        take("ta-oczy", 1920, 1080, 7).time(1200).clear().at(0.5, -59, -4, 0).pitch(4).hand().hud().item("diamond_sword").cmd("item replace entity @a weapon.offhand with shield").on("ShieldColour", "HeldArm").tick(blow).end("clear @a");
+        take("ta-postac", 1920, 1080, 7).time(1200).clear().at(0.5, -59, -4, 180).item("diamond_sword").cmd("item replace entity @a weapon.offhand with shield").on("ShieldColour").tick(blow)
+                .cam((s, p) -> orbit(p.add(0, 1.05, 0), -48 + 20 * Math.sin(s / 7 * TAU), 6, 2.7, 50)).end("clear @a");
     }
 
     // ---- the visible arm ----

@@ -33,7 +33,7 @@ class LanguageTest {
 
     private static Set<String> keys(String file) throws IOException {
         Set<String> out = new TreeSet<>();
-        Matcher m = Pattern.compile("Map\\.entry\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\s*,").matcher(Files.readString(MOD.resolve("util/" + file)));
+        Matcher m = Pattern.compile("\\bp\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\s*,").matcher(Files.readString(MOD.resolve("util/" + file)));
         while (m.find()) assertTrue(out.add(m.group(1)), "twice in " + file + ": " + m.group(1));
         assertFalse(out.isEmpty());
         return out;

@@ -339,6 +339,82 @@ public final class Showcase {
         }, "ViewModel");
         for (String[] m : new String[][]{{"Smooth", "płynna"}, {"Slide", "cięcie"}, {"Sweep", "szeroki zamach"}, {"Chop", "rąbnięcie z góry"}, {"Uppercut", "cios od dołu"}, {"Push", "pchnięcie"}, {"Spin", "obrót"}, {"Flip", "salto"}, {"Double slash", "podwójne cięcie"}, {"Whirlwind", "wir"}, {"Hammer", "młot"}, {"Reverse grip", "odwrócony chwyt"}, {"Thrust combo", "seria pchnięć"}, {"Backhand", "z bekhendu"}, {"Meteor", "meteor"}, {"Katana", "katana"}})
             scene("18-" + id(m[0]), "Animacja uderzenia: " + m[1], "Inny zamach ręką, sam cios bez zmian", 38, View.FIRST, false, "", "diamond_sword", "SwingAnimation.Mode=" + m[0], swing, "SwingAnimation");
+        for (String kind : List.of("Laser", "Minecraft")) {
+            scene("82-krysztaly-" + id(kind), "Kryształy", "Dwa rodzaje, dziewiętnaście wyglądów", 180, View.FIRST, kind.equals("Laser"), "", "", "Crystals.Kind=" + kind, (mc, t) -> {
+                if (t % 90 == 0) {
+                    commands(mc, "kill @e[type=end_crystal]", "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 4");
+                    for (int i = 0; i < 5; i++) commands(mc, "summon end_crystal " + (-3.3 + i * 1.9) + " -59 4.6 {ShowBottom:0b}");
+                    pl.krs.visuals.effect.Crystals.demo = t / 90 * 5;
+                }
+                if (t == 179) { pl.krs.visuals.effect.Crystals.demo = -1; commands(mc, "kill @e[type=end_crystal]", "fill -16 -60 -11 16 -60 18 deepslate_tiles"); }
+            }, "Crystals");
+            String[] booms = kind.equals("Laser") ? new String[]{"Shockwave", "Rays", "Spiral", "Implosion", "Lightning", "From the game"} : new String[]{"Crystal pieces", "Pixel fire", "Hearts", "Stars", "Snowflakes", "Big skull"};
+            String[] looks = kind.equals("Laser") ? new String[]{"Tesseract", "Prism", "Double helix", "Black hole", "Plasma ball", "Atom"} : new String[]{"Royal crystal", "Magma", "Heart", "Nether star", "Ice crystal", "Skull"};
+            scene("82-wybuch-" + id(kind), "Kryształy", "Własny wybuch zamiast dymu", 34 * 6, View.FIRST, kind.equals("Laser"), "", "", "Crystals.Kind=" + kind, (mc, t) -> {
+                int i = t / 34, f = t % 34;
+                if (f == 0) {
+                    commands(mc, "effect give @a resistance 60 255 true", "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 6", "summon end_crystal 0.5 -59 6.5 {ShowBottom:0b}");
+                    set("Crystals." + kind.replace("Minecraft", "Model") + " explosion=" + booms[i]);
+                    set("Crystals." + (kind.equals("Laser") ? "Laser crystal=" : "Crystal model=") + looks[i]);
+                }
+                if (f == 11) commands(mc, "damage @e[type=end_crystal,limit=1] 1 player_attack by @p");
+                if (t == 34 * 6 - 1) commands(mc, "effect clear @a", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+            }, "Crystals");
+        }
+        for (String kind : List.of("Skin", "Minecraft", "Laser")) {
+            String[] looks = kind.equals("Skin") ? new String[]{""} : kind.equals("Laser") ? pl.krs.visuals.effect.TotemModels.LASERS : pl.krs.visuals.effect.TotemModels.MODELS;
+            for (View v : new View[]{View.FIRST, View.FRONT})
+                scene("83-totem-" + id(kind) + (v == View.FIRST ? "" : "-z-przodu"), "Totemy", "Skórka gracza, modele i światło", 24 * looks.length, v, kind.equals("Laser"), "", "totem_of_undying", "Totems.Kind=" + kind, (mc, t) -> {
+                    if (t == 0) commands(mc, "item replace entity @p weapon.offhand with totem_of_undying", "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 4");
+                    if (t % 24 == 0 && !kind.equals("Skin")) set("Totems." + (kind.equals("Laser") ? "Laser totem=" : "Totem model=") + looks[t / 24]);
+                    if (t == 24 * looks.length - 1) commands(mc, "item replace entity @p weapon.offhand with air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+                }, "Totems");
+        }
+        scene("83-totem-okno", "Totemy", "Skórka z nicku gracza", 60, View.FIRST, false, "", "totem_of_undying", "Totems.Kind=Skin", (mc, t) -> {
+            if (t == 4) mc.setScreen(new pl.krs.visuals.gui.TotemScreen(null));
+            if (t == 59) mc.setScreen(null);
+        }, "Totems");
+        scene("83-totem-w-dloni", "Totemy", "Z widoczną ręką", 96, View.FIRST, false, "", "totem_of_undying", "", (mc, t) -> {
+            if (t == 0) commands(mc, "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with totem_of_undying");
+            if (t % 24 == 0) { set("Totems.Kind=" + List.of("Skin", "Minecraft", "Laser", "From the game").get(t / 24)); set("Totems.Totem model=Golden idol"); set("Totems.Laser totem=Phoenix"); }
+            if (t == 95) commands(mc, "item replace entity @p weapon.offhand with air");
+        }, "Totems", "HeldArm");
+        String[] after = {"Leaving soul", "Golden shell", "Rising totem", "Ring of totems", "Rings of light", "Pillar of light", "Dome of light", "Phoenix"}, dust = {"In your colours", "Small totems", "Hearts", "Stars", "Sparks", "In your colours", "Small totems", "Stars"};
+        for (View v : new View[]{View.FIRST, View.FRONT})
+            scene("83-uzycie" + (v == View.FIRST ? "" : "-z-przodu"), "Totemy", "Efekt i cząsteczki po użyciu", 40 * after.length, v, false, "", "", "Totems.Kind=Skin", (mc, t) -> {
+                int i = t / 40, f = t % 40;
+                if (t == 0) commands(mc, "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 4");
+                if (f == 0) {
+                    set("Totems.Effect after use=" + after[i]);
+                    set("Totems.Totem particles=" + dust[i]);
+                    commands(mc, "item replace entity @p weapon.offhand with totem_of_undying");
+                }
+                if (f == 6) pl.krs.visuals.effect.Totems.pop(mc.player);
+                if (t == 40 * after.length - 1) commands(mc, "item replace entity @p weapon.offhand with air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+            }, "Totems");
+        for (View v : new View[]{View.FIRST, View.FRONT})
+            scene("85-tarcza" + (v == View.FIRST ? "" : "-z-przodu"), "Kolor tarczy", "Czerwona, gdy topór ją zablokuje", 150, v, false, "", "diamond_sword", "", (mc, t) -> {
+                if (t == 0) commands(mc, "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with shield");
+                if (t == 75) commands(mc, "item replace entity @p weapon.offhand with shield[base_color=blue,banner_patterns=[{pattern:creeper,color:white}]]");
+                if (t % 75 == 20) mc.getServer().execute(() -> mc.getServer().getPlayerManager().getPlayerList().getFirst().getItemCooldownManager().set(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD), 35));
+                if (t == 149) commands(mc, "item replace entity @p weapon.offhand with air");
+            }, "ShieldColour");
+        for (boolean on : new boolean[]{false, true})
+            scene("86-widok-" + (on ? "czysty" : "z-gry"), "Czysty widok", on ? "Mniej dymu, mały totem, niższa tarcza" : "Tak wygląda gra", 110, View.FIRST, false, "", "end_crystal", "", (mc, t) -> {
+                if (t == 0) commands(mc, "effect give @a resistance 60 255 true", "fill -14 -60 -10 14 -60 16 obsidian", "tp @a 0.5 -59 0.5 0 6", "item replace entity @p weapon.offhand with shield", "effect give @a strength 60 1");
+                if (t % 26 == 6 && t < 80) commands(mc, "summon end_crystal 0.5 -59 6.5 {ShowBottom:0b}");
+                if (t % 26 == 14 && t < 80) commands(mc, "damage @e[type=end_crystal,limit=1] 1 player_attack by @p");
+                if (t == 56) new net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket(mc.player, (byte) 35).apply(mc.getNetworkHandler());
+                if (t == 109) commands(mc, "effect clear @a", "item replace entity @p weapon.offhand with air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+            }, on ? new String[]{"ClearView"} : new String[0]);
+        // the real way: the server takes the totem and tells about it
+        scene("84-ostatni-totem", "Licznik totemów", "Ostrzeżenie po ostatnim", 230, View.FIRST, false, "", "diamond_sword", "Totems.Kind=Skin;Totems.Effect after use=Golden shell", (mc, t) -> {
+            if (t == 0) commands(mc, "gamemode survival @p", "tp @a 0.5 -59 0.5 0 4", "item replace entity @p weapon.offhand with totem_of_undying", "give @p totem_of_undying 2");
+            if (t == 30 || t == 80 || t == 130) commands(mc, "effect clear @p", "damage @p 100 generic");
+            if (t == 60) commands(mc, "clear @p totem_of_undying", "item replace entity @p weapon.offhand with totem_of_undying", "give @p totem_of_undying 1");
+            if (t == 110) commands(mc, "clear @p totem_of_undying", "item replace entity @p weapon.offhand with totem_of_undying");
+            if (t == 229) commands(mc, "effect clear @p", "effect give @p instant_health 1 10 true", "gamemode creative @p");
+        }, "Totems", "TotemCount");
         scene("75-czat", "Miejsce czatu", "Czat tam, gdzie chcesz, a linki dalej działają", 60, View.FIRST, false, "", "", "", (mc, t) -> {
             var w = pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.ChatPlace.class);
             int sw = mc.getWindow().getScaledWidth(), sh = mc.getWindow().getScaledHeight();
@@ -1010,7 +1086,7 @@ public final class Showcase {
             mc.options.hudHidden = false;
             mc.options.setPerspective(Perspective.FIRST_PERSON);
             KrsVisuals.LOGGER.info("KRS SHOWCASE DONE");
-            if (record) mc.scheduleStop();
+            if (record || Boolean.getBoolean("krs.showcase.close")) mc.scheduleStop();
             else SettingsScreen.openForTest(Category.PLAYER, null);
             return;
         }

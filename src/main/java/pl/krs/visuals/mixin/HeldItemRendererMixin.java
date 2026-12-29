@@ -20,7 +20,7 @@ public abstract class HeldItemRendererMixin {
                                       float swingProgress, ItemStack item, float equipProgress, MatrixStack matrices,
                                       OrderedRenderCommandQueue queue, int light, CallbackInfo ci) {
         if (pl.krs.visuals.effect.Ride.hidesHand(item)) { ci.cancel(); return; }
-        ViewModel.beforeRender(matrices);
+        ViewModel.beforeRender(matrices, item);
         if (hand == Hand.MAIN_HAND && pl.krs.visuals.effect.Knives.first(player, item, equipProgress, swingProgress, matrices, queue, light)) {
             ViewModel.afterRender(matrices);
             ci.cancel();

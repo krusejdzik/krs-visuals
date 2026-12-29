@@ -39,7 +39,7 @@ final class Figure {
 
     interface Warp { void at(Cell c, Move m); }
 
-    private static List<Cell> wide, slim;
+    private static List<Cell> wide, slim, wideWhole, slimWhole;
 
     final Identifier skin;
     float yaw;
@@ -50,6 +50,8 @@ final class Figure {
     /** Moves whole parts, in pixels. */
     final float[][] shift = new float[6][3];
     float tall = 1, broad = 1, flash;
+    /** The head of a doll is larger than that of a player. */
+    float big = 1;
     int tint = 0xFFFFFF, alpha = 255;
 
     /** Players and mannequins have a skin. */
@@ -60,42 +62,49 @@ final class Figure {
         skin = s.body().texturePath();
         yaw = p.bodyYaw;
         boolean thin = s.model() == PlayerSkinType.SLIM;
-        if (thin) { if (slim == null) slim = build(3); cells = slim; }
-        else { if (wide == null) wide = build(4); cells = wide; }
+        if (thin) { if (slim == null) slim = build(3, 2); cells = slim; }
+        else { if (wide == null) wide = build(4, 2); cells = wide; }
     }
 
-    private static List<Cell> build(int arm) {
+    /** A figure that belongs to nobody in the world and never comes apart, so its faces stay whole. */
+    Figure(Identifier skin, boolean thin) {
+        this.skin = skin;
+        if (thin) { if (slimWhole == null) slimWhole = build(3, 64); cells = slimWhole; }
+        else { if (wideWhole == null) wideWhole = build(4, 64); cells = wideWhole; }
+    }
+
+    private static List<Cell> build(int arm, int step) {
         List<Cell> l = new ArrayList<>();
         Random r = new Random(3);
         for (int layer = 0; layer < 2; layer++) {
             boolean o = layer == 1;
             float g = o ? 0.25f : 0;
-            box(l, r, HEAD, -4, 24, -4, 8, 8, 8, o ? 32 : 0, 0, g * 2);
-            box(l, r, BODY, -4, 12, -2, 8, 12, 4, 16, o ? 32 : 16, g);
-            box(l, r, RIGHT_ARM, 4, 12, -2, arm, 12, 4, 40, o ? 32 : 16, g);
-            box(l, r, LEFT_ARM, -4 - arm, 12, -2, arm, 12, 4, o ? 48 : 32, 48, g);
-            box(l, r, RIGHT_LEG, 0, 0, -2, 4, 12, 4, 0, o ? 32 : 16, g);
-            box(l, r, LEFT_LEG, -4, 0, -2, 4, 12, 4, o ? 0 : 16, 48, g);
+            box(l, r, step, HEAD, -4, 24, -4, 8, 8, 8, o ? 32 : 0, 0, g * 2);
+            box(l, r, step, BODY, -4, 12, -2, 8, 12, 4, 16, o ? 32 : 16, g);
+            box(l, r, step, RIGHT_ARM, 4, 12, -2, arm, 12, 4, 40, o ? 32 : 16, g);
+            box(l, r, step, LEFT_ARM, -4 - arm, 12, -2, arm, 12, 4, o ? 48 : 32, 48, g);
+            box(l, r, step, RIGHT_LEG, 0, 0, -2, 4, 12, 4, 0, o ? 32 : 16, g);
+            box(l, r, step, LEFT_LEG, -4, 0, -2, 4, 12, 4, o ? 0 : 16, 48, g);
         }
         return l;
     }
 
     /** Layout of a skin: top and bottom in the first row, then right side, front, left side and back. */
-    private static void box(List<Cell> l, Random r, int part, float x, float y, float z, int w, int h, int d, int u, int v, float g) {
+    private static void box(List<Cell> l, Random r, int step, int part, float x, float y, float z, int w, int h, int d, int u, int v, float g) {
         float x0 = x - g, y0 = y - g, z0 = z - g, x1 = x + w + g, y1 = y + h + g, z1 = z + d + g;
-        face(l, r, part, u + d, v, w, d, x1, y1, z1, x0 - x1, 0, 0, 0, 0, z0 - z1, 0, 1, 0);
-        face(l, r, part, u + d + w, v, w, d, x1, y0, z0, x0 - x1, 0, 0, 0, 0, z1 - z0, 0, -1, 0);
-        face(l, r, part, u, v + d, d, h, x1, y1, z1, 0, 0, z0 - z1, 0, y0 - y1, 0, 1, 0, 0);
-        face(l, r, part, u + d, v + d, w, h, x1, y1, z0, x0 - x1, 0, 0, 0, y0 - y1, 0, 0, 0, -1);
-        face(l, r, part, u + d + w, v + d, d, h, x0, y1, z0, 0, 0, z1 - z0, 0, y0 - y1, 0, -1, 0, 0);
-        face(l, r, part, u + 2 * d + w, v + d, w, h, x0, y1, z1, x1 - x0, 0, 0, 0, y0 - y1, 0, 0, 0, 1);
+        face(l, r, step, part, u + d, v, w, d, x1, y1, z1, x0 - x1, 0, 0, 0, 0, z0 - z1, 0, 1, 0);
+        face(l, r, step, part, u + d + w, v, w, d, x1, y0, z0, x0 - x1, 0, 0, 0, 0, z1 - z0, 0, -1, 0);
+        face(l, r, step, part, u, v + d, d, h, x1, y1, z1, 0, 0, z0 - z1, 0, y0 - y1, 0, 1, 0, 0);
+        face(l, r, step, part, u + d, v + d, w, h, x1, y1, z0, x0 - x1, 0, 0, 0, y0 - y1, 0, 0, 0, -1);
+        face(l, r, step, part, u + d + w, v + d, d, h, x0, y1, z0, 0, 0, z1 - z0, 0, y0 - y1, 0, -1, 0, 0);
+        face(l, r, step, part, u + 2 * d + w, v + d, w, h, x0, y1, z1, x1 - x0, 0, 0, 0, y0 - y1, 0, 0, 0, 1);
     }
 
-    private static void face(List<Cell> l, Random r, int part, int u, int v, int w, int h, float ox, float oy, float oz,
+    private static void face(List<Cell> l, Random r, int step, int part, int u, int v, int w, int h, float ox, float oy, float oz,
                              float ux, float uy, float uz, float vx, float vy, float vz, float nx, float ny, float nz) {
-        for (int j = 0; j < h; j += 2)
-            for (int i = 0; i < w; i += 2) {
-                int i1 = Math.min(w, i + 2), j1 = Math.min(h, j + 2);
+        for (int j = 0; j < h; j += step)
+            for (int i = 0; i < w; i += step) {
+                int i1 = Math.min(w, i + step), j1 = Math.min(h, j + step);
                 Cell c = new Cell();
                 c.part = part; c.u = u + i; c.v = v + j; c.nx = nx; c.ny = ny; c.nz = nz; c.rnd = r.nextFloat();
                 int[][] at = {{i, j}, {i, j1}, {i1, j1}, {i1, j}};
@@ -122,7 +131,12 @@ final class Figure {
         m.scale(s * broad, s * tall, s * broad);
         if (pose != null) m.multiplyPositionMatrix(pose);
         VertexConsumer vc = c.buffer(alpha >= 255 ? RenderLayers.entityCutoutNoCull(skin) : RenderLayers.entityTranslucent(skin));
-        MatrixStack.Entry e = m.peek();
+        paint(m.peek(), vc, light, warp);
+        m.pop();
+    }
+
+    /** Only the picture, one unit of the matrix being one pixel of the skin. */
+    void paint(MatrixStack.Entry e, VertexConsumer vc, int light, Warp warp) {
         int color = tint & 0xFFFFFF | Math.min(255, alpha) << 24, overlay = OverlayTexture.packUv(OverlayTexture.getU(flash), 10);
         Matrix4f[] turn = turns();
         Move v = new Move();
@@ -132,14 +146,13 @@ final class Figure {
             if (warp != null) warp.at(q, v);
             if (v.k <= 0.01f) continue;
             n.set(q.nx, q.ny, q.nz);
-            if (turn[q.part] != null) turn[q.part].transformDirection(n);
+            if (turn[q.part] != null) turn[q.part].transformDirection(n).normalize();
             for (int i = 0; i < 4; i++) {
                 p.set(q.x + (q.p[i * 3] - q.x) * v.k, q.y + (q.p[i * 3 + 1] - q.y) * v.k, q.z + (q.p[i * 3 + 2] - q.z) * v.k);
                 if (turn[q.part] != null) turn[q.part].transformPosition(p);
                 Vtx.put(vc, e, p.x + v.x + shift[q.part][0], p.y + v.y + shift[q.part][1], p.z + v.z + shift[q.part][2], color, q.uv[i * 2], q.uv[i * 2 + 1], overlay, light, n.x, n.y, n.z);
             }
         }
-        m.pop();
     }
 
     /** The figure made of plain light, without the skin. */
@@ -175,10 +188,11 @@ final class Figure {
     private Matrix4f[] turns() {
         Matrix4f[] turn = new Matrix4f[6];
         for (int i = 0; i < 6; i++) {
-            if (tiltX[i] == 0 && tiltY[i] == 0 && tiltZ[i] == 0) continue;
+            boolean head = i == HEAD && big != 1;
+            if (tiltX[i] == 0 && tiltY[i] == 0 && tiltZ[i] == 0 && !head) continue;
             float[] q = PIVOT[i];
             turn[i] = new Matrix4f().translation(q[0], q[1], q[2])
-                    .rotate(RotationAxis.POSITIVE_Y.rotationDegrees(tiltY[i])).rotate(RotationAxis.POSITIVE_Z.rotationDegrees(tiltZ[i])).rotate(RotationAxis.POSITIVE_X.rotationDegrees(tiltX[i])).translate(-q[0], -q[1], -q[2]);
+                    .rotate(RotationAxis.POSITIVE_Y.rotationDegrees(tiltY[i])).rotate(RotationAxis.POSITIVE_Z.rotationDegrees(tiltZ[i])).rotate(RotationAxis.POSITIVE_X.rotationDegrees(tiltX[i])).scale(head ? big : 1).translate(-q[0], -q[1], -q[2]);
         }
         return turn;
     }
