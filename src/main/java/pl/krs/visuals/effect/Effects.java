@@ -42,6 +42,7 @@ public final class Effects {
         ModuleManager.register(new ArmorStatus());
         ModuleManager.register(new TotemCount());
         ModuleManager.register(new ClearView());
+        ModuleManager.register(new Shields());
         ModuleManager.register(new ShieldColour());
         ModuleManager.register(new PotionTimers());
         ModuleManager.register(new LowFire());

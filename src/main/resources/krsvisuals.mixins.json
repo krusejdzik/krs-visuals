@@ -20,6 +20,7 @@
     "PotionSwirlsMixin",
     "ShieldBannerMixin",
     "ShieldColourMixin",
+    "ShieldItemMixin",
     "ShieldHolderMixin",
     "FireOverlayMixin",
     "ChatPlaceMixin",

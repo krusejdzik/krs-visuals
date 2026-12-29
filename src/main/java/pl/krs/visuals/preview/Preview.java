@@ -61,7 +61,7 @@ import java.util.function.Supplier;
  */
 public final class Preview {
     /** What the figure does. */
-    private enum Act { REST, RUN, SHOW, FIGHT, KILL, BUILD, LOOK, HAND, CRYSTAL, TOTEM, SHIELD }
+    private enum Act { REST, RUN, SHOW, FIGHT, KILL, BUILD, LOOK, HAND, CRYSTAL, TOTEM, SHIELD, GUARD }
 
     /** yaw is the side the camera looks from: 0 from behind, 90 from the figure's left, 180 from the front; high is the point it looks at. */
     private record Scene(Act act, double yaw, double pitch, double far, double high) {}
@@ -89,6 +89,7 @@ public final class Preview {
         SCENES.put(HitEffect.class, new Scene(Act.FIGHT, 66, 10, 5.7, 1.1));
         SCENES.put(HitColor.class, new Scene(Act.FIGHT, 46, 8, 5.4, 1.0));
         SCENES.put(Totems.class, new Scene(Act.TOTEM, 150, 6, 6.2, 1.9));
+        SCENES.put(Shields.class, new Scene(Act.GUARD, 222, 6, 4.0, 1.1));
         SCENES.put(ShieldColour.class, new Scene(Act.SHIELD, 158, 6, 4.2, 1.1));
         SCENES.put(Crystals.class, new Scene(Act.CRYSTAL, 62, 14, 6.4, 1.1));
         SCENES.put(SwordTrail.class, new Scene(Act.FIGHT, 112, 10, 5.7, 1.3));
@@ -138,6 +139,7 @@ public final class Preview {
         PARTS.put(Fatality.class, Fatality::new);
         PARTS.put(Crystals.class, Crystals::new);
         PARTS.put(Totems.class, Totems::new);
+        PARTS.put(Shields.class, Shields::new);
         PARTS.put(ShieldColour.class, ShieldColour::new);
         PARTS.put(SwordTrail.class, SwordTrail::new);
         PARTS.put(Companion.class, Companion::new);
@@ -359,7 +361,7 @@ public final class Preview {
             world.extras.clear();
             if (foe != null) { world.actors.remove(foe); foe = null; }
             boolean armed = scene.act == Act.FIGHT || scene.act == Act.KILL || scene.act == Act.HAND;
-            me.equipStack(EquipmentSlot.MAINHAND, armed ? new ItemStack(Items.DIAMOND_SWORD) : scene.act == Act.BUILD ? new ItemStack(Items.STONE_BRICKS) : scene.act == Act.CRYSTAL ? new ItemStack(Items.END_CRYSTAL) : scene.act == Act.TOTEM ? new ItemStack(Items.TOTEM_OF_UNDYING) : scene.act == Act.SHIELD ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
+            me.equipStack(EquipmentSlot.MAINHAND, armed ? new ItemStack(Items.DIAMOND_SWORD) : scene.act == Act.BUILD ? new ItemStack(Items.STONE_BRICKS) : scene.act == Act.CRYSTAL ? new ItemStack(Items.END_CRYSTAL) : scene.act == Act.TOTEM ? new ItemStack(Items.TOTEM_OF_UNDYING) : scene.act == Act.SHIELD || scene.act == Act.GUARD ? new ItemStack(Items.SHIELD) : ItemStack.EMPTY);
             wear();
             me.setOnFire(m instanceof LowFire);
             world.setRainGradient(m instanceof Rain || m instanceof Snow ? 1 : 0);
@@ -413,6 +415,8 @@ public final class Preview {
                 case LOOK -> look();
                 case CRYSTAL -> crystal();
                 case SHIELD -> { if (t % 90 == 24) me.getItemCooldownManager().set(new ItemStack(Items.SHIELD), 40); me.getItemCooldownManager().update(); }
+                // lowered for a while, then raised
+                case GUARD -> { if (t % 110 == 40) me.setCurrentHand(net.minecraft.util.Hand.MAIN_HAND); if (t % 110 == 0) me.clearActiveItem(); }
                 case TOTEM -> { if (t % 70 == 30) Totems.onStage(me); }
                 case HAND -> { if (opened instanceof Knives) {
                     // first a look, then the three blows, then the other look

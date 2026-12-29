@@ -25,6 +25,8 @@ final class HatModel {
     /** The same for the second colour of a painted vehicle, {@link #second}. */
     static final int ACCENT2 = 0x02000000;
     static int second = 0xFFF1F3F7;
+    /** A colour laid over the whole model while it is drawn, its alpha being how much of it. */
+    static int wash;
     static int accent2(int brightness) { return ACCENT2 | brightness; }
 
     private record Quad(float[] p, int color, float nx, float ny, float nz) {}
@@ -281,17 +283,20 @@ final class HatModel {
 
     /** The colours as they are sent, worked out again only when the player's colours change. */
     private int[] ready;
-    private int readyAccent, readySecond, readyAlpha;
+    private int readyAccent, readySecond, readyAlpha, readyWash;
     private void dye(int accent, int alpha) {
         if (ready == null || ready.length != colors.length) ready = new int[colors.length];
-        readyAccent = accent; readySecond = second; readyAlpha = alpha;
+        readyAccent = accent; readySecond = second; readyAlpha = alpha; readyWash = wash;
         int last = 0, made = 0;
         for (int i = 0; i < colors.length; i++) {
             int c = colors[i];
             if (i == 0 || c != last) {
                 int mark = c & 0xFF000000;
                 last = c;
-                made = (mark == ACCENT ? shade(accent, (c & 255) / 255f) : mark == ACCENT2 ? shade(second, (c & 255) / 255f) : c) & 0xFFFFFF | alpha << 24;
+                made = mark == ACCENT ? shade(accent, (c & 255) / 255f) : mark == ACCENT2 ? shade(second, (c & 255) / 255f) : c;
+                // the light and dark places stay where they were
+                if (wash != 0) made = mix(made, shade(wash, 0.35f + 0.75f * Math.max(made >> 16 & 255, Math.max(made >> 8 & 255, made & 255)) / 255f), (wash >>> 24) / 255.0 * 0.8);
+                made = made & 0xFFFFFF | alpha << 24;
             }
             ready[i] = made;
         }
@@ -319,7 +324,7 @@ final class HatModel {
             sy = Vtx.SLACK * (float) Math.sqrt(BACK.m01() * BACK.m01() + BACK.m11() * BACK.m11() + BACK.m21() * BACK.m21());
             sz = Vtx.SLACK * (float) Math.sqrt(BACK.m02() * BACK.m02() + BACK.m12() * BACK.m12() + BACK.m22() * BACK.m22());
         }
-        if (ready == null || ready.length != colors.length || readyAccent != accent || readySecond != second || readyAlpha != alpha) dye(accent, alpha);
+        if (ready == null || ready.length != colors.length || readyAccent != accent || readySecond != second || readyAlpha != alpha || readyWash != wash) dye(accent, alpha);
         float[] a = at;
         float m00 = p.m00(), m01 = p.m01(), m02 = p.m02(), m10 = p.m10(), m11 = p.m11(), m12 = p.m12(), m20 = p.m20(), m21 = p.m21(), m22 = p.m22(), m30 = p.m30(), m31 = p.m31(), m32 = p.m32();
         for (int i = 0, n = colors.length; i < n; i++) {

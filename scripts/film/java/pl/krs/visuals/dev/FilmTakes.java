@@ -144,6 +144,23 @@ final class FilmTakes {
                     }).end(GRASS, "effect clear @a", "clear @a");
             if (on) t.on("ClearView");
         }
+        for (boolean light : new boolean[]{false, true}) {
+            List<String> all = light ? List.of("Neon shield", "Honeycomb", "Energy disc", "Rune shield", "Winged shield", "Prism shield") : List.of("Royal shield", "Viking shield", "Dragon shield", "Obsidian shield", "Frost shield", "Magma shield", "Skull shield", "Golden sun");
+            for (boolean eyes : new boolean[]{false, true}) {
+                List<String> some = eyes ? light ? all.subList(1, 5) : List.of("Royal shield", "Dragon shield", "Frost shield", "Golden sun") : all;
+                int each = 36;
+                Take t = take("ta-" + (light ? "lasery" : "modele") + (eyes ? "-oczy" : ""), 1920, 1080, some.size() * each / 20.0).time(light ? 13800 : 1200).clear().at(0.5, -59, -4, eyes ? 0 : 180).item("diamond_sword")
+                        .cmd("item replace entity @a weapon.offhand with shield").on("Shields").set("Shields.Kind=" + (light ? "Laser" : "Minecraft"))
+                        .tick((mc, n) -> {
+                            if (n < 0) return;
+                            int i = Math.min(some.size() - 1, n / each);
+                            if (n % each == 0) ((pl.krs.visuals.setting.ModeSetting) pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.Shields.class).getSettings().stream().filter(s -> s.getName().equals(light ? "Laser shield" : "Shield model")).findFirst().orElseThrow()).set(some.get(i));
+                            mc.options.useKey.setPressed(n % each >= 8 && n % each < 32 && n < some.size() * each - 2);
+                        }).end("clear @a");
+                if (eyes) t.pitch(4).hand().hud().on("HeldArm");
+                else t.cam((s, p) -> orbit(p.add(0, 1.0, 0), -14 + 24 * Math.sin(s * 1.1), 5, 2.5, 50));
+            }
+        }
         java.util.function.BiConsumer<MinecraftClient, Integer> blow = (mc, n) -> {
             if (n == 70) commands(mc, "item replace entity @a weapon.offhand with shield[base_color=blue,banner_patterns=[{pattern:creeper,color:white}]]");
             if (n == 16 || n == 86) mc.player.getItemCooldownManager().set(new net.minecraft.item.ItemStack(net.minecraft.item.Items.SHIELD), 32);
