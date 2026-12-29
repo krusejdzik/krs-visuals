@@ -30,7 +30,7 @@ public final class SkyDome {
             .withFragmentShader(SHADER)
             .withSampler("Noise")
             .withBlend(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
             .withDepthWrite(false)
             .withCull(false)
             .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLES)

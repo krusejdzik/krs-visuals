@@ -4,6 +4,9 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+### Poprawione
+- **Żywe niebo nie przebija przez dach:** u części graczy niebo malowało się na suficie i ścianach domu. Teraz zasłania je wszystko, co stoi w świecie.
+
 ## [1.0.3] - 2026-12-29
 
 ### Dodane

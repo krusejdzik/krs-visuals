@@ -566,6 +566,13 @@ public final class Showcase {
             scene("32-zmierzch-" + (way > 0 ? "zachod" : "wschod"), "Od dnia do nocy", "Niebo ciemnieje stopniowo, najpierw po stronie przeciwnej do słońca", 160, View.FIRST, false, "", "", "LivingSky.Mode=Galaxy;LivingSky.Day sky=Summer clouds",
                     (mc, t) -> { commands(mc, "time set " + (11300 + t * 18)); mc.player.setPitch(-18); mc.player.setYaw(way); }, "LivingSky");
         scene("32-zawsze", "Nocne niebo także w dzień", "Z ustawieniem „Kiedy: zawsze”", 40, View.FIRST, false, "", "", "LivingSky.When=Always", pan, "LivingSky");
+        for (String when : List.of("Always", "Night"))
+            scene("32-dom-" + when.toLowerCase(), "Niebo zostaje na dworze", "Sufit i ściany je zasłaniają, widać je tylko przez otwór w dachu", 40, View.FIRST, false, "", "", "LivingSky.When=" + when, (mc, t) -> {
+                if (t == 0) commands(mc, "fill -5 -59 -4 5 -54 8 red_terracotta hollow", "fill -5 -59 -4 5 -57 -4 white_concrete", "fill -5 -59 8 5 -57 8 white_concrete", "fill -5 -59 -4 -5 -57 8 white_concrete", "fill 5 -59 -4 5 -57 8 white_concrete", "fill -4 -59 -3 4 -59 7 grass_block", "fill -2 -54 3 2 -54 6 air", "tp @a 0.5 -58 0.5 0 -18");
+                mc.player.setPitch(-18);
+                mc.player.setYaw(-20 + t);
+                if (t == 39) commands(mc, "fill -16 -59 -11 16 -53 18 air");
+            }, "LivingSky");
         Act white = (mc, t) -> { pl.krs.visuals.effect.Snow.demo = t < 59; mc.player.setPitch(6); mc.player.setYaw(-30 + t); };
         scene("33-snieg", "Śnieg", "Pojedyncze płatki i biała warstwa na ziemi; tu w trybie „zawsze”", 60, View.FIRST, false, "", "", "Snow.When=Always", white, "Snow");
         scene("33-snieg-zamiec", "Śnieg: zamieć", "Silny wiatr i mgła ze śniegu", 60, View.FIRST, false, "", "", "Snow.When=Always;Snow.Wind=1;Snow.Amount of snow=1;Snow.Haze in the distance=0.9", white, "Snow");

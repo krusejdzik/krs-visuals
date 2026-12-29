@@ -18,6 +18,7 @@ import org.joml.Vector4f;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 import pl.krs.visuals.util.ColorUtil;
 
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 /** Skies of the day (shaders/core/day_sky). Clouds are soft, so they are painted in half of the size and only then laid on the screen. */
@@ -35,11 +36,11 @@ public final class DaySky {
             .build();
     private static final RenderPipeline JOIN = RenderPipeline.builder(RenderPipelinesAccessor.krs$transforms())
             .withLocation(Identifier.of("krsvisuals", "pipeline/day_join"))
-            .withVertexShader(Identifier.of("krsvisuals", "core/screen"))
+            .withVertexShader(Identifier.of("krsvisuals", "core/day_join"))
             .withFragmentShader(Identifier.of("krsvisuals", "core/day_join"))
             .withSampler("Small")
             .withBlend(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
             .withDepthWrite(false)
             .withCull(false)
             .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLES)
@@ -71,7 +72,8 @@ public final class DaySky {
             pass.setVertexBuffer(0, SkyDome.box());
             pass.draw(0, SkyDome.VERTICES);
         }
-        try (RenderPass pass = encoder.createRenderPass(() -> "KRS day sky join", target.getColorAttachmentView(), OptionalInt.empty())) {
+        try (RenderPass pass = encoder.createRenderPass(() -> "KRS day sky join", target.getColorAttachmentView(), OptionalInt.empty(),
+                target.getDepthAttachmentView(), OptionalDouble.empty())) {
             pass.setPipeline(JOIN);
             RenderSystem.bindDefaultUniforms(pass);
             pass.bindTexture("Small", small.getColorAttachmentView(), RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
