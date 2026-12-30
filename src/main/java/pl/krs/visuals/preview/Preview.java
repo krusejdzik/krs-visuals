@@ -317,6 +317,8 @@ public final class Preview {
                 particles.tick();
                 for (Iterator<Entity> it = world.extras.iterator(); it.hasNext(); ) {
                     Entity e = it.next();
+                    // as the game does before each step; without it a thing is drawn between the middle of the stage and its place
+                    e.resetPosition();
                     e.tick();
                     if (e.isRemoved() || e.age > 40 && !(e instanceof net.minecraft.entity.decoration.EndCrystalEntity)) it.remove();
                 }
@@ -540,9 +542,17 @@ public final class Preview {
 
         private static final int[][] WALL = {{-1, 0}, {0, 0}, {1, 0}, {0, 1}, {-1, 1}, {1, 1}};
 
+        private Vec3d stood = Vec3d.ZERO;
+        private float faced;
+
+        /** A place among the blocks in front of the figure. It is chosen with the first block and stays, also when the figure has not stopped yet. */
         private BlockPos spot(int right, int above) {
-            double r = Math.toRadians(heading);
-            Vec3d at = before(2.6);
+            if (world.built.isEmpty()) {
+                stood = before(2.6 + speed * 3.5);
+                faced = heading;
+            }
+            double r = Math.toRadians(faced);
+            Vec3d at = stood;
             return BlockPos.ofFloored(at.x - Math.cos(r) * right, above, at.z - Math.sin(r) * right);
         }
 
@@ -568,6 +578,7 @@ public final class Preview {
                 me.swing();
                 var e = new net.minecraft.entity.decoration.EndCrystalEntity(world, p.getX() + 0.5, p.getY() + 1, p.getZ() + 0.5);
                 e.setShowBottom(false);
+                e.resetPosition();
                 world.extras.add(e);
             }
             if (k == 72) me.swing();

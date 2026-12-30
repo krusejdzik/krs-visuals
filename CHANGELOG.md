@@ -4,6 +4,10 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+### Poprawione
+- **Podgląd kryształów w panelu:** kryształ stoi na obsydianie. Wcześniej, gdy postać zdążyła przebiec kawałek, wisiał obok w powietrzu.
+- Podgląd obrysu i stawiania bloków trzyma się jednego miejsca także zaraz po biegu.
+
 ## [1.0.4] - 2026-12-30
 
 ### Dodane
