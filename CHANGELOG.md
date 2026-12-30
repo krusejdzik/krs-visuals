@@ -4,6 +4,19 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+## [1.0.5] - 2026-12-30
+
+### Dodane
+Pierwsza wersja z tymi nowościami dla wszystkich graczy (pełny opis przy 1.0.4):
+- **Kryształy, totemy i tarcze** w nowych wyglądach, z klocków i ze światła. Totem może mieć skórkę dowolnego gracza, wystarczy wpisać nick.
+- **Licznik totemów, kolor zablokowanej tarczy i czysty widok** do walki na kryształy.
+- **Żywa trawa:** trawa i kwiaty ruszają się na wietrze, w każdą pogodę inaczej.
+
+### Poprawione
+- **Żywe niebo** nie przebija przez dach, a ziemia spod ściętego drzewa moknie i bieleje stopniowo.
+- **Podgląd kryształów w panelu:** kryształ stoi na obsydianie. Wcześniej, gdy postać zdążyła przebiec kawałek, wisiał obok w powietrzu.
+- Podgląd obrysu i stawiania bloków trzyma się jednego miejsca także zaraz po biegu.
+
 ## [1.0.4] - 2026-12-30
 
 ### Dodane
@@ -66,7 +79,8 @@ Pierwsze publiczne wydanie.
 - **Polski i angielski:** język wybierasz w instalatorze albo w panelu (przycisk z globusem), zmiana działa od razu.
 - **Aktualizacje:** mod sam sprawdza, czy jest nowsza wersja, pobiera ją w tle i wgrywa po zamknięciu gry. Plik musi mieć podpis autora. W *Ekran → Motyw → Aktualizacje* możesz zostawić samo powiadomienie albo wszystko wyłączyć.
 
-[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.4...develop
+[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.5...develop
+[1.0.5]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.1...v1.0.2
