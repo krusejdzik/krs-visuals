@@ -462,6 +462,28 @@ final class FilmTakes {
         take("mgla", 1920, 1080, 7).time(12700).clear().at(0.5, -59, -8, 0).pitch(0).on("Fog").set("Fog.Ground mist=1", "Fog.Distance=80")
                 .tick((mc, n) -> mc.options.forwardKey.setPressed(n > -10))
                 .cam((s, p) -> orbit(p.add(0, 1.2, 0), 20 - 5 * s, 5, 5.5, 60));
+        List<String> meadow = new java.util.ArrayList<>();
+        String[] plants = {"short_grass", "short_grass", "short_grass", "fern", "poppy", "dandelion", "oxeye_daisy", "cornflower", "azure_bluet", "red_tulip", "tall_grass", "peony"};
+        var dice = new java.util.Random(7);
+        for (int z = -11; z < 9; z++) for (int x = -9; x < 10; x++) {
+            if (Math.abs(x) < 1 || dice.nextInt(100) > 38) continue;
+            String p = plants[dice.nextInt(plants.length)];
+            meadow.add("setblock " + x + " -59 " + z + " " + p);
+            if (p.equals("tall_grass") || p.equals("peony")) meadow.add("setblock " + x + " -58 " + z + " " + p + "[half=upper]");
+        }
+        for (String air : List.of("slonce", "deszcz", "burza", "snieg")) {
+            boolean storm = air.equals("burza"), wet = storm || air.equals("deszcz"), cold = air.equals("snieg");
+            Take t = take("trawa-" + air, 1920, 1080, 5).time(air.equals("slonce") ? 1800 : 6000).clear().at(0.5, -59, -8, 0).pitch(0).warm(80).on("LivingGrass").set("Rain.When=Always", "Snow.When=Always")
+                    .tick((mc, n) -> {
+                        Rain.demo = wet && n < 98;
+                        pl.krs.visuals.effect.Snow.demo = cold && n < 98;
+                        pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.LivingGrass.class).now(wet ? 1 : 0, storm ? 1 : 0, cold ? 1 : 0);
+                        mc.options.forwardKey.setPressed(n > -10);
+                    })
+                    .cam((s, p) -> orbit(p.add(0, 0.75, 0), 24 - 5 * s, 6, 4.2, 58)).cmd(meadow.toArray(String[]::new)).end("fill -9 -59 -11 9 -58 8 air");
+            if (wet) t.on("Rain");
+            if (cold) t.on("Snow");
+        }
         take("deszcz", 1920, 1080, 7).night().at(72.5, -59, -40, 0).pitch(2).warm(80).on("Rain", "LivingSky").set("Rain.When=Always", "Rain.Puddles=0.9", "LivingSky.Mode=Galaxy", "LivingSky.Speed=2")
                 .tick((mc, n) -> { Rain.demo = n < 138; mc.options.forwardKey.setPressed(n > -30); })
                 .cam((s, p) -> new Cam(p.add(-1.6, 1.0, -4.6), p.add(-1.0, 1.35, 4), 62, 0));
