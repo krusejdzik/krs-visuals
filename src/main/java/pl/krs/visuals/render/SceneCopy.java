@@ -92,5 +92,7 @@ public final class SceneCopy {
         pass.bindTexture("SceneDepth", depthView, samplers.get(FilterMode.NEAREST));
     }
 
+    static boolean ready() { return color != null; }
+
     static void bindColor(RenderPass pass) { pass.bindTexture("SceneColor", colorView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR)); }
 }

@@ -4,6 +4,15 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+### Dodane
+- **Żywa woda:** morza, jeziora i rzeki mają fale, odbijają niebo, drzewa i to, co stoi obok, a przez wodę widać dno. Pod wodą są promienie światła, światło na dnie i bąbelki. W deszczu na wodzie pojawiają się kręgi, a przy wchodzeniu do niej krople i rozpryski. Fale rozchodzą się od każdego, kto pływa lub skacze, i odbijają się od brzegów, a piana zostaje na wodzie i powoli zanika. Woda załamuje światło i w każdym biomie jest inna: brązowa i mętna na bagnach, przejrzysta w ciepłym oceanie. Wielkość fal, przezroczystość i odbicia ustawisz suwakami, a każdy efekt można wyłączyć.
+
+### Poprawione
+- **Żywe niebo** jest widoczne także w deszczu i w burzy: prześwituje między chmurami.
+- **Kałuże** są mniejsze, jest ich dużo mniej, a woda w nich jest przejrzysta zamiast ciemnych plam. Piasek i ziemia wsiąkają wodę szybciej niż kamień.
+- **Odbicia w kałużach** nie znikają przy zbliżeniu ani wtedy, gdy odbijana rzecz jest poza ekranem.
+- **Jakość „Automatyczna” w deszczu** nie zmienia się już przez chwilowe przycięcie gry ani przez ustawiony limit klatek.
+
 ## [1.0.5] - 2026-12-30
 
 ### Dodane

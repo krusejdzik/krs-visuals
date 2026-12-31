@@ -78,6 +78,7 @@ Panel ma **61 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 | **Stawianie bloków** | Animuje model postawionego bloku na 14 sposobów, między innymi przez przenikanie, składanie, skanowanie i falę. |
 | **Żywe niebo** | Ma 8 animowanych nieb nocy i 8 dnia z płynnym przejściem, a „Zwykłe” pozwala zostawić dzienne niebo z gry. |
 | **Żywa trawa** | Porusza trawą, kwiatami i zbożem na wietrze, w każdą pogodę inaczej, i dodaje źdźbła na blokach trawy. |
+| **Żywa woda** | Fale, odbicia nieba i drzew, widoczne dno, promienie światła i bąbelki pod wodą, kręgi w deszczu i rozpryski. |
 | **Deszcz i kałuże** | Rysuje realistyczne krople, kałuże z odbiciami i kręgami oraz oferuje 3 tryby jakości: automatyczną, pełną i lekką. |
 | **Śnieg** | Dodaje pojedyncze płatki na wietrze i białą warstwę rosnącą około 40 sekund na ziemi, schodach oraz liściach, a potem topniejącą przez około 90 sekund. |
 | **Mgła** | Koloruje i zagęszcza mgłę gry oraz dodaje opar przy ziemi o wysokości od 1 do 8 bloków, bez zmniejszania mgły z gry. |

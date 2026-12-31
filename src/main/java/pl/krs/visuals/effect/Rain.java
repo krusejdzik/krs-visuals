@@ -1,7 +1,6 @@
 package pl.krs.visuals.effect;
 
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.biome.Biome;
 import org.joml.Vector3f;
 import pl.krs.visuals.module.Category;
@@ -15,6 +14,7 @@ import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ModeSetting;
 import pl.krs.visuals.setting.NumberSetting;
 import pl.krs.visuals.util.ColorUtil;
+import pl.krs.visuals.util.Pace;
 
 /**
  * Puddles that grow while it rains and dry out afterwards, with reflections and drop rings.
@@ -87,6 +87,9 @@ public class Rain extends Module {
     /** How grey our own rain makes the sky; an animated sky stays as it is. */
     public static float overcast() { return Math.max(own(), Snow.overcast()); }
 
+    /** How much of our own rain falls while the world's weather is dry. */
+    static float falling() { Rain m = on(); return m == null ? 0f : m.fake; }
+
     private static float own() {
         Rain m = on();
         if (m == null || m.fake <= 0 || mc.world == null) return 0f;
@@ -104,16 +107,8 @@ public class Rain extends Module {
     }
 
     /** Frames of the last seconds; a computer that cannot keep up gets the water in half of the size, which only a very close look tells. */
-    private double pace = 1 / 120.0;
-    private boolean slow;
-    private boolean light() { return quality.is("Light") || quality.is("Automatic") && slow; }
-    private void pace(double seconds) {
-        if (seconds <= 0 || seconds > 0.25) return; // a pause says nothing about the computer
-        pace += (seconds - pace) * Math.min(1, seconds / 2.5);
-        // the way back asks for much more, so it never swings to and fro
-        if (!slow && pace > 1 / 70.0) slow = true;
-        else if (slow && pace < 1 / 170.0) slow = false;
-    }
+    private final Pace pace = new Pace();
+    private boolean light() { return quality.is("Light") || quality.is("Automatic") && pace.slow(); }
 
     @Override
     public void onTick() {
@@ -132,7 +127,7 @@ public class Rain extends Module {
     public void onWorldRender(Render3D.Ctx ctx) {
         long now = System.nanoTime();
         time = (time + Math.min(0.1, (now - last) / 1e9)) % 3600;
-        pace((now - last) / 1e9);
+        pace.frame(mc);
         last = now;
         float rain = drops(mc.world.getRainGradient(ctx.tickDelta));
         if (wet <= 0.01f && rain <= 0.01f) return;
@@ -148,11 +143,7 @@ public class Rain extends Module {
             surveyNext = false;
             if (ownDrops.isOn() && rain > 0) RainDrops.survey(mc.world, ctx.camera);
         }
-        var attributes = mc.gameRenderer.getCamera().getEnvironmentAttributeInterpolator();
-        Integer sky = attributes == null ? null : attributes.get(EnvironmentAttributes.SKY_COLOR_VISUAL, ctx.tickDelta);
-        int color = sky == null ? 0xFF000000 : cloudy(sky | 0xFF000000, 0.8f);
-        color = ColorUtil.lerp(color, 0xFF05060C, 0.85f * LivingSky.covers());
-        ground.draw(ctx, color, wet, rain, (float) time,
+        ground.draw(ctx, wet, rain, (float) time,
                 puddles.getFloat(), reflections.getFloat(), ripples.isOn(), range.getInt(), light());
         if (!ownDrops.isOn()) return;
         // pale water in the light of the day, barely visible at night

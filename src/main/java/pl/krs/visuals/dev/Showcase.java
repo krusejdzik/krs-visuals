@@ -723,6 +723,48 @@ public final class Showcase {
                 if (t == 329) commands(mc, "fill -16 -60 -11 16 -60 18 deepslate_tiles");
                 mc.player.setYaw(0); mc.player.setPitch(24);
             }, cold ? "Snow" : "Rain");
+        for (String air : List.of("deszcz-dzien", "burza-dzien", "deszcz-noc", "burza-noc"))
+            scene("35-niebo-" + air, "Żywe niebo w złą pogodę", "Prześwituje między chmurami", 120, View.FIRST, air.endsWith("noc"), "", "", "LivingSky.Mode=Galaxy;LivingSky.Day sky=Summer clouds", (mc, t) -> {
+                if (t == 0) { commands(mc, air.startsWith("burza") ? "weather thunder 100000" : "weather rain 100000", "tp @a 0.5 -59 -2 0 -22"); }
+                if (mc.world != null && t > 1) { mc.world.setRainGradient(1); mc.world.setThunderGradient(air.startsWith("burza") ? 1 : 0); }
+                if (t == 119) commands(mc, "weather clear 100000");
+                mc.player.setPitch(-22); mc.player.setYaw(-150 + t * 0.4f);
+            }, "LivingSky", "Rain");
+        for (String kind : List.of("dzien", "noc", "deszcz", "burza", "pod", "skok", "spad", "gora", "skoki", "bagno", "ocean", "mroz"))
+            scene("90-woda-" + kind, "Żywa woda", "Fale, odbicia, dno i światło pod powierzchnią", 160, View.FIRST, kind.equals("noc"), "", "", kind.equals("deszcz") || kind.equals("burza") ? "Rain.When=Always;LivingSky.Day sky=Summer clouds" : "LivingSky.Day sky=Summer clouds", (mc, t) -> {
+                boolean wet = kind.equals("deszcz") || kind.equals("burza"), in = kind.equals("pod");
+                pl.krs.visuals.effect.Rain.demo = wet && t < 159;
+                if (wet && t < 159) ModuleManager.get(pl.krs.visuals.effect.LivingWater.class).now(1, kind.equals("burza") ? 1 : 0);
+                if (t == 0) {
+                    List<String> c = new ArrayList<>(List.of("fill -16 -59 -11 16 -56 18 grass_block", "fill -13 -56 0 13 -56 16 sand", "fill -12 -56 1 12 -56 15 water", "fill -11 -57 2 11 -57 15 water", "fill -9 -58 4 10 -58 14 water", "fill -7 -59 6 8 -59 13 water",
+                            "fill -13 -57 0 13 -60 16 sand replace grass_block", "fill -13 -60 0 13 -60 16 sand", "fill -4 -60 7 3 -60 12 gravel", "setblock -3 -59 9 seagrass", "setblock -2 -59 10 seagrass", "setblock 2 -59 8 mossy_cobblestone", "setblock 5 -58 6 mossy_cobblestone", "setblock -8 -56 3 lily_pad",
+                            "fill -9 -55 17 -9 -51 17 oak_log", "fill -12 -52 15 -6 -50 18 oak_leaves[persistent=true]", "fill -11 -49 16 -7 -49 18 oak_leaves[persistent=true]",
+                            "fill 7 -55 17 7 -51 17 birch_log", "fill 4 -52 15 10 -50 18 birch_leaves[persistent=true]", "fill -3 -55 17 1 -52 18 red_terracotta", in ? "tp @a 0.5 -58.9 7 0 -30" : kind.equals("gora") ? "tp @a 0.5 -55 0.3 0 55" : kind.equals("skoki") ? "tp @a 0.5 -56 6 0 42" : List.of("bagno", "ocean", "mroz").contains(kind) ? "tp @a 0.5 -55 -0.5 0 24" : "tp @a 0.5 -55 -2 0 14"));
+                    String biome = kind.equals("bagno") ? "swamp" : kind.equals("ocean") ? "warm_ocean" : kind.equals("mroz") ? "snowy_plains" : "plains";
+                    for (int q = 0; q < 4; q++) c.add("fillbiome " + (q % 2 * 33 - 33) + " -62 " + (q / 2 * 33 - 33) + " " + (q % 2 * 33 - 1) + " -44 " + (q / 2 * 33 - 1) + " " + biome);
+                    if (kind.equals("spad")) c.addAll(List.of("fill 0 -60 5 0 -56 5 sand", "tp @a 0.5 -55 5.5 0 20", "fill -4 -55 13 4 -50 18 stone", "fill -2 -50 14 2 -50 16 water", "fill -2 -50 13 2 -50 13 water"));
+                    commands(mc, c.toArray(String[]::new));
+                }
+                if (t == 159) commands(mc, "fill -16 -59 -11 16 -56 18 air", "fill -16 -55 -11 16 -48 18 air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+                mc.options.forwardKey.setPressed(kind.equals("skok") && t > 40 && t < 80);
+                mc.options.jumpKey.setPressed(kind.equals("skok") && t > 46 && t < 52 || kind.equals("skoki") && t > 30 && t < 70 && t % 16 < 9);
+                mc.player.setYaw(in ? -30 + t * 0.4f : -14 + t * 0.18f);
+                mc.player.setPitch(in ? t < 90 ? -42 : 22 : kind.equals("gora") ? 50 : kind.equals("skok") ? 34 : kind.equals("skoki") ? 42 : List.of("bagno", "ocean", "mroz").contains(kind) ? 26 : 13);
+            }, wet(kind) ? new String[]{"LivingWater", "Rain", "LivingSky"} : new String[]{"LivingWater", "LivingSky"});
+        for (String ground : List.of("kamien", "piasek", "trawa"))
+            for (boolean near : new boolean[]{false, true})
+                scene("33-kaluze-" + ground + (near ? "-zoom" : ""), "Kałuże", "Odbijają to, co stoi obok, także przy zoomie", 100, View.FIRST, false, "", "", "Rain.When=Always;Rain.Realistic drops=" + !near, (mc, t) -> {
+                    pl.krs.visuals.effect.Rain.demo = t < 99;
+                    if (t == 0) {
+                        String block = ground.equals("kamien") ? "stone_bricks" : ground.equals("piasek") ? "sand" : "grass_block";
+                        commands(mc, "fill -16 -60 -11 16 -60 18 " + block, "fill -10 -56 9 -4 -53 15 oak_leaves[persistent=true]", "fill -7 -59 12 -7 -54 12 oak_log",
+                                "fill 3 -56 10 8 -53 15 cherry_leaves[persistent=true]", "fill 6 -59 13 6 -54 13 cherry_log", "fill -2 -59 14 1 -54 15 red_terracotta", "tp @a 0.5 -59 -2 0 24");
+                    }
+                    mc.options.getFov().setValue(near && t > 30 && t < 99 ? 30 : 70);
+                    if (t == 99) commands(mc, "fill -16 -59 -11 16 -53 18 air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+                    mc.player.setYaw(near ? 0 : -10 + t * 0.2f);
+                    mc.player.setPitch(near ? 24 : 20);
+                }, "Rain");
         Act white = (mc, t) -> { pl.krs.visuals.effect.Snow.demo = t < 59; mc.player.setPitch(6); mc.player.setYaw(-30 + t); };
         scene("33-snieg", "Śnieg", "Pojedyncze płatki i biała warstwa na ziemi; tu w trybie „zawsze”", 60, View.FIRST, false, "", "", "Snow.When=Always", white, "Snow");
         scene("33-snieg-zamiec", "Śnieg: zamieć", "Silny wiatr i mgła ze śniegu", 60, View.FIRST, false, "", "", "Snow.When=Always;Snow.Wind=1;Snow.Amount of snow=1;Snow.Haze in the distance=0.9", white, "Snow");
@@ -1284,6 +1326,8 @@ public final class Showcase {
     }
 
     /** "Module.Setting=value" */
+    private static boolean wet(String kind) { return kind.equals("deszcz") || kind.equals("burza"); }
+
     private static void set(String kv) {
         String name = kv.substring(0, kv.indexOf('.')), key = kv.substring(kv.indexOf('.') + 1, kv.indexOf('=')), v = kv.substring(kv.indexOf('=') + 1);
         for (Setting<?> s : ModuleManager.getByName(name).getSettings()) {

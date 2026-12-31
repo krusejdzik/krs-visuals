@@ -1,5 +1,6 @@
 package pl.krs.visuals.effect;
 
+import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import pl.krs.visuals.module.Category;
@@ -7,6 +8,7 @@ import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
 import pl.krs.visuals.render.DaySky;
 import pl.krs.visuals.render.SkyDome;
+import pl.krs.visuals.render.SkyMirror;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -55,18 +57,19 @@ public class LivingSky extends Module {
         return new Vector4f((float) -Math.sin(a), (float) high, 0, (float) (x * x * (3 - 2 * x)));
     }
 
-    /** Clouds of the weather hide every sky of ours. */
-    private static float clear() { return mc.world == null ? 0f : 1f - mc.world.getRainGradient(1f); }
+    /** How much rain or snow falls from the sky, ours included: the shaders draw their clouds over the sky, which still shows through. */
+    private static float rain() { return mc.world == null ? 0f : Math.max(mc.world.getRainGradient(1f), 0.85f * Math.max(Rain.falling(), Snow.falling())); }
+    private static float storm() { return mc.world == null ? 0f : mc.world.getThunderGradient(1f); }
 
     /** How much of the sky the night one covers, 0 to 1. It has its own stars, so the vanilla ones give way to them; no weather of ours hides it. */
     public static float covers() {
         LivingSky m = ModuleManager.get(LivingSky.class);
         if (m == null || !m.isEnabled() || mc.world == null) return 0f;
-        return (m.when.is("Always") ? 1f : sun().w) * clear();
+        return m.when.is("Always") ? 1f : sun().w;
     }
 
     private float dayStrength(float night) {
-        return dayMode.is("Ordinary") || when.is("Always") ? 0f : (1f - night) * clear() * (1f - Rain.overcast());
+        return dayMode.is("Ordinary") || when.is("Always") ? 0f : 1f - night;
     }
 
     /** What is left of the vanilla clouds made of blocks: a sky of the day has its own. */
@@ -78,24 +81,35 @@ public class LivingSky extends Module {
     /** Called right after the plain sky colour has been drawn. */
     public static void draw() {
         LivingSky m = ModuleManager.get(LivingSky.class);
+        SkyMirror.begin();
         if (m == null || !m.isEnabled()) return;
         long now = System.nanoTime();
         m.time += Math.min(0.1, (now - m.last) / 1e9) * (m.speed.get() + MusicPulse.skySpeed());
         m.last = now;
-        boolean always = m.when.is("Always");
+        m.paint(null);
+        if (SkyMirror.due()) m.paint(SkyMirror.picture());
+    }
+
+    /** On the screen, or into the small picture that water reflects. */
+    private void paint(Framebuffer mirror) {
+        boolean always = when.is("Always");
         Vector4f sun = sun();
         int[] c = colours();
-        if (m.dayStrength(sun.w) > 0.002f) {
-            var attributes = mc.gameRenderer.getCamera().getEnvironmentAttributeInterpolator();
-            Integer sky = attributes.get(EnvironmentAttributes.SKY_COLOR_VISUAL, 1f);
-            DaySky.draw(m.dayMode.getModes().indexOf(m.dayMode.get()), c[0], c[1], clear() * (1f - Rain.overcast()), (float) m.time, sun,
-                    sky == null ? 0xFF78A7FF : sky, clouds(), dayLight());
-        }
-        float strength = clear();
-        if (strength <= 0.002f || !always && sun.w <= 0) return;
+        int base = base();
+        if (dayStrength(sun.w) > 0.002f)
+            DaySky.draw(dayMode.getModes().indexOf(dayMode.get()), c[0], c[1], 1, (float) time, sun, base, clouds(), dayLight(), rain(), storm(), mirror);
+        if (!always && sun.w <= 0) return;
         // with "Always" there is no evening: the deep sky covers the blue one by itself
-        SkyDome.draw(mode(), c[0], c[1], strength, (float) m.time, always ? 1f - night() : 0f,
-                light(), amount(), falling(), always ? new Vector4f() : sun);
+        SkyDome.draw(mode(), c[0], c[1], 1, (float) time, always ? 1f - night() : 0f,
+                light(), amount(), falling(), always ? new Vector4f() : sun, base, rain(), storm(), mirror);
+    }
+
+    /** What the game itself paints the sky with. */
+    public static int base() {
+        Camera cam = mc.gameRenderer.getCamera();
+        var attributes = cam == null ? null : cam.getEnvironmentAttributeInterpolator();
+        Integer sky = attributes == null ? null : attributes.get(EnvironmentAttributes.SKY_COLOR_VISUAL, 1f);
+        return Rain.cloudy((sky == null ? 0xFF78A7FF : sky) | 0xFF000000, 0.85f);
     }
 
     // ------------------------------------------------------------------ the menus show the same sky, see render/MenuScene

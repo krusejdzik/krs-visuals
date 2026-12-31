@@ -19,6 +19,7 @@ import org.joml.Vector4f;
 import org.lwjgl.BufferUtils;
 import pl.krs.visuals.effect.GreyWorld;
 import pl.krs.visuals.effect.LiveEdit;
+import pl.krs.visuals.effect.LivingWater;
 import pl.krs.visuals.effect.MotionBlur;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 
@@ -41,6 +42,7 @@ public final class ScreenPass {
     public static void afterWorld(Matrix4fc rotation, Matrix4fc projection, Vec3d camera) {
         if (MinecraftClient.getInstance().player == null) return;
         View view = new View(new Matrix4d(projection).mul(new Matrix4d(rotation)), camera, System.nanoTime());
+        LivingWater.under(view);
         GreyWorld.draw(view);
         MotionBlur.draw(view);
         LiveEdit.draw(view);

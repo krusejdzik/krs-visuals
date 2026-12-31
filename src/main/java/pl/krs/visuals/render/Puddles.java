@@ -8,9 +8,12 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.UniformType;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -22,7 +25,6 @@ import org.joml.Vector4f;
 import org.lwjgl.system.MemoryUtil;
 import pl.krs.visuals.effect.Rain;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
-import pl.krs.visuals.util.ColorUtil;
 
 import java.nio.ByteBuffer;
 import java.util.OptionalDouble;
@@ -35,9 +37,12 @@ public final class Puddles {
             .withLocation(Identifier.of("krsvisuals", "pipeline/puddle"))
             .withVertexShader(SHADER)
             .withFragmentShader(SHADER)
+            .withUniform("Fog", UniformType.UNIFORM_BUFFER)
+            .withUniform("Around", UniformType.UNIFORM_BUFFER)
             .withSampler("SceneColor")
             .withSampler("SceneDepth")
             .withSampler("SmallDepth")
+            .withSampler("Cells").withSampler("Kinds").withSampler("Blocks").withSampler("Light").withSampler("Sky")
             .withSampler("Noise")
             .withSampler("Soaked")
             .withSampler("Ripples")
@@ -98,9 +103,10 @@ public final class Puddles {
                     for (int n = 0; n < 4; n++) flat &= top[(z + dz - (n >> 1)) * size + x + dx - (n & 1)] == y;
                     shore[k] = flat ? 255 : 0;
                 }
+                byte thirst = (byte) thirst(map.state(world, cx - range - 1 + x, cz - range - 1 + z));
                 for (int[] c : CORNERS)
                     buf.putFloat(x - range - 1 + c[0]).putFloat(y / 16f - cy).putFloat(z - range - 1 + c[1])
-                            .put((byte) 255).put((byte) 255).put((byte) 255).put((byte) shore[c[1] * 2 + c[0]]);
+                            .put(thirst).put((byte) 255).put((byte) 255).put((byte) shore[c[1] * 2 + c[0]]);
                 vertices += 6;
             }
             if (vertices > 0) mesh = RenderSystem.getDevice().createBuffer(() -> "KRS puddles", GpuBuffer.USAGE_VERTEX, buf.flip());
@@ -109,21 +115,31 @@ public final class Puddles {
         }
     }
 
+    /** Sand lets the water through at once, on stone it stays. */
+    private static int thirst(BlockState s) {
+        if (s.isIn(BlockTags.SAND) || s.isIn(BlockTags.WOOL)) return 255;
+        if (s.isOf(net.minecraft.block.Blocks.GRAVEL) || s.isIn(BlockTags.LOGS)) return 150;
+        return s.isIn(BlockTags.DIRT) ? 70 : 0;
+    }
+
     /** Wraps far away from the middle of the world, so the puddles do not change shape when someone walks through 0. */
     private static int far(int v) { return Math.floorMod(v + 16384, 32768) - 16384; }
 
-    public void draw(Render3D.Ctx ctx, int sky, float wet, float rain, float time, float amount, float reflections, boolean ripples, int range, boolean half) {
+    public void draw(Render3D.Ctx ctx, float wet, float rain, float time, float amount, float reflections, boolean ripples, int range, boolean half) {
         if (mesh == null || wet <= 0.01f) return;
         SceneCopy.update(true);
         GroundMap.paint(MinecraftClient.getInstance().world);
         SceneCopy.shrink(1);
+        Around.ready(ctx.camera);
+        SkyMirror.ready();
+        var around = Around.uniform(ctx.camera);
         Ripples.update(time, ripples ? rain : 0);
         Matrix4f extra = new Matrix4f().zero();
         extra.setColumn(0, new Vector4f(far(origin.getX()), far(origin.getZ()), time, rain));
         extra.setColumn(2, new Vector4f(Math.floorMod(origin.getX() + 512, 1024), Math.floorMod(origin.getZ() + 512, 1024), 0, 0));
         extra.setColumn(1, new Vector4f(amount, reflections, ripples ? 1 : 0, range));
         var uniforms = RenderSystem.getDynamicUniforms().write(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ctx.matrix()),
-                new Vector4f(ColorUtil.red(sky) / 255f, ColorUtil.green(sky) / 255f, ColorUtil.blue(sky) / 255f, wet),
+                new Vector4f(1, 1, 1, wet),
                 new Vector3f((float) (origin.getX() - ctx.camera.x), (float) (origin.getY() - ctx.camera.y), (float) (origin.getZ() - ctx.camera.z)), extra);
         var screen = MinecraftClient.getInstance().getFramebuffer();
         var target = half ? SceneCopy.shrink(0) : screen;
@@ -134,6 +150,7 @@ public final class Puddles {
             pass.setUniform("DynamicTransforms", uniforms);
             SceneCopy.bind(pass, true);
             SceneCopy.bindSmall(pass, 1);
+            Around.bind(pass, around);
             Noise.bind(pass);
             GroundMap.bind(pass);
             Ripples.bind(pass);

@@ -35,7 +35,13 @@ final class Ripples {
 
     private Ripples() {}
 
+    private static long updatedAt;
+
+    /** Puddles and open water share the picture; the first one in a frame draws it. */
     static void update(float time, float rain) {
+        long now = System.nanoTime();
+        if (picture != null && now - updatedAt < 1_000_000L) return;
+        updatedAt = now;
         if (picture == null) picture = new SimpleFramebuffer("KRS ripples", SIZE, SIZE, false);
         Noise.picture();
         var uniforms = RenderSystem.getDynamicUniforms().write(new Matrix4f(), new Vector4f(time, rain, 0, 1), new Vector3f(), new Matrix4f());

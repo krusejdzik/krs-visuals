@@ -49,6 +49,7 @@ public final class Effects {
         ModuleManager.register(new MotionBlur());
         ModuleManager.register(new LivingSky());
         ModuleManager.register(new LivingGrass());
+        ModuleManager.register(new LivingWater());
         ModuleManager.register(new Rain()); // before the fog, which covers the puddles
         ModuleManager.register(new Snow());
         ModuleManager.register(new Fog());

@@ -8,6 +8,7 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
@@ -35,21 +36,25 @@ public final class SkyDome {
             .withCull(false)
             .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLES)
             .build();
+    private static final RenderPipeline MIRROR = SkyMirror.pipeline("living_sky");
     static final int VERTICES = 36;
     private static GpuBuffer box;
 
     private SkyDome() {}
 
-    public static void draw(int mode, int a, int b, float strength, float time, float day, float brightness, float stars, boolean meteors, Vector4f sun) {
+    public static void draw(int mode, int a, int b, float strength, float time, float day, float brightness, float stars, boolean meteors, Vector4f sun,
+                            int base, float rain, float storm, Framebuffer mirror) {
         Noise.picture();
         // the standard transform block has room for every parameter, see the shader
         Matrix4f extra = new Matrix4f().zero();
         extra.setColumn(0, new Vector4f(ColorUtil.red(b) / 255f, ColorUtil.green(b) / 255f, ColorUtil.blue(b) / 255f, time));
-        extra.setColumn(1, new Vector4f(day, brightness, 0, 0));
+        extra.setColumn(1, new Vector4f(day, brightness, rain, storm));
         extra.setColumn(2, sun);
+        extra.setColumn(3, new Vector4f(ColorUtil.red(base) / 255f, ColorUtil.green(base) / 255f, ColorUtil.blue(base) / 255f, 1));
         var uniforms = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(),
                 new Vector4f(ColorUtil.red(a) / 255f, ColorUtil.green(a) / 255f, ColorUtil.blue(a) / 255f, strength),
                 new Vector3f(mode, stars, meteors ? 1 : 0), extra);
+        if (mirror != null) { SkyMirror.paint(MIRROR, uniforms); return; }
         var target = MinecraftClient.getInstance().getFramebuffer();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "KRS living sky",
                 target.getColorAttachmentView(), OptionalInt.empty(), target.getDepthAttachmentView(), OptionalDouble.empty())) {

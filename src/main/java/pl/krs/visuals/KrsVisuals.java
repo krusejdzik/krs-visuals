@@ -51,6 +51,7 @@ public class KrsVisuals implements ClientModInitializer {
             pl.krs.visuals.dev.WindowBench.init();
             pl.krs.visuals.dev.PanelBench.init();
             pl.krs.visuals.dev.GrassBench.init();
+            pl.krs.visuals.dev.WaterBench.init();
             pl.krs.visuals.dev.FightBench.init();
             pl.krs.visuals.dev.Together.init();
         }
@@ -79,6 +80,13 @@ public class KrsVisuals implements ClientModInitializer {
             var client = net.minecraft.client.MinecraftClient.getInstance();
             if (client.player == null || client.world == null) return;
             pl.krs.visuals.effect.LivingGrass.draw(new Render3D.Ctx(context.matrices(), Render3D.buffers(), client.getRenderTickCounter().getTickProgress(true), Render3D.cameraPos()));
+        });
+
+        // the creatures in the water are there already, glass is not
+        WorldRenderEvents.BEFORE_TRANSLUCENT.register(context -> {
+            var client = net.minecraft.client.MinecraftClient.getInstance();
+            if (client.player == null || client.world == null) return;
+            pl.krs.visuals.effect.LivingWater.draw(new Render3D.Ctx(context.matrices(), Render3D.buffers(), client.getRenderTickCounter().getTickProgress(true), Render3D.cameraPos()));
         });
 
         WorldRenderEvents.END_MAIN.register(context -> {

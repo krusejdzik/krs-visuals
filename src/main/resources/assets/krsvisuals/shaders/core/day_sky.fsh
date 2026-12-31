@@ -5,13 +5,15 @@
 // Skies of the day. Drawn into a picture of half the size (render/DaySky); random values come from a picture, see render/Noise.
 //   ColorModulator = first colour, strength      ModelOffset = mode, amount of clouds, brightness
 //   TextureMat[0]  = second colour, time         TextureMat[2] = direction of the sun, night 0..1
-//   TextureMat[3]  = colour of the vanilla sky
+//   TextureMat[3]  = colour of the vanilla sky  TextureMat[1].z = rain, .w = storm
 
 uniform sampler2D Noise;
 
 in vec3 skyDir;
 
 out vec4 fragColor;
+
+#moj_import <krsvisuals:veil.glsl>
 
 #define COLOR_A ColorModulator.rgb
 #define COLOR_B TextureMat[0].rgb
@@ -431,5 +433,5 @@ void main() {
         over(sky, planets(d, pixel));
         over(sky, cirrus(d, around) * 0.42);
     } else over(sky, ribbons(d, around, pixel));
-    fragColor = vec4(clamp(sky.rgb * ModelOffset.z, 0.0, 1.0), clamp(sky.a, 0.0, 1.0)) * strength;
+    fragColor = veiled(vec4(clamp(sky.rgb * ModelOffset.z, 0.0, 1.0), clamp(sky.a, 0.0, 1.0)) * strength, d, strength, TextureMat[1].z, TextureMat[1].w, SKY, TIME);
 }

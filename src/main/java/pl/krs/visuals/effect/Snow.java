@@ -68,6 +68,9 @@ public class Snow extends Module {
 
     public static boolean replacesVanilla() { return on() != null; }
 
+    /** How much of our own snow falls while the world's weather is dry. */
+    static float falling() { Snow m = on(); return m == null || !sky() ? 0f : m.fake; }
+
     /** How grey our own snow makes the sky. */
     public static float overcast() {
         Snow m = on();
