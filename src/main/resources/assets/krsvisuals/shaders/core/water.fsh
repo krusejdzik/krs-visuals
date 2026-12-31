@@ -202,7 +202,13 @@ void main() {
         } else {
             // light turns towards the vertical in water: the bottom seems higher than it is and moves with every wave
             down = there * max(-look.y, 0.0);
-            vec3 way = normalize(mix(look, refract(look, normalize(vec3(-wide.x, 1.0, -wide.y)), 1.0 / 1.333), Look.x));
+            // the bent look ends lower on the screen; near its bottom that would be below the picture, where plants and fish are not drawn,
+            // so there it bends less and less. The waves bend it as everywhere. Never decide this from the depth of the pixel: it jumps at every leaf
+            vec3 calm = refract(look, vec3(0.0, 1.0, 0.0), 1.0 / 1.333);
+            vec4 lowest = ProjMat * vec4(mat3(ModelViewMat) * calm, 0.0);
+            float drop = lowest.w > 0.05 ? screen.y - (lowest.y / lowest.w * 0.5 + 0.5) : 1.0, room = max(screen.y - 0.012, 0.0) / (1.5 * max(drop, 0.0) + 0.16);
+            room = mix(1.0, room / pow(1.0 + room * room * room, 1.0 / 3.0), smoothstep(0.0, 0.025, drop));
+            vec3 way = normalize(mix(look, mix(look, calm, room) + refract(look, normalize(vec3(-wide.x, 1.0, -wide.y)), 1.0 / 1.333) - calm, Look.x));
             float near = (1.0 - smoothstep(26.0, 44.0, dist)) * (1.0 - smoothstep(14.0, 21.0, -rel.y));
             if (near > 0.0 && down > 0.02) {
                 // the blocks around say where the bent look ends; the picture of the screen has the real light, plants and fish in that place
@@ -211,7 +217,7 @@ void main() {
                     vec3 p = rel - vec3(0.0, 0.03, 0.0) + way * known.w;
                     vec4 clip = ProjMat * ModelViewMat * vec4(p, 1.0);
                     vec2 uv = clip.xy / clip.w * 0.5 + 0.5;
-                    vec2 edge = smoothstep(vec2(0.0), vec2(0.03), uv) * smoothstep(vec2(0.0), vec2(0.03), 1.0 - uv);
+                    vec2 edge = smoothstep(vec2(0.0), vec2(0.03, 0.008), uv) * smoothstep(vec2(0.0), vec2(0.03), 1.0 - uv);
                     float sure = clip.w > 0.05 ? edge.x * edge.y : 0.0;
                     if (sure > 0.0) {
                         // the colour is mixed from neighbours, so the nearest of them counts, or upright edges leave a thin line
