@@ -1,5 +1,7 @@
 package pl.krs.visuals.effect;
 
+import pl.krs.visuals.render.Fx;
+
 import static pl.krs.visuals.effect.DancePose.*;
 import static pl.krs.visuals.effect.RapMoves.arm;
 import static pl.krs.visuals.effect.RapMoves.bounce;

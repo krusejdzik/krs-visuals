@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.LiveMode;
+import pl.krs.visuals.screen.LiveMode;
 
 /** The hints above the chat field repeat the end of the command when something is wrong with it. */
 @Mixin(ChatInputSuggestor.class)

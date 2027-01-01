@@ -1,0 +1,4 @@
+interface:
+  display_name: "KRS • Moduły i mosty"
+  short_description: "Dodawanie funkcji, sekcji i kontraktów między modułami"
+  default_prompt: "Użyj $krs-modul do zaprojektowania i przetestowania modułu lub zmiany w jego API."

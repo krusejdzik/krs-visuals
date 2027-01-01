@@ -24,9 +24,9 @@
 | Category | Effects |
 |---|---|
 | Player | Jump circles, Hats and Wings (each in a blocky Model version and a Laser version made of light), Trails in thirteen styles, Halo and Aura (each Laser or blocky Minecraft), Cape, Custom skin, Companion (sixteen pets with their own tricks), Footprints (different on sand, earth, grass, clay and snow; none on hard ground), Emotes, Enchantment glint, Your body, Vehicle |
-| Hits | Target marker, Hit effect and Defeat effect (each laser or model, with bubbles also in Hit effect), Hit color, Sword trail (eight styles), Fatality (twenty-four short scenes at a defeated player's position, including six fighting-game scenes: Hellfire, Spinning blade, Dragon bite, Two shadows, Spike pit, Bone breaker, and the four largest: Giant fist, Meat grinder, Kraken, Guillotine), Crystals, Totems, Totem counter, Shields (eight carved, six of light), Shield color, Clear view |
-| World | Gray world with color around the player, Living sky (eight night skies: galaxy, aurora, nebula, black hole, planets, constellations, cosmic storm and glowing silk, plus eight day skies), Living grass, Rain, Snow, Fog, Block outline, Place animation (fourteen smooth animations of the block itself), Full brightness, Ambience, Glow motes (glow, fireflies, snow and petals), Music pulse, Live edit, 3D lyrics |
-| Screen | Crosshair, Hotbar, Inventory windows, Hand position, Visible arm, Swing animation, Chat position, Skip packs, Zoom, Keystrokes, Info panel, Now playing, Compass, Armor status with enchantments, Potion timers, Low fire, Theme, Motion blur, Game menu |
+| Hits | Target marker, Hit effect and Defeat effect (each laser or model, with bubbles also in Hit effect), Hit color, Sword trail (eight styles), Fatality (twenty-four short scenes at a defeated player's position, including six fighting-game scenes: Hellfire, Spinning blade, Dragon bite, Two shadows, Spike pit, Bone breaker, and the four largest: Giant fist, Meat grinder, Kraken, Guillotine), Crystals, Totems, Shields (eight carved, six of light), Shield color, Clear view |
+| World | Gray world with color around the player, Living sky (eight night skies: galaxy, aurora, nebula, black hole, planets, constellations, cosmic storm and glowing silk, plus eight day skies), Living grass, Living water, Rain, Snow, Fog, Block outline, Place animation (fourteen smooth animations of the block itself), Full brightness, Ambience, Glow motes (glow, fireflies, snow and petals), Music pulse, Live edit, 3D lyrics |
+| Screen | Crosshair, Hotbar, Totem counter, Inventory windows, Hand position, Visible arm, Swing animation, Chat position, Skip packs, Zoom, Keystrokes, Info panel, Now playing, Compass, Armor status with enchantments, Potion timers, Low fire, Theme, Motion blur, Game menu |
 
 Everything is drawn only on your computer. Other players with this mod see your effects thanks to "Players' effects", which is on from the start. Fatality plays for anyone who has the mod and this effect enabled, because their own game sees the same death; in Random mode, it is usually the same scene.
 
@@ -41,6 +41,40 @@ When you open the KRS Visuals panel, your character stands beside it on a piece 
 - Dragging turns the character, the wheel zooms and double-clicking returns to the start.
 - Weather, fog and other world effects are shown in the real game. Full brightness, 3D lyrics, Ambience and Live edit are not visible without a world.
 - The view switch at the top of the panel (an eye icon in a smaller window), or Theme → Live preview, turns the island off: you see yourself from outside in your own world. The scene is silent and sends nothing.
+
+## Performance
+
+Press **Right Shift** and open **Settings → Theme → Performance**. Layouts with categories put Theme under **Screen**.
+
+- **Automatic** measures frame times in the world and takes the frame limit and VSync into account. Sustained slowdowns reduce detail. After a longer period of smooth rendering, KRS tries full detail again.
+- **Light** draws fewer distant grass blades, renders daytime clouds and rain rings at a lower resolution, and takes fewer samples for water reflections and motion blur.
+- **Full** preserves maximum detail. Rain and Living water have separate Quality controls. An explicit Full or Light choice takes priority. Select Automatic to follow the global setting.
+
+The main menu tracks its own frame times. Light mode renders its sky at up to 720 pixels in height. Text and buttons keep their normal resolution. The sky quality setting in Game menu still applies.
+
+KRS leaves your render and simulation distances, FPS limit and game mechanics unchanged. Compare the same spot in the same weather and let chunks finish loading first.
+
+## FPS statistics
+
+Open **Right Shift → Settings → FPS statistics**. Other layouts use **Screen → Theme → FPS statistics → Open**. The check is off by default. **Privacy policy** opens the full text included with the mod, even offline. Review the notice, choose **Measure locally**, return to play and allow at least 65 seconds. Return to this page to see the result or choose **Stop and clear**. Changing worlds, the selected range or the limit status restarts the sample.
+
+The result gives an FPS range and a p99 frame time range. Lower p99 values indicate smoother slow frames. VSync or a cap may hide spare capacity. **Copy sample** writes the ranges to your system clipboard. This build cannot submit to a KRS service. [Sample contents and deletion](../PRIVACY.en.md).
+
+## Living water
+
+In the full build, open **Right Shift → World → Living water**. Try the default settings at a riverbank and dive below the surface.
+
+| Setting | What to look for |
+| --- | --- |
+| Wave size and Reflections | Surface movement and reflections of the sky and shore. Rain and movement disturb the surface. |
+| Water clarity and Bending of light | How far you can see and how the view shifts under waves and behind waterfalls. |
+| Splashes | Foam and droplets form where a waterfall meets a pool. Turn this off to keep just the flow over the ledges. |
+| Water of the biome | Reefs are easier to see in warm oceans. Brown sediment reduces visibility in swamps, including underwater. Turn this off to skip the extra biome variation. |
+| Quality | Light reduces the work spent on reflections and underwater rays. Automatic follows Theme. |
+
+Toggle light on the bottom, rays, bubbles, splashes and rain rings individually. Fishing keeps the original particles. Minecraft still calculates water levels, currents, boat movement, air and swimming. After turning off the effect, give the game a moment to rebuild its water surfaces.
+
+If the game slows down mainly near water, select **Quality → Light** in Living water. Compare the same view and leave your other effects unchanged. [See the cost of Living water in six scenes, in Polish](wydajnosc.md#koszt-samej-żywej-wody).
 
 ## Panel layout
 
@@ -113,6 +147,7 @@ Every other vehicle also has tricks on Space, and the last three tricks are not 
 ## Sky and weather
 
 - **Living sky** has eight versions at night (Mode) and eight during the day (Day sky). At dusk and dawn, one changes into the other over about a minute and a half, starting on the side opposite the sun. Regular keeps the game's daytime sky, and When set to Always shows the night sky throughout the day.
+- [Living water](#living-water) adds waves, reflections, refraction and biome-dependent visibility.
 - **Living grass** moves the plants around you and adds blades on grass blocks. They behave differently in each weather, including our own rain and snow. "Range" and "Blade density" affect performance the most; on a slower computer blades grow only closer to you. This is only a picture: blocks do not change.
 - **Snow** replaces the game's snow with individual flakes in the wind. A white layer grows on the ground, roofs, stairs and leaves over about 40 seconds and then melts over about 90 seconds. This is only a picture: blocks do not change. When set to Always turns any weather into snow on your screen.
 - **Rain** has a Quality setting: Automatic chooses the lighter calculation when the game runs slowly, while Full and Light fix it in place.
@@ -156,8 +191,16 @@ When there is a new version, a card appears in the corner of the start screen; c
 
 The previous version stays in `config/krsvisuals-aktualizacja/poprzednia.kopia`: to go back to it, turn updates off, close the game and copy it over the file of the mod, under that file's name.
 
+## Voice chat in the pack
+
+The pack turns the local voice server off on first launch if Simple Voice Chat has no settings yet. To use it in a world you host on LAN, close the game, set `run_local_server=true` in `config/voicechat/voicechat-client.properties`, then launch again. Your existing settings stay in place. Press **V** on supported multiplayer servers. The standalone KRS jar does not include voice chat.
+
 ## Configuration
 
 Settings are saved in `config/krsvisuals.json` in the game folder. The file contains each module's state (enabled, key, visibility and settings) and the GUI window layout. Presets are in `config/krsvisuals-zestawy/`. Saving happens when the game closes and loading at startup. Edit files manually only while the game is closed, because it overwrites them on exit.
 
 The selected language is separate in `config/krsvisuals-jezyk.txt`, so loading a preset does not change it.
+
+Visual presets preserve your update, performance, privacy and server pack preferences. Presets cannot turn on Ely.by lookups. A prompt appears before starting music features or enabling custom skins while you have Ely.by lookups turned on. Choose “Load without them” to apply the other changes only. Key bindings for these features stay local.
+
+If an existing file has a missing or invalid update or sharing preference, that feature stays off. If the main settings file is malformed, the first save keeps the original bytes in `config/krsvisuals-*.broken`. For unreadable files and files over 2 MiB, saving is suspended to protect the original. Back it up and repair it before the next launch.

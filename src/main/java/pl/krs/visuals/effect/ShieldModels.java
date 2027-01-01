@@ -4,6 +4,7 @@ import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
 import pl.krs.visuals.util.ColorUtil;
 

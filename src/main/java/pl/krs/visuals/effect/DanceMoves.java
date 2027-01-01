@@ -1,5 +1,7 @@
 package pl.krs.visuals.effect;
 
+import pl.krs.visuals.render.Fx;
+
 import static pl.krs.visuals.effect.DancePose.*;
 
 /**

@@ -65,4 +65,14 @@ public final class ColorUtil {
     }
 
     private static int clamp(int v) { return Math.max(0, Math.min(255, v)); }
+
+    public static float noise(int x, int y, int seed) {
+        int n = x * 374761393 + y * 668265263 + seed * 1274126177;
+        n = (n ^ n >>> 13) * 1103515245;
+        return ((n ^ n >>> 16) & 255) / 255f;
+    }
+
+    public static int shade(int rgb, float k) {
+        return 0xFF000000 | clamp(Math.round((rgb >> 16 & 255) * k)) << 16 | clamp(Math.round((rgb >> 8 & 255) * k)) << 8 | clamp(Math.round((rgb & 255) * k));
+    }
 }

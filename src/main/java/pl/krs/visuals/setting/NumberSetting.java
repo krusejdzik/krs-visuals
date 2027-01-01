@@ -22,10 +22,11 @@ public class NumberSetting extends Setting<Double> {
 
     @Override
     public void set(Double v) {
+        if (v == null || !Double.isFinite(v)) return;
         double clamped = Math.max(min, Math.min(max, v));
         if (step > 0) clamped = Math.round(clamped / step) * step;
         // avoid 0.30000000000000004 style values
-        this.value = Math.round(clamped * 1000.0) / 1000.0;
+        this.value = Math.clamp(Math.round(clamped * 1000.0) / 1000.0, min, max);
     }
 
     public String format() {
@@ -33,5 +34,5 @@ public class NumberSetting extends Setting<Double> {
     }
 
     @Override public JsonElement toJson() { return new JsonPrimitive(value); }
-    @Override public void fromJson(JsonElement e) { if (e.isJsonPrimitive()) set(e.getAsDouble()); }
+    @Override public void fromJson(JsonElement e) { if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isNumber()) set(e.getAsDouble()); }
 }

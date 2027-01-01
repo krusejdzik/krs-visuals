@@ -1,11 +1,16 @@
 KRS Visuals – instalator dla Maca
 
 1. Zainstaluj Minecraft Launcher z minecraft.net, włącz go raz i zaloguj się.
-2. Otwórz „KRS Visuals” z tego folderu.
+2. Sprawdź źródło pobranej paczki. Otwórz „KRS Visuals” z tego folderu.
 3. Mac zablokuje program, bo nie ma on płatnego podpisu Apple. Kliknij „Gotowe”, a potem wejdź w
    Ustawienia systemowe > Prywatność i ochrona, przewiń na dół i kliknij „Otwórz mimo to”.
    W starszym macOS: kliknij program prawym przyciskiem i wybierz Otwórz.
 4. W launcherze wybierz „KRS Visuals” obok przycisku Graj.
+
+W grze otwórz prawy Shift → Ustawienia → Motyw → Jakość efektów.
+„Automatyczna” reaguje na dłuższe spadki FPS. „Lekka” upraszcza efekty, „Pełna” zachowuje szczegóły.
+Na nowym profilu rozmowy głosowe w świecie jednoosobowym i LAN są domyślnie wyłączone.
+Aby je włączyć, zamknij grę i ustaw run_local_server=true w config/voicechat/voicechat-client.properties.
 
 Nie działa? Instalację bez instalatora opisuje plik CZYTAJ.txt w KRS-Visuals-X.Y.Z-wersja.zip.
 Odinstalowanie: otwórz ten sam program jeszcze raz.
@@ -16,11 +21,16 @@ Co dokładnie robi instalator: https://github.com/krusejdzik/krs-visuals/blob/ma
 KRS Visuals – installer for Mac
 
 1. Install the Minecraft Launcher from minecraft.net, open it once and sign in.
-2. Open “KRS Visuals” from this folder.
+2. Check where the download came from. Open “KRS Visuals” from this folder.
 3. Your Mac will block it, because it has no paid Apple signature. Click “Done”, then go to
    System Settings > Privacy & Security, scroll down and click “Open Anyway”.
    On older macOS: right-click the program and choose Open.
 4. In the launcher, pick “KRS Visuals” next to the Play button.
+
+In the game, go to Right Shift → Settings → Theme → Performance.
+Automatic responds to sustained FPS drops. Light simplifies effects. Full keeps all details.
+A fresh profile starts with voice chat off in single-player and LAN worlds.
+To enable it, close the game and set run_local_server=true in config/voicechat/voicechat-client.properties.
 
 It does not work? The README.txt in KRS-Visuals-X.Y.Z-wersja.zip describes the installation without an installer.
 To uninstall: open the same program again.

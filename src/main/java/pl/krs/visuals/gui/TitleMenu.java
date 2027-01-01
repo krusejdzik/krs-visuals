@@ -17,19 +17,19 @@ import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
-import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import org.lwjgl.glfw.GLFW;
 import pl.krs.visuals.KrsVisuals;
-import pl.krs.visuals.effect.GameMenu;
-import pl.krs.visuals.effect.LivingSky;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.preview.Preview;
 import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.screen.GameMenu;
 import pl.krs.visuals.update.Updater;
 import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
+import pl.krs.visuals.util.Png;
+import pl.krs.visuals.world.LivingSky;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -118,11 +118,11 @@ public class TitleMenu extends TitleScreen {
                 if (s != null) bytes = s.getFavicon();
             } else {
                 Path p = mc().getLevelStorage().getSavesDirectory().resolve(before.id()).resolve("icon.png");
-                if (Files.isRegularFile(p)) bytes = Files.readAllBytes(p);
+                if (Files.isRegularFile(p)) bytes = pl.krs.visuals.util.Bounded.read(p, Png.ICON_BYTES);
             }
             if (bytes == null) return;
             icon = WorldIcon.forServer(mc().getTextureManager(), "title-" + want);
-            icon.load(NativeImage.read(bytes));
+            icon.load(Png.icon(bytes));
         } catch (Exception | LinkageError e) {
             if (icon != null) icon.close();
             icon = null;

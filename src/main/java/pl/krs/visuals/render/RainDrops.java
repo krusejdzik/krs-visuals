@@ -19,7 +19,7 @@ import net.minecraft.world.biome.Biome;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import pl.krs.visuals.effect.Rain;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 
 import java.nio.ByteBuffer;
@@ -58,7 +58,7 @@ public final class RainDrops {
         for (int z = 0; z < MAP; z++) for (int x = 0; x < MAP; x++) {
             int wx = origin.getX() - MAP / 2 + x, wz = origin.getZ() - MAP / 2 + z;
             int y = map.height(world, wx, wz);
-            boolean rains = world.getChunkManager().isChunkLoaded(wx >> 4, wz >> 4) && Rain.kind(map.kind(world, wx, wz)) == Biome.Precipitation.RAIN;
+            boolean rains = world.getChunkManager().isChunkLoaded(wx >> 4, wz >> 4) && Bridges.WORLD.precipitation(map.kind(world, wx, wz)) == Biome.Precipitation.RAIN;
             int h = Math.max(0, Math.min(255, y - origin.getY() + 128));
             img.setColorArgb(x, z, 0xFF000000 | h << 16 | (rains ? 0xFF00 : 0));
         }
@@ -72,7 +72,7 @@ public final class RainDrops {
         Matrix4f extra = new Matrix4f().zero();
         extra.setColumn(0, new Vector4f((float) (c.x - origin.getX()), (float) (c.y - origin.getY()), (float) (c.z - origin.getZ()), time % 300f));
         extra.setColumn(1, new Vector4f(wrap(c.x), wrap(c.y), wrap(c.z), 0));
-        var uniforms = RenderSystem.getDynamicUniforms().write(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ctx.matrix()),
+        var uniforms = Transforms.world(ctx.matrix(),
                 new Vector4f(color, strength), new Vector3f(), extra);
         var target = MinecraftClient.getInstance().getFramebuffer();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "KRS rain",

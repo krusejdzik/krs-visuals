@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import pl.krs.visuals.effect.PlaceAnimation;
+import pl.krs.visuals.world.PlaceAnimation;
 
 /** Only watches what an ordinary click did to the world; the interaction itself is untouched. */
 @Mixin(ClientPlayerInteractionManager.class)

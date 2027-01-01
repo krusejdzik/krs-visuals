@@ -23,7 +23,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryUtil;
-import pl.krs.visuals.effect.Rain;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 
 import java.nio.ByteBuffer;
@@ -87,7 +87,7 @@ public final class Puddles {
         for (int z = 0; z < size; z++) for (int x = 0; x < size; x++)
         {
             int wx = cx - range - 1 + x, wz = cz - range - 1 + z, y = map.top(world, wx, wz);
-            top[z * size + x] = y == NONE || Math.abs((y >> 4) - cy) > 24 || Rain.kind(map.kind(world, wx, wz)) != Biome.Precipitation.RAIN ? NONE : y;
+            top[z * size + x] = y == NONE || Math.abs((y >> 4) - cy) > 24 || Bridges.WORLD.precipitation(map.kind(world, wx, wz)) != Biome.Precipitation.RAIN ? NONE : y;
         }
         origin = new BlockPos(cx, cy, cz);
 
@@ -127,18 +127,19 @@ public final class Puddles {
 
     public void draw(Render3D.Ctx ctx, float wet, float rain, float time, float amount, float reflections, boolean ripples, int range, boolean half) {
         if (mesh == null || wet <= 0.01f) return;
-        SceneCopy.update(true);
+        if (!half) SceneCopy.update(true);
         GroundMap.paint(MinecraftClient.getInstance().world);
         SceneCopy.shrink(1);
         Around.ready(ctx.camera);
         SkyMirror.ready();
         var around = Around.uniform(ctx.camera);
-        Ripples.update(time, ripples ? rain : 0);
+        boolean rings = ripples && rain > 0.01f;
+        if (rings) Ripples.update(rain);
         Matrix4f extra = new Matrix4f().zero();
         extra.setColumn(0, new Vector4f(far(origin.getX()), far(origin.getZ()), time, rain));
         extra.setColumn(2, new Vector4f(Math.floorMod(origin.getX() + 512, 1024), Math.floorMod(origin.getZ() + 512, 1024), 0, 0));
-        extra.setColumn(1, new Vector4f(amount, reflections, ripples ? 1 : 0, range));
-        var uniforms = RenderSystem.getDynamicUniforms().write(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ctx.matrix()),
+        extra.setColumn(1, new Vector4f(amount, reflections, rings ? 1 : 0, range));
+        var uniforms = Transforms.world(ctx.matrix(),
                 new Vector4f(1, 1, 1, wet),
                 new Vector3f((float) (origin.getX() - ctx.camera.x), (float) (origin.getY() - ctx.camera.y), (float) (origin.getZ() - ctx.camera.z)), extra);
         var screen = MinecraftClient.getInstance().getFramebuffer();
@@ -148,12 +149,14 @@ public final class Puddles {
             pass.setPipeline(PIPELINE);
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", uniforms);
-            SceneCopy.bind(pass, true);
+            if (half) SceneCopy.bindScene(pass, screen, true);
+            else SceneCopy.bind(pass, true);
             SceneCopy.bindSmall(pass, 1);
             Around.bind(pass, around);
             Noise.bind(pass);
             GroundMap.bind(pass);
-            Ripples.bind(pass);
+            if (rings) Ripples.bind(pass);
+            else pass.bindTexture("Ripples", Noise.picture().getGlTextureView(), RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
             pass.setVertexBuffer(0, mesh);
             pass.draw(0, vertices);
         }
@@ -163,7 +166,7 @@ public final class Puddles {
             RenderSystem.bindDefaultUniforms(pass);
             pass.bindTexture("Small", target.getColorAttachmentView(), RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
             SceneCopy.bindSmall(pass, 0);
-            SceneCopy.bind(pass, false);
+            SceneCopy.bindScene(pass, screen, false);
             pass.setVertexBuffer(0, ScreenPass.triangle());
             pass.draw(0, 3);
         }

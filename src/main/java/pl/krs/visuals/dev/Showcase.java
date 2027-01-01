@@ -7,7 +7,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.util.ScreenshotRecorder;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.passive.CowEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -316,12 +315,12 @@ public final class Showcase {
         scene("15-platki", "Drobinki: płatki", "Opadające różowe płatki", 46, View.BACK, false, "", "", "GlowMotes.Mode=Petals;GlowMotes.Amount=300;GlowMotes.Range=8", idle, "GlowMotes");
         scene("64-celowniki", "Gotowe celowniki", "Wzory, własne i rysowanie", 120, View.FIRST, false, "", "", "", (mc, t) -> {
             if (t == 2) { pl.krs.visuals.gui.CrosshairScreen.show(0); mc.setScreen(new pl.krs.visuals.gui.CrosshairScreen(null)); }
-            if (t == 40) { pl.krs.visuals.gui.CrosshairScreen.show(2); pl.krs.visuals.effect.Crosshair.get().apply(pl.krs.visuals.effect.CrosshairStyle.READY.get(20).style()); }
+            if (t == 40) { pl.krs.visuals.gui.CrosshairScreen.show(2); pl.krs.visuals.screen.Crosshair.get().apply(pl.krs.visuals.screen.CrosshairStyle.READY.get(20).style()); }
             if (t == 80) pl.krs.visuals.gui.CrosshairScreen.show(1);
             if (t == 119) { pl.krs.visuals.gui.CrosshairScreen.show(0); mc.setScreen(null); }
         }, "Crosshair");
         scene("64-celownik-w-grze", "Celowniki w grze", "Co chwilę inny", 24 * 6, View.FIRST, false, "tough", "diamond_sword", "", (mc, t) -> {
-            if (t % 6 == 0) pl.krs.visuals.effect.Crosshair.get().apply(pl.krs.visuals.effect.CrosshairStyle.READY.get(t / 6 % 24).style());
+            if (t % 6 == 0) pl.krs.visuals.screen.Crosshair.get().apply(pl.krs.visuals.screen.CrosshairStyle.READY.get(t / 6 % 24).style());
             if (t % 24 == 8) attack(mc);
         }, "Crosshair");
         scene("65-skorka", "Własna skórka", "Z pliku, także bez konta premium", 120, View.BACK, false, "", "", "", (mc, t) -> {
@@ -458,7 +457,7 @@ public final class Showcase {
             if (t == 229) commands(mc, "effect clear @p", "effect give @p instant_health 1 10 true", "gamemode creative @p");
         }, "Totems", "TotemCount");
         scene("75-czat", "Miejsce czatu", "Czat tam, gdzie chcesz, a linki dalej działają", 60, View.FIRST, false, "", "", "", (mc, t) -> {
-            var w = pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.ChatPlace.class);
+            var w = pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.screen.ChatPlace.class);
             int sw = mc.getWindow().getScaledWidth(), sh = mc.getWindow().getScaledHeight();
             int[] b = w.bounds(sw, sh);
             var hud = mc.inGameHud.getChatHud();
@@ -635,11 +634,11 @@ public final class Showcase {
                 mc.player.setYaw(t / 12 * 24 - 36);
                 if (t % 12 == 6 && mc.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult h) mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, h);
             }, "PlaceAnimation");
-        scene("28-zoom", "Przybliżenie", "Przytrzymaj C, aby przybliżyć", 60, View.FIRST, false, "", "", "", (mc, t) -> pl.krs.visuals.effect.Zoom.demo = t > 12 && t < 42, "Zoom");
+        scene("28-zoom", "Przybliżenie", "Przytrzymaj C, aby przybliżyć", 60, View.FIRST, false, "", "", "", (mc, t) -> pl.krs.visuals.screen.Zoom.demo = t > 12 && t < 42, "Zoom");
         scene("28-kolko", "Przybliżenie kółkiem", "Kółko myszy przybliża i oddala", 80, View.FIRST, false, "", "", "", (mc, t) -> {
-            pl.krs.visuals.effect.Zoom.demo = t > 6 && t < 70;
-            if (t > 16 && t < 34) pl.krs.visuals.effect.Zoom.scroll(t % 2);
-            if (t > 44 && t < 62) pl.krs.visuals.effect.Zoom.scroll(-(t % 2));
+            pl.krs.visuals.screen.Zoom.demo = t > 6 && t < 70;
+            if (t > 16 && t < 34) pl.krs.visuals.screen.Zoom.scroll(t % 2);
+            if (t > 44 && t < 62) pl.krs.visuals.screen.Zoom.scroll(-(t % 2));
         }, "Zoom");
         for (String m : List.of("Vertical", "Horizontal"))
             scene("38-" + m.toLowerCase(), "Zaklęcia na zbroi", "Skróty obok wytrzymałości", 30, View.FIRST, false, "", "diamond_sword[damage=300,enchantments={sharpness:5,fire_aspect:2,looting:3,unbreaking:3,mending:1}]", "ArmorStatus.Layout=" + m, (mc, t) -> {
@@ -695,9 +694,9 @@ public final class Showcase {
             scene("34-trawa-" + air, "Żywa trawa", "Trawa, kwiaty i zboże ruszają się inaczej w każdą pogodę", 100, View.FIRST, air.equals("noc"), "", "",
                     air.equals("deszcz") || air.equals("burza") ? "Rain.When=Always" : air.equals("snieg") ? "Snow.When=Always" : "LivingGrass.Wind strength=1", (mc, t) -> {
                 boolean wet = air.equals("deszcz") || air.equals("burza"), cold = air.equals("snieg");
-                pl.krs.visuals.effect.Rain.demo = wet && t < 99;
-                pl.krs.visuals.effect.Snow.demo = cold && t < 99;
-                if (t < 99) ModuleManager.get(pl.krs.visuals.effect.LivingGrass.class).now(wet ? 1 : 0, air.equals("burza") ? 1 : 0, cold ? 1 : 0);
+                pl.krs.visuals.world.Rain.demo = wet && t < 99;
+                pl.krs.visuals.world.Snow.demo = cold && t < 99;
+                if (t < 99) ModuleManager.get(pl.krs.visuals.world.LivingGrass.class).now(wet ? 1 : 0, air.equals("burza") ? 1 : 0, cold ? 1 : 0);
                 if (t == 0) {
                     List<String> c = new ArrayList<>(List.of("fill -16 -60 -11 16 -60 18 grass_block", "fill 7 -59 8 12 -57 13 grass_block", "fill 9 -56 10 12 -55 13 grass_block", "fill -9 -60 9 -5 -60 14 farmland[moisture=7]", "fill -9 -59 9 -5 -59 14 wheat[age=7]", "tp @a 0.5 -59 -2 0 14"));
                     String[] plants = {"short_grass", "short_grass", "short_grass", "short_grass", "fern", "poppy", "dandelion", "oxeye_daisy", "cornflower", "azure_bluet", "red_tulip", "pink_petals[flower_amount=4]", "wildflowers[flower_amount=3]", "tall_grass", "peony", "sunflower", "lilac", "oak_sapling"};
@@ -717,7 +716,7 @@ public final class Showcase {
             }, air.equals("deszcz") || air.equals("burza") ? new String[]{"LivingGrass", "Rain"} : air.equals("snieg") ? new String[]{"LivingGrass", "Snow"} : new String[]{"LivingGrass"});
         for (boolean cold : new boolean[]{false, true})
             scene("33-drzewo-" + (cold ? "snieg" : "deszcz"), "Ziemia spod ściętego drzewa", cold ? "Bieleje stopniowo" : "Moknie stopniowo, plamami", 330, View.FIRST, false, "", "", (cold ? "Snow" : "Rain") + ".When=Always", (mc, t) -> {
-                if (cold) pl.krs.visuals.effect.Snow.demo = t < 329; else pl.krs.visuals.effect.Rain.demo = t < 329;
+                if (cold) pl.krs.visuals.world.Snow.demo = t < 329; else pl.krs.visuals.world.Rain.demo = t < 329;
                 if (t == 0) commands(mc, "fill -16 -60 -11 16 -60 18 grass_block", "fill -3 -56 4 3 -55 10 oak_leaves[persistent=true]", "fill 0 -59 7 0 -56 7 oak_log", "tp @a 0.5 -59 -2 0 24");
                 if (t == 40) commands(mc, "fill -3 -59 4 3 -55 10 air");
                 if (t == 329) commands(mc, "fill -16 -60 -11 16 -60 18 deepslate_tiles");
@@ -733,8 +732,8 @@ public final class Showcase {
         for (String kind : List.of("dzien", "noc", "deszcz", "burza", "pod", "skok", "spad", "gora", "skoki", "bagno", "ocean", "mroz"))
             scene("90-woda-" + kind, "Żywa woda", "Fale, odbicia, dno i światło pod powierzchnią", 160, View.FIRST, kind.equals("noc"), "", "", kind.equals("deszcz") || kind.equals("burza") ? "Rain.When=Always;LivingSky.Day sky=Summer clouds" : "LivingSky.Day sky=Summer clouds", (mc, t) -> {
                 boolean wet = kind.equals("deszcz") || kind.equals("burza"), in = kind.equals("pod");
-                pl.krs.visuals.effect.Rain.demo = wet && t < 159;
-                if (wet && t < 159) ModuleManager.get(pl.krs.visuals.effect.LivingWater.class).now(1, kind.equals("burza") ? 1 : 0);
+                pl.krs.visuals.world.Rain.demo = wet && t < 159;
+                if (wet && t < 159) pl.krs.visuals.bridge.Bridges.WATER.weather(1, kind.equals("burza") ? 1 : 0);
                 if (t == 0) {
                     List<String> c = new ArrayList<>(List.of("fill -16 -59 -11 16 -56 18 grass_block", "fill -13 -56 0 13 -56 16 sand", "fill -12 -56 1 12 -56 15 water", "fill -11 -57 2 11 -57 15 water", "fill -9 -58 4 10 -58 14 water", "fill -7 -59 6 8 -59 13 water",
                             "fill -13 -57 0 13 -60 16 sand replace grass_block", "fill -13 -60 0 13 -60 16 sand", "fill -4 -60 7 3 -60 12 gravel", "setblock -3 -59 9 seagrass", "setblock -2 -59 10 seagrass", "setblock 2 -59 8 mossy_cobblestone", "setblock 5 -58 6 mossy_cobblestone", "setblock -8 -56 3 lily_pad",
@@ -754,7 +753,7 @@ public final class Showcase {
         for (String ground : List.of("kamien", "piasek", "trawa"))
             for (boolean near : new boolean[]{false, true})
                 scene("33-kaluze-" + ground + (near ? "-zoom" : ""), "Kałuże", "Odbijają to, co stoi obok, także przy zoomie", 100, View.FIRST, false, "", "", "Rain.When=Always;Rain.Realistic drops=" + !near, (mc, t) -> {
-                    pl.krs.visuals.effect.Rain.demo = t < 99;
+                    pl.krs.visuals.world.Rain.demo = t < 99;
                     if (t == 0) {
                         String block = ground.equals("kamien") ? "stone_bricks" : ground.equals("piasek") ? "sand" : "grass_block";
                         commands(mc, "fill -16 -60 -11 16 -60 18 " + block, "fill -10 -56 9 -4 -53 15 oak_leaves[persistent=true]", "fill -7 -59 12 -7 -54 12 oak_log",
@@ -765,11 +764,11 @@ public final class Showcase {
                     mc.player.setYaw(near ? 0 : -10 + t * 0.2f);
                     mc.player.setPitch(near ? 24 : 20);
                 }, "Rain");
-        Act white = (mc, t) -> { pl.krs.visuals.effect.Snow.demo = t < 59; mc.player.setPitch(6); mc.player.setYaw(-30 + t); };
+        Act white = (mc, t) -> { pl.krs.visuals.world.Snow.demo = t < 59; mc.player.setPitch(6); mc.player.setYaw(-30 + t); };
         scene("33-snieg", "Śnieg", "Pojedyncze płatki i biała warstwa na ziemi; tu w trybie „zawsze”", 60, View.FIRST, false, "", "", "Snow.When=Always", white, "Snow");
         scene("33-snieg-zamiec", "Śnieg: zamieć", "Silny wiatr i mgła ze śniegu", 60, View.FIRST, false, "", "", "Snow.When=Always;Snow.Wind=1;Snow.Amount of snow=1;Snow.Haze in the distance=0.9", white, "Snow");
         scene("33-snieg-noc", "Śnieg pod żywym niebem", "Płatki świecą tylko tyle, ile światła pada na nie w grze", 60, View.FIRST, true, "", "", "Snow.When=Always;LivingSky.Mode=Aurora", white, "Snow", "LivingSky");
-        Act walk = (mc, t) -> { pl.krs.visuals.effect.Rain.demo = t < 59; mc.player.setPitch(14); mc.player.setYaw(-30 + t); };
+        Act walk = (mc, t) -> { pl.krs.visuals.world.Rain.demo = t < 59; mc.player.setPitch(14); mc.player.setYaw(-30 + t); };
         scene("33-deszcz", "Deszcz i kałuże", "Odbicia i kręgi od kropel; tu w trybie „zawsze”", 60, View.FIRST, false, "", "", "Rain.When=Always", walk, "Rain");
         scene("33-noc", "Kałuże pod żywym niebem", "Galaktyka odbija się w wodzie", 60, View.FIRST, true, "", "", "Rain.When=Always;Rain.Puddles=0.9;LivingSky.Speed=3", walk, "Rain", "LivingSky");
         Act gaze = (mc, t) -> { mc.player.setPitch(4); mc.player.setYaw(-30 + t); };

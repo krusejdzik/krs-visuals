@@ -1,0 +1,4 @@
+interface:
+  display_name: "KRS • Prowadzenie projektu"
+  short_description: "Zmiany, przeglądy, dokumentacja i wydania"
+  default_prompt: "Użyj $krs-github do przygotowania zmian i dokumentacji na GitHubie w uzgodnionym zakresie."

@@ -21,9 +21,13 @@ public abstract class AfterWorldMixin {
     @WrapOperation(method = "renderWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/WorldRenderer;render(Lnet/minecraft/client/util/memory/ObjectAllocator;Lnet/minecraft/client/render/RenderTickCounter;ZLnet/minecraft/client/render/Camera;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lorg/joml/Vector4f;Z)V"))
     private void krs$afterWorld(WorldRenderer world, ObjectAllocator allocator, RenderTickCounter ticks, boolean outline, Camera camera, Matrix4f rotation,
                                 Matrix4f projection, Matrix4f culling, GpuBufferSlice fog, Vector4f fogColor, boolean thick, Operation<Void> original) {
+        ScreenPass.beginWorld(projection);
         SwordTrail.world(true);
-        original.call(world, allocator, ticks, outline, camera, rotation, projection, culling, fog, fogColor, thick);
-        SwordTrail.world(false);
+        try {
+            original.call(world, allocator, ticks, outline, camera, rotation, projection, culling, fog, fogColor, thick);
+        } finally {
+            SwordTrail.world(false);
+        }
         ScreenPass.afterWorld(rotation, projection, camera.getCameraPos());
     }
 }

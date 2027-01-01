@@ -32,7 +32,7 @@ float layer(vec2 p, ivec2 off) {
 float flat2(vec2 p) { return layer(p, ivec2(0)); }
 
 /** Noise that also changes with z. */
-float noise3(vec3 p) {
+float krsNoise3(vec3 p) {
     float i = floor(p.z), f = p.z - i;
     f = f * f * (3.0 - 2.0 * f);
     ivec2 off = ivec2(37, 17) * int(i);
@@ -294,7 +294,7 @@ vec4 pearl(vec3 d, float around) {
     float bow = fbm(p * 0.45 + t * 0.3, 2) - 0.5;
     vec2 q = vec2(p.x + bow * 0.8, p.y + bow * 1.6);
     // smooth lenses lying across the wind
-    float lens = noise3(vec3(q * vec2(0.55, 1.5), t * 1.3)) * 0.66 + noise3(vec3(q * vec2(1.2, 3.4) + 19.0, t * 2.0)) * 0.34;
+    float lens = krsNoise3(vec3(q * vec2(0.55, 1.5), t * 1.3)) * 0.66 + krsNoise3(vec3(q * vec2(1.2, 3.4) + 19.0, t * 2.0)) * 0.34;
     float thick = lens - (0.62 - 0.17 * AMOUNT);
     float a = smoothstep(0.0, 0.26, thick);
     if (a <= 0.003) return vec4(0);

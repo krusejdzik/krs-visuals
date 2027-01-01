@@ -7,6 +7,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 
 /**
  * Where a player's back and head are in the world this frame, so cosmetics stay attached while turning and sneaking.

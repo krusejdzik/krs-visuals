@@ -2,13 +2,14 @@ package pl.krs.visuals.dev;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.item.ItemRenderState;
+import net.minecraft.client.render.item.KeyedItemRenderState;
 import net.minecraft.client.util.ScreenshotRecorder;
 import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.gui.SettingsScreen;
+import pl.krs.visuals.mixin.ItemLayersAccessor;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
-
-import java.io.File;
 
 /**
  * Dev-only visual check. Run:
@@ -23,7 +24,30 @@ public final class SelfTest {
 
     private SelfTest() {}
 
+    /** Runs with real transformed client classes, before the dev mixin audit exits. */
+    private static void itemLayers() {
+        var a = new ItemRenderState();
+        var b = new ItemRenderState();
+        var keyed = new KeyedItemRenderState();
+        a.clear();
+        if (((ItemLayersAccessor) a).krs$layers().length != 0 || ((ItemLayersAccessor) keyed).krs$layers().length != 1)
+            throw new AssertionError("Unexpected empty or keyed layer allocation");
+        if (a.isSideLit() || !a.isEmpty()) throw new AssertionError("Reading light must not add a visible layer");
+        b.addLayers(3);
+        if (!b.isEmpty()) throw new AssertionError("Reservation changed the layer count");
+        var first = a.newLayer();
+        first.setUseLight(true);
+        var other = b.newLayer();
+        if (other == first || other == b.newLayer() || !a.isSideLit() || b.isSideLit())
+            throw new AssertionError("Item layers must have independent state");
+        a.clear();
+        b.clear();
+        if (a.isSideLit() || !a.isEmpty() || !b.isEmpty()) throw new AssertionError("Item state not cleared");
+        KrsVisuals.LOGGER.info("KRS ITEM LAYERS OK");
+    }
+
     public static void init() {
+        if (Boolean.getBoolean("krs.audit")) itemLayers();
         String list = System.getProperty("krs.selftest");
         if (list == null) return;
         for (Module m : ModuleManager.getModules()) {

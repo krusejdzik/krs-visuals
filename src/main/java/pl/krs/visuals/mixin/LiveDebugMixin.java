@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.LiveMode;
+import pl.krs.visuals.screen.LiveMode;
 
 /** The lines of F3 with a place in them: the player's own and that of the block looked at. */
 @Mixin({PlayerPositionDebugHudEntry.class, PlayerSectionPositionDebugHudEntry.class, LookingAtBlockDebugHudEntry.class, LookingAtFluidDebugHudEntry.class})

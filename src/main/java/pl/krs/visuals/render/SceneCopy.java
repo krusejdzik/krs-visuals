@@ -10,12 +10,8 @@ import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 
 import java.util.OptionalDouble;
@@ -39,46 +35,46 @@ public final class SceneCopy {
             .withCull(false)
             .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLES)
             .build();
-    private static final Framebuffer[] small = new Framebuffer[2];
+    static final long IDLE = 5_000_000_000L;
+    private static long colorUsed, depthUsed;
 
     private SceneCopy() {}
 
-    /** After {@link #update}: the depth in a half (0) or a quarter (1) of the width and height, see shaders/core/small_depth. The colour of it is free for use. */
+    /** The scene depth in half (0) or a quarter (1) of the width and height. The colour is free for use. */
     public static Framebuffer shrink(int which) {
-        int by = which == 0 ? 2 : 4, w = Math.max(1, depth.getWidth(0) / by), h = Math.max(1, depth.getHeight(0) / by);
-        Framebuffer to = small[which];
-        if (to == null) to = small[which] = new SimpleFramebuffer("KRS small depth", w, h, true);
-        else if (to.textureWidth != w || to.textureHeight != h) to.resize(w, h);
-        var uniforms = RenderSystem.getDynamicUniforms().write(new Matrix4f(), new Vector4f(by, 0, 0, 0), new Vector3f(), new Matrix4f());
+        var scene = MinecraftClient.getInstance().getFramebuffer();
+        int by = which == 0 ? 2 : 4, w = Math.max(1, scene.textureWidth / by), h = Math.max(1, scene.textureHeight / by);
+        Framebuffer to = small(which).use(w, h, ScreenPass.frameStart);
+        var uniforms = Transforms.flat(by, 0, 0, 0, 0, 0);
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "KRS small depth",
                 to.getColorAttachmentView(), OptionalInt.of(0), to.getDepthAttachmentView(), OptionalDouble.of(1))) {
             pass.setPipeline(SMALL);
             pass.setUniform("DynamicTransforms", uniforms);
-            bind(pass, false);
+            bindScene(pass, scene, false);
             pass.setVertexBuffer(0, ScreenPass.triangle());
             pass.draw(0, 3);
         }
         return to;
     }
 
-    public static void bindSmall(RenderPass pass, int which) { pass.bindTexture("SmallDepth", small[which].getDepthAttachmentView(), RenderSystem.getSamplerCache().get(FilterMode.NEAREST)); }
+    private static ScreenTarget small(int which) { return which == 0 ? ScreenTarget.HALF : ScreenTarget.QUARTER; }
+
+    public static void bindSmall(RenderPass pass, int which) { pass.bindTexture("SmallDepth", small(which).current().getDepthAttachmentView(), RenderSystem.getSamplerCache().get(FilterMode.NEAREST)); }
 
     public static void update(boolean withColor) { update(withColor, true); }
 
-    static void update(boolean withColor, boolean withDepth) {
+    public static void update(boolean withColor, boolean withDepth) {
         Framebuffer f = MinecraftClient.getInstance().getFramebuffer();
         int w = f.textureWidth, h = f.textureHeight;
-        if (depth == null || depth.getWidth(0) != w || depth.getHeight(0) != h) {
+        var device = RenderSystem.getDevice();
+        if (withColor) scratch(f);
+        if (withDepth) depthUsed = ScreenPass.frameStart;
+        if (withDepth && (depth == null || depth.getWidth(0) != w || depth.getHeight(0) != h || depth.getFormat() != f.getDepthAttachment().getFormat())) {
             if (depth != null) {
-                colorView.close();
                 depthView.close();
-                color.close();
                 depth.close();
             }
-            var device = RenderSystem.getDevice();
-            color = device.createTexture("KRS scene colour", USAGE, f.getColorAttachment().getFormat(), w, h, 1, 1);
             depth = device.createTexture("KRS scene depth", USAGE, f.getDepthAttachment().getFormat(), w, h, 1, 1);
-            colorView = device.createTextureView(color);
             depthView = device.createTextureView(depth);
         }
         var encoder = RenderSystem.getDevice().createCommandEncoder();
@@ -86,13 +82,60 @@ public final class SceneCopy {
         if (withDepth) encoder.copyTextureToTexture(f.getDepthAttachment(), depth, 0, 0, 0, 0, 0, w, h);
     }
 
-    public static void bind(RenderPass pass, boolean withColor) {
-        var samplers = RenderSystem.getSamplerCache();
-        if (withColor) bindColor(pass);
-        pass.bindTexture("SceneDepth", depthView, samplers.get(FilterMode.NEAREST));
+    /** A separate output for a whole-screen pass, or a copy destination when only part is drawn. */
+    static GpuTextureView scratch(Framebuffer f) {
+        colorUsed = ScreenPass.frameStart;
+        int w = f.textureWidth, h = f.textureHeight;
+        var device = RenderSystem.getDevice();
+        if (color == null || color.getWidth(0) != w || color.getHeight(0) != h || color.getFormat() != f.getColorAttachment().getFormat()) {
+            if (color != null) {
+                colorView.close();
+                color.close();
+            }
+            color = device.createTexture("KRS scene colour", USAGE, f.getColorAttachment().getFormat(), w, h, 1, 1);
+            colorView = device.createTextureView(color);
+        }
+        return colorView;
     }
 
-    static boolean ready() { return color != null; }
+    /** At 4K the two full-size scratch images alone hold about 63 MiB. */
+    static void trim(long now, boolean leaving) {
+        if (color != null && (leaving || now - colorUsed > IDLE)) {
+            colorView.close();
+            color.close();
+            colorView = null;
+            color = null;
+        }
+        if (depth != null && (leaving || now - depthUsed > IDLE)) {
+            depthView.close();
+            depth.close();
+            depthView = null;
+            depth = null;
+        }
+        ScreenTarget.trim(now, leaving);
+    }
 
-    static void bindColor(RenderPass pass) { pass.bindTexture("SceneColor", colorView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR)); }
+    /** Only when these attachments are NOT written or attached in the current pass. */
+    static void bindScene(RenderPass pass, Framebuffer scene, boolean withColor) {
+        var samplers = RenderSystem.getSamplerCache();
+        if (withColor) pass.bindTexture("SceneColor", scene.getColorAttachmentView(), samplers.get(FilterMode.LINEAR));
+        pass.bindTexture("SceneDepth", scene.getDepthAttachmentView(), samplers.get(FilterMode.NEAREST));
+    }
+
+    public static void bind(RenderPass pass, boolean withColor) {
+        if (withColor) bindColor(pass);
+        bindFullDepth(pass, "SceneDepth");
+    }
+
+    public static void bindFullDepth(RenderPass pass, String name) {
+        pass.bindTexture(name, depthView, RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
+    }
+
+    public static boolean ready() { return color != null; }
+
+    public static void bindColor(RenderPass pass) { bindColor(pass, "SceneColor"); }
+
+    public static void bindColor(RenderPass pass, String name) {
+        pass.bindTexture(name, colorView, RenderSystem.getSamplerCache().get(FilterMode.LINEAR));
+    }
 }

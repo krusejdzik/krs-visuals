@@ -8,8 +8,16 @@ return [
     // albo bez MySQL, w zamkniętym podfolderze (hosting zwykle pozwala PHP pisać tylko w folderze subdomeny):
     // 'dsn' => 'sqlite:' . __DIR__ . '/.baza/efekty.sqlite',
 
-    // dowolny długi losowy tekst; służy do liczenia zapytań bez zapisywania adresów IP
+    // losowy sekret o długości co najmniej 32 bajtów do liczenia zapytań bez zapisywania adresów IP
     'secret' => 'WPISZ_LOSOWY_TEKST',
     // co ile sekund mod ma pytać; większa liczba odciąża hosting
     'every' => 10,
+
+    // The local CLI needs only the list of approved public builds. Keep network collection closed.
+    // Review PRIVACY.md, operators, logs and retention before enabling both switches.
+    'performance' => [
+        'enabled' => false,
+        'logs_reviewed' => false,
+        'releases' => [], // e.g. ['1.0.5', '1.0.5-classic'] for local testing
+    ],
 ];

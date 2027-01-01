@@ -2,6 +2,8 @@ package pl.krs.visuals.effect;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
+import pl.krs.visuals.bridge.Bridges;
+import pl.krs.visuals.render.Fx;
 
 /** Tells every effect about an attack you made. */
 public final class CombatEffects {
@@ -10,7 +12,7 @@ public final class CombatEffects {
     public static boolean isCritical(PlayerEntity player, Entity target) { return Fx.critical(player, target); }
 
     public static void onAttack(Entity target, boolean critical) {
-        Crosshair.onAttack(critical);
+        Bridges.SCREEN.hit(critical);
         TargetMarker.onAttack(target);
         HitColor.onAttack(target);
         HitEffect.onAttack(target, critical);

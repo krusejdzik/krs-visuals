@@ -3,10 +3,13 @@ package pl.krs.visuals.effect;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.util.math.Vec3d;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -66,7 +69,7 @@ public class Wings extends Module {
         double[] ride = framed ? new double[]{-0.32, 0, 0, 0.95, 0.70 / Math.max(1, size.get())} : Ride.wings(p, c.tickDelta);
         if (ride != null && ride[4] < 0.04) return; // folded away under a roof
         for (int side = -1; side <= 1; side += 2) {
-            Wing w = new Wing(pose, side, m, size.get() * (p == mc.player ? 1 + MusicPulse.wings() : 1) * (ride == null ? 1 : ride[4]), gap, stride, kind.is("Model") ? 0.17 : 0.24, blazing);
+            Wing w = new Wing(pose, side, m, size.get() * (p == mc.player ? 1 + Bridges.MUSIC.wings() : 1) * (ride == null ? 1 : ride[4]), gap, stride, kind.is("Model") ? 0.17 : 0.24, blazing);
             w.ride = ride;
             if (kind.is("Model")) {
                 ModelWings.draw(c, w::at, model.get(), light, VisualUtil.color(useTheme.isOn(), color, 0, 1f));

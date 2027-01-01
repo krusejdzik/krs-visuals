@@ -5,8 +5,29 @@ import org.junit.jupiter.api.Test;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AroundTest {
+    @Test void onlyAFullyUploadedAndCleanRegionCanSkipTheSearch() {
+        int[] box = {-7, -2, 5, 1, 2, 13};
+        boolean[] dirty = new boolean[256];
+        assertTrue(Around.complete(box, dirty, -3, -2, 9));
+        assertFalse(Around.complete(box, dirty, -2, -2, 9));
+        assertFalse(Around.complete(box, dirty, -3, -1, 9));
+        assertFalse(Around.complete(box, dirty, -3, -2, 8));
+        for (int i = 0; i < box.length; i++) {
+            box[i]++;
+            assertFalse(Around.complete(box, dirty, -3, -2, 9));
+            box[i]--;
+        }
+        for (int i = 0; i < dirty.length; i++) {
+            dirty[i] = true;
+            assertFalse(Around.complete(box, dirty, -3, -2, 9));
+            dirty[i] = false;
+        }
+    }
+
     /** A look must never leap over a block, and should leap as far as it can. */
     @Test void leapsOverTheLargestEmptyCube() {
         Random random = new Random(7);

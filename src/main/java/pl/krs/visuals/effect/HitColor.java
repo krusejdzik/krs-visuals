@@ -7,6 +7,7 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.mixin.OverlayTextureAccessor;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
@@ -29,6 +30,8 @@ public class HitColor extends Module {
     private static int lastColor = VANILLA;
     private static LivingEntity lastHit;
 
+    @Override public void leaveWorld() { super.leaveWorld(); lastHit = null; }
+
     public HitColor() {
         super("HitColor", "Your own color and flash animation on hit.", Category.COMBAT);
     }
@@ -44,7 +47,7 @@ public class HitColor extends Module {
     }
 
     private int colour(MinecraftClient client) {
-        int base = useTheme.isOn() ? Theme.accent(0f) : color.get();
+        int base = useTheme.isOn() ? Bridges.STYLE.accent(0f) : color.get();
         float strength = color.getAlpha() / 255f, t = progress(client);
         // every mob shares one colour, so the course of the flash follows the one you hit last
         switch (style.get()) {

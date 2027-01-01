@@ -6,6 +6,7 @@ import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
 import pl.krs.visuals.util.ColorUtil;
 

@@ -12,6 +12,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Vector3f;
 import pl.krs.visuals.KrsVisuals;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
@@ -106,18 +107,40 @@ public class SharedEffects extends Module {
         setEnabled(true); // the author wants friends to see each other at once; SECURITY.md says what is sent
     }
 
-    @Override
-    protected void onDisable() {
+    @Override public void leaveWorld() {
+        super.leaveWorld();
+        for (Outfit outfit : outfits.values()) {
+            for (Module part : outfit.parts()) if (part != null) part.leaveWorld();
+            outfit.who = null;
+        }
+        world = null;
+        scenes.clear();
+        near.clear();
+        shown.clear();
+        layers.clear();
+    }
+
+    public static void disconnected() {
+        SharedEffects m = ModuleManager.get(SharedEffects.class);
+        if (m != null) m.clearSession();
+    }
+
+    @Override protected void onDisable() { clearSession(); }
+
+    private void clearSession() {
         Relay.stop();
         undress();
         scenes.clear();
+        shown.clear();
+        layers.clear();
+        world = null;
     }
 
     @Override
     public void onTick() {
         if (world != mc.world) { world = mc.world; scenes.clear(); near.clear(); }
-        Relay.tick(mine.isOn() ? look() : null, this::wear);
-        if (Relay.state() == Relay.State.ALONE && !testing) undress();
+        Relay.tick(mine.isOn() ? SharedEffects::look : null, this::wear);
+        if (!outfits.isEmpty() && Relay.state() == Relay.State.ALONE && !testing) undress();
         around();
     }
 
@@ -139,7 +162,7 @@ public class SharedEffects extends Module {
             near.put(p.getId(), o);
             if (before.remove(p.getId()) != o) o.body = new Dance.Body();
             try {
-                o.worn(p);
+                if (o.who != p) o.worn(p);
                 if (o.cape != null) o.cape.step();
                 if (o.jumps != null && blades.isOn()) o.jumps.onTick();
                 if (o.ride != null && rides.isOn()) o.ride.onTick();
@@ -250,7 +273,7 @@ public class SharedEffects extends Module {
         for (Setting<?> s : m.getSettings()) if (s.getName().equals("Use theme")) theme = ((BoolSetting) s).isOn();
         for (Setting<?> s : m.getSettings()) {
             if (PRIVATE.contains(s.getName()) || s.getName().equals("Use theme") || !s.isShown()) continue;
-            if (theme && s.getName().equals("Colour")) o.add("Colour", Theme.asColour());
+            if (theme && s.getName().equals("Colour")) o.add("Colour", Bridges.STYLE.asColour());
             else if (!s.isDefault()) o.add(s.getName(), s.toJson());
         }
         return o;
@@ -336,6 +359,8 @@ public class SharedEffects extends Module {
 
     /** True when kills of other people have to be watched. */
     static boolean watches() { SharedEffects m = on(); return m != null && m.kills.isOn() && !m.outfits.isEmpty(); }
+
+    @Override public boolean hasWorldWork() { return !outfits.isEmpty() || !scenes.isEmpty(); }
 
     @Override
     public void onWorldRender(Render3D.Ctx c) {

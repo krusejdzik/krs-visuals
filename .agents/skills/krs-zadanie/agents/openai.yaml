@@ -1,0 +1,4 @@
+interface:
+  display_name: "KRS • Przyjęcie zadania"
+  short_description: "Dwa lokalne przebiegi dla każdego zlecenia"
+  default_prompt: "Użyj $krs-zadanie do zrozumienia zlecenia, doprecyzowania zakresu i sprawdzenia wyniku."

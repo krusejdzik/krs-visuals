@@ -5,8 +5,24 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+// The full client is the default. The classic build compiles without any custom water code.
+def waterOption = providers.gradleProperty("krsWater").getOrElse("true")
+if (!(waterOption in ["true", "false"])) throw new GradleException("krsWater must be true or false")
+def livingWater = waterOption == "true"
+def edition = livingWater ? "full" : "classic"
+def waterMixins = ["HiddenWaterMixin", "HiddenWaterSodiumMixin", "WaterParticlesMixin"]
+if (!livingWater) layout.buildDirectory = layout.projectDirectory.dir("build/classic")
+
+sourceSets {
+    main.java.srcDir(livingWater ? "src/water/java" : "src/classic/java")
+    if (livingWater) {
+        main.resources.srcDir("src/water/resources")
+        test.java.srcDir("src/waterTest/java")
+    }
+}
+
 base {
-    archivesName = project.archives_base_name
+    archivesName = project.archives_base_name + (livingWater ? "" : "-classic")
 }
 
 loom { accessWidenerPath = file("src/main/resources/krsvisuals.accesswidener") }
@@ -23,16 +39,28 @@ dependencies {
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
-test { useJUnitPlatform() }
+test {
+    useJUnitPlatform()
+    inputs.files("docs/moduly.md", "SECURITY.md", "PRIVACY.md", "PRIVACY.en.md")
+    systemProperty "krs.catalogReport", layout.buildDirectory.file("reports/krs/catalog.md").get().asFile.absolutePath
+}
 
 processResources {
+    // Bundle the exact reviewed documents, outside the resource pack namespace.
+    from(["PRIVACY.md", "PRIVACY.en.md"]) { into "pl/krs/visuals/metrics" }
     inputs.property "version", project.version
+    inputs.property "livingWater", livingWater
+    if (!livingWater) {
+        filesMatching("krsvisuals.mixins.json") {
+            filter { line -> waterMixins.any { line.contains('"' + it + '"') } ? null : line }
+        }
+    }
     // the knives are finished but put away: knives=true in gradle.properties brings them back
     inputs.property "knives", project.knives
     if (project.knives != 'true') exclude 'assets/krsvisuals/knife/**', 'assets/krsvisuals/textures/knife/**', 'assets/krsvisuals/shaders/core/knife.*'
 
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand "version": project.version, "edition": edition
     }
 }
 
@@ -65,15 +93,48 @@ tasks.register('verifyJar') {
     def file = tasks.named('remapJar').flatMap { it.archiveFile }
     def expected = project.version.toString()
     inputs.file file
+    inputs.property "edition", edition
+    inputs.property "waterMixins", waterMixins
+    def waterAssets = fileTree("src/water/resources")
+    inputs.files waterAssets
     doLast {
         new java.util.zip.ZipFile(file.get().asFile).withCloseable { zip ->
             def names = zip.entries().collect { it.name }
             def bad = names.findAll { it.startsWith('pl/krs/visuals/dev/') || it.contains('/knife/') || it =~ /\.(exe|dll|bat|cmd|jar|py)$/ }
             if (bad) throw new GradleException("These must not be in the mod: $bad")
             if (!names.contains('LICENSE')) throw new GradleException('No LICENSE in the mod')
+            for (policy in ["PRIVACY.md", "PRIVACY.en.md"]) {
+                if (!names.contains("pl/krs/visuals/metrics/" + policy)) throw new GradleException("Missing " + policy)
+            }
             def json = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('fabric.mod.json')))
             if (json.version != expected) throw new GradleException("Version ${json.version} instead of $expected")
+            if (json.custom['krsvisuals:edition'] != edition) throw new GradleException("Incorrect edition in fabric.mod.json")
+            def mixins = new groovy.json.JsonSlurper().parse(zip.getInputStream(zip.getEntry('krsvisuals.mixins.json')))
+            def included = names.toSet()
+            if (!included.contains("pl/krs/visuals/water/WaterPack.class")) throw new GradleException("Missing WaterBridge provider")
+            def checkWater = { String path ->
+                if (included.contains(path) != livingWater) throw new GradleException("Incorrect content in $edition edition: $path")
+            }
+            ["LivingWater", "Water", "WaterLife"].each { checkWater("pl/krs/visuals/water/${it}.class") }
+            waterAssets.visit { if (!it.directory) checkWater(it.relativePath.pathString) }
+            waterMixins.each {
+                checkWater("pl/krs/visuals/mixin/${it}.class")
+                if (mixins.client.contains(it) != livingWater) throw new GradleException("Incorrect mixin in $edition edition: $it")
+            }
+            if (!livingWater && names.any { it.startsWith("pl/krs/visuals/water/") && it.endsWith(".class") && !it.endsWith("/WaterPack.class") }) {
+                throw new GradleException("Classic edition contains water implementation classes")
+            }
         }
     }
+}
+// Compile the optional recording tools against the same APIs without adding them to either JAR.
+if (livingWater) {
+    tasks.register('compileFilmTools', JavaCompile) {
+        dependsOn tasks.named('classes')
+        classpath = sourceSets.main.compileClasspath + sourceSets.main.output
+        source = fileTree("scripts/film/java") { include "**/*.java" }
+        destinationDirectory = layout.buildDirectory.dir("classes/film")
+    }
+    tasks.named('check') { dependsOn 'compileFilmTools' }
 }
 tasks.named('check') { dependsOn 'verifyJar' }

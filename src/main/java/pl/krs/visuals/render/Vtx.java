@@ -24,7 +24,7 @@ public final class Vtx {
     /** Where the eye looks while {@link #world} is true. */
     private static float lookX, lookY, lookZ;
 
-    public static void look(Vector3f to) { lookX = to.x; lookY = to.y; lookZ = to.z; }
+    public static void look(org.joml.Vector3fc to) { lookX = to.x(); lookY = to.y(); lookZ = to.z(); }
 
     /** Whether something of this radius lies wholly behind the eye; the place is measured from the eye. Nobody can see it, so it need not be sent. */
     public static boolean behind(double x, double y, double z, double r) { return world && x * lookX + y * lookY + z * lookZ < -r - SLACK; }

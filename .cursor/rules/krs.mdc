@@ -1,0 +1,6 @@
+---
+description: Zasady pracy przy KRS Visuals
+alwaysApply: true
+---
+
+Otwórz `AGENTS.md` oraz `.agents/skills/krs-zadanie/SKILL.md` dla każdego zlecenia. Wykonaj dwa przebiegi tego samego agenta i zapytaj użytkownika o istotne niejasności. Stosuj pasujące skille z tabeli w `AGENTS.md` oraz testy dla dotkniętych modułów. Nie przekazuj treści do zewnętrznej analizy. Publikacja wymaga wyraźnego zlecenia.

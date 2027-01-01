@@ -1,21 +1,37 @@
-name: Błąd
-description: Coś nie działa albo źle wygląda
+name: Błąd lub awaria
+description: Coś nie działa lub wygląda nieprawidłowo
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Dane w tym formularzu będą publiczne. Problemy bezpieczeństwa [zgłoś prywatnie](https://github.com/krusejdzik/krs-visuals/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: Wersje Minecrafta, KRS i Fabric
+      description: Dodaj system, sposób instalacji oraz informację, czy jest to wydanie, nightly lub własna kompilacja.
+    validations: {required: true}
   - type: textarea
-    id: opis
-    attributes: { label: Co się dzieje, description: Co robisz po kolei i co widzisz. Zrzut ekranu bardzo pomaga. }
-    validations: { required: true }
-  - type: input
-    id: wersja
-    attributes: { label: Wersja moda, placeholder: 1.0.0 }
-    validations: { required: true }
-  - type: input
-    id: mody
-    attributes: { label: Inne mody, placeholder: 'Sodium, Iris, Essential...' }
+    id: steps
+    attributes:
+      label: Jak odtworzyć problem
+      description: Wskaż funkcję, ustawienia i najkrótszą sekwencję kroków.
+    validations: {required: true}
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Jakiego wyniku oczekujesz i co widzisz
+      description: Pomaga własny zrzut bez nicków i informacji o serwerach.
+    validations: {required: true}
+  - type: textarea
+    id: mods
+    attributes:
+      label: Inne mody, shadery i paczki zasobów
+      description: Czy problem występuje również na czystym profilu z KRS i samym Fabric API?
   - type: textarea
     id: log
     attributes:
-      label: Log
-      description: Plik logs/latest.log albo raport z crash-reports. Usuń z niego adresy serwerów i inne dane, których nie chcesz pokazać.
+      label: Oczyszczony fragment błędu
+      description: Wklej tylko potrzebne wiersze po usunięciu ścieżek, nicków, adresów i sekretów. Nie załączaj całego pliku.
       render: text

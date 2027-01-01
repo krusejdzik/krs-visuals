@@ -431,7 +431,7 @@ final class Gfx {
 
     float textWidth(String s, Weight w, float scale) {
         if (s == null || s.isEmpty()) return 0f;
-        return tr.getWidth(styled(s, w)) * scale;
+        return Fonts.labelWidth(tr, styled(s, w)) * scale;
     }
 
     /** Height of one text line at the given scale. */

@@ -3,24 +3,24 @@ package pl.krs.visuals;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientWorldEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import pl.krs.visuals.assembly.ClientModules;
 import pl.krs.visuals.config.ConfigManager;
-import pl.krs.visuals.render.Render3D;
-import pl.krs.visuals.effect.Effects;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.minecraft.client.render.VertexConsumerProvider;
 import pl.krs.visuals.gui.PlayerScreen;
 import pl.krs.visuals.gui.SettingsScreen;
 import pl.krs.visuals.hud.Hud;
 import pl.krs.visuals.module.ModuleManager;
-import pl.krs.visuals.music.Player;
+import pl.krs.visuals.render.Render3D;
 
 public class KrsVisuals implements ClientModInitializer {
     public static final String MOD_ID = "krsvisuals";
@@ -29,15 +29,14 @@ public class KrsVisuals implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
 
     // M, N, H, V and G belong to Simple Voice Chat, which comes in the same packs
-    private static KeyBinding guiKey, playerKey, petKey, rideKey, knifeKey, emoteKey;
-    public static KeyBinding emoteKey() { return emoteKey; }
+    private static KeyBinding guiKey, playerKey;
+    public static KeyBinding emoteKey() { return ClientModules.emoteKey(); }
     public static KeyBinding playerKey() { return playerKey; }
 
     @Override
     public void onInitializeClient() {
         pl.krs.visuals.util.Lang.load();
-        Effects.register();
-        pl.krs.visuals.effect.Crystals.init();
+        ClientModules.register();
         LOGGER.info("{} loaded {} effects", NAME, ModuleManager.getModules().size());
 
         ConfigManager.load();
@@ -61,37 +60,27 @@ public class KrsVisuals implements ClientModInitializer {
                 "key.krsvisuals.gui", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, category));
         playerKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.krsvisuals.player", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
-        petKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.krsvisuals.pet", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, category));
-        rideKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.krsvisuals.ride", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
-        emoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.krsvisuals.emotes", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_U, category));
-        if (pl.krs.visuals.effect.Knives.READY) knifeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.krsvisuals.knife", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
-        Player.load();
+        ClientModules.bind(category);
         pl.krs.visuals.gui.OptionsMenu.register();
         pl.krs.visuals.preview.Preview.init();
         if (dev) pl.krs.visuals.dev.MenuShow.init();
 
-
-        // after the solid blocks, before water and glass
-        WorldRenderEvents.BEFORE_ENTITIES.register(context -> {
-            var client = net.minecraft.client.MinecraftClient.getInstance();
-            if (client.player == null || client.world == null) return;
-            pl.krs.visuals.effect.LivingGrass.draw(new Render3D.Ctx(context.matrices(), Render3D.buffers(), client.getRenderTickCounter().getTickProgress(true), Render3D.cameraPos()));
+        // In 1.21.11 the recipe search reloader captures the world of the last recipe update.
+        // On a dimension change the player still carries the same book into the new world.
+        ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, world) -> {
+            var player = client.player;
+            if (player == null || player.getEntityWorld() == world || player.networkHandler.getWorld() != world
+                    || ModuleManager.onStage()) return;
+            player.networkHandler.getSearchManager().addRecipeOutputReloader(player.getRecipeBook(), world);
         });
-
-        // the creatures in the water are there already, glass is not
-        WorldRenderEvents.BEFORE_TRANSLUCENT.register(context -> {
-            var client = net.minecraft.client.MinecraftClient.getInstance();
-            if (client.player == null || client.world == null) return;
-            pl.krs.visuals.effect.LivingWater.draw(new Render3D.Ctx(context.matrices(), Render3D.buffers(), client.getRenderTickCounter().getTickProgress(true), Render3D.cameraPos()));
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> pl.krs.visuals.render.ScreenPass.leaveWorld());
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            ClientModules.disconnect();
         });
 
         WorldRenderEvents.END_MAIN.register(context -> {
             var client = net.minecraft.client.MinecraftClient.getInstance();
-            if (client.player == null) return;
+            if (client.player == null || !ModuleManager.hasWorldWork()) return;
             float td = client.getRenderTickCounter().getTickProgress(true);
             VertexConsumerProvider.Immediate buffers = Render3D.buffers();
             Render3D.Ctx ctx = new Render3D.Ctx(context.matrices(), buffers, td, Render3D.cameraPos());
@@ -101,15 +90,12 @@ public class KrsVisuals implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             ModuleManager.tick(client);
-            Player.tick();
+            ClientModules.tickPlayer();
             pl.krs.visuals.gui.UpdateScreen.tell(client);
             while (playerKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new PlayerScreen(null));
             }
-            while (petKey.wasPressed()) pl.krs.visuals.effect.Companion.call();
-            while (rideKey.wasPressed()) pl.krs.visuals.effect.Ride.call();
-            while (emoteKey.wasPressed()) pl.krs.visuals.effect.Emotes.open();
-            while (knifeKey != null && knifeKey.wasPressed()) pl.krs.visuals.effect.Knives.look();
+            ClientModules.pollKeys();
             while (guiKey.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new SettingsScreen());
             }
@@ -121,7 +107,10 @@ public class KrsVisuals implements ClientModInitializer {
                     pl.krs.visuals.gui.JoinShow.arrive();
                 });
 
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ConfigManager.save());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            ClientModules.stop();
+            ConfigManager.save();
+        });
 
         // Dev check: ./gradlew runClient with -Dkrs.audit=true loads every mixin target, then exits.
         if (Boolean.getBoolean("krs.audit")) {

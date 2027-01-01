@@ -5,7 +5,9 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 
 import static pl.krs.visuals.effect.HatModel.accent;
 import static pl.krs.visuals.effect.HatModel.carve;

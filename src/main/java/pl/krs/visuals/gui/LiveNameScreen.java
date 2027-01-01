@@ -2,10 +2,10 @@ package pl.krs.visuals.gui;
 
 import net.minecraft.client.gui.screen.Screen;
 import pl.krs.visuals.config.ConfigManager;
-import pl.krs.visuals.effect.LiveMode;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.screen.LiveMode;
 import pl.krs.visuals.util.Lang;
 
 /** The name that live mode shows in place of the player's own. */

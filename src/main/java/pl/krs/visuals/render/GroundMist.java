@@ -16,7 +16,6 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 
-import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Random;
 
@@ -55,20 +54,19 @@ public final class GroundMist {
 
     public static void draw(Render3D.Ctx ctx, Vector3f color, float strength, float ground, float height, float time) {
         noise();
-        SceneCopy.update(false);
         Matrix4f extra = new Matrix4f().zero();
         extra.setColumn(0, new Vector4f((float) (ctx.camera.x - Math.floor((ctx.camera.x + 16384) / 32768) * 32768),
                 (float) (ctx.camera.z - Math.floor((ctx.camera.z + 16384) / 32768) * 32768), (float) ctx.camera.y - ground, time));
         extra.setColumn(1, new Vector4f(height, 0, 0, 0));
-        var uniforms = RenderSystem.getDynamicUniforms().write(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ctx.matrix()),
+        var uniforms = Transforms.world(ctx.matrix(),
                 new Vector4f(color, strength), new Vector3f(), extra);
         var target = MinecraftClient.getInstance().getFramebuffer();
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "KRS ground mist",
-                target.getColorAttachmentView(), OptionalInt.empty(), target.getDepthAttachmentView(), OptionalDouble.empty())) {
+                target.getColorAttachmentView(), OptionalInt.empty())) {
             pass.setPipeline(PIPELINE);
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", uniforms);
-            SceneCopy.bind(pass, false);
+            SceneCopy.bindScene(pass, target, false);
             pass.bindTexture("Noise", noise().getGlTextureView(), RenderSystem.getSamplerCache().getRepeated(FilterMode.LINEAR));
             pass.setVertexBuffer(0, SkyDome.box());
             pass.draw(0, SkyDome.VERTICES);

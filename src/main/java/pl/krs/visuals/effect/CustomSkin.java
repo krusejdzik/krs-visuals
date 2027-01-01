@@ -38,6 +38,7 @@ public class CustomSkin extends Module {
 
     public static CustomSkin get() { return ModuleManager.get(CustomSkin.class); }
     public String chosen() { return file.get(); }
+    public boolean onlineSkins() { return web.isOn(); }
 
     /** An empty name goes back to the ordinary skin. */
     public void choose(String name) {

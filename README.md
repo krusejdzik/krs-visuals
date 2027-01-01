@@ -4,7 +4,7 @@
 
 # KRS Visuals
 
-**Skrzydła, pojazdy, żywe niebo i efekty walki w Minecrafcie. Serwer gry nic o nich nie wie.**
+**Od mgły nad rzeką po skrzydła Twojej postaci. Wybierz, co zmienić w swoim widoku Minecrafta.**
 
 [![Wydanie](https://img.shields.io/github/v/release/krusejdzik/krs-visuals?label=wydanie&color=8b5cf6)](https://github.com/krusejdzik/krs-visuals/releases/latest)
 [![CI](https://github.com/krusejdzik/krs-visuals/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krusejdzik/krs-visuals/actions/workflows/ci.yml)
@@ -13,17 +13,43 @@
 
 **Polski** · [English](README.en.md)
 
-[Pobierz na Discordzie](https://dc.krusejd.pl) · [Strona](https://krusejd.pl) · [Przewodnik](docs/przewodnik.md) · [Lista zmian](CHANGELOG.md)
+[Pobierz stabilne wydanie](https://github.com/krusejdzik/krs-visuals/releases/latest) · [Instalacja](#instalacja) · [Przewodnik](docs/przewodnik.md) · [Lista zmian](CHANGELOG.md) · [Discord](https://dc.krusejd.pl) · [Strona](https://krusejd.pl)
 
 <img src="docs/img/start.jpg" alt="Ekran startowy: postać na wyspie pod zorzą">
 
 </div>
 
-Mod do **Minecrafta 1.21.11** na **Fabric**. Czysto kosmetyczny: nie walczy, nie rusza postacią i nie wysyła na serwer własnych pakietów. Cały kod jest tutaj, a pliki do pobrania buduje z niego GitHub, nie prywatny komputer.
+**Minecraft Java 1.21.11 · Fabric · Java 21+ · tylko klient**
+
+Naciśnij **prawy Shift**, aby włączyć pojedynczy efekt, ustawić suwaki albo wybrać gotowy zestaw. Świat, ruch postaci i reguły walki pozostają po stronie gry. KRS nie wymaga instalacji na serwerze. [Połączenia z internetem i prywatność](SECURITY.md).
+
+> **Co jest dostępne?** Pliki dla graczy znajdziesz w [wydaniach](https://github.com/krusejdzik/krs-visuals/releases). [Nightly](https://github.com/krusejdzik/krs-visuals/releases/tag/nightly) powstaje z `develop`. Poniższy opis odpowiada kodowi z aktualnie otwartej gałęzi. Funkcje z sekcji [Nieopublikowane](CHANGELOG.md#nieopublikowane) mogą być niedostępne w obu kanałach.
+
+## Zacznij od jednego ustawienia
+
+| Jeśli chcesz… | Otwórz w panelu | Co zobaczysz |
+| --- | --- | --- |
+| Zmienić krajobraz | Świat → Żywa woda | Odbicia brzegu, załamanie światła i zmętnienie zależne od biomu. [Ustawienia wody](docs/przewodnik.md#żywa-woda) |
+| Odciążyć komputer | Ustawienia → Motyw → Jakość efektów | Automatyczny lub lekki tryb efektów bez zmiany zasięgu symulacji. [Metoda i wyniki pomiarów](docs/wydajnosc.md) |
+| Dopasować postać | Postać → Skrzydła lub Emotki | Własne kolory, modele i podgląd ruchu. |
+| Uporządkować ekran | Ekran → Celownik lub Tryb live | Własny kształt celownika i ukrywanie wybranych danych na transmisji. |
+
+[Budowanie](#budowanie) · [Moduły i mosty](docs/moduly.md) · [Plan prac](docs/plan.md) · [Zgłoś problem](https://github.com/krusejdzik/krs-visuals/issues/new/choose) · [Bezpieczeństwo](SECURITY.md)
+
+Jeśli chcesz sprawdzić płynność, wybierz **Ustawienia → Statystyki FPS**. Na tym ekranie możesz też przeczytać politykę prywatności offline. [Pomiar lokalny i ochrona danych](PRIVACY.md) · [Analiza zbiorczych wyników](api/README.md#statystyki-wydajności).
+
+## Żywa woda w dwóch biomach
+
+| Rzeka | Bagno |
+| --- | --- |
+| <img src="docs/img/woda-rzeka.jpg" alt="Wąska rzeka z odbiciem brzóz, widocznym żwirem i roślinami przy dnie"> | <img src="docs/img/woda-bagno.jpg" alt="Ciemna tafla bagna z liśćmi lilii i odbiciami drzew"> |
+| <img src="docs/img/woda-nurkowanie.jpg" alt="Promienie światła docierające do roślin w rzece"> | <img src="docs/img/woda-osad.jpg" alt="Pod wodą na bagnie osad przesłania odległe rośliny"> |
+
+Widoki z gry w wersji rozwojowej, z włączonymi kolorami biomów. W rzece przez powierzchnię widać rośliny, a na bagnie osad ogranicza widoczność pod wodą. [Dostosuj przejrzystość, fale i odbicia](docs/przewodnik.md#żywa-woda).
 
 ## Co potrafi
 
-Panel ma **61 efektów** w czterech działach. Poniżej są wszystkie, z nazwami takimi jak w grze.
+W pełnym wariancie znajdziesz **62 funkcje** w czterech kategoriach panelu. Lista obejmuje również Motyw, w którym ustawisz jakość całej paczki.
 
 <details>
 <summary><strong>Postać — 15 efektów</strong></summary>
@@ -61,7 +87,6 @@ Panel ma **61 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 | **Smuga miecza** | Ciągnie za ostrzem jedną z 8 smug i działa z samą bronią albo także z narzędziami, w pierwszej i trzeciej osobie. |
 | **Kryształy** | Daje kryształom end nowy wygląd: 9 laserowych i 10 z klocków, z wielkością, obrotem, bujaniem, małymi kryształami wokół i światłem na ziemi. Wybuch ma 11 własnych wersji; zmienia się tylko obraz. |
 | **Totemy** | Pokazuje totem z Twoją skórką albo ze skórką dowolnego gracza po wpisaniu nicku, 8 modeli z klocków i 6 ze światła. Po użyciu lecą własne cząsteczki i gra jeden z 8 efektów, między innymi dusza, złota skorupa, krąg totemów i feniks; widać je też na innych graczach. |
-| **Licznik totemów** | Pokazuje obok paska ekwipunku, ile masz totemów, a po zużyciu ostatniego wyraźne ostrzeżenie na ekranie. |
 | **Tarcze** | Osiem modeli z klocków, między innymi królewska, smocza i z magmy, oraz sześć ze światła; laserowe rozbłyskują po podniesieniu i mniej zasłaniają widok. |
 | **Kolor tarczy** | Twoja tarcza robi się czerwona, gdy topór ją zablokuje, a gdy znów działa, błyska na zielono; kolory do wyboru, działa też na tarczy z banerem. |
 | **Czysty widok** | Mniej dymu i pyłu z wybuchów, mniejszy totem lecący przez ekran (albo na dole, w rogu lub ukryty), niżej trzymana tarcza i bez bąbelków Twoich mikstur. |
@@ -69,7 +94,7 @@ Panel ma **61 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 </details>
 
 <details>
-<summary><strong>Świat — 14 efektów</strong></summary>
+<summary><strong>Świat — 15 efektów</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -78,7 +103,7 @@ Panel ma **61 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 | **Stawianie bloków** | Animuje model postawionego bloku na 14 sposobów, między innymi przez przenikanie, składanie, skanowanie i falę. |
 | **Żywe niebo** | Ma 8 animowanych nieb nocy i 8 dnia z płynnym przejściem, a „Zwykłe” pozwala zostawić dzienne niebo z gry. |
 | **Żywa trawa** | Porusza trawą, kwiatami i zbożem na wietrze, w każdą pogodę inaczej, i dodaje źdźbła na blokach trawy. |
-| **Żywa woda** | Fale, odbicia nieba i drzew, widoczne dno, promienie światła i bąbelki pod wodą, kręgi w deszczu i rozpryski. |
+| **Żywa woda** | Tafla odbija niebo i brzeg. Fale, piana i kręgi reagują na ruch i deszcz. Pod wodą zobaczysz załamanie światła, promienie i bąbelki. Na bagnach osad ogranicza widoczność. |
 | **Deszcz i kałuże** | Rysuje realistyczne krople, kałuże z odbiciami i kręgami oraz oferuje 3 tryby jakości: automatyczną, pełną i lekką. |
 | **Śnieg** | Dodaje pojedyncze płatki na wietrze i białą warstwę rosnącą około 40 sekund na ziemi, schodach oraz liściach, a potem topniejącą przez około 90 sekund. |
 | **Mgła** | Koloruje i zagęszcza mgłę gry oraz dodaje opar przy ziemi o wysokości od 1 do 8 bloków, bez zmniejszania mgły z gry. |
@@ -92,7 +117,7 @@ Panel ma **61 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 </details>
 
 <details>
-<summary><strong>Ekran — 20 efektów</strong></summary>
+<summary><strong>Ekran — 21 funkcji</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -102,6 +127,7 @@ Panel ma **61 efektów** w czterech działach. Poniżej są wszystkie, z nazwami
 | **Celownik** | Ma 14 kształtów, 24 gotowe wzory, siatkę 15×15, 24 miejsca na własne i kody do przekazywania celowników. |
 | **Przybliżenie** | Przytrzymuje powiększenie od 1,5× do 10×, pozwala zwiększyć je kółkiem aż do 50× i opcjonalnie spowalnia mysz. |
 | **Pasek ekwipunku** | Rysuje 9 pól w jednym z 5 wyglądów, z płynnym zaznaczeniem, numerami pól i większym wybranym przedmiotem. |
+| **Licznik totemów** | Pokazuje obok paska ekwipunku, ile masz totemów, a po zużyciu ostatniego wyraźne ostrzeżenie na ekranie. |
 | **Okna ekwipunku** | Plecak, skrzynie, piece, kowadło, handel i reszta okien z przedmiotami w 9 wyglądach albo tak samo jak pasek, z płynnym podświetleniem, wysuwaniem i opcjonalnym rozmyciem świata. |
 | **Podgląd klawiszy** | Pokazuje 7 wciśniętych klawiszy: WASD, spację oraz oba przyciski myszy, w jednym z 4 rogów ekranu. |
 | **Panel informacji** | Ma 5 włączanych wierszy: FPS, ping, godzinę, współrzędne i prędkość ruchu. |
@@ -194,7 +220,7 @@ Panel, efekty i menu moda działają po polsku i po angielsku. Język wybierasz 
 
 ## Instalacja
 
-Potrzebujesz kupionego Minecrafta Java. Pliki pobierzesz na [Discordzie](https://dc.krusejd.pl), z kanału `pobierz-moda` (widać go po zaakceptowaniu regulaminu).
+Potrzebujesz kupionego Minecrafta Java. Pliki są w [GitHub Releases](https://github.com/krusejdzik/krs-visuals/releases/latest) oraz na kanale `pobierz-moda` na [Discordzie](https://dc.krusejd.pl). Przed uruchomieniem [sprawdź pobrany plik](SECURITY.md#skąd-pobierać).
 
 | Grasz przez | Pobierz | Co dalej |
 |---|---|---|
@@ -212,7 +238,9 @@ W grze naciśnij **prawy Shift**. Resztę opisuje [przewodnik](docs/przewodnik.m
 
 Po starcie gry mod sprawdza, czy jest nowsza wersja, i pokazuje to na ekranie startowym razem z listą zmian. Przy instalacji z `KRS-Visuals.exe` albo ZIP-a pobiera ją w tle i wgrywa po zamknięciu gry. W Modrinth App i przy pojedynczym pliku w `mods` klikasz „Zaktualizuj”, a reszta dzieje się sama. Ustawienia zostają. Zmienisz to w *Ekran → Motyw → Aktualizacje*.
 
-**Czat głosowy** działa na serwerach, które mają Simple Voice Chat, i w świecie otwartym dla sieci LAN. Naciśnij **V**, żeby wybrać mikrofon. W instalatorze możesz go wyłączyć, a z gotowego folderu usunąć plik `mods/voicechat.jar`.
+**Jakość efektów** znajdziesz w menu **prawy Shift → Ustawienia → Motyw**. Tryb automatyczny reaguje na dłuższe spadki FPS. Możesz też wybrać jakość lekką lub pełną. [Więcej o płynności gry](docs/przewodnik.md#płynność-gry). [Wyniki pomiarów i opis testów](docs/wydajnosc.md).
+
+**Czat głosowy** działa na serwerach z Simple Voice Chat. W nowej paczce lokalny serwer rozmów jest domyślnie wyłączony, również w światach otwartych dla LAN. [Jak włączyć rozmowy w LAN](docs/przewodnik.md#czat-głosowy-w-paczce). Naciśnij **V**, żeby wybrać mikrofon. W instalatorze możesz go wyłączyć, a z gotowego folderu usunąć plik `mods/voicechat.jar`.
 
 **Pamięć:** gdy komputer ma co najmniej 12 GB, instalator daje grze 4 GB. Zmienisz to w launcherze: *Instalacje → KRS Visuals → Więcej opcji → Argumenty JVM*.
 
@@ -226,7 +254,7 @@ Nowości przed wydaniem są w wersji [nightly](https://github.com/krusejdzik/krs
 
 - **Kod jest otwarty.** Każde wydanie powstaje z oznaczonego commita na serwerach GitHuba i ma podpisane poświadczenie pochodzenia.
 - **Plik sprawdzisz sam.** Przy [wydaniu](https://github.com/krusejdzik/krs-visuals/releases/latest) jest suma SHA-256 (plik z Discorda ma mieć tę samą), a `gh attestation verify krs-visuals-X.Y.Z.jar --repo krusejdzik/krs-visuals` potwierdza, że nikt go nie podmienił.
-- **Nie ma telemetrii ani reklam.** Mod nie czyta haseł, tokenów ani plików kont.
+- **Statystyki są domyślnie wyłączone.** [Polityka prywatności](PRIVACY.md) opisuje dobrowolny pomiar i osobną zgodę na przekazanie jednej próbki. Ta kompilacja pozwala tylko na pomiar lokalny i ręczne skopiowanie wyniku. Nie ma reklam. Mod nie korzysta z tokenów ani plików kont launchera. Tryb live tymczasowo porównuje treść chronionych poleceń z odpowiedzią serwera, żeby ukryć powtórzenie hasła na ekranie. [Zasady maskowania](SECURITY.md#pliki).
 - **Aktualizacje są podpisane.** Mod wgra nową wersję tylko wtedy, gdy ma podpis kluczem autora, którego nie ma na GitHubie. [Jak to działa](SECURITY.md#aktualizacje).
 - **Z internetem łączy się tylko w czterech sprawach**: nowej wersji moda, tekstów piosenek, skórek i efektów graczy, dzięki którym inni gracze z modem widzą, co masz na sobie. Każdą możesz wyłączyć. [Pełna lista adresów](SECURITY.md#internet).
 - **Obietnic pilnuje test.** Nowy adres w kodzie albo wysyłanie pakietów zatrzymuje budowę.
@@ -245,9 +273,12 @@ Potrzebujesz JDK 21 lub nowszego.
 git clone https://github.com/krusejdzik/krs-visuals.git
 cd krs-visuals
 ./gradlew build
+./gradlew build -PkrsWater=false   # Classic
 ```
 
-Plik moda: `build/libs/krs-visuals-X.Y.Z.jar`. Jak pracować z kodem: [CONTRIBUTING.md](CONTRIBUTING.md). Jak powstają wydania: [docs/wydawanie.md](docs/wydawanie.md). Dane o wersjach dla stron: [docs/api.md](docs/api.md).
+Pełny JAR powstaje w `build/libs/`, a Classic w `build/classic/libs/`. Na profil wybierz jeden. Classic pomija moduł Żywej wody i nie przechodzi automatycznie na pełne wydanie.
+
+[Jak wnieść zmianę](CONTRIBUTING.md) · [Katalog modułów](docs/moduly.md) · [Instrukcje agentów](AGENTS.md) · [Wydawanie](docs/wydawanie.md) · [API wersji](docs/api.md)
 
 ## Licencja
 

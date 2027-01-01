@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import pl.krs.visuals.effect.LiveMode;
+import pl.krs.visuals.screen.LiveMode;
 
 /** Dots in the chat field for a password. Only the drawing: the field keeps what was typed. */
 @Mixin(TextFieldWidget.class)

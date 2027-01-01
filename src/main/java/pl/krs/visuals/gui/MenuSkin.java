@@ -13,8 +13,8 @@ import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Identifier;
-import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.screen.GameMenu;
 import pl.krs.visuals.util.Lang;
 
 import java.util.List;

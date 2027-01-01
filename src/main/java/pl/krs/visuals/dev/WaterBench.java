@@ -6,12 +6,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.util.WorldSavePath;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
-import pl.krs.visuals.render.Water;
 import pl.krs.visuals.setting.Setting;
 
 import java.util.Arrays;
@@ -89,15 +89,23 @@ public final class WaterBench {
         KrsVisuals.LOGGER.info("KRS BENCH place {} looking {} score {}", start, yaw, most);
     }
 
+    private static boolean testWorld(MinecraftClient mc) {
+        var server = mc.getServer();
+        return mc.player != null && mc.world != null && server != null
+                && server.getSavePath(WorldSavePath.ROOT).normalize().endsWith("KRS Water");
+    }
+
     private static void run(MinecraftClient mc, String... commands) {
-        mc.getServer().execute(() -> {
-            var s = mc.getServer().getCommandSource().withSilent();
-            for (String c : commands) mc.getServer().getCommandManager().parseAndExecute(s, c);
+        if (!testWorld(mc)) return;
+        var server = mc.getServer();
+        server.execute(() -> {
+            var s = server.getCommandSource().withSilent();
+            for (String c : commands) server.getCommandManager().parseAndExecute(s, c);
         });
     }
 
     private static void tick(MinecraftClient mc) {
-        if (mc.player == null || mc.world == null || mc.getServer() == null) return;
+        if (!testWorld(mc)) return;
         t++;
         mc.options.pauseOnLostFocus = false;
         mc.options.getEnableVsync().setValue(false);
@@ -140,7 +148,7 @@ public final class WaterBench {
             long[] a = Arrays.copyOf(times, frames);
             Arrays.sort(a);
             long sum = Arrays.stream(a).sum();
-            KrsVisuals.LOGGER.info("KRS BENCH {}: {} fps, mean {} us, own work {} us, card {} us, middle {} us, 1% {} us; {}", way, Math.round(frames * 1e9 / sum), sum / frames / 1000, spent / frames / 1000, card / Math.max(1, cardFrames) / 1000, a[frames / 2] / 1000, a[(int) (frames * 0.99)] / 1000, Water.size());
+            KrsVisuals.LOGGER.info("KRS BENCH {}: {} fps, mean {} us, own work {} us, card {} us, middle {} us, 1% {} us; {}", way, Math.round(frames * 1e9 / sum), sum / frames / 1000, spent / frames / 1000, card / Math.max(1, cardFrames) / 1000, a[frames / 2] / 1000, a[(int) (frames * 0.99)] / 1000, pl.krs.visuals.bridge.Bridges.WATER.statistics());
             picture(mc, n, way, "-b");
         }
     }
@@ -150,7 +158,7 @@ public final class WaterBench {
     private static BlockPos sea;
 
     private static void flash(MinecraftClient mc) {
-        if (mc.player == null || mc.world == null || mc.getServer() == null) return;
+        if (!testWorld(mc)) return;
         t++;
         mc.options.pauseOnLostFocus = false;
         mc.options.getEnableVsync().setValue(false);
@@ -182,7 +190,7 @@ public final class WaterBench {
     }
 
     private static void flashed() {
-        if (t < 310 || t > 378) return;
+        if (t < 310 || t > 378 || !testWorld(MinecraftClient.getInstance())) return;
         ScreenshotRecorder.saveScreenshot(MinecraftClient.getInstance().runDirectory, String.format("klatka-%05d.png", frames++), MinecraftClient.getInstance().getFramebuffer(), 1, x -> {});
     }
 
@@ -191,7 +199,7 @@ public final class WaterBench {
     private static final String ONLY = System.getProperty("krs.look", "");
 
     private static void look(MinecraftClient mc) {
-        if (mc.player == null || mc.world == null || mc.getServer() == null) return;
+        if (!testWorld(mc)) return;
         t++;
         mc.options.pauseOnLostFocus = false;
         if (t == -50) {
@@ -228,7 +236,7 @@ public final class WaterBench {
             }
             if (k == 49) run(mc, "gamemode creative @a");
         }
-        if (v[0].equals("r")) { mc.world.setRainGradient(1); ModuleManager.get(pl.krs.visuals.effect.LivingWater.class).now(1, 0); }
+        if (v[0].equals("r")) { mc.world.setRainGradient(1); pl.krs.visuals.bridge.Bridges.WATER.weather(1, 0); }
         mc.player.setYaw(yaw + Float.parseFloat(v[1]));
         mc.player.setPitch(Float.parseFloat(v[2]));
         if ((jump || fall) && k > 14 && k % 3 == 0) picture(mc, n, "look-" + k, "");

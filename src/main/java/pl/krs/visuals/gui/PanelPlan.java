@@ -43,7 +43,7 @@ final class PanelPlan {
             Map.entry("SongText", List.of("Text place", "Text motion", "Letter style", "Size")),
             Map.entry("LiveEdit", List.of("Intensity", "Dance style", "Dance", "Camera shake")),
             Map.entry("Companion", List.of("Pet", "Size", "In view")),
-            Map.entry("Theme", List.of("Style", "Panel layout", "Live preview")),
+            Map.entry("Theme", List.of("Performance", "Style", "Panel layout", "Live preview")),
             Map.entry("GameMenu", List.of("Menu sky", "Start screen figure", "New start screen", "New server list")),
             Map.entry("LiveMode", List.of("Hide my coordinates", "Hide my nick", "Instead of my nick", "Hide passwords")),
             Map.entry("SharedEffects", List.of("Show mine to others", "Seen from")),

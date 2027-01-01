@@ -828,6 +828,8 @@ public final class Pl {
             p("Style", "Styl"),
             p("Primary", "Kolor główny"),
             p("Secondary", "Kolor dodatkowy"),
+            p("Performance", "Jakość efektów"),
+            p("FPS statistics", "Statystyki FPS"),
             p("Updates", "Aktualizacje"),
             p("In the background", "Pobieraj w tle"),
             p("Only tell me", "Tylko powiadom"),

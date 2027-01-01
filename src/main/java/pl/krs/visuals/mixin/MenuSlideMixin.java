@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.gui.MenuSkin;
+import pl.krs.visuals.screen.GameMenu;
 
 /** The wheel moves the lists of the menus smoothly instead of in jumps. */
 @Mixin(ScrollableWidget.class)

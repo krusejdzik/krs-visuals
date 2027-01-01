@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
@@ -14,19 +15,17 @@ import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.config.ConfigManager;
 import pl.krs.visuals.config.History;
 import pl.krs.visuals.config.Presets;
-import pl.krs.visuals.effect.Theme;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
-import pl.krs.visuals.effect.Crosshair;
-import pl.krs.visuals.effect.LivingSky;
 import pl.krs.visuals.hud.HudEditor;
 import pl.krs.visuals.hud.HudWidget;
-import pl.krs.visuals.preview.Preview;
-import pl.krs.visuals.render.Glass;
-import pl.krs.visuals.render.MenuScene;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.preview.Preview;
+import pl.krs.visuals.render.Glass;
+import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.screen.Crosshair;
 import pl.krs.visuals.setting.ActionSetting;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
@@ -35,11 +34,13 @@ import pl.krs.visuals.setting.NumberSetting;
 import pl.krs.visuals.setting.PosSetting;
 import pl.krs.visuals.setting.Setting;
 import pl.krs.visuals.setting.TextSetting;
+import pl.krs.visuals.style.Theme;
 import pl.krs.visuals.update.Updater;
 import pl.krs.visuals.util.ColorUtil;
 import pl.krs.visuals.util.KeyNames;
 import pl.krs.visuals.util.Lang;
 import pl.krs.visuals.util.Pl;
+import pl.krs.visuals.world.LivingSky;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -949,7 +950,7 @@ public class SettingsScreen extends Screen {
             if (used) {
                 right = button(UiText.LOAD, right, by, btnH, false, () -> {
                     confirmSlot = 0;
-                    slotNote = slot + (Presets.apply(slot) ? UiText.LOADED : UiText.FAILED);
+                    loadPreset(slot, ok -> slotNote = slot + (ok ? UiText.LOADED : UiText.FAILED));
                 }) - 6f;
             }
             String info = slotNote.startsWith(String.valueOf(slot)) ? slotNote.substring(1) : used ? Presets.info(slot) : UiText.FREE_SLOT;
@@ -1961,6 +1962,26 @@ public class SettingsScreen extends Screen {
             searchFocused = true;
         }
         return true;
+    }
+
+    void loadPreset(int slot, java.util.function.Consumer<Boolean> done) {
+        Presets.Pending preset = Presets.prepare(slot);
+        if (preset == null) { done.accept(false); return; }
+        if (!preset.music() && !preset.skins()) { done.accept(preset.apply(false)); return; }
+        String message = "";
+        if (preset.music()) message += Lang.t("Efekty muzyczne odczytują informacje o odtwarzanym utworze. ",
+                "Music effects read information about the current track. ");
+        if (preset.lyrics()) message += Lang.t("Wyszukiwanie tekstu przesyła tytuł i wykonawcę do YouTube Music i LRCLIB. ",
+                "Looking up lyrics sends the title and artist to YouTube Music and LRCLIB. ");
+        if (preset.skins()) message += Lang.t("Skórki online wysyłają nicki graczy do Ely.by.",
+                "Online skins send player names to Ely.by.");
+        MinecraftClient mc = MinecraftClient.getInstance();
+        mc.setScreen(new ConfirmScreen(allow -> {
+            mc.setScreen(this);
+            done.accept(preset.apply(allow));
+            History.settle(Lang.t("Zestaw", "Preset"));
+        }, Text.literal(Lang.t("Włączyć też te funkcje?", "Enable these features too?")), Text.literal(message.strip()),
+                Text.literal(Lang.t("Włącz i wczytaj", "Enable and load")), Text.literal(Lang.t("Wczytaj bez nich", "Load without them"))));
     }
 
     @Override

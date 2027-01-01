@@ -50,9 +50,11 @@ public final class Around {
     private static GpuTextureView cellsView, kindsView;
     private static final long[] keys = new long[SECTIONS];
     private static final boolean[] stale = new boolean[SECTIONS];
+    private static final boolean[] CLEAN = new boolean[SECTIONS];
     private static ClientWorld world;
     private static ByteBuffer sheet, row;
-    private static long wantedAt, builtAt;
+    private static long wantedAt, builtAt, generation;
+    public static long generation() { return generation; }
     private static int turn;
 
     /** 0 = nothing to see there; -1 = not looked at yet; otherwise the number of the block, before its colour is known. */
@@ -63,6 +65,35 @@ public final class Around {
     static { known.defaultReturnValue(-1); numbers.defaultReturnValue(0); Arrays.fill(keys, Long.MIN_VALUE); }
 
     private Around() {}
+
+    static void trim(long frame) {
+        if (cells != null && frame - wantedAt > SceneCopy.IDLE) forget();
+    }
+
+    static void forget() {
+        world = null;
+        wantedAt = builtAt = 0;
+        water = Double.NaN;
+        held = false;
+        again();
+        if (cells != null) {
+            cellsView.close();
+            kindsView.close();
+            cells.close();
+            kinds.close();
+            cells = kinds = null;
+            cellsView = kindsView = null;
+            MemoryUtil.memFree(sheet);
+            MemoryUtil.memFree(row);
+            sheet = row = null;
+            generation++;
+        }
+        if (ring != null) {
+            for (GpuBuffer b : ring) b.close();
+            ring = null;
+        }
+        SkyMirror.release();
+    }
 
     // ------------------------------------------------------------------ changes
 
@@ -77,6 +108,8 @@ public final class Around {
         numbers.clear();
         count = next = 0;
         Arrays.fill(keys, Long.MIN_VALUE);
+        Arrays.fill(box, 0);
+        Arrays.fill(stale, false);
     }
 
     private static void mark(int x, int y, int z) {
@@ -89,9 +122,11 @@ public final class Around {
     // ------------------------------------------------------------------ reading the blocks
 
     /** Before the pass that uses it; the nearest missing sections are read first, for about half a millisecond. */
-    static void ready(Vec3d camera) {
+    public static void ready(Vec3d camera) {
         if (stage() && cells != null) return;
-        long now = System.nanoTime();
+        // Water, puddles and underwater rays can all ask in one frame.
+        long now = ScreenPass.frameStart;
+        if (cells != null && world == mc.world && builtAt == now) return;
         if (world != mc.world || now - wantedAt > 2_000_000_000L) { world = mc.world; Arrays.fill(keys, Long.MIN_VALUE); Arrays.fill(box, 0); water = Double.NaN; }
         wantedAt = now;
         if (cells == null) {
@@ -103,13 +138,13 @@ public final class Around {
             sheet = MemoryUtil.memAlloc(64 * 64 * 4);
             row = MemoryUtil.memAlloc(16);
         }
-        if (builtAt == now) return;
         builtAt = now;
         settle(camera);
         int cx = MathHelper.floor(camera.x) >> 4, cy = low(camera), cz = MathHelper.floor(camera.z) >> 4;
         // light changes without a word: one section is read again now and then
-        if ((++turn & 7) == 0) stale[(turn >> 3) % SECTIONS] = true;
-        long until = now + 500_000L;
+        if ((++turn & 7) == 0) stale[(turn >>> 3) % SECTIONS] = true;
+        if (complete(box, stale, cx, cy, cz)) return;
+        long until = System.nanoTime() + 500_000L;
         do {
             int best = -1, bx = 0, by = 0, bz = 0;
             double least = Double.MAX_VALUE;
@@ -130,8 +165,19 @@ public final class Around {
      *  so the shaders must not look there before all of it is new; otherwise everything mirrored would flash while flying. */
     private static final int[] box = new int[6];
 
+    /** The grow pass only includes fully uploaded sections. Do not scan 256 keys again for a stationary view. */
+    static boolean complete(int[] bounds, boolean[] dirty, int cx, int low, int cz) {
+        return bounds[0] == cx - WIDE / 2 && bounds[3] == cx + WIDE / 2
+                && bounds[1] == low && bounds[4] == low + HIGH
+                && bounds[2] == cz - WIDE / 2 && bounds[5] == cz + WIDE / 2
+                && Arrays.equals(dirty, CLEAN);
+    }
+
+    private static final int[] most = new int[6];
+
     private static void grow(int x, int y, int z) {
-        int[] most = {x, y, z, x + WIDE, y + HIGH, z + WIDE};
+        most[0] = x; most[1] = y; most[2] = z;
+        most[3] = x + WIDE; most[4] = y + HIGH; most[5] = z + WIDE;
         for (int i = 0; i < 3; i++) { box[i] = Math.max(box[i], most[i]); box[i + 3] = Math.min(box[i + 3], most[i + 3]); }
         if (box[0] >= box[3] || box[1] >= box[4] || box[2] >= box[5]) {
             // nothing is left: begins anew around the middle
@@ -159,7 +205,7 @@ public final class Around {
     private static double water = Double.NaN;
     private static boolean held;
 
-    static void water(double level) { if (!Double.isNaN(level)) water = level; }
+    public static void water(double level) { if (!Double.isNaN(level)) water = level; }
 
     private static void settle(Vec3d camera) { held = !Double.isNaN(water) && camera.y > water - 14 && camera.y - water < (held ? 28 : 24); }
 
@@ -298,7 +344,7 @@ public final class Around {
     private static int frame;
 
     /** Where the camera stands among the blocks. */
-    static GpuBufferSlice uniform(Vec3d camera) {
+    public static GpuBufferSlice uniform(Vec3d camera) {
         if (ring == null) {
             ring = new GpuBuffer[4];
             for (int i = 0; i < ring.length; i++) ring[i] = RenderSystem.getDevice().createBuffer(() -> "KRS around", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, UNIFORM);
@@ -316,19 +362,19 @@ public final class Around {
     }
 
     /** 64 by 64 points in the free place of the picture of kinds: a pass may have twelve pictures only. False when there is no picture yet. */
-    static boolean shades(java.nio.ByteBuffer points) {
+    public static boolean shades(java.nio.ByteBuffer points) {
         if (kinds == null) return false;
         RenderSystem.getDevice().createCommandEncoder().writeToTexture(kinds, points, NativeImage.Format.RGBA, 0, 0, 0, KINDS / 256, 64, 64);
         return true;
     }
 
     /** Only which cells are filled and how light they are. */
-    static void bindCells(RenderPass pass, GpuBufferSlice uniform) {
+    public static void bindCells(RenderPass pass, GpuBufferSlice uniform) {
         pass.setUniform("Around", uniform);
         pass.bindTexture("Cells", cellsView, RenderSystem.getSamplerCache().get(FilterMode.NEAREST));
     }
 
-    static void bind(RenderPass pass, GpuBufferSlice uniform) {
+    public static void bind(RenderPass pass, GpuBufferSlice uniform) {
         var samplers = RenderSystem.getSamplerCache();
         bindCells(pass, uniform);
         pass.bindTexture("Kinds", kindsView, samplers.get(FilterMode.NEAREST));

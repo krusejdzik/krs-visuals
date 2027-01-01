@@ -13,12 +13,14 @@ import net.minecraft.world.RaycastContext;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
-import pl.krs.visuals.music.Rhythm;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
 import pl.krs.visuals.render.ScreenPass;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -75,18 +77,18 @@ public class LiveEdit extends Module {
     public LiveEdit() { super("LiveEdit", "A music edit made live: your character dances, the camera and the world follow the beat. Hands off.", Category.WORLD); }
 
     private static LiveEdit running() { LiveEdit m = ModuleManager.get(LiveEdit.class); return m != null && m.isEnabled() && m.on ? m : null; }
-    static boolean active() { return running() != null; }
+    public static boolean active() { return running() != null; }
     public static boolean hidesHotbar() { LiveEdit m = running(); return m != null && m.cleanView.isOn(); }
 
     @Override
-    protected void onEnable() { restUntil = System.nanoTime(); drops = Rhythm.drops(); }
+    protected void onEnable() { restUntil = System.nanoTime(); drops = Bridges.MUSIC.drops(); }
 
     @Override
     protected void onDisable() { end(); }
 
     @Override
     public void onTick() {
-        Rhythm.want();
+        Bridges.MUSIC.want();
         var p = mc.player;
         boolean free = mc.currentScreen == null || mc.currentScreen instanceof ChatScreen;
         boolean fit = free && p.isAlive() && p.hurtTime == 0 && !p.isSpectator() && !p.isInvisible() && !p.hasVehicle() && p.getPose() == EntityPose.STANDING && p.isOnGround();
@@ -115,13 +117,13 @@ public class LiveEdit extends Module {
         mc.options.setPerspective(Perspective.THIRD_PERSON_BACK);
         last = 0;
         looked = 0;
-        drops = Rhythm.drops();
-        beat = Rhythm.beat();
+        drops = Bridges.MUSIC.drops();
+        beat = Bridges.MUSIC.beat();
         beats = (int) Math.floor(beat);
-        notes = Rhythm.notes();
+        notes = Bridges.MUSIC.notes();
         show.begin();
         cut(true);
-        if (dance.isOn() && Dance.riding()) { Ride.leap(); kind = 1; angle = spin * 30; shotLasts = Rhythm.period() < 0.45 ? 4 : 3; } // the jump off the vehicle is seen whole
+        if (dance.isOn() && Dance.riding()) { Ride.leap(); kind = 1; angle = spin * 30; shotLasts = Bridges.MUSIC.period() < 0.45 ? 4 : 3; } // the jump off the vehicle is seen whole
     }
 
     private void end() {
@@ -131,8 +133,8 @@ public class LiveEdit extends Module {
         if (mine != null) mc.options.setPerspective(mine);
         Dance.stop();
         show.end();
-        MotionBlur.cut();
-        SongText.cut();
+        Bridges.SCREEN.cameraCut();
+        Bridges.MUSIC.cameraCut();
     }
 
     // ------------------------------------------------------------------ once per frame, before anything is drawn
@@ -146,23 +148,23 @@ public class LiveEdit extends Module {
 
     private void frame(float td) {
         long t = System.nanoTime();
-        double dt = last == 0 ? 0 : Math.min(0.1, (t - last) / 1e9), period = Rhythm.period();
+        double dt = last == 0 ? 0 : Math.min(0.1, (t - last) / 1e9), period = Bridges.MUSIC.period();
         last = t;
-        kick = Rhythm.kick();
-        lively += (Rhythm.lively() - lively) * (1 - Math.exp(-dt * 1.5));
-        soft += (Rhythm.feel() - soft) * (1 - Math.exp(-dt * 0.8));
+        kick = Bridges.MUSIC.kick();
+        lively += (Bridges.MUSIC.lively() - lively) * (1 - Math.exp(-dt * 1.5));
+        soft += (Bridges.MUSIC.feel() - soft) * (1 - Math.exp(-dt * 0.8));
         double was = beat;
-        beat = Rhythm.beat();
+        beat = Bridges.MUSIC.beat();
         // right after a drop everything slows down, then it bursts ahead
         double since = (t - dropAt) / 1e9 / period, rate = dropAt == 0 || since > 5 ? 1 : since < 1.6 ? 0.22 : since < 3 ? 2.2 : 1;
         film += (Dance.flow(beat) - Dance.flow(was)) * rate * (0.5 + 1.0 * lively) * (1 - 0.5 * soft);
         int n = (int) Math.floor(beat);
-        if (Rhythm.drops() != drops) { drops = Rhythm.drops(); drop(t); }
+        if (Bridges.MUSIC.drops() != drops) { drops = Bridges.MUSIC.drops(); drop(t); }
         else if (n != beats) beat(n);
         beats = n;
-        if (Rhythm.notes() != notes) {
-            notes = Rhythm.notes();
-            if (soft > 0.3 && Rhythm.sounds()) show.note(soft);
+        if (Bridges.MUSIC.notes() != notes) {
+            notes = Bridges.MUSIC.notes();
+            if (soft > 0.3 && Bridges.MUSIC.sounds()) show.note(soft);
             if (soft > 0.5 && ghosts.isOn() && lively > 0.35 && t - ghostAt > 900_000_000L) { ghostAt = t; show.ghost(); }
         }
         push *= Math.exp(-dt * 6);
@@ -176,18 +178,18 @@ public class LiveEdit extends Module {
     }
 
     private void beat(int n) {
-        boolean strong = Rhythm.sounds() && lively > 0.3;
+        boolean strong = Bridges.MUSIC.sounds() && lively > 0.3;
         if (strong) {
             show.beat(n, lively);
             if (ghosts.isOn() && soft < 0.5 && (lively > 0.6 || n % 2 == 0)) show.ghost();
-            if (n % 32 == 0 && Rhythm.club() > 0.5 && lively > 0.55 && dance.isOn() && !Dance.tricking(beat)) Dance.trick(beat, Rhythm.period() < 0.42 ? 4 : 2);
+            if (n % 32 == 0 && Bridges.MUSIC.club() > 0.5 && lively > 0.55 && dance.isOn() && !Dance.tricking(beat)) Dance.trick(beat, Bridges.MUSIC.period() < 0.42 ? 4 : 2);
         }
         if (beat - shotFrom >= shotLasts - 0.5) cut(strong);
     }
 
     private void drop(long t) {
         dropAt = t;
-        if (dance.isOn()) Dance.trick(beat, Rhythm.period() < 0.42 ? 4 : 3);
+        if (dance.isOn()) Dance.trick(beat, Bridges.MUSIC.period() < 0.42 ? 4 : 3);
         push = 1.6;
         impact = 1;
         flash(1, t);
@@ -239,8 +241,8 @@ public class LiveEdit extends Module {
         }
         kind = best;
         shotFrom = Math.floor(beat);
-        shotLasts = !Rhythm.sounds() ? 12 : lively < 0.3 ? 8 : lively < 0.6 ? 4 : kind == 9 || kind == 3 ? 2 : new int[]{1, 2, 2, 4, 4}[rnd.nextInt(5)];
-        if (soft > 0.5 && Rhythm.sounds()) shotLasts = lively < 0.4 ? 16 : lively < 0.7 ? 8 : rnd.nextBoolean() ? 8 : 4;
+        shotLasts = !Bridges.MUSIC.sounds() ? 12 : lively < 0.3 ? 8 : lively < 0.6 ? 4 : kind == 9 || kind == 3 ? 2 : new int[]{1, 2, 2, 4, 4}[rnd.nextInt(5)];
+        if (soft > 0.5 && Bridges.MUSIC.sounds()) shotLasts = lively < 0.4 ? 16 : lively < 0.7 ? 8 : rnd.nextBoolean() ? 8 : 4;
         film = 0;
         tilt = (rnd.nextDouble() - 0.5) * 2 * (4 + 9 * lively * (1 - 0.6 * soft));
         cutAt = System.nanoTime();
@@ -250,8 +252,8 @@ public class LiveEdit extends Module {
             if (lively > 0.6) flash(0.45, cutAt);
         }
         clear = 1;
-        MotionBlur.cut();
-        SongText.cut();
+        Bridges.SCREEN.cameraCut();
+        Bridges.MUSIC.cameraCut();
     }
 
     /** Never further from the player than the game's own view from outside. */
@@ -324,8 +326,7 @@ public class LiveEdit extends Module {
 
     @Override
     public void onHudRender(DrawContext ctx, float td) {
-        MusicPanel panel = ModuleManager.get(MusicPanel.class);
-        if (on && card.isOn() && panel != null && !panel.isEnabled()) panel.onHudRender(ctx, td);
+        if (on && card.isOn()) Bridges.MUSIC.extraPanel(ctx, td);
     }
 
     public static void draw(ScreenPass.View view) {
@@ -333,18 +334,21 @@ public class LiveEdit extends Module {
         if (m != null && m.now != null) m.picture(view);
     }
 
+    private final Matrix4f parameters = new Matrix4f().zero();
+    private final Vector4f column = new Vector4f();
+    private final Vector3f offset = new Vector3f();
+
     private void picture(ScreenPass.View view) {
-        double s = screen.get(), hit = kick * (0.2 + 0.8 * lively) * power.get(), snare = Rhythm.snare() * lively, shove = Math.min(1, push);
+        double s = screen.get(), hit = kick * (0.2 + 0.8 * lively) * power.get(), snare = Bridges.MUSIC.snare() * lively, shove = Math.min(1, push);
         float time = (float) (System.nanoTime() % 100_000_000_000L / 1e9);
         int rgb = tint(beat * 0.06 % 1, 1);
-        Matrix4f m = new Matrix4f().zero();
-        m.setColumn(0, new Vector4f(bars.isOn() ? (float) (0.085 + 0.02 * hit) : 0, (float) (1 + s * ((0.18 * lively + 0.25 * hit) * (1 - soft) - 0.30 * soft)), (float) (1 + s * (0.06 + 0.10 * hit)), time));
-        m.setColumn(1, new Vector4f(ColorUtil.red(rgb) / 255f, ColorUtil.green(rgb) / 255f, ColorUtil.blue(rgb) / 255f, (float) (s * (0.05 + 0.14 * hit))));
-        m.setColumn(2, new Vector4f((float) (whip * 0.16 * Math.min(1, s)), 0, (float) (s * (push > 0.9 ? 0.5 : 0) + s * 0.22 * snare), (float) (0.35 + 0.35 * hit + 0.20 * soft)));
+        parameters.setColumn(0, column.set(bars.isOn() ? (float) (0.085 + 0.02 * hit) : 0, (float) (1 + s * ((0.18 * lively + 0.25 * hit) * (1 - soft) - 0.30 * soft)), (float) (1 + s * (0.06 + 0.10 * hit)), time));
+        parameters.setColumn(1, column.set(ColorUtil.red(rgb) / 255f, ColorUtil.green(rgb) / 255f, ColorUtil.blue(rgb) / 255f, (float) (s * (0.05 + 0.14 * hit))));
+        parameters.setColumn(2, column.set((float) (whip * 0.16 * Math.min(1, s)), 0, (float) (s * (push > 0.9 ? 0.5 : 0) + s * 0.22 * snare), (float) (0.35 + 0.35 * hit + 0.20 * soft)));
         // the middle of the dancer, for the frame where only the shape is left
         Vec3d body = Render3D.lerpPos(mc.player, mc.getRenderTickCounter().getTickProgress(true)).add(0, 0.95 + Dance.pose().up * Dance.amount(), 0).subtract(view.camera());
         boolean inverted = impact > 0 && flashes.get() > 0 && s > 0;
-        ScreenPass.draw(PIPELINE, m, new Vector4f((float) (flash * 0.75 * flashes.get()), inverted ? 1 : 0, (float) (s * (0.0015 + 0.008 * hit + 0.010 * shove)), (float) (s * (0.05 * hit * lively + 0.16 * shove))),
-                new Vector3f((float) body.x, (float) body.y, (float) body.z), view.toSpace());
+        ScreenPass.draw(PIPELINE, parameters, column.set((float) (flash * 0.75 * flashes.get()), inverted ? 1 : 0, (float) (s * (0.0015 + 0.008 * hit + 0.010 * shove)), (float) (s * (0.05 * hit * lively + 0.16 * shove))),
+                offset.set((float) body.x, (float) body.y, (float) body.z), view.toSpace());
     }
 }

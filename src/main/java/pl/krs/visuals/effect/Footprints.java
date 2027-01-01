@@ -3,7 +3,6 @@ package pl.krs.visuals.effect;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,8 +15,10 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.World;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
-import pl.krs.visuals.render.Vtx;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
+import pl.krs.visuals.render.Vtx;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -69,6 +70,8 @@ public class Footprints extends Module {
     private World lastWorld;
     private long lastNano = System.nanoTime();
     private int serial, checkCursor;
+
+    @Override public void leaveWorld() { super.leaveWorld(); lastWorld = null; clear(); }
 
     public Footprints() {
         super("Footprints", "Footprints on sand, earth, grass, clay and snow. None on hard ground.", Category.PLAYER);

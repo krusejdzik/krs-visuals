@@ -118,6 +118,87 @@ class InstallerTest(unittest.TestCase):
         self.assertIn('uszkodzona', text)
         self.assertEqual(self.list.read_text(encoding='utf8'), '{"profiles": {')
 
+    def test_all_launcher_lists_checked_before_changes(self):
+        self.assertEqual(self.run_it()[0], 0)
+        own = self.mods / 'moj.jar'
+        own.write_text('mod')
+        (self.mods / 'krs-visuals.jar').write_text('stary')
+        before = self.list.read_bytes()
+        other = self.mc / 'launcher_profiles_microsoft_store.json'
+        for bad in ('{"profiles": [1]}', '{"profiles": {"krs-visuals": 7}}', '{"profiles": {'):
+            other.write_text(bad)
+            for args in ([], ['--odinstaluj']):
+                self.assertEqual(self.run_it(*args)[0], 1)
+                self.assertEqual(other.read_text(), bad)
+                self.assertEqual(self.list.read_bytes(), before)
+                self.assertEqual(own.read_text(), 'mod')
+                self.assertEqual((self.mods / 'krs-visuals.jar').read_text(), 'stary')
+
+    def test_recover_and_preserve_every_backup(self):
+        self.assertEqual(self.run_it()[0], 0)
+        (self.mods / 'moj.jar').write_text('new')
+        (self.mods / 'catalog').mkdir()
+        (self.mods / 'catalog' / 'a').write_text('inside')
+        (self.folder / 'note.txt').write_text('note')
+        self.folder.rename(self.folder.with_name(ID + '.stary'))
+        self.assertEqual(self.run_it()[0], 0)
+        self.assertEqual((self.mods / 'moj.jar').read_text(), 'new')
+        copies = self.game / 'twoje-mody'
+        copies.mkdir()
+        (copies / 'moj.jar').write_text('old')
+        self.assertEqual(self.run_it('--odinstaluj')[0], 0)
+        self.assertEqual((copies / 'moj.jar').read_text(), 'old')
+        self.assertEqual((copies / 'moj (2).jar').read_text(), 'new')
+        self.assertEqual((copies / 'catalog' / 'a').read_text(), 'inside')
+        self.assertEqual((self.game / 'twoje-pliki' / 'note.txt').read_text(), 'note')
+
+    def test_unknown_folder_is_left_in_place(self):
+        self.folder.mkdir(parents=True)
+        (self.folder / 'keep').write_text('x')
+        for args in ([], ['--odinstaluj']):
+            self.assertEqual(self.run_it(*args)[0], 1)
+            self.assertEqual((self.folder / 'keep').read_text(), 'x')
+            self.assertEqual(self.read(), PROFILES)
+
+    def test_reserved_backup_and_interrupted_settings_preserve_profiles(self):
+        old = self.list.read_bytes()
+        occupied = self.mc / 'launcher_profiles.json.krs-kopia'
+        occupied.mkdir()
+        self.assertNotEqual(self.run_it()[0], 0)
+        self.assertFalse(self.game.exists())
+        self.assertFalse(self.mods.exists())
+        self.assertTrue(occupied.is_dir())
+        occupied.rmdir()
+        language = self.game / 'config' / 'krsvisuals-jezyk.txt'
+        language.mkdir(parents=True)
+        self.assertNotEqual(self.run_it('--jezyk', 'en')[0], 0)
+        self.assertEqual(self.list.read_bytes(), old)
+        self.assertFalse(self.mods.exists())
+        self.assertTrue(language.is_dir())
+
+    def test_invalid_memory_is_refused_before_changes(self):
+        for value in ('-1', 'Infinity', 'NaN', '1,5'):
+            self.assertEqual(self.run_it('--komputer', value)[0], 1)
+            self.assertEqual(self.read(), PROFILES)
+            self.assertFalse(self.mods.exists())
+
+    @unittest.skipUnless(sys.platform == 'win32', 'Requires a Windows session mutex')
+    def test_second_installer_is_refused(self):
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel.CreateMutexW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.LPCWSTR]
+        kernel.CreateMutexW.restype = wintypes.HANDLE
+        kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+        handle = kernel.CreateMutexW(None, False, 'KRS-Visuals-instalator')
+        self.assertTrue(handle)
+        try:
+            self.assertEqual(self.run_it()[0], 1)
+            self.assertEqual(self.read(), PROFILES)
+            self.assertFalse(self.mods.exists())
+        finally:
+            kernel.CloseHandle(handle)
+
     def test_running_game(self):
         self.run_it()
         with open(self.mods / 'krs-visuals.jar', 'rb'):

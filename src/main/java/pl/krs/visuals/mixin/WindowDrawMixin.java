@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.Windows;
+import pl.krs.visuals.screen.Windows;
 
 /** The pictures of a window with items are drawn in the chosen look. Outside such a window each of these is one glance at an empty field. */
 @Mixin(DrawContext.class)

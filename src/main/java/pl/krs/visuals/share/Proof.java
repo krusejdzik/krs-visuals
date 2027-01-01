@@ -52,6 +52,13 @@ final class Proof {
     static boolean holds(SignatureVerifier mojang, UUID player, String a, String b, String look, JsonArray proof, Instant now) {
         try {
             if (mojang == null || proof == null || proof.size() != 5) return false;
+            for (int i = 0; i < 5; i++) {
+                if (!proof.get(i).isJsonPrimitive()) return false;
+                var field = proof.get(i).getAsJsonPrimitive();
+                if (i == 0 || i == 3) {
+                    if (!field.isNumber() || field.getAsString().length() > 20) return false;
+                } else if (!field.isString() || field.getAsString().length() > 1000) return false;
+            }
             Base64.Decoder d = Base64.getDecoder();
             PublicKey key = KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(d.decode(proof.get(1).getAsString())));
             var data = new PlayerPublicKey.PublicKeyData(Instant.ofEpochMilli(proof.get(0).getAsLong()), key, d.decode(proof.get(2).getAsString()));

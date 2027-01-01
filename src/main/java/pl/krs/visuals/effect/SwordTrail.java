@@ -15,8 +15,11 @@ import org.joml.Vector3f;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.render.Fx;
+import pl.krs.visuals.render.GlowParticles;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -61,6 +64,8 @@ public class SwordTrail extends Module {
     private final GlowParticles near = new GlowParticles(), far = new GlowParticles();
     private Object world;
     private static boolean inWorld;
+
+    @Override public void leaveWorld() { super.leaveWorld(); world = null; onDisable(); }
 
     public SwordTrail() { super("SwordTrail", "Light following your blade, in eight styles.", Category.COMBAT); }
 

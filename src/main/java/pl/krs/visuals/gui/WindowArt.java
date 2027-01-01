@@ -53,6 +53,8 @@ public final class WindowArt {
 
     /** Points kept at once, 64 MB: more only when somebody opens every kind of window on a very large screen. */
     private static final int MOST = 16_000_000;
+    private static final int SOURCE_PIXELS = 8 * 1024 * 1024;
+    private static int sourcePixels;
     private static final String CHEST = "/generic_54.png";
     private static final Object[][] OFTEN = {{"inventory", 176, 166}, {"generic_54", 176, 71 + 96}, {"generic_54", 176, 125 + 96}, {"crafting_table", 176, 166}, {"furnace", 176, 166}, {"villager", 276, 166}, {"creative_inventory/tab_items", 195, 136}};
     private static Map<Key, Painted> AHEAD = Map.of();
@@ -75,6 +77,7 @@ public final class WindowArt {
     public static void forget() {
         drop();
         PICTURES.clear();
+        sourcePixels = 0;
         AHEAD = Map.of();
         aheadOf = null;
     }
@@ -144,10 +147,15 @@ public final class WindowArt {
 
     private static Picture picture(Identifier id) {
         if (PICTURES.containsKey(id)) return PICTURES.get(id);
+        if (PICTURES.size() >= 512 || sourcePixels >= SOURCE_PIXELS) return null;
         Picture out = null;
         var r = MinecraftClient.getInstance().getResourceManager().getResource(id);
-        if (r.isPresent()) try (var in = r.get().getInputStream(); NativeImage img = NativeImage.read(in)) {
-            out = new Picture(img.copyPixelsArgb(), img.getWidth(), img.getHeight());
+        if (r.isPresent()) try (var in = r.get().getInputStream(); NativeImage img = pl.krs.visuals.util.Png.texture(in, 2048)) {
+            int area = img.getWidth() * img.getHeight();
+            if (area <= SOURCE_PIXELS - sourcePixels) {
+                out = new Picture(img.copyPixelsArgb(), img.getWidth(), img.getHeight());
+                sourcePixels += area;
+            }
         } catch (IOException e) { KrsVisuals.LOGGER.warn("window {}", id, e); }
         PICTURES.put(id, out);
         return out;
@@ -162,7 +170,13 @@ public final class WindowArt {
         return keep(k, c.px, c.w, c.h, c.high);
     }
 
+    static boolean fits(int w, int h, int factor) {
+        return w > 0 && h > 0 && w <= 4096 && h <= 4096 && factor > 0 && factor <= 32
+                && (long) w * h * factor * factor <= MOST;
+    }
+
     private static Painted paint(Picture pic, Key k, boolean chest, Skin s, int f) {
+        if (!fits(k.w, k.h, f)) return new Painted(null, 0, 0, 0);
         int[] part = new int[k.w * k.h];
         for (int y = 0; y < k.h; y++) for (int x = 0; x < k.w; x++) {
             int sx = k.u + x, sy = chest && y >= k.h - 96 ? 126 + y - (k.h - 96) : k.v + y;
@@ -431,6 +445,7 @@ public final class WindowArt {
             if (pic == null) { READY.put(known, NONE); return false; }
             Key k = new Key(path, 0, 0, pic.w, pic.h);
             if (path.endsWith("chest_slots") || path.equals("container/slot")) {
+                if (!fits(pic.w, pic.h, madeF)) { READY.put(known, NONE); return false; }
                 WindowPlan p = WindowPlan.read(pic.px, pic.w, pic.h, false);
                 if (p == null) { READY.put(known, NONE); return false; }
                 SkinCanvas c = paint(p, s, madeF, false);
@@ -491,6 +506,8 @@ public final class WindowArt {
 
     /** A button or a tab that does not change its colour: painted once and drawn as one picture, however many there are. */
     private static void still(DrawContext ctx, Skin s, int x, int y, int w, int h, int state, int corners) {
+        int extra = corners == 0 ? 0 : 6;
+        if (!fits(w + extra, h + extra, madeF)) throw new IllegalArgumentException("Invalid window dimensions");
         Key k = new Key("still", state, corners, w, h);
         Baked b = READY.get(k);
         if (b == null) {

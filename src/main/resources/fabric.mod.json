@@ -15,7 +15,11 @@
   },
   "license": "Apache-2.0",
   "environment": "client",
+  "custom": {
+    "krsvisuals:edition": "${edition}"
+  },
   "entrypoints": {
+    "preLaunch": ["pl.krs.visuals.config.PackDefaults"],
     "client": [
       "pl.krs.visuals.KrsVisuals"
     ]

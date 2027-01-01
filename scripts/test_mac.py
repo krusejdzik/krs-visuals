@@ -1,4 +1,5 @@
 """macOS bez Maca: logika instalatora i pomocnika muzyki w Node.js, na sztucznym folderze i udawanym systemie."""
+import hashlib
 import json
 import pathlib
 import shutil
@@ -12,10 +13,15 @@ PROFILES = {'profiles': {'abc': {'name': "Łódź <&> 'x'", 'type': 'latest-rele
 
 INSTALL = r'''
 const fs = require('fs'), { Work, speak } = require(process.argv[2]), o = JSON.parse(process.argv[3])
-const disk = { exists: f => fs.existsSync(f), read: f => fs.readFileSync(f, 'utf8'), write: (f, s) => fs.writeFileSync(f, s), list: f => fs.readdirSync(f),
+const disk = { checksum: f => require('crypto').createHash('sha256').update(fs.readFileSync(f)).digest('base64'),
+  exclusive: (f, work) => { if (o.busy) throw new Error('busy'); return work() }, token: () => require('crypto').randomUUID(), link: f => fs.lstatSync(f, {throwIfNoEntry:false})?.isSymbolicLink(),
+  exists: f => fs.existsSync(f), regular: f => fs.lstatSync(f).isFile(), read: f => fs.readFileSync(f, 'utf8'), write: (f, s) => {
+    if (o.fail && f.endsWith(o.fail)) throw new Error('test write')
+    fs.writeFileSync(f, s)
+  }, list: f => fs.readdirSync(f),
   copy: (a, b) => fs.cpSync(a, b, { recursive: true, errorOnExist: true, force: false }), move: (a, b) => { if (fs.existsSync(b)) throw new Error(b); fs.renameSync(a, b) },
   remove: f => fs.rmSync(f, { recursive: true, force: true }), folder: f => fs.mkdirSync(f, { recursive: true }) }
-const w = new Work(disk, o.pack, { wersja: o.id, mod: '1.0.0', dane: 4671, ikona: 'data:x' }, o.mc, o.game, o.memory)
+const w = new Work(disk, o.pack, { wersja: o.id, mod: '1.0.0', dane: 4671, ikona: 'data:x', sha256: o.checksums }, o.mc, o.game, o.memory)
 Object.assign(w, o.with || {}); speak(o.polish !== false)
 try { o.off ? w.uninstall() : w.install(); console.log('ok') } catch (e) { console.log(e.message) }
 '''
@@ -52,7 +58,7 @@ console.log(JSON.stringify({ out, sent, direct }))
 
 def b64(s):
     import base64
-    return base64.b64encode(s.encode()).decode()
+    return base64.b64encode(s.encode() if isinstance(s, str) else s).decode()
 
 
 @unittest.skipUnless(shutil.which('node'), 'brak Node.js')
@@ -76,8 +82,11 @@ class MacTest(unittest.TestCase):
         (pack / 'mods').mkdir(parents=True)
         self.mc.mkdir()
         (pack / f'{ID}.json').write_text('{}')
+        for f in ('CZYTAJ.txt', 'README.txt', 'LICENSE.txt', 'LICENSES-MODS.txt'):
+            (pack / f).write_bytes(b'test')
         for m in ('krs-visuals', 'fabric-api', 'sodium', 'lithium', 'ferritecore', 'immediatelyfast', 'voicechat'):
             (pack / 'mods' / f'{m}.jar').write_text('nowy')
+        self.checksums = {f.relative_to(pack).as_posix(): b64(hashlib.sha256(f.read_bytes()).digest()) for f in pack.rglob('*') if f.is_file()}
         self.list = self.mc / 'launcher_profiles.json'
         self.list.write_text(json.dumps(PROFILES, ensure_ascii=False), encoding='utf8')
         (self.mc / 'servers.dat').write_bytes(b'serwery')
@@ -85,11 +94,38 @@ class MacTest(unittest.TestCase):
         self.mods = self.mc / 'versions' / ID / 'mods'
 
     def install(self, **more):
-        o = {'pack': (self.top / 'pack').as_posix(), 'id': ID, 'mc': self.mc.as_posix(), 'game': self.home.as_posix(), 'memory': 16, **more}
+        o = {'pack': (self.top / 'pack').as_posix(), 'id': ID, 'mc': self.mc.as_posix(), 'game': self.home.as_posix(), 'memory': 16, 'checksums': self.checksums, **more}
         return self.node(INSTALL, HERE / 'paczka' / 'mac' / 'instalator.js', json.dumps(o))
 
     def read(self):
         return json.loads(self.list.read_text(encoding='utf8'))
+
+    def test_corrupted_payload_is_not_installed(self):
+        self.game()
+        self.assertEqual(self.install(), 'ok')
+        before = self.list.read_bytes()
+        (self.mods / 'krs-visuals.jar').write_text('kept')
+        for name in ('mods/krs-visuals.jar', f'{ID}.json', 'mods/fabric-api.jar'):
+            src = self.top / 'pack' / name
+            good = src.read_bytes()
+            src.write_bytes(b'changed')
+            self.assertIn('Damaged', self.install(polish=False))
+            self.assertEqual(self.list.read_bytes(), before)
+            self.assertEqual((self.mods / 'krs-visuals.jar').read_text(), 'kept')
+            self.assertFalse(any(self.mods.parent.parent.glob('*.nowy-*')))
+            src.write_bytes(good)
+        self.assertEqual(self.install(), 'ok')
+
+    def test_busy_installer_preserves_profile(self):
+        self.game()
+        self.assertEqual(self.install(busy=True), 'busy')
+        self.assertEqual(self.read(), PROFILES)
+        self.assertFalse(self.mods.exists())
+        self.assertEqual(self.install(), 'ok')
+        before = self.list.read_bytes()
+        self.assertEqual(self.install(busy=True, off=True), 'busy')
+        self.assertEqual(self.list.read_bytes(), before)
+        self.assertTrue((self.mods / 'krs-visuals.jar').is_file())
 
     def test_install(self):
         self.game()
@@ -138,6 +174,86 @@ class MacTest(unittest.TestCase):
         self.assertFalse(self.mods.exists())
         self.list.unlink()
         self.assertIn('Minecraft Launcher not found', self.install(polish=False))
+
+    def test_rollback_settings_after_interrupted_install(self):
+        self.game()
+        backup = self.mc / 'launcher_profiles.json.krs-kopia'
+        backup.mkdir()
+        (backup / 'player').write_text('kept')
+        self.assertNotEqual(self.install(), 'ok')
+        self.assertFalse(self.home.exists())
+        self.assertEqual((backup / 'player').read_text(), 'kept')
+        shutil.rmtree(backup)
+        other = self.mc / 'launcher_profiles_microsoft_store.json'
+        other.write_text(json.dumps(PROFILES))
+        self.assertIn('test write', self.install(fail=other.name))
+        self.assertFalse(self.home.exists())
+        self.assertFalse(self.mods.exists())
+        self.assertEqual(self.read(), PROFILES)
+        self.assertIn('test write', self.install(fail='krsvisuals-jezyk.txt', **{'with': {'language': 'en'}}))
+        self.assertEqual(self.read(), PROFILES)
+        self.assertFalse(self.home.exists())
+        self.assertEqual(self.install(**{'with': {'language': 'pl'}}), 'ok')
+        self.assertIn('test write', self.install(fail=other.name, **{'with': {'language': 'en'}}))
+        self.assertEqual((self.home / 'config' / 'krsvisuals-jezyk.txt').read_text(), 'pl')
+
+    def test_bad_second_list_and_interrupted_profile_commit_restore_old_version(self):
+        self.game()
+        self.assertEqual(self.install(), 'ok')
+        (self.mods / 'krs-visuals.jar').write_text('stary')
+        before = self.list.read_bytes()
+        other = self.mc / 'launcher_profiles_microsoft_store.json'
+        for bad in ('{"profiles": [1]}', '{"profiles": {"krs-visuals": 7}}', '{"profiles": {'):
+            other.write_text(bad)
+            for off in (False, True):
+                self.assertIn('uszkodzona', self.install(off=off))
+                self.assertEqual(other.read_text(), bad)
+                self.assertEqual(self.list.read_bytes(), before)
+                self.assertEqual((self.mods / 'krs-visuals.jar').read_text(), 'stary')
+        other.write_text(json.dumps(PROFILES))
+        for off in (False, True):
+            self.assertIn('test write', self.install(off=off, fail=other.name))
+            self.assertEqual(json.loads(other.read_text()), PROFILES)
+            self.assertEqual(self.list.read_bytes(), before)
+            self.assertEqual((self.mods / 'krs-visuals.jar').read_text(), 'stary')
+
+    def test_recover_and_preserve_every_backup(self):
+        self.game()
+        (self.top / 'pack' / 'mods' / 'extra.jar').write_text('not bundled')
+        self.assertEqual(self.install(), 'ok')
+        self.assertFalse((self.mods / 'extra.jar').exists())
+        (self.mods / 'moj.jar').write_text('new')
+        (self.mods / '.hidden').write_text('hidden')
+        (self.mods.parent / 'note.txt').write_text('note')
+        self.mods.parent.rename(self.mods.parent.with_name(ID + '.stary'))
+        self.assertEqual(self.install(), 'ok')
+        self.assertEqual((self.mods / 'moj.jar').read_text(), 'new')
+        copies = self.home / 'twoje-mody'
+        copies.mkdir()
+        (copies / 'moj.jar').write_text('old')
+        self.assertEqual(self.install(off=True), 'ok')
+        self.assertEqual((copies / 'moj.jar').read_text(), 'old')
+        self.assertEqual((copies / 'moj (2).jar').read_text(), 'new')
+        self.assertEqual((copies / '.hidden').read_text(), 'hidden')
+        self.assertEqual((self.home / 'twoje-pliki' / 'note.txt').read_text(), 'note')
+
+    def test_unknown_folder_and_profile_links_are_left_in_place(self):
+        self.game()
+        self.mods.parent.mkdir(parents=True)
+        (self.mods.parent / 'keep').write_text('x')
+        for off in (False, True):
+            self.assertIn('Nieznany folder', self.install(off=off))
+            self.assertEqual((self.mods.parent / 'keep').read_text(), 'x')
+            self.assertEqual(self.read(), PROFILES)
+        target = self.top / 'protected'
+        self.list.rename(target)
+        try:
+            self.list.symlink_to(target)
+        except OSError:
+            self.skipTest('no symlinks')
+        self.assertIn('dowiązania', self.install())
+        self.assertTrue(self.list.is_symlink())
+        self.assertEqual(self.read(), PROFILES)
 
     # ---- muzyka
 

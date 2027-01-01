@@ -9,12 +9,12 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 import pl.krs.visuals.util.ColorUtil;
 
@@ -46,7 +46,6 @@ public final class DaySky {
             .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLES)
             .build();
     private static final RenderPipeline MIRROR = SkyMirror.pipeline("day_sky");
-    private static Framebuffer small;
 
     private DaySky() {}
 
@@ -55,9 +54,9 @@ public final class DaySky {
     public static void draw(int mode, int a, int b, float strength, float time, Vector4f sun, int sky, float clouds, float brightness,
                             float rain, float storm, Framebuffer mirror) {
         var target = MinecraftClient.getInstance().getFramebuffer();
-        int wide = Math.max(1, (target.textureWidth + 1) / 2), high = Math.max(1, (target.textureHeight + 1) / 2);
-        if (small == null) small = new SimpleFramebuffer("KRS day sky", wide, high, false);
-        else if (small.textureWidth != wide || small.textureHeight != high) small.resize(wide, high);
+        int by = Bridges.STYLE.light() ? 3 : 2;
+        int wide = Math.ceilDiv(target.textureWidth, by), high = Math.ceilDiv(target.textureHeight, by);
+        Framebuffer small = ScreenTarget.DAY.use(wide, high, ScreenPass.frameStart);
         Noise.picture();
         Matrix4f extra = new Matrix4f().zero();
         extra.setColumn(0, vec(b, time));
