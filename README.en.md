@@ -49,7 +49,7 @@ In-game screenshots from the development build with biome colors enabled. Plants
 
 ## What it does
 
-The full build has **63 features** across four panel categories, including Theme for pack-wide quality settings.
+The full build has **64 features** across four panel categories, including Theme for pack-wide quality settings.
 
 <details>
 <summary><strong>Player — 15 effects</strong></summary>
