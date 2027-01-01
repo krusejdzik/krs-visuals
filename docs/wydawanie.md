@@ -32,12 +32,13 @@ python3 -m unittest discover -s scripts -p 'test_*.py'
 JAVA_TOOL_OPTIONS=-Dkrs.audit=true ./gradlew runClient
 JAVA_TOOL_OPTIONS=-Dkrs.audit=true ./gradlew runClient -PkrsWater=false
 python3 api/test_local.py --limit
+python3 scripts/paczka/sprawdz_biblioteki.py   # wymaga internetu
 ```
 
 - **Pełny klient** trafia do `build/libs`. Wybierz JAR bez `-sources`. Tylko ten wariant zasila instalator, Modrinth i standardowe aktualizacje.
 - **Classic** powstaje w `build/classic/libs` i pomija kod, mixiny oraz shadery Żywej wody. Sprawdź grę w tym wariancie po zmianach wspólnego kodu. Nie instaluj obu wersji naraz.
 - **Zmiana grafiki** wymaga próby w grze na tych samych ustawieniach przed i po zmianie. Sprawdź co najmniej włączenie i wyłączenie efektu, przejście między wymiarami, ponowne wczytanie zasobów i widoczność w trybie lekkim. Podaj sprzęt, zasięg, wersje, długość prób, FPS, czas p99 i ograniczenia [pomiaru](wydajnosc.md).
-- **Zależności** kontroluj w [wykazie źródeł](../scripts/paczka/zrodla.json) i [regułach paczki](../scripts/paczka/paczka.py). Porównaj domeny, wersje, licencje, rozmiary i sumy przed i po przypięciu. Wersje używane do kompilacji deweloperskiej są osobno w `gradle.properties`.
+- **Zależności** kontroluj w [wykazie źródeł](../scripts/paczka/zrodla.json) i [regułach paczki](../scripts/paczka/paczka.py). Porównaj domeny, wersje, licencje, rozmiary i sumy przed i po przypięciu. Kontrola bibliotek musi się udać; co zrobić z jej wynikiem, opisuje [krs-biblioteki](../.agents/skills/krs-biblioteki/SKILL.md). Wersje używane do kompilacji deweloperskiej są osobno w `gradle.properties`.
 - **Testy instalacji** wykonuj na jednorazowych profilach. Zachowaj istniejące mody i wybór użytkownika, sprawdź wycofanie zmian po nieudanym zapisie i odrzucenie uszkodzonej paczki. Okna Windows i macOS wymagają sprawdzenia na swoich platformach. Zmiany API testuj na prywatnej bazie według [instrukcji administratora](../api/README.md).
 
 - **Statystyki FPS** sprawdź z wyłączonymi statystykami i przy pomiarze lokalnym. Zestaw, skrót lub aktualizacja nie mogą włączyć pomiaru ani udzielić zgody. Zachowaj domyślną blokadę wysyłki w kliencie i w konfiguracji API. Ewentualna aktywacja wymaga odrębnej decyzji, weryfikacji [warunków wdrożenia](../api/README.md#przed-udostępnieniem-usługi) i aktualnych informacji dla gracza w [PL](../PRIVACY.md) i [EN](../PRIVACY.en.md). Nie łącz wyników różnych kompilacji pod tym samym numerem.

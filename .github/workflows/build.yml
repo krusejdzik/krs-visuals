@@ -108,6 +108,8 @@ jobs:
         with:
           name: jar
           path: jar
+      - name: Bezpieczeństwo dołączonych modów i bibliotek
+        run: python scripts/paczka/sprawdz_biblioteki.py
       - name: Składanie
         run: |
           rm jar/*-sources.jar

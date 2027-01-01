@@ -41,6 +41,7 @@ Przy pracy nad zmianą z osobnej gałęzi przełącz się na tę gałąź. Używ
 | Zmiana mixinów | `JAVA_TOOL_OPTIONS=-Dkrs.audit=true ./gradlew runClient`, oczekiwany wpis `KRS AUDIT OK` |
 | Zmiana renderowania | Obejrzyj grę z Sodium i bez niego. Sprawdź wyłączenie efektu, przeładowanie zasobów, zmianę wymiaru i [pomiary](docs/wydajnosc.md). |
 | API efektów | `python3 api/test_local.py --limit` z PHP i PDO SQLite, [instrukcja](api/README.md) |
+| Mody i biblioteki w paczce | `python3 scripts/paczka/sprawdz_biblioteki.py` (wymaga internetu) |
 | Dystrybucja | Oba instalatory na docelowych systemach, zachowanie danych i odzyskanie poprzedniej wersji. [Lista wydawnicza](docs/wydawanie.md) |
 
 Katalogi `build/libs` i `build/classic/libs` są oddzielne. Do standardowej paczki trafia pełny JAR. Własne testy automatyczne i nagrania z `dev` pozostają poza plikiem dystrybucyjnym.
