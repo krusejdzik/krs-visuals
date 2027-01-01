@@ -597,6 +597,8 @@ public final class Pl {
             p("Underwater", "Podwodny świat"),
             p("MotionBlur", "Rozmycie w ruchu"),
             p("Soft blur when you turn and move.", "Miękkie rozmycie, gdy się obracasz i biegniesz."),
+            p("LivingLight", "Żywe światło"),
+            p("Warm sunlight and cool shadows shift with the time of day.", "Ciepłe światło słońca i chłodne cienie zmieniają się wraz z porą dnia."),
             p("GreyWorld", "Szary świat"),
             p("A grey world with colours only around you.", "Kolory zostają tylko wokół Ciebie."),
             p("Colours around you", "Kolory wokół Ciebie"),

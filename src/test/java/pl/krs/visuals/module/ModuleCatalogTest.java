@@ -62,6 +62,9 @@ class ModuleCatalogTest {
         assertEquals("Theme", keys.getFirst());
         assertTrue(keys.indexOf("Rain") < keys.indexOf("Fog"));
         assertTrue(keys.indexOf("LivingSky") < keys.indexOf("Rain"));
+        assertTrue(keys.contains("LivingLight"));
+        assertTrue(keys.indexOf("Fog") < keys.indexOf("LivingLight"));
+        assertTrue(keys.indexOf("LivingLight") < keys.indexOf("GreyWorld"));
         assertTrue(keys.indexOf("MusicPanel") < keys.indexOf("LiveEdit"));
         assertEquals(Bridges.WATER.pack().isPresent(), keys.contains("LivingWater"));
         if (keys.contains("LivingWater")) {

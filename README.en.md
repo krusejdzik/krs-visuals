@@ -49,7 +49,7 @@ In-game screenshots from the development build with biome colors enabled. Plants
 
 ## What it does
 
-The full build has **62 features** across four panel categories, including Theme for pack-wide quality settings.
+The full build has **63 features** across four panel categories, including Theme for pack-wide quality settings.
 
 <details>
 <summary><strong>Player — 15 effects</strong></summary>
@@ -94,7 +94,7 @@ The full build has **62 features** across four panel categories, including Theme
 </details>
 
 <details>
-<summary><strong>World — 15 effects</strong></summary>
+<summary><strong>World — 16 effects</strong></summary>
 
 | Effect | What it does |
 |---|---|
@@ -102,6 +102,7 @@ The full build has **62 features** across four panel categories, including Theme
 | **Block outline** | Replaces the targeted block's outline with 3 looks: a glowing outline, fill or both, moving smoothly between blocks. |
 | **Place animation** | Animates the placed block's model in 14 ways, including fading, assembling, scanning and a jelly wave. |
 | **Living sky** | Has 8 animated night skies and 8 day skies with smooth transitions; Regular keeps the game's daytime sky. |
+| **[Living light](docs/guide.md#living-light)** | Warm sunlight and cooler shadows. In Full quality, block shadows stay in place as you fly past, and animal shadows follow their movements. Off by default. |
 | **Living water** | The surface reflects the sky and shore. Waves, foam and ripples respond to movement and rain. Underwater, light bends across the bottom and silt reduces visibility in swamps. |
 | **Living grass** | Moves grass, flowers and crops in the wind, differently in each weather, and adds blades on grass blocks. |
 | **Rain** | Draws realistic drops, puddles with reflections and ripples, with 3 quality modes: Automatic, Full and Light. |

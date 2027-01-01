@@ -25,7 +25,7 @@
 |---|---|
 | Player | Jump circles, Hats and Wings (each in a blocky Model version and a Laser version made of light), Trails in thirteen styles, Halo and Aura (each Laser or blocky Minecraft), Cape, Custom skin, Companion (sixteen pets with their own tricks), Footprints (different on sand, earth, grass, clay and snow; none on hard ground), Emotes, Enchantment glint, Your body, Vehicle |
 | Hits | Target marker, Hit effect and Defeat effect (each laser or model, with bubbles also in Hit effect), Hit color, Sword trail (eight styles), Fatality (twenty-four short scenes at a defeated player's position, including six fighting-game scenes: Hellfire, Spinning blade, Dragon bite, Two shadows, Spike pit, Bone breaker, and the four largest: Giant fist, Meat grinder, Kraken, Guillotine), Crystals, Totems, Shields (eight carved, six of light), Shield color, Clear view |
-| World | Gray world with color around the player, Living sky (eight night skies: galaxy, aurora, nebula, black hole, planets, constellations, cosmic storm and glowing silk, plus eight day skies), Living grass, Living water, Rain, Snow, Fog, Block outline, Place animation (fourteen smooth animations of the block itself), Full brightness, Ambience, Glow motes (glow, fireflies, snow and petals), Music pulse, Live edit, 3D lyrics |
+| World | [Living light](#living-light), Gray world with color around the player, Living sky (eight night skies: galaxy, aurora, nebula, black hole, planets, constellations, cosmic storm and glowing silk, plus eight day skies), Living grass, Living water, Rain, Snow, Fog, Block outline, Place animation (fourteen smooth animations of the block itself), Full brightness, Ambience, Glow motes (glow, fireflies, snow and petals), Music pulse, Live edit, 3D lyrics |
 | Screen | Crosshair, Hotbar, Totem counter, Inventory windows, Hand position, Visible arm, Swing animation, Chat position, Skip packs, Zoom, Keystrokes, Info panel, Now playing, Compass, Armor status with enchantments, Potion timers, Low fire, Theme, Motion blur, Game menu |
 
 Everything is drawn only on your computer. Other players with this mod see your effects thanks to "Players' effects", which is on from the start. Fatality plays for anyone who has the mod and this effect enabled, because their own game sees the same death; in Random mode, it is usually the same scene.
@@ -48,7 +48,7 @@ Press **Right Shift** and open **Settings → Theme → Performance**. Layouts w
 
 - **Automatic** measures frame times in the world and takes the frame limit and VSync into account. Sustained slowdowns reduce detail. After a longer period of smooth rendering, KRS tries full detail again.
 - **Light** draws fewer distant grass blades, renders daytime clouds and rain rings at a lower resolution, and takes fewer samples for water reflections and motion blur.
-- **Full** preserves maximum detail. Rain and Living water have separate Quality controls. An explicit Full or Light choice takes priority. Select Automatic to follow the global setting.
+- **Full** preserves maximum detail. Living light, Rain and Living water have separate Quality controls. An explicit Full or Light choice takes priority. Select Automatic to follow the global setting.
 
 The main menu tracks its own frame times. Light mode renders its sky at up to 720 pixels in height. Text and buttons keep their normal resolution. The sky quality setting in Game menu still applies.
 
@@ -59,6 +59,26 @@ KRS leaves your render and simulation distances, FPS limit and game mechanics un
 Open **Right Shift → Settings → FPS statistics**. Other layouts use **Screen → Theme → FPS statistics → Open**. The check is off by default. **Privacy policy** opens the full text included with the mod, even offline. Review the notice, choose **Measure locally**, return to play and allow at least 65 seconds. Return to this page to see the result or choose **Stop and clear**. Changing worlds, the selected range or the limit status restarts the sample.
 
 The result gives an FPS range and a p99 frame time range. Lower p99 values indicate smoother slow frames. VSync or a cap may hide spare capacity. **Copy sample** writes the ranges to your system clipboard. This build cannot submit to a KRS service. [Sample contents and deletion](../PRIVACY.en.md).
+
+## Living light
+
+Press **Right Shift → World → Living light**. The effect is off by default in both the full and Classic builds. The built-in presets also turn it off and keep your settings.
+
+Look at the corner of a building in the morning. The wall facing the sun takes on a warm tint while the shaded side stays cool. Rain softens the contrast. A golden glow surrounds the setting sun. If you also enable Living sky, it keeps its own colors. Living water works independently.
+
+Use **Strength** to adjust the effect for your texture pack. It defaults to **0.70**. The game skips the effect at zero strength, underwater, in the Nether and in the End.
+
+With **Quality → Full**, tufts of grass, trees and animals cast longer shadows when the sun is low. Shadows take on a blue tint on snow and leave the texture of the grass visible in a meadow. Look at a fence in the morning to see a strip of light between the shadows of the rails.
+
+Fly past a tree and look down. Its shadow stays on the grass even when the canopy leaves the frame. As the sun moves, subtle shading at the edges softens each step of the shadow.
+
+Walk around a horse in a meadow. Its shadow follows the direction of the light and the horse's pose. Watch the outline of its neck and muzzle change as it lowers its head to graze.
+
+The game calculates terrain shadows from nearby blocks it has already loaded. Shadows fade in the distance. After you teleport, they return as the new surroundings load.
+
+An animal's or player's shadow fades when the character moves off screen or disappears behind an obstacle. In first person, the hand alone casts no shadow. Boats, minecarts and dropped items keep the game's standard shadows.
+
+**Light** skips the shadow calculations and keeps the lighting colors. The default, **Automatic**, follows the setting in Theme.
 
 ## Living water
 

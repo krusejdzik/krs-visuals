@@ -786,6 +786,23 @@ public final class Showcase {
         scene("37-szary", "Szary świat", "Kolory zostają tylko wokół Ciebie", 70, View.FIRST, false, "", "", "GreyWorld.Colour radius=7", garden, "GreyWorld");
         scene("37-caly", "Szary świat bez kolorów", "Można wyłączyć kolorowy krąg", 70, View.FIRST, false, "", "", "GreyWorld.Colour radius=7", (mc, t) -> { garden.tick(mc, t); if (t == 30) set("GreyWorld.Colours around you=false"); }, "GreyWorld");
         scene("37-trzecia", "Szary świat", "Kolory idą razem z Tobą", 70, View.BACK, false, "", "", "GreyWorld.Colour radius=6", garden, "GreyWorld");
+        for (String at : List.of("poranek", "poludnie", "zachod", "pod-slonce", "zmierzch", "noc", "deszcz", "jaskinia", "lekka", "zero", "obrot", "trzecia"))
+            scene("37-swiatlo-" + at, "Żywe światło: " + at, "Połowa czasu bez efektu, potem z efektem", 120, at.equals("trzecia") ? View.BACK : View.FIRST, at.equals("noc"), "", "",
+                    "LivingLight.Quality=" + (at.equals("lekka") ? "Light" : "Full") + ";LivingLight.Strength=" + (at.equals("zero") ? "0" : "0.7"), (mc, t) -> {
+                boolean cave = at.equals("jaskinia"), wet = at.equals("deszcz");
+                if (t == 0) {
+                    commands(mc, "fill -16 -60 -11 16 -60 18 grass_block", "fill -7 -59 9 -3 -56 9 stone_bricks", "fill -7 -59 5 -7 -57 9 oak_planks", "fill -1 -59 8 -1 -56 8 oak_log", "fill -3 -56 6 1 -54 10 oak_leaves[persistent=true]",
+                            "fill 4 -59 8 7 -59 11 sand", "fill 5 -58 9 7 -58 11 white_wool", "fill 6 -57 10 6 -56 10 red_wool", "fill 3 -59 4 7 -59 4 oak_fence", "setblock 2 -59 5 torch", "setblock -5 -59 7 lantern", "setblock 2 -59 9 short_grass", "setblock 3 -59 10 poppy",
+                            "time set " + (at.equals("noc") ? "midnight" : at.equals("zachod") ? "12500" : at.equals("zmierzch") ? "13000" : at.equals("pod-slonce") ? "12500" : at.equals("poludnie") ? "noon" : "2500"), "tp @a 0.5 -59 -2 0 10");
+                    if (cave) commands(mc, "fill -16 -55 -11 16 -54 18 stone", "fill -16 -59 -11 16 -55 -11 stone", "fill -16 -59 -10 -16 -55 18 stone", "fill 16 -59 -10 16 -55 18 stone", "fill -16 -59 18 16 -55 18 stone");
+                    if (wet) commands(mc, "weather rain 100000");
+                }
+                if (wet && t > 1) mc.world.setRainGradient(1);
+                if (t == 0 || t == 60) ModuleManager.getByName("LivingLight").setEnabled(t == 60);
+                if (t == 119) commands(mc, "weather clear 100000", "fill -16 -59 -11 16 -53 18 air", "fill -16 -60 -11 16 -60 18 deepslate_tiles");
+                mc.player.setPitch(10);
+                mc.player.setYaw(at.equals("obrot") ? 40 * (float) Math.sin(t * 0.1) : at.equals("zachod") ? -35 : at.equals("pod-slonce") || at.equals("zmierzch") ? 70 : 0);
+            }, "LivingLight");
         for (String m : List.of("Blade", "Fire", "Lightning", "Frost", "Petals", "Shadow", "Squares", "Rainbow")) {
             Act slash = (mc, t) -> { if (t % 14 == 2) mc.player.swingHand(Hand.MAIN_HAND); };
             boolean night = !m.equals("Shadow") && !m.equals("Petals");
