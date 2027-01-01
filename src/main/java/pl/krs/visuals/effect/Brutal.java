@@ -7,6 +7,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import pl.krs.visuals.effect.Fatality.Show;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
 

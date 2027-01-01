@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pl.krs.visuals.module.ModuleManager;
-import pl.krs.visuals.effect.Crosshair;
-import pl.krs.visuals.effect.PotionTimers;
+import pl.krs.visuals.screen.Crosshair;
+import pl.krs.visuals.screen.PotionTimers;
 
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
@@ -31,7 +31,7 @@ public abstract class InGameHudMixin {
 
     @Inject(method = "renderHotbar", at = @At("HEAD"), cancellable = true)
     private void krs$ownHotbar(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
-        if (pl.krs.visuals.effect.Hotbar.replaces()) ci.cancel();
+        if (pl.krs.visuals.screen.Hotbar.replaces()) ci.cancel();
     }
 
     @Inject(method = "renderMainHud", at = @At("HEAD"), cancellable = true)

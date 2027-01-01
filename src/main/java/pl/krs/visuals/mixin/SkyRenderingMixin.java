@@ -6,8 +6,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.LivingSky;
-import pl.krs.visuals.effect.Rain;
+import pl.krs.visuals.world.LivingSky;
+import pl.krs.visuals.world.Rain;
 
 @Mixin(SkyRendering.class)
 public abstract class SkyRenderingMixin {

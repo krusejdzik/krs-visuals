@@ -1,0 +1,50 @@
+name: Spadek FPS lub przycięcia
+description: Porównanie płynności w tej samej scenie
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Porównaj to samo miejsce po wczytaniu świata. Pomiń prywatne logi, identyfikatory kont, adresy i zapisy światów.
+        Metodę opisują [pomiary KRS](https://github.com/krusejdzik/krs-visuals/blob/develop/docs/wydajnosc.md).
+  - type: input
+    id: version
+    attributes:
+      label: Wersje Minecrafta, KRS i Fabric oraz sposób instalacji
+      placeholder: "Podaj kanał wydania, numer i rodzaj paczki lub osobny JAR"
+    validations: {required: true}
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Sprzęt i system
+      description: Podaj CPU, GPU, system, wersję sterownika oraz pamięć przydzieloną grze, o ile je znasz.
+    validations: {required: true}
+  - type: dropdown
+    id: quality
+    attributes:
+      label: Jakość efektów w Motywie
+      options: [Automatyczna, Lekka, Pełna, Nie wiem]
+    validations: {required: true}
+  - type: textarea
+    id: scene
+    attributes:
+      label: Jak odtworzyć spadek
+      description: Opisz miejsce, pogodę, ruch, włączone efekty, ustawienia wody i deszczu, inne mody i shadery.
+    validations: {required: true}
+  - type: textarea
+    id: settings
+    attributes:
+      label: Ustawienia gry
+      description: Rozdzielczość, zasięg renderowania i symulacji, VSync oraz limit FPS.
+    validations: {required: true}
+  - type: textarea
+    id: samples
+    attributes:
+      label: Wyniki przed i po
+      description: Podaj dostępne pomiary FPS i czasów klatek, np. P99 w ms. Zaznacz liczbę prób. Nie musisz testować wszystkich wariantów.
+      placeholder: |
+        Czysta gra
+        Same mody wydajnościowe
+        KRS z efektem wyłączonym
+        KRS z efektem włączonym
+    validations: {required: true}

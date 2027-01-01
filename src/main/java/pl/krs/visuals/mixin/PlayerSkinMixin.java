@@ -1,21 +1,20 @@
 package pl.krs.visuals.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.entity.player.SkinTextures;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import pl.krs.visuals.effect.Cape;
 import pl.krs.visuals.effect.CustomSkin;
 
 @Mixin(AbstractClientPlayerEntity.class)
 public abstract class PlayerSkinMixin {
-    @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
-    private void krs$cape(CallbackInfoReturnable<SkinTextures> cir) {
-        cir.setReturnValue(CustomSkin.apply(((AbstractClientPlayerEntity) (Object) this).getGameProfile().name(), cir.getReturnValue()));
-        if ((Object) this == MinecraftClient.getInstance().player) cir.setReturnValue(Cape.apply(cir.getReturnValue()));
-        else cir.setReturnValue(Cape.applyOther((AbstractClientPlayerEntity) (Object) this, cir.getReturnValue()));
+    @ModifyReturnValue(method = "getSkin", at = @At("RETURN"))
+    private SkinTextures krs$cape(SkinTextures skin) {
+        var player = (AbstractClientPlayerEntity) (Object) this;
+        skin = CustomSkin.apply(player.getGameProfile().name(), skin);
+        return player == MinecraftClient.getInstance().player ? Cape.apply(skin) : Cape.applyOther(player, skin);
     }
 }

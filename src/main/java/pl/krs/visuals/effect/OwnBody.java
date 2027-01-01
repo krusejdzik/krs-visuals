@@ -12,6 +12,7 @@ import net.minecraft.util.math.MathHelper;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.NumberSetting;
 

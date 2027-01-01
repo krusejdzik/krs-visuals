@@ -24,9 +24,10 @@ class PromisesTest {
 
     private static Map<String, String> sources(String... ends) throws IOException {
         Map<String, String> out = new TreeMap<>();
-        try (var all = Files.walk(MAIN)) {
+        // Scan both compilations, including sources omitted from the current build.
+        for (Path root : java.util.List.of(MAIN, Path.of("src/water"), Path.of("src/classic"))) try (var all = Files.walk(root)) {
             for (Path p : (Iterable<Path>) all.filter(Files::isRegularFile)::iterator) {
-                String name = MAIN.relativize(p).toString().replace('\\', '/');
+                String name = Path.of("src").relativize(p).toString().replace('\\', '/');
                 if (name.contains("/visuals/dev/")) continue; // testing tools, never in the jar
                 for (String e : ends) if (name.endsWith(e)) out.put(name, Files.readString(p));
             }
@@ -50,6 +51,22 @@ class PromisesTest {
         String page = Files.readString(Path.of("SECURITY.md"));
         for (String host : found) assertTrue(page.contains(host), host + " is not described in SECURITY.md");
         assertEquals(Set.of("skinsystem.ely.by", "api.mojang.com", "sessionserver.mojang.com", "music.youtube.com", "open.spotify.com", "lrclib.net", "lyrics-api.boidu.dev", "github.com", "krusejdzik.github.io", "api.krusejd.pl"), found);
+    }
+
+    @Test
+    void performanceSamplesHaveNoAccountOrPersistentStorageAccess() throws IOException {
+        var forbidden = Pattern.compile("getSession|SessionService|getUuid|getCurrentServerEntry|getServerAddress|"
+                + "getGameProfile|getConfigDir|getGameDir|System\\.(getenv|getProperty)|getDevice|glGetString|"
+                + "java\\.(nio\\.file|io\\.File)|\\b(LOGGER|Preferences|Presets|ConfigManager)\\b");
+        var network = new TreeSet<String>();
+        for (var entry : sources(".java").entrySet()) {
+            if (!entry.getKey().contains("/visuals/metrics/")) continue;
+            assertFalse(forbidden.matcher(entry.getValue()).find(), entry.getKey());
+            if (entry.getValue().contains("java.net.")) network.add(Path.of(entry.getKey()).getFileName().toString());
+        }
+        assertEquals(Set.of("MetricsUpload.java"), network);
+        assertEquals(Set.of("MetricsScreen.java"), filesWith("session\\.confirm\\(preview,"));
+        assertTrue(Files.readString(Path.of("SECURITY.md")).contains("https://api.krusejd.pl/v1/performance"));
     }
 
     @Test

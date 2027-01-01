@@ -42,7 +42,7 @@ class LanguageTest {
     @Test
     void everyPolishTextHasAnEnglishTwin() throws IOException {
         List<String> alone = new ArrayList<>();
-        try (var all = Files.walk(MOD)) {
+        for (var root : List.of(MOD, Path.of("src/water/java"), Path.of("src/classic/java"))) try (var all = Files.walk(root)) {
             for (Path p : (Iterable<Path>) all.filter(f -> f.toString().endsWith(".java"))::iterator) {
                 String name = p.getFileName().toString();
                 if (OTHER.contains(name) || p.toString().replace('\\', '/').contains("/dev/")) continue;

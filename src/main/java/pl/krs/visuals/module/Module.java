@@ -23,6 +23,7 @@ public abstract class Module {
     private final String description;
     private final Category category;
     private final List<Setting<?>> settings = new ArrayList<>();
+    private final List<Setting<?>> settingsView = Collections.unmodifiableList(settings);
     private int key;          // GLFW key code, -1 = unbound
     private boolean enabled;
     private boolean visible = true; // shown in the HUD array list
@@ -75,7 +76,12 @@ public abstract class Module {
 
     protected void onEnable() {}
     protected void onDisable() {}
+    /** Called even for disabled effects. Cached players and entities retain their entire client world. */
+    public void leaveWorld() { owner = null; }
     public void onTick() {}
+
+    /** Can skip allocating a world pass when the effect has nothing to draw this frame. */
+    public boolean hasWorldWork() { return true; }
 
     /** World-space rendering (trails, circles, ESP shapes). See Render3D. */
     public void onWorldRender(Render3D.Ctx ctx) {}
@@ -95,7 +101,7 @@ public abstract class Module {
     public String getTitle() { return pl.krs.visuals.util.Pl.t(name); }
     public String getDescription() { return pl.krs.visuals.util.Pl.t(description); }
     public Category getCategory() { return category; }
-    public List<Setting<?>> getSettings() { return Collections.unmodifiableList(settings); }
+    public List<Setting<?>> getSettings() { return settingsView; }
     public int getKey() { return key; }
     public void setKey(int key) { this.key = key; }
     public boolean isEnabled() { return enabled || ModuleManager.forced == this; }

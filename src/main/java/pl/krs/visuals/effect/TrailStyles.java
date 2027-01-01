@@ -2,6 +2,7 @@ package pl.krs.visuals.effect;
 
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
 import pl.krs.visuals.util.ColorUtil;
@@ -12,7 +13,6 @@ import java.util.Iterator;
 import java.util.List;
 
 import static pl.krs.visuals.effect.HatModel.accent;
-import static pl.krs.visuals.effect.HatModel.grain;
 import static pl.krs.visuals.effect.HatModel.noise;
 import static pl.krs.visuals.effect.HatModel.shade;
 

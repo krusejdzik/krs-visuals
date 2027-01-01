@@ -11,6 +11,7 @@ final class En {
     static final Map<String, String> T = Map.ofEntries(
             p("A wheel of emotes under a key.", "A wheel of 32 emotes under the U key. The server gets nothing."),
             p("LivingGrass", "Living grass"),
+            p("LivingWater", "Living water"),
             p("Grass blades", "Blades on grass blocks"),
             p("Islands", "Separate slots"),
             p("Windows", "Inventory windows"),

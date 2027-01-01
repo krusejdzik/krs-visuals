@@ -23,6 +23,8 @@ public final class Notifications {
     private static final float MARGIN = 12f;
 
     private static final List<Toast> TOASTS = new ArrayList<>();
+    // An idle HUD must not take the queue lock or query two clocks every frame.
+    private static volatile boolean showing;
     private static boolean initialized;
     private static long lastFrameNs = System.nanoTime();
 
@@ -49,10 +51,12 @@ public final class Notifications {
             }
             TOASTS.add(new Toast(module, module.isEnabled(), now));
             while (TOASTS.size() > MAX_TOASTS) TOASTS.remove(0);
+            showing = true;
         }
     }
 
     public static void render(DrawContext ctx) {
+        if (!showing) return;
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.textRenderer == null) return;
 
@@ -67,7 +71,7 @@ public final class Notifications {
             while (it.hasNext()) {
                 if (now - it.next().createdAt >= DURATION_MS) it.remove();
             }
-            if (TOASTS.isEmpty()) return;
+            if (TOASTS.isEmpty()) { showing = false; return; }
             snapshot = new ArrayList<>(TOASTS);
         }
 

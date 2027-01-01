@@ -13,6 +13,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import pl.krs.visuals.effect.HatModel.Side;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
 
 import java.util.ArrayList;

@@ -2,10 +2,9 @@ package pl.krs.visuals.effect;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
 import pl.krs.visuals.util.ColorUtil;

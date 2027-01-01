@@ -4,6 +4,43 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+### Dodane
+- **Statystyki FPS** w ustawieniach. Pomiar jednej minuty gry jest dobrowolny i domyślnie wyłączony. Gracz może przeczytać politykę prywatności w grze bez internetu. Wynik można podejrzeć, skopiować lub usunąć. Wysyłka jest zablokowana w tej kompilacji. [Polityka prywatności](PRIVACY.md).
+- **Żywa woda:** morza, jeziora i rzeki mają fale, odbijają niebo, drzewa i to, co stoi obok, a przez wodę widać dno. Pod wodą są promienie światła, światło na dnie i bąbelki. W deszczu na wodzie pojawiają się kręgi, a przy wchodzeniu do niej krople i rozpryski. Fale rozchodzą się od każdego, kto pływa lub skacze, i odbijają się od brzegów, a piana zostaje na wodzie i powoli zanika. Woda załamuje światło i w każdym biomie jest inna: brązowa i mętna na bagnach, przejrzysta w ciepłym oceanie. Wielkość fal, przezroczystość i odbicia ustawisz suwakami, a każdy efekt można wyłączyć.
+- **Jakość efektów** w Motywie. W trybie automatycznym klient reaguje na dłuższe spadki płynności. Może przywrócić szczegóły nawet wtedy, gdy gra pracuje kilka klatek poniżej ustawionego limitu. Możesz też wybrać na stałe jakość lekką lub pełną.
+
+### Zmienione
+- Żywa woda i Deszcz korzystają ze wspólnej oceny płynności. Ręczna jakość każdego efektu ma pierwszeństwo. Pod wodą osad na bagnach ogranicza widoczność mocniej niż w przejrzystym oceanie.
+- Pełny wariant i Classic zachowują lokalne ustawienia pominiętych funkcji. Classic pozostawia zwykłą wodę i nie aktualizuje się automatycznie do pełnego wariantu.
+
+### Poprawione
+- **Wodospady** mają ciągły ruch w dół na pionowych i nachylonych fragmentach. Zniknęły czerwony pas i trójkątne prześwity na stopniach. Piana i krople pojawiają się także tam, gdzie woda wpływa do rzeki po skosie. Prąd i pływanie nadal oblicza Minecraft.
+- Przy patrzeniu wzdłuż tafli odległe fragmenty rafy przestały prześwitywać przez wodę jako jaskrawe plamy.
+- Renderer ponownie wykorzystuje pamięć przy budowaniu tafli. Przy wysokim FPS ogranicza powtarzanie obliczeń cieni na wodzie i pomija ponowne przeglądanie gotowych fragmentów terenu. Gdy przygotowanie fal się nie uda, gra zachowuje własną wodę.
+- Gesty uwzględniają czas słowa od początku bieżącego wiersza dostępnych napisów.
+- **Żywe niebo** jest widoczne także w deszczu i w burzy: prześwituje między chmurami.
+- **Kałuże** są mniejsze, jest ich dużo mniej, a woda w nich jest przejrzysta zamiast ciemnych plam. Piasek i ziemia wsiąkają wodę szybciej niż kamień.
+- **Odbicia w kałużach** nie znikają przy zbliżeniu ani wtedy, gdy odbijana rzecz jest poza ekranem.
+- **Jakość „Automatyczna” w deszczu** nie zmienia się już przez chwilowe przycięcie gry ani przez ustawiony limit klatek.
+- Rośliny i ryby tuż przy dolnej krawędzi obrazu pozostają widoczne przez wodę.
+- Mniej pracy przy budowaniu fragmentów świata w zwykłej grze i z Sodium. Wyłączone efekty pomijają zbędne wywołania. Kilka efektów obrazu może korzystać ze wspólnego bufora, a nieużywane duże tekstury są zwalniane.
+- Wyszukiwanie receptur nie zatrzymuje poprzedniego świata po zmianie wymiaru.
+- Tło menu uwzględnia wybrany limit FPS także poniżej 60. Tryb lekki obniża rozdzielczość tła. Klient zwalnia nieużywane bufory po zamknięciu menu i wyłączeniu efektów.
+- Puste miejsca na przedmioty przy postaciach i zwierzętach nie wymagają już budowania warstwy modelu w każdej klatce.
+- Modele postaci i przedmioty korzystają ponownie z macierzy po narysowaniu kolejki. Celownik trafia do rysowania w jednym kawałku, również przy obrysie i odwróconych kolorach.
+- Efekty pełnoekranowe współdzielą obliczenia kamery. Woda, trawa i efekty pogody ponownie wykorzystują dane do rysowania. W słupie wody dokładną wysokość wyliczamy tylko dla najwyższego badanego bloku.
+- Panel ustawień ponownie wykorzystuje pamięć przy rysowaniu kształtów i zapamiętuje szerokości etykiet.
+- Niebo dzienne działa także na sterowniku OpenGL w macOS. Krople deszczu na kałużach i na wodzie korzystają z jednego zegara.
+
+### Bezpieczeństwo
+- Statystyki mają osobne liczniki miesięczne, kontrolę zakresów, próg eksportu i obsługę lokalnej bazy. API statystyk nie używa identyfikatorów z synchronizacji efektów.
+- Przycisk „Kontynuuj” sprawdza format adresu serwera lub nazwę katalogu świata. Wpis ostatniej gry ma limit rozmiaru.
+- Przy wczytywaniu zestawu możesz pominąć uruchamianie efektów muzycznych i skórek online. Zestaw nie zmieni zgody na wyszukiwanie skórek w Ely.by.
+- Instalator sprawdza sumy plików i listy launchera przed zmianą wersji, chroni przed równoczesnym zapisem i zachowuje własne mody gracza. Aktualizator powtórnie sprawdza zawartość obu plików przed podmianą.
+- Klient ogranicza dodatkowe kopie obrazów z paczek zasobów, bitmap liter i rozpakowane kody celownika. Po zmianie paczki ponownie wczytuje kolory, litery i wzór połysku.
+- Ograniczony rozmiar odpowiedzi internetowych i wczytywanych plików. Zestawy graficzne zachowują lokalne ustawienia prywatności, jakości i aktualizacji. Nieczytelną konfigurację klient zabezpiecza przed nadpisaniem.
+- Przy pierwszym uruchomieniu paczki bez wcześniejszych ustawień Simple Voice Chat lokalny serwer głosowy jest wyłączony. Dotyczy też światów udostępnianych w sieci LAN.
+
 ## [1.0.5] - 2026-12-30
 
 ### Dodane

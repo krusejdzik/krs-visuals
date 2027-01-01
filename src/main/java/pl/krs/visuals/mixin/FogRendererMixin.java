@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import pl.krs.visuals.effect.Fog;
+import pl.krs.visuals.world.Fog;
 
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {

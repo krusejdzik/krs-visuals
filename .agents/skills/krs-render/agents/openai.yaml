@@ -1,0 +1,4 @@
+interface:
+  display_name: "KRS • Obraz i wydajność"
+  short_description: "Renderowanie, fizyka gry i pomiar czasu klatek"
+  default_prompt: "Użyj $krs-render do weryfikacji jakości obrazu, zgodności z grą i kosztu zmian."

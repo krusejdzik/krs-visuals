@@ -5,22 +5,22 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderSetup;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.util.Identifier;
-import pl.krs.visuals.mixin.RenderLayerInvoker;
-import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.RenderSetup;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.attribute.EnvironmentAttributeInterpolator;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import pl.krs.visuals.mixin.RenderLayerInvoker;
+import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 
 /**
  * World-space drawing for visual modules. Use only inside Module.onWorldRender(ctx).
@@ -111,8 +111,8 @@ public final class Render3D {
             if (mc != null && mc.world != null && mc.gameRenderer != null) {
                 Camera cam = mc.gameRenderer.getCamera();
                 if (cam != null) {
-                    right = new Vector3f(1, 0, 0).rotate(cam.getRotation());
-                    up = new Vector3f(0, 1, 0).rotate(cam.getRotation());
+                    right.rotate(cam.getRotation());
+                    up.rotate(cam.getRotation());
                     if (mc.world.getDimension().hasSkyLight()) {
                         EnvironmentAttributeInterpolator interp = cam.getEnvironmentAttributeInterpolator();
                         if (interp != null) {

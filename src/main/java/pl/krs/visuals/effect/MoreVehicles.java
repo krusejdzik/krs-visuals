@@ -2,9 +2,9 @@ package pl.krs.visuals.effect;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import pl.krs.visuals.render.Fx;
 
 import static pl.krs.visuals.effect.HatModel.accent;
-import static pl.krs.visuals.effect.HatModel.mix;
 import static pl.krs.visuals.effect.HatModel.noise;
 import static pl.krs.visuals.effect.HatModel.shade;
 import static pl.krs.visuals.effect.HatModel.solid;

@@ -19,6 +19,9 @@ public final class HiddenBlocks {
 
     private HiddenBlocks() {}
 
+    /** The old world no longer needs a rebuild. No hidden positions carry over. */
+    public static void forget() { if (list.length != 0) list = new long[0]; }
+
     public static boolean none() { return list.length == 0; }
 
     public static boolean has(long pos) {

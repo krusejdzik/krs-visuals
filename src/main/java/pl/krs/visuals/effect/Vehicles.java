@@ -3,6 +3,7 @@ package pl.krs.visuals.effect;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
 
 import static pl.krs.visuals.effect.HatModel.accent;

@@ -4,7 +4,7 @@ import net.minecraft.client.render.WorldRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import pl.krs.visuals.effect.LivingSky;
+import pl.krs.visuals.world.LivingSky;
 
 /** The clouds made of blocks fade away while a sky of the day shows its own. */
 @Mixin(WorldRenderer.class)

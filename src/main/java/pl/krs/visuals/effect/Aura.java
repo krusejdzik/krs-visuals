@@ -2,10 +2,12 @@ package pl.krs.visuals.effect;
 
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.util.math.Vec3d;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -33,13 +35,13 @@ public class Aura extends Module {
 
     private int col(double phase, double alpha) {
         return VisualUtil.color(useTheme.isOn(), color, (float) (phase - Math.floor(phase)),
-                (float) Math.max(0, Math.min(1, alpha * intensity.get() * (foreign() ? 1 : 1 + MusicPulse.aura()))));
+                (float) Math.max(0, Math.min(1, alpha * intensity.get() * (foreign() ? 1 : 1 + Bridges.MUSIC.aura()))));
     }
 
     void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
         if (BodyPose.of(p, c.tickDelta) == null) return;
         Vec3d feet = Render3D.lerpPos(p, c.tickDelta).add(Ride.aside(p, c.tickDelta));
-        double t = VisualUtil.now() % 3600, tall = p.getHeight(), s = size.get() * (foreign() ? 1 : 1 + MusicPulse.aura());
+        double t = VisualUtil.now() % 3600, tall = p.getHeight(), s = size.get() * (foreign() ? 1 : 1 + Bridges.MUSIC.aura());
         Ride.Around ride = Ride.around(p, c.tickDelta);
         if (ride == null) { draw(c, feet, tall, s, t); return; }
         // on a vehicle it goes around both of them, and the wind of the ride bends it back

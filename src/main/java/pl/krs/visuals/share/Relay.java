@@ -3,18 +3,17 @@ package pl.krs.visuals.share;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import pl.krs.visuals.KrsVisuals;
+import pl.krs.visuals.util.Bounded;
+import pl.krs.visuals.util.SmallResponse;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -50,7 +49,7 @@ public final class Relay {
     private static long provenAt, keysAt;
     /** Looks with a bad signature, so that they are not checked again and again. */
     private static final Set<String> FALSE = new HashSet<>();
-    private static long wantedAt, sentAt, nextAt;
+    private static long wantedAt, sentAt, nextAt, sampleAt;
     private static boolean busy, shown;
     private static int failures;
     /** Players the page was asked about, with the version of what it said ("" when it knows nobody like that). */
@@ -78,12 +77,16 @@ public final class Relay {
 
     /**
      * Called every tick while the effect is on.
-     * @param look   what to show the others, null to stay unseen
+     * @param describe   what to show the others, null to stay unseen
      * @param listen gets the look of a player, null when they show nothing (any more)
      */
-    public static void tick(JsonObject look, BiConsumer<UUID, JsonObject> listen) {
+    public static void tick(java.util.function.Supplier<JsonObject> describe, BiConsumer<UUID, JsonObject> listen) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.world == null || mc.getNetworkHandler() == null) return;
+        long t = System.currentTimeMillis();
+        // Keep polling deadlines, but do not rebuild all cosmetic settings twenty times a second.
+        if (t < sampleAt && t < nextAt) return;
+        sampleAt = t + 200;
         Room now = here(mc);
         if (now == null) { if (room != null) stop(); return; }
         if (!now.equals(room) || !mc.player.getUuid().equals(me)) {
@@ -93,14 +96,17 @@ public final class Relay {
             nextAt = System.currentTimeMillis() + 1500; // whoever is around has to appear first
         }
         if (busy) return;
-        long t = System.currentTimeMillis();
+        // In single player, during backoff and immediately after a send no look can be sent.
+        if (t < nextAt && (failures != 0 || sentAt == 0 || t - sentAt <= 1000)) return;
+        JsonObject look = describe == null ? null : describe.get();
         String text = look == null ? "" : look.toString();
         if (!text.equals(wanted)) { wanted = text; wantedAt = t; }
-        List<UUID> around = around(mc);
         boolean changed = !wanted.equals(told) && t - wantedAt > 1200, someoneNew = false;
         // an emote is over before a usual question comes round
         String emote = look != null && look.has("emote") ? look.get("emote").toString() : "";
         boolean urgent = !emote.equals(toldEmote);
+        if (!urgent && t < nextAt && t - sentAt <= 3000) return;
+        List<UUID> around = around(mc);
         for (UUID u : around) if (!KNOWN.containsKey(u)) { someoneNew = true; break; }
         if (t < nextAt && !(failures == 0 && sentAt > 0 && (urgent && t - sentAt > 1000 || t - sentAt > 3000 && (changed || someoneNew)))) return;
         Set<UUID> near = new HashSet<>(around);
@@ -136,23 +142,35 @@ public final class Relay {
 
     /** Takes the first of the looks offered for this player that is really theirs; null when none is. */
     private static JsonObject choose(MinecraftClient mc, UUID u, JsonArray offers) {
+        // Two room IDs, at most four offers per ID. Match the size limits of api/index.php.
+        if (offers.size() > 8) return null;
         Room.Id id = room.id(u);
         for (JsonElement e : offers) try {
             JsonObject o = e.getAsJsonObject();
             String ver = o.get("ver").getAsString(), text = o.get("text").getAsString();
+            if (ver.length() != 12 || !hex(ver) || text.length() > 6000) continue;
             if (Proof.needed(u)) {
                 String a = o.getAsJsonArray("id").get(0).getAsString(), b = o.getAsJsonArray("id").get(1).getAsString();
+                if (a.length() != 32 || b.length() != 32 || !hex(a) || !hex(b)) continue;
                 if (!a.equals(id.byAddress()) && !b.equals(id.byNumber()) || FALSE.contains(u + ver) || !o.get("proof").isJsonArray()) continue;
                 if (!Proof.holds(mc.getApiServices().serviceSignatureVerifier(), u, a, b, text, o.getAsJsonArray("proof"), java.time.Instant.now())) {
                     if (FALSE.size() < 2000) FALSE.add(u + ver);
                     continue;
                 }
             }
-            JsonObject look = JsonParser.parseString(text).getAsJsonObject();
+            JsonObject look = Bounded.json(text).getAsJsonObject();
             KNOWN.put(u, ver);
             return look;
         } catch (RuntimeException ex) { /* nonsense: the next one */ }
         return null;
+    }
+
+    private static boolean hex(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (!(c >= '0' && c <= '9' || c >= 'a' && c <= 'f')) return false;
+        }
+        return true;
     }
 
     private static Room here(MinecraftClient mc) {
@@ -253,8 +271,10 @@ public final class Relay {
         told = wanted = toldEmote = "";
         proof = null;
         proven = null;
+        keys = null;
+        keysAt = provenAt = 0;
         FALSE.clear();
-        sentAt = 0;
+        sentAt = sampleAt = nextAt = wantedAt = 0;
         failures = 0;
         busy = false;
         visit++;
@@ -266,13 +286,9 @@ public final class Relay {
         HttpRequest r = HttpRequest.newBuilder(URI.create(home() + path)).timeout(Duration.ofSeconds(8))
                 .header("Content-Type", "application/json").header("User-Agent", "krs-visuals/" + KrsVisuals.VERSION)
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build();
-        return http.sendAsync(r, HttpResponse.BodyHandlers.ofInputStream()).thenApply(a -> {
-            try (InputStream in = a.body()) {
-                byte[] b = in.readNBytes(MOST_BYTES + 1);
-                if (a.statusCode() != 200) throw new IOException("answer " + a.statusCode());
-                if (b.length > MOST_BYTES) throw new IOException("answer too long");
-                return JsonParser.parseString(new String(b, StandardCharsets.UTF_8)).getAsJsonObject();
-            } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
+        return SmallResponse.async(http, r, MOST_BYTES).thenApply(a -> {
+            if (a.statusCode() != 200) throw new java.io.UncheckedIOException(new IOException("answer " + a.statusCode()));
+            return Bounded.json(new String(a.body(), StandardCharsets.UTF_8)).getAsJsonObject();
         });
     }
 }

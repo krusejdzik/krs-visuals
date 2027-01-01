@@ -2,7 +2,6 @@ package pl.krs.visuals.music;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Identifier;
 import pl.krs.visuals.KrsVisuals;
@@ -12,8 +11,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Base64;
 
 /**
@@ -66,15 +65,26 @@ public final class NowPlaying {
         if (demo || !supported() || helper != null && helper.isAlive() || System.nanoTime() - started < 5_000_000_000L && started != 0) return;
         started = System.nanoTime();
         try {
-            Path config = FabricLoader.getInstance().getConfigDir().toAbsolutePath(), script = config.resolve(MAC ? "krsvisuals-muzyka.js" : "krsvisuals-muzyka.ps1");
-            try (InputStream in = NowPlaying.class.getResourceAsStream(MAC ? "/assets/krsvisuals/music.js" : "/assets/krsvisuals/music.ps1")) {
-                Files.copy(in, script, StandardCopyOption.REPLACE_EXISTING);
+            Path config = FabricLoader.getInstance().getConfigDir().toAbsolutePath();
+            Path dir = Files.createTempDirectory(config, "krsvisuals-muzyka-");
+            Path script = dir.resolve(MAC ? "music.js" : "music.ps1"), commands = dir.resolve("commands.txt");
+            try {
+                try (InputStream in = NowPlaying.class.getResourceAsStream(MAC ? "/assets/krsvisuals/music.js" : "/assets/krsvisuals/music.ps1")) {
+                    if (in == null) throw new java.io.IOException("no media helper");
+                    Files.copy(in, script);
+                }
+                String game = String.valueOf(ProcessHandle.current().pid());
+                if (MAC) orders = Files.createFile(commands);
+                // Never look for an executable in the game folder or in a mod-supplied path.
+                helper = new ProcessBuilder(MAC ? java.util.List.of("/usr/bin/osascript", "-l", "JavaScript", script.toString(), commands.toString(), game)
+                        : java.util.List.of(Path.of(System.getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe").toString(),
+                        "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script.toString(), "-game", game))
+                        .directory(dir.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start();
+                helper.onExit().thenRun(() -> clean(dir, script, commands));
+            } catch (Exception e) {
+                clean(dir, script, commands);
+                throw e;
             }
-            String game = String.valueOf(ProcessHandle.current().pid());
-            if (MAC) { orders = config.resolve("krsvisuals-muzyka.txt"); Files.writeString(orders, ""); }
-            helper = new ProcessBuilder(MAC ? java.util.List.of("/usr/bin/osascript", "-l", "JavaScript", script.toString(), orders.toString(), game)
-                    : java.util.List.of("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script.toString(), "-game", game))
-                    .redirectError(ProcessBuilder.Redirect.DISCARD).start();
             rhythm = false;
             Process mine = helper;
             Thread t = new Thread(() -> listen(mine), "krs-music");
@@ -83,6 +93,14 @@ public final class NowPlaying {
         } catch (Exception e) {
             KrsVisuals.LOGGER.warn("KRS music: {}", e.toString());
         }
+    }
+
+    private static void clean(Path dir, Path script, Path commands) {
+        try {
+            Files.deleteIfExists(commands);
+            Files.deleteIfExists(script);
+            Files.deleteIfExists(dir);
+        } catch (java.io.IOException ignored) {}
     }
 
     /** Pause or play: TOGGLE, the next song: NEXT, the one before: BACK. Only when the player clicks. */
@@ -113,8 +131,8 @@ public final class NowPlaying {
 
     static synchronized void tell(String what) {
         try {
-            if (helper == null || !helper.isAlive()) return;
-            if (MAC) { Files.writeString(orders, what + "\n", java.nio.file.StandardOpenOption.APPEND); return; }
+            if (helper == null || !helper.isAlive() || what.indexOf('\n') >= 0 || what.indexOf('\r') >= 0) return;
+            if (MAC) { Files.writeString(orders, what + "\n", java.nio.file.StandardOpenOption.APPEND, LinkOption.NOFOLLOW_LINKS); return; }
             helper.getOutputStream().write((what + "\n").getBytes(StandardCharsets.US_ASCII));
             helper.getOutputStream().flush();
         } catch (java.io.IOException e) {
@@ -122,10 +140,20 @@ public final class NowPlaying {
         }
     }
 
+    static String line(BufferedReader reader) throws java.io.IOException {
+        StringBuilder text = new StringBuilder();
+        for (int c; (c = reader.read()) != -1; ) {
+            if (c == '\n') return text.toString();
+            if (text.length() >= 128 * 1024) throw new java.io.IOException("media helper line too long");
+            if (c != '\r') text.append((char) c);
+        }
+        return text.isEmpty() ? null : text.toString();
+    }
+
     private static void listen(Process p) {
         try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream(), StandardCharsets.US_ASCII))) {
             int errors = 0;
-            for (String line; (line = r.readLine()) != null && !demo; ) {
+            for (String line; (line = line(r)) != null && !demo; ) {
                 if (System.nanoTime() - wanted > 5_000_000_000L && !Player.active()) break; // the effects were turned off
                 String[] f = line.split("\t", -1);
                 if (f[0].equals("BEAT") && f.length == 8) { double[] v = new double[7]; for (int i = 0; i < 7; i++) v[i] = Double.parseDouble(f[i + 1]); Rhythm.feed(v[0], v[1], v[2], v[3], v[4], v[5], v[6]); }
@@ -155,7 +183,7 @@ public final class NowPlaying {
     private static String text(String b64) { return new String(Base64.getDecoder().decode(b64), StandardCharsets.UTF_8).strip(); }
 
     private static void read(boolean on, double pos, double len, Song now) {
-        if (now.title.isEmpty()) return;
+        if (now.title.isEmpty() || !Double.isFinite(pos) || !Double.isFinite(len)) return;
         boolean other = !now.equals(song);
         if (other) cover = false;
         double mine = time();
@@ -174,7 +202,7 @@ public final class NowPlaying {
         MinecraftClient mc = MinecraftClient.getInstance();
         mc.execute(() -> {
             try {
-                mc.getTextureManager().registerTexture(COVER, new NativeImageBackedTexture(() -> "krs music cover", NativeImage.read(png)));
+                mc.getTextureManager().registerTexture(COVER, new NativeImageBackedTexture(() -> "krs music cover", pl.krs.visuals.util.Png.cover(png)));
                 cover = true;
             } catch (Exception e) {
                 cover = false;

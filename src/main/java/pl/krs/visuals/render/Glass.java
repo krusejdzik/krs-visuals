@@ -10,12 +10,8 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GpuSampler;
-import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 
 import java.util.OptionalInt;
@@ -27,7 +23,6 @@ public final class Glass {
             .withVertexShader(Identifier.of("krsvisuals", "core/screen")).withFragmentShader(Identifier.of("krsvisuals", "core/glass")).withSampler("Scene")
             .withoutBlend().withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST).withDepthWrite(false).withCull(false)
             .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLES).build();
-    private static Framebuffer one, two;
 
     private Glass() {}
 
@@ -35,20 +30,16 @@ public final class Glass {
     public static void update() {
         Framebuffer from = MinecraftClient.getInstance().getFramebuffer();
         int w = Math.max(1, from.textureWidth / BY), h = Math.max(1, from.textureHeight / BY);
-        if (one == null) {
-            one = new SimpleFramebuffer("KRS glass 1", w, h, false);
-            two = new SimpleFramebuffer("KRS glass 2", w, h, false);
-        } else if (one.textureWidth != w || one.textureHeight != h) {
-            one.resize(w, h);
-            two.resize(w, h);
-        }
+        long now = System.nanoTime();
+        Framebuffer one = ScreenTarget.GLASS.use(w, h, now);
+        Framebuffer two = ScreenTarget.BLUR.use(w, h, now);
         pass(from, one, 1f / from.textureWidth, 1f / from.textureHeight, 0);
         pass(one, two, 1f / w, 0, 1);
         pass(two, one, 0, 1f / h, 1);
     }
 
     private static void pass(Framebuffer from, Framebuffer to, float dx, float dy, float mode) {
-        var uniforms = RenderSystem.getDynamicUniforms().write(new Matrix4f(), new Vector4f(dx, dy, mode, 0), new Vector3f(), new Matrix4f());
+        var uniforms = Transforms.flat(dx, dy, mode, 0, 0, 0);
         try (RenderPass p = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "KRS glass", to.getColorAttachmentView(), OptionalInt.empty())) {
             p.setPipeline(PIPELINE);
             RenderSystem.bindDefaultUniforms(p);
@@ -59,6 +50,6 @@ public final class Glass {
         }
     }
 
-    public static GpuTextureView view() { return one.getColorAttachmentView(); }
+    public static GpuTextureView view() { return ScreenTarget.GLASS.current().getColorAttachmentView(); }
     public static GpuSampler sampler() { return RenderSystem.getSamplerCache().get(FilterMode.LINEAR); }
 }

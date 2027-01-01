@@ -1,11 +1,11 @@
 package pl.krs.visuals.music;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import pl.krs.visuals.util.Bounded;
+import pl.krs.visuals.util.SmallResponse;
 
-import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javax.xml.parsers.DocumentBuilderFactory;
 
 /**
  * Lyrics with the time of every single word, from the open service behind the Better Lyrics browser extension. Without a key it answers
@@ -32,16 +33,22 @@ final class WordTimes {
     static List<Lyrics.Line> find(HttpClient http, String title, String artist, double len) throws Exception {
         String q = "s=" + URLEncoder.encode(title, StandardCharsets.UTF_8) + "&a=" + URLEncoder.encode(artist, StandardCharsets.UTF_8) + (len > 0 ? "&d=" + Math.round(len) : "");
         HttpRequest r = HttpRequest.newBuilder(URI.create(API + q)).timeout(Duration.ofSeconds(8)).header("User-Agent", "Mozilla/5.0").GET().build();
-        HttpResponse<String> a = http.send(r, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        HttpResponse<byte[]> a = SmallResponse.get(http, r, 2 << 20);
         if (a.statusCode() != 200) return List.of();
-        JsonObject o = JsonParser.parseString(a.body()).getAsJsonObject();
+        JsonObject o = Bounded.json(new String(a.body(), StandardCharsets.UTF_8)).getAsJsonObject();
         return o.has("ttml") && o.get("ttml").isJsonPrimitive() ? read(o.get("ttml").getAsString(), len) : List.of();
     }
 
     /** The TTML format: a p for each line, a span for each word or a part of it. */
     static List<Lyrics.Line> read(String ttml, double len) throws Exception {
         var f = DocumentBuilderFactory.newInstance();
+        f.setFeature(javax.xml.XMLConstants.FEATURE_SECURE_PROCESSING, true);
         f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        f.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        f.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+        f.setAttribute("jdk.xml.maxElementDepth", "64");
+        f.setXIncludeAware(false);
+        f.setExpandEntityReferences(false);
         Element root = f.newDocumentBuilder().parse(new org.xml.sax.InputSource(new StringReader(ttml))).getDocumentElement();
         Element body = (Element) root.getElementsByTagName("body").item(0);
         if (body == null || len > 0 && !body.getAttribute("dur").isEmpty() && seconds(body.getAttribute("dur")) > len + Lyrics.SAME) return List.of();

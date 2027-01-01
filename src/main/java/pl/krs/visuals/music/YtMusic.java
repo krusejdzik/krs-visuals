@@ -3,7 +3,8 @@ package pl.krs.visuals.music;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import pl.krs.visuals.util.Bounded;
+import pl.krs.visuals.util.SmallResponse;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -93,13 +94,13 @@ final class YtMusic {
     }
 
     private static JsonElement call(HttpClient http, String what, JsonObject body, String client) throws Exception {
-        body.add("context", JsonParser.parseString("{\"client\":{\"clientName\":" + client + ",\"hl\":\"pl\",\"gl\":\"PL\"}}"));
+        body.add("context", Bounded.json("{\"client\":{\"clientName\":" + client + ",\"hl\":\"pl\",\"gl\":\"PL\"}}"));
         HttpRequest r = HttpRequest.newBuilder(URI.create(API + what + "?prettyPrint=false")).timeout(Duration.ofSeconds(12))
                 .header("Content-Type", "application/json").header("User-Agent", "Mozilla/5.0").header("Origin", "https://music.youtube.com")
                 .POST(HttpRequest.BodyPublishers.ofString(body.toString(), StandardCharsets.UTF_8)).build();
-        HttpResponse<String> a = http.send(r, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        HttpResponse<byte[]> a = SmallResponse.get(http, r, 4 << 20);
         if (a.statusCode() != 200) throw new java.io.IOException("music.youtube.com: " + a.statusCode());
-        return JsonParser.parseString(a.body());
+        return Bounded.json(new String(a.body(), StandardCharsets.UTF_8));
     }
 
     /** The texts of all "runs" inside, joined. */

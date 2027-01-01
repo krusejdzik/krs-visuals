@@ -3,9 +3,10 @@ package pl.krs.visuals.music;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import pl.krs.visuals.KrsVisuals;
+import pl.krs.visuals.util.Bounded;
+import pl.krs.visuals.util.SmallResponse;
 
 import java.net.URI;
 import java.net.URLEncoder;
@@ -93,7 +94,7 @@ public final class Lyrics {
                     if (!name.endsWith(" lrc ") || !name.contains(" " + fold(title) + " ")) continue;
                     boolean by = fold(artist).isEmpty();
                     for (String one : artist.split(JOIN)) by |= !fold(one).isEmpty() && name.contains(" " + fold(one) + " ");
-                    if (by) return parse(Files.readString(p));
+                    if (by) return parse(Bounded.text(p, 2 << 20));
                 }
             }
         } catch (Exception e) {
@@ -193,10 +194,10 @@ public final class Lyrics {
 
     private static JsonArray get(String query) throws Exception {
         HttpRequest r = HttpRequest.newBuilder(URI.create(API + query)).timeout(Duration.ofSeconds(15)).header("User-Agent", "minecraft-lyrics/1.0").GET().build();
-        HttpResponse<String> a = http().send(r, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        HttpResponse<byte[]> a = SmallResponse.get(http(), r, 2 << 20);
         if (a.statusCode() == 404) return new JsonArray();
         if (a.statusCode() != 200) throw new java.io.IOException("lrclib.net: " + a.statusCode());
-        return JsonParser.parseString(a.body()).getAsJsonArray();
+        return Bounded.json(new String(a.body(), StandardCharsets.UTF_8)).getAsJsonArray();
     }
 
     private static String enc(String s) { return URLEncoder.encode(s, StandardCharsets.UTF_8); }

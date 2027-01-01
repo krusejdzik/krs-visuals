@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.ChatPlace;
+import pl.krs.visuals.screen.ChatPlace;
 
 /** The one place where the chat sets its scale: used for drawing, for hovering and for clicks. */
 @Mixin(ChatHud.class)

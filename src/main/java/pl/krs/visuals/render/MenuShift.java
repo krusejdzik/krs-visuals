@@ -15,10 +15,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.GameOptionsScreen;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
-import pl.krs.visuals.effect.GameMenu;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.gui.JoinShow;
 import pl.krs.visuals.gui.TitleMenu;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
@@ -53,7 +50,7 @@ public final class MenuShift {
     /** Called before the screen changes, while the frame buffer still holds the last picture. */
     public static void leave(Screen a, Screen b) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (a == null || b == null || a == b || mc.world != null || mc.getOverlay() != null || !GameMenu.shifts() || !RenderSystem.isOnRenderThread() || JoinShow.covers(a)) return;
+        if (a == null || b == null || a == b || mc.world != null || mc.getOverlay() != null || !Bridges.SCREEN.shifts() || !RenderSystem.isOnRenderThread() || JoinShow.covers(a)) return;
         way = JoinShow.covers(b) || a instanceof GameOptionsScreen && b instanceof GameOptionsScreen ? Way.STAY : depth(b) < depth(a) ? Way.OUT : Way.IN;
         Framebuffer f = mc.getFramebuffer();
         int w = f.textureWidth, h = f.textureHeight;
@@ -87,7 +84,7 @@ public final class MenuShift {
         Framebuffer to = mc.getFramebuffer();
         if (t >= 1 || mc.world != null || old == null || old.getWidth(0) != to.textureWidth || old.getHeight(0) != to.textureHeight) { running = false; drop(); return; }
         float k = (float) (1 - Math.pow(1 - t, 3)), there = (float) Math.pow(1 - t, way == Way.STAY ? 1.4 : 2.3), size = way == Way.IN ? 1 + 0.34f * k : way == Way.OUT ? 1 - 0.16f * k : 1, blur = way == Way.IN ? 0.10f * k : way == Way.OUT ? -0.05f * k : 0;
-        var uniforms = RenderSystem.getDynamicUniforms().write(new Matrix4f(), new Vector4f(there, size, blur, 0), new Vector3f(x, y, 0), new Matrix4f());
+        var uniforms = Transforms.flat(there, size, blur, 0, x, y);
         try (RenderPass p = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "KRS old menu", to.getColorAttachmentView(), OptionalInt.empty(), to.getDepthAttachmentView(), OptionalDouble.empty())) {
             p.setPipeline(PIPELINE);
             RenderSystem.bindDefaultUniforms(p);

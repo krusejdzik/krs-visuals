@@ -1,17 +1,17 @@
 package pl.krs.visuals.gui;
 
 import com.google.gson.JsonArray;
-import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.screen.Screen;
 import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.config.ConfigManager;
-import pl.krs.visuals.effect.Crosshair;
-import pl.krs.visuals.effect.CrosshairStyle;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
+import pl.krs.visuals.screen.Crosshair;
+import pl.krs.visuals.screen.CrosshairStyle;
+import pl.krs.visuals.util.Bounded;
 import pl.krs.visuals.util.Lang;
 
 import java.io.IOException;
@@ -167,9 +167,10 @@ public class CrosshairScreen extends PlainWindow {
     private static List<CrosshairStyle> load() {
         List<CrosshairStyle> l = new ArrayList<>();
         if (Files.exists(FILE)) try {
-            for (var e : JsonParser.parseString(Files.readString(FILE)).getAsJsonArray()) {
+            for (var e : Bounded.json(Bounded.text(FILE, 1 << 20)).getAsJsonArray()) {
+                if (l.size() >= MOST) break;
                 CrosshairStyle s = CrosshairStyle.fromJson(e.getAsJsonObject());
-                if (s != null && l.size() < MOST) l.add(s);
+                if (s != null) l.add(s);
             }
         } catch (IOException | RuntimeException e) {
             KrsVisuals.LOGGER.warn("KRS crosshairs: {}", e.toString());
@@ -180,6 +181,6 @@ public class CrosshairScreen extends PlainWindow {
     private static void save() {
         JsonArray a = new JsonArray();
         own.forEach(s -> a.add(s.toJson()));
-        try { Files.writeString(FILE, a.toString()); } catch (IOException e) { KrsVisuals.LOGGER.warn("KRS crosshairs: {}", e.toString()); }
+        try { Bounded.write(FILE, a.toString()); } catch (IOException e) { KrsVisuals.LOGGER.warn("KRS crosshairs: {}", e.toString()); }
     }
 }

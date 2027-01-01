@@ -12,6 +12,7 @@ public class PosSetting extends Setting<float[]> {
     public PosSetting(String name) { super(name, null); }
 
     public void place(float x, float y) {
+        if (!Float.isFinite(x) || !Float.isFinite(y)) return;
         value = new float[]{Math.max(0f, Math.min(1f, x)), Math.max(0f, Math.min(1f, y))};
     }
 

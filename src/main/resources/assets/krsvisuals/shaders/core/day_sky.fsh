@@ -5,13 +5,15 @@
 // Skies of the day. Drawn into a picture of half the size (render/DaySky); random values come from a picture, see render/Noise.
 //   ColorModulator = first colour, strength      ModelOffset = mode, amount of clouds, brightness
 //   TextureMat[0]  = second colour, time         TextureMat[2] = direction of the sun, night 0..1
-//   TextureMat[3]  = colour of the vanilla sky
+//   TextureMat[3]  = colour of the vanilla sky  TextureMat[1].z = rain, .w = storm
 
 uniform sampler2D Noise;
 
 in vec3 skyDir;
 
 out vec4 fragColor;
+
+#moj_import <krsvisuals:veil.glsl>
 
 #define COLOR_A ColorModulator.rgb
 #define COLOR_B TextureMat[0].rgb
@@ -30,7 +32,7 @@ float layer(vec2 p, ivec2 off) {
 float flat2(vec2 p) { return layer(p, ivec2(0)); }
 
 /** Noise that also changes with z. */
-float noise3(vec3 p) {
+float krsNoise3(vec3 p) {
     float i = floor(p.z), f = p.z - i;
     f = f * f * (3.0 - 2.0 * f);
     ivec2 off = ivec2(37, 17) * int(i);
@@ -292,7 +294,7 @@ vec4 pearl(vec3 d, float around) {
     float bow = fbm(p * 0.45 + t * 0.3, 2) - 0.5;
     vec2 q = vec2(p.x + bow * 0.8, p.y + bow * 1.6);
     // smooth lenses lying across the wind
-    float lens = noise3(vec3(q * vec2(0.55, 1.5), t * 1.3)) * 0.66 + noise3(vec3(q * vec2(1.2, 3.4) + 19.0, t * 2.0)) * 0.34;
+    float lens = krsNoise3(vec3(q * vec2(0.55, 1.5), t * 1.3)) * 0.66 + krsNoise3(vec3(q * vec2(1.2, 3.4) + 19.0, t * 2.0)) * 0.34;
     float thick = lens - (0.62 - 0.17 * AMOUNT);
     float a = smoothstep(0.0, 0.26, thick);
     if (a <= 0.003) return vec4(0);
@@ -431,5 +433,5 @@ void main() {
         over(sky, planets(d, pixel));
         over(sky, cirrus(d, around) * 0.42);
     } else over(sky, ribbons(d, around, pixel));
-    fragColor = vec4(clamp(sky.rgb * ModelOffset.z, 0.0, 1.0), clamp(sky.a, 0.0, 1.0)) * strength;
+    fragColor = veiled(vec4(clamp(sky.rgb * ModelOffset.z, 0.0, 1.0), clamp(sky.a, 0.0, 1.0)) * strength, d, strength, TextureMat[1].z, TextureMat[1].w, SKY, TIME);
 }

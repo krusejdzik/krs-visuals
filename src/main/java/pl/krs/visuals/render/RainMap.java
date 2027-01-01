@@ -14,6 +14,8 @@ final class RainMap {
 
     private RainMap() {}
 
+    static void clear() { KNOWN.clear(); world = null; }
+
     /** What the biome says, before the effects have their word. */
     static Biome.Precipitation kind(ClientWorld w, BlockPos pos) {
         long now = System.nanoTime();

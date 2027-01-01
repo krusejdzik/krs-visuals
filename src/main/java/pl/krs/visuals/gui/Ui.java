@@ -1,6 +1,6 @@
 package pl.krs.visuals.gui;
 
-import pl.krs.visuals.effect.Theme;
+import pl.krs.visuals.style.Theme;
 import pl.krs.visuals.util.ColorUtil;
 
 /** Shared palette and small colour helpers. Neutral solid surfaces, one accent taken from the theme. */

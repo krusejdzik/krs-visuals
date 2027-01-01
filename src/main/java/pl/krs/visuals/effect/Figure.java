@@ -12,8 +12,9 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import pl.krs.visuals.render.Vtx;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.Vtx;
 
 import java.util.ArrayList;
 import java.util.List;

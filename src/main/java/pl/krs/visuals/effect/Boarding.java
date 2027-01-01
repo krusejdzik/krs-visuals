@@ -7,6 +7,7 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import pl.krs.visuals.render.Fx;
 
 import static pl.krs.visuals.effect.DancePose.*;
 import static pl.krs.visuals.effect.Vehicles.*;

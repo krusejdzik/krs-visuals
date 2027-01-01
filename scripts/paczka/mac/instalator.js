@@ -20,6 +20,7 @@ class Work {
     Object.assign(this, { disk, pack, meta, minecraft, game, memory })
     this.speed = this.voice = this.copy = true
     this.language = null
+    if (!/^KRS Visuals [0-9]{1,4}([.][0-9]{1,4}){1,3}$/.test(meta.wersja)) throw new Problem(T('Nieprawidłowa wersja gry.', 'Invalid game version.'))
     this.folder = `${minecraft}/versions/${meta.wersja}`
   }
   get installed() { return this.disk.exists(`${this.folder}/${this.meta.wersja}.json`) }
@@ -29,43 +30,108 @@ class Work {
   has(mod) { return this.disk.exists(`${this.folder}/mods/${mod}`) }
   /** Język wybrany wcześniej w grze albo tutaj; null, gdy nikt nie wybierał. */
   get chosen() { const f = `${this.game}/config/krsvisuals-jezyk.txt`; return this.disk.exists(f) ? !/^\s*en/i.test(this.disk.read(f)) : null }
-  own() { const d = `${this.folder}/mods`; return this.disk.exists(d) ? this.disk.list(d).filter(f => !OURS.includes(f.toLowerCase()) && !f.startsWith('.')) : [] }
+  guard(...files) {
+    for (const f of files) if (this.disk.link(f)) throw new Problem(T('Nie można zmienić dowiązania. Sprawdź foldery gry.', 'Cannot modify a link. Check the game folders.'))
+  }
+  documents() { return [this.meta.wersja + '.json', 'LICENSE.txt', 'LICENSES-MODS.txt', 'README.txt', 'CZYTAJ.txt'] }
 
-  install() {
-    const d = this.disk, fresh = this.folder + '.nowy', old = this.folder + '.stary'
-    if (!this.lists.length) throw new Problem(T('Nie widzę launchera Minecrafta. Zainstaluj go z minecraft.net, włącz raz, zaloguj się i spróbuj ponownie.', 'Minecraft Launcher not found. Install it from minecraft.net, open it once, sign in and try again.'))
-    const lists = this.lists.map(f => [f, this.parsed(f)]) // uszkodzona lista zatrzymuje pracę, zanim cokolwiek się zmieni
-    d.remove(fresh)
-    // przerwana kiedyś zamiana: poprzednia wersja wraca na miejsce
-    if (d.exists(old) && !d.exists(this.folder)) d.move(old, this.folder)
-    d.remove(old)
-    d.folder(`${this.minecraft}/versions`)
-    d.copy(this.pack, fresh)
-    if (!this.speed) for (const m of SPEED) d.remove(`${fresh}/mods/${m}`)
-    if (!this.voice) d.remove(`${fresh}/mods/${VOICE}`)
-    if (d.exists(this.folder)) {
-      for (const m of this.own()) d.copy(`${this.folder}/mods/${m}`, `${fresh}/mods/${m}`)
-      d.move(this.folder, old)
-    }
-    try { d.move(fresh, this.folder) } catch (e) {
-      if (d.exists(old) && !d.exists(this.folder)) d.move(old, this.folder)
-      throw e
-    }
-    d.remove(old)
-    const copy = this.copy && this.canCopy
-    d.folder(this.game)
-    if (copy) this.settings()
-    if (this.language) { d.folder(`${this.game}/config`); d.write(`${this.game}/config/krsvisuals-jezyk.txt`, this.language) }
-    for (const [f, root] of lists) this.save(f, root, p => this.entry(p))
+  recover() {
+    const d = this.disk, old = this.folder + '.stary'
+    this.guard(this.minecraft + '/versions', this.game, this.folder, old)
+    if (d.exists(old) && !d.exists(this.folder) && d.exists(old + '/' + this.meta.wersja + '.json')) d.move(old, this.folder)
+    if (d.exists(this.folder) && !this.installed) throw new Problem(T('Nieznany folder wersji. Pliki zachowano bez zmian.', 'Unrecognized version folder. Files were left in place.'))
+    return d.exists(old) ? old + '-' + d.token() : old
   }
 
-  settings() {
+  keep(from, to, ours) {
+    const d = this.disk
+    this.guard(from, to)
+    if (!d.exists(from)) return
+    for (const name of d.list(from)) {
+      if (ours.includes(name)) continue
+      this.guard(from + '/' + name)
+      d.folder(to)
+      let path = to + '/' + name
+      const dot = name.lastIndexOf('.'), base = dot > 0 ? name.slice(0, dot) : name, ext = name.slice(base.length)
+      for (let i = 2; d.exists(path) || d.link(path); i++) path = to + '/' + base + ' (' + i + ')' + ext
+      d.copy(from + '/' + name, path)
+    }
+  }
+
+  unpack(fresh) {
+    const d = this.disk
+    this.guard(this.pack, this.pack + '/mods')
+    if (d.exists(fresh) || d.link(fresh)) throw new Problem(T('Folder roboczy jest zajęty.', 'Working folder already exists.'))
+    d.folder(fresh + '/mods')
+    const stage = name => {
+      const source = this.pack + '/' + name, dest = fresh + '/' + name
+      this.guard(source)
+      const corrupt = () => new Problem(T('Pliki instalatora są uszkodzone. Pobierz go ponownie.', 'Damaged installer files. Download the installer again.'))
+      const expected = this.meta.sha256 && this.meta.sha256[name]
+      if (!expected || !d.exists(source) || !d.regular(source, 64 << 20)) throw corrupt()
+      d.copy(source, dest)
+      if (d.checksum(dest) !== expected) throw corrupt()
+    }
+    for (const file of this.documents()) stage(file)
+    for (const file of OURS) {
+      if ((!this.speed && SPEED.includes(file)) || (!this.voice && file === VOICE)) continue
+      stage('mods/' + file)
+    }
+  }
+
+  noLauncher() { return new Problem(T('Nie widzę launchera Minecrafta. Zainstaluj go z minecraft.net, włącz raz, zaloguj się i spróbuj ponownie.', 'Minecraft Launcher not found. Install it from minecraft.net, open it once, sign in and try again.')) }
+
+  install() {
+    if (!this.disk.exists(this.minecraft)) throw this.noLauncher()
+    return this.disk.exclusive(this.minecraft, () => this.place())
+  }
+
+  place() {
+    const d = this.disk, lists = this.lists
+    if (!lists.length) throw this.noLauncher()
+    const plans = lists.map(f => this.prepare(f, p => this.entry(p)))
+    const old = this.recover(), fresh = this.folder + '.nowy-' + d.token(), copy = this.copy && this.canCopy
+    const first = !d.exists(this.game), target = first ? this.game + '.nowa-' + d.token() : this.game
+    let backed = false, placed = false
+    this.guard(this.game + '/config', this.game + '/config/krsvisuals-jezyk.txt', this.minecraft + '/servers.dat', this.minecraft + '/options.txt')
+    if (d.exists(fresh) || d.link(fresh) || (first && (d.exists(target) || d.link(target)))) {
+      throw new Problem(T('Folder roboczy jest zajęty.', 'Working folder already exists.'))
+    }
+    try {
+      this.unpack(fresh)
+      if (d.exists(this.folder)) {
+        this.keep(this.folder + '/mods', fresh + '/mods', OURS)
+        this.keep(this.folder, fresh, this.documents().concat(['mods']))
+        d.move(this.folder, old)
+        backed = true
+      }
+      d.move(fresh, this.folder)
+      placed = true
+      if (first) d.folder(target)
+      if (copy) this.settings(target)
+      this.commit(plans, () => {
+        if (this.language) {
+          this.guard(target + '/config', target + '/config/krsvisuals-jezyk.txt')
+          d.folder(target + '/config')
+          d.write(target + '/config/krsvisuals-jezyk.txt', this.language)
+        }
+        if (first) d.move(target, this.game)
+      })
+    } catch (e) {
+      if (placed) d.move(this.folder, fresh)
+      if (backed) d.move(old, this.folder)
+      throw e
+    } finally { d.remove(fresh); if (first) d.remove(target) }
+    if (backed) d.remove(old)
+  }
+
+  settings(target) {
     const d = this.disk, options = `${this.minecraft}/options.txt`, servers = `${this.minecraft}/servers.dat`
-    if (d.exists(servers)) d.copy(servers, `${this.game}/servers.dat`)
+    if (d.exists(servers)) d.copy(servers, `${target}/servers.dat`)
     if (!d.exists(options)) return
     // bez numeru wersji gra uznaje plik za bardzo stary i odrzuca cały; klawisze zapisane liczbami są sprzed 1.13
     const rows = d.read(options).split(/\r?\n/).filter(r => SAFE.some(s => r.startsWith(s)) && (!r.startsWith('key_') || r.includes(':key.')))
-    d.write(`${this.game}/options.txt`, [`version:${this.meta.dane}`].concat(rows).join('\n') + '\n')
+    d.write(`${target}/options.txt`, [`version:${this.meta.dane}`].concat(rows).join('\n') + '\n')
   }
 
   entry(profiles) {
@@ -77,27 +143,51 @@ class Work {
   }
 
   uninstall() {
-    const d = this.disk, lists = this.lists.map(f => [f, this.parsed(f)])
-    for (const [f, root] of lists) this.save(f, root, p => { delete p[ENTRY] })
-    const own = this.own()
-    if (own.length) d.folder(`${this.game}/twoje-mody`)
-    for (const m of own) { d.remove(`${this.game}/twoje-mody/${m}`); d.copy(`${this.folder}/mods/${m}`, `${this.game}/twoje-mody/${m}`) }
-    d.remove(this.folder)
+    return this.disk.exclusive(this.minecraft, () => this.takeOut())
   }
 
-  parsed(file) {
-    let root = null
-    try { root = JSON.parse(this.disk.read(file)) } catch (e) {}
-    if (!root || typeof root !== 'object' || Array.isArray(root)) throw new Problem(T(`Lista launchera (${file.split('/').pop()}) jest uszkodzona. Włącz launcher, zamknij go i spróbuj ponownie.`, `The launcher's list (${file.split('/').pop()}) is damaged. Open the launcher, close it and try again.`))
-    return root
+  takeOut() {
+    const d = this.disk, plans = this.lists.map(f => this.prepare(f, p => { delete p[ENTRY] }))
+    const old = this.recover(), moved = d.exists(this.folder)
+    this.keep(this.folder + '/mods', this.game + '/twoje-mody', OURS)
+    this.keep(this.folder, this.game + '/twoje-pliki', this.documents().concat(['mods']))
+    if (moved) d.move(this.folder, old)
+    try { this.commit(plans) } catch (e) {
+      if (moved) d.move(old, this.folder)
+      throw e
+    }
+    if (moved) d.remove(old)
   }
-  /** Poprzednia treść zostaje obok; nowa jest zapisywana w całości albo wcale. */
-  save(file, root, change) {
-    if (!root.profiles || typeof root.profiles !== 'object') root.profiles = {}
+
+  prepare(file, change) {
+    this.guard(file, file + '.krs-kopia')
+    if (this.disk.exists(file + '.krs-kopia') && !this.disk.regular(file + '.krs-kopia')) throw new Problem(T('Miejsce na kopię listy jest zajęte.', 'Profile backup path is occupied.'))
+    const before = this.disk.read(file), object = o => !!o && typeof o === 'object' && !Array.isArray(o)
+    let root = null
+    try { root = JSON.parse(before) } catch (e) {}
+    if (!object(root) || ('profiles' in root && (!object(root.profiles) || (ENTRY in root.profiles && !object(root.profiles[ENTRY]))))) {
+      throw new Problem(T(`Lista launchera (${file.split('/').pop()}) jest uszkodzona. Włącz launcher, zamknij go i spróbuj ponownie.`, `The launcher's list (${file.split('/').pop()}) is damaged. Open the launcher, close it and try again.`))
+    }
+    if (!root.profiles) root.profiles = {}
     change(root.profiles)
-    this.disk.remove(file + '.krs-kopia')
-    this.disk.copy(file, file + '.krs-kopia')
-    this.disk.write(file, JSON.stringify(root, null, 2))
+    return { file, before, after: JSON.stringify(root, null, 2) }
+  }
+
+  commit(plans, finish = () => {}) {
+    const d = this.disk, saved = []
+    try {
+      for (const plan of plans) {
+        const { file, before, after } = plan
+        if (d.read(file) !== before) throw new Problem(T('Launcher zmienił listę. Zamknij go i spróbuj ponownie.', 'The profile list changed. Close the launcher and try again.'))
+        d.write(file + '.krs-kopia', before)
+        d.write(file, after)
+        saved.push(plan)
+      }
+      finish()
+    } catch (e) {
+      for (const plan of saved.reverse()) if (d.read(plan.file) === plan.after) d.write(plan.file, plan.before)
+      throw e
+    }
   }
 }
 
@@ -105,11 +195,55 @@ class Work {
 
 function macDisk() {
   const fm = $.NSFileManager.defaultManager, sure = (ok, what) => { if (!ok) throw new Error(what) }
+  ObjC.bindFunction('CC_SHA256', ['void *', ['void *', 'unsigned int', 'void *']])
+  ObjC.bindFunction('open', ['int', ['char *', 'int']])
+  ObjC.bindFunction('flock', ['int', ['int', 'int']])
+  ObjC.bindFunction('close', ['int', ['int']])
   return {
+    // All copies use the same directory descriptor lock. Closing it (even on exit) releases it.
+    exclusive: (folder, work) => {
+      const O_DIRECTORY = 0x100000, LOCK_EX = 2, LOCK_NB = 4
+      const fd = $.open(folder, O_DIRECTORY)
+      if (fd < 0) throw new Problem(T('Nie można otworzyć folderu Minecrafta.', 'Could not open the Minecraft folder.'))
+      try {
+        if ($.flock(fd, LOCK_EX | LOCK_NB) !== 0) {
+          throw new Problem(T('Nie można zablokować folderu gry. Sprawdź, czy inny instalator już nie działa.', 'Cannot lock the game folder. Check for another installer.'))
+        }
+        return work()
+      } finally { $.close(fd) }
+    },
+    checksum: file => {
+      const a = fm.attributesOfItemAtPathError(file, null)
+      if (a.isNil() || ObjC.unwrap(a.objectForKey($.NSFileType)) !== 'NSFileTypeRegular' || Number(ObjC.unwrap(a.objectForKey($.NSFileSize))) > (64 << 20)) return null
+      const data = $.NSData.dataWithContentsOfFileOptionsError(file, $.NSDataReadingMappedIfSafe, null)
+      if (data.isNil() || !data.length || data.length > (64 << 20)) return null
+      const hash = $.NSMutableData.dataWithLength(32)
+      $.CC_SHA256(data.bytes, data.length, hash.mutableBytes)
+      return ObjC.unwrap(hash.base64EncodedStringWithOptions(0))
+    },
+    token: () => ObjC.unwrap($.NSUUID.UUID.UUIDString),
     exists: f => fm.fileExistsAtPath(f),
-    read: f => { const s = $.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null); sure(!s.isNil(), f); return ObjC.unwrap(s) },
+    regular: (f, max = 16 << 20) => {
+      const a = fm.attributesOfItemAtPathError(f, null)
+      return !a.isNil() && ObjC.unwrap(a.objectForKey($.NSFileType)) === 'NSFileTypeRegular' && Number(ObjC.unwrap(a.objectForKey($.NSFileSize))) <= max
+    },
+    link: f => {
+      const a = fm.attributesOfItemAtPathError(f, null)
+      return !a.isNil() && ObjC.unwrap(a.objectForKey($.NSFileType)) === 'NSFileTypeSymbolicLink'
+    },
+    read: f => {
+      const a = fm.attributesOfItemAtPathError(f, null)
+      sure(!a.isNil() && ObjC.unwrap(a.objectForKey($.NSFileType)) === 'NSFileTypeRegular' && Number(ObjC.unwrap(a.objectForKey($.NSFileSize))) <= (16 << 20), f)
+      const s = $.NSString.stringWithContentsOfFileEncodingError(f, $.NSUTF8StringEncoding, null)
+      sure(!s.isNil(), f)
+      return ObjC.unwrap(s)
+    },
     write: (f, s) => sure($(s).writeToFileAtomicallyEncodingError(f, true, $.NSUTF8StringEncoding, null), f),
-    list: f => ObjC.deepUnwrap(fm.contentsOfDirectoryAtPathError(f, null)) || [],
+    list: f => {
+      const names = fm.contentsOfDirectoryAtPathError(f, null)
+      sure(!names.isNil(), f)
+      return ObjC.deepUnwrap(names)
+    },
     copy: (a, b) => sure(fm.copyItemAtPathToPathError(a, b, null), b),
     move: (a, b) => sure(fm.moveItemAtPathToPathError(a, b, null), b),
     remove: f => { if (fm.fileExistsAtPath(f)) sure(fm.removeItemAtPathError(f, null), f) },

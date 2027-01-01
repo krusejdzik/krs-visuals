@@ -5,11 +5,15 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.render.Fx;
+import pl.krs.visuals.render.GlowParticles;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -117,7 +121,7 @@ public class Fatality extends Module {
     }
 
     int col(double phase, double alpha) { return VisualUtil.color(useTheme.isOn(), color, (float) phase, (float) alpha); }
-    int accent() { return useTheme.isOn() ? Theme.accent(0) : color.get(0); }
+    int accent() { return useTheme.isOn() ? Bridges.STYLE.accent(0) : color.get(0); }
     private static int white(int c, double k) { return ColorUtil.lerp(c, ColorUtil.withAlpha(0xFFFFFF, c >>> 24), (float) k); }
     void sound(Show s, net.minecraft.sound.SoundEvent e, double v, double pitch) { Fx.sound(s.feet, e, v * volume.get(), pitch); }
 

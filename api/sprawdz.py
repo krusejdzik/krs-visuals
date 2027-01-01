@@ -6,8 +6,8 @@ K1, K2 = '1' * 32, '2' * 32
 LOOK = {'wings': {'Kind': 'Laser', 'Mode': 'Dragon', 'Size': 1.2, 'Colour': {'argb': 'ff8b5cf6', 'rainbow': False, 'gradient': True, 'second': 'ff06b6d4'}}}
 bad = 0
 
-def post(path, body, raw=None):
-    r = urllib.request.Request(HOME + path, raw if raw is not None else json.dumps(body).encode(), {'Content-Type': 'application/json', 'User-Agent': 'krs-check'})
+def post(path, body, raw=None, media='application/json'):
+    r = urllib.request.Request(HOME + path, raw if raw is not None else json.dumps(body).encode(), {'Content-Type': media, 'User-Agent': 'krs-check'})
     try:
         with urllib.request.urlopen(r, timeout=10) as a: return a.status, json.load(a)
     except urllib.error.HTTPError as e:
@@ -25,6 +25,11 @@ def who(key=K1, look=LOOK, a=A, b=B, **more): return {'id': [a, b], 'key': key, 
 def leave(key, a=A, b=B): return post('/v2/leave', {'v': 2, 'me': {'id': [a, b], 'key': key}})
 def worn(one): return [json.loads(x['text']) for x in one]
 
+for media, expected in [('application/json; charset=utf-8', 200), ('Application/JSON', 200), ('application/jsonx', 415)]:
+    c, r = post('/v2/sync', {'v': 2}, media=media)
+    check('media type ' + media, c == expected, c)
+c, r = sync(ask=[[A, B, 'bad']]); check('invalid revision', c == 400, r)
+c, r = sync(who(look='[]')); check('object required for a look', c == 400, r)
 for k in (K1, K2): leave(k)
 c, r = sync(ask=[[A, B, '']]); check('nobody yet', c == 200 and r['looks'] == [None], r)
 quiet = r['next']

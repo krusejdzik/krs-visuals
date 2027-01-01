@@ -16,7 +16,10 @@ import org.joml.Vector3f;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.render.Fx;
+import pl.krs.visuals.render.GlowParticles;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -115,6 +118,8 @@ public class Ride extends Module {
     private final List<Puff> puffs = new ArrayList<>();
     private final GlowParticles sparks = new GlowParticles();
     private final Vec3d[][] tracks = new Vec3d[2][];
+
+    @Override public void leaveWorld() { super.leaveWorld(); world = null; marks.clear(); garage = null; parked = null; }
 
     public Ride() { super("Ride", "You seem to ride a vehicle of your choice. The jump key does tricks. You walk as fast as always.", Category.PLAYER); }
 

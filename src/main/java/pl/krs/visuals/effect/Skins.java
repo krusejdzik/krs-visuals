@@ -1,7 +1,6 @@
 package pl.krs.visuals.effect;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImage;
@@ -9,14 +8,15 @@ import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Identifier;
 import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.mixin.SkinRemapInvoker;
+import pl.krs.visuals.util.Bounded;
 import pl.krs.visuals.util.Lang;
+import pl.krs.visuals.util.Png;
+import pl.krs.visuals.util.SmallResponse;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -63,7 +63,7 @@ public final class Skins {
 
     // ------------------------------------------------------------------ the folder
 
-    private static boolean png(Path p) { return p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png") && Files.isRegularFile(p); }
+    private static boolean png(Path p) { return p.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png") && Files.isRegularFile(p, java.nio.file.LinkOption.NOFOLLOW_LINKS); }
     private static String stem(Path p) { String n = p.getFileName().toString(); return n.substring(0, n.length() - 4); }
 
     public static void refresh() { WORK.execute(Skins::scan); }
@@ -81,7 +81,7 @@ public final class Skins {
             for (Path f : files) {
                 if (Files.size(f) > MOST_BYTES) continue;
                 try {
-                    Skin s = load(stem(f), Files.readAllBytes(f), null);
+                    Skin s = load(stem(f), Bounded.read(f, MOST_BYTES), null);
                     out.add(s);
                     names.put(s.name.toLowerCase(Locale.ROOT), s);
                 } catch (IOException | RuntimeException e) {
@@ -101,7 +101,7 @@ public final class Skins {
 
     /** slim is null when nobody says which arms the skin has; then the empty columns beside a thin arm tell. */
     private static Skin load(String name, byte[] png, Boolean slim) throws IOException {
-        NativeImage raw = NativeImage.read(new ByteArrayInputStream(png));
+        NativeImage raw = Png.skin(png);
         boolean thin = slim != null ? slim : raw.getHeight() == 64 && raw.getWidth() == 64 && (raw.getColorArgb(54, 24) >>> 24) == 0 && (raw.getColorArgb(55, 30) >>> 24) == 0;
         NativeImage img = SkinRemapInvoker.krs$remap(raw, name);
         Identifier id = Identifier.of(KrsVisuals.MOD_ID, "skin/" + count++);
@@ -119,13 +119,13 @@ public final class Skins {
             for (Path f : from) {
                 try {
                     if (!png(f) || Files.size(f) > MOST_BYTES) { bad++; continue; }
-                    byte[] data = Files.readAllBytes(f);
+                    byte[] data = Bounded.read(f, MOST_BYTES);
                     check(data);
                     Files.createDirectories(DIR);
                     Path to = DIR.resolve(f.getFileName().toString());
                     String n = stem(f);
                     for (int i = 2; Files.exists(to) && Files.mismatch(f, to) >= 0; i++) to = DIR.resolve(n + " (" + i + ").png");
-                    if (!Files.exists(to)) Files.write(to, data);
+                    if (!Files.exists(to)) Files.write(to, data, java.nio.file.StandardOpenOption.CREATE_NEW);
                     if (first == null) first = stem(to);
                 } catch (IOException | RuntimeException e) {
                     bad++;
@@ -139,7 +139,7 @@ public final class Skins {
     }
 
     private static void check(byte[] png) throws IOException {
-        try (NativeImage i = NativeImage.read(new ByteArrayInputStream(png))) {
+        try (NativeImage i = Png.skin(png)) {
             if (i.getWidth() != 64 || i.getHeight() != 64 && i.getHeight() != 32) throw new IOException("size");
         }
     }
@@ -175,7 +175,7 @@ public final class Skins {
                 check(f.png);
                 String file = name + " (pobrana)";
                 Files.createDirectories(DIR);
-                Files.write(DIR.resolve(file + ".png"), f.png);
+                Bounded.write(DIR.resolve(file + ".png"), f.png);
                 scan();
                 say(Lang.t("Pobrano skórkę: ", "Downloaded skin: ") + name);
                 MinecraftClient.getInstance().execute(() -> done.accept(file));
@@ -186,7 +186,7 @@ public final class Skins {
         });
     }
 
-    private static JsonObject json(byte[] b) { return JsonParser.parseString(new String(b, StandardCharsets.UTF_8)).getAsJsonObject(); }
+    private static JsonObject json(byte[] b) { return Bounded.json(new String(b, StandardCharsets.UTF_8)).getAsJsonObject(); }
 
     private static Found ely(String name) throws Exception {
         byte[] b = get("https://skinsystem.ely.by/textures/" + name);
@@ -209,7 +209,8 @@ public final class Skins {
         if (!textures.has("SKIN")) return null;
         JsonObject skin = textures.getAsJsonObject("SKIN");
         URI at = URI.create(skin.get("url").getAsString());
-        if (at.getHost() == null || !HOSTS.contains(at.getHost())) return null;
+        if (at.getHost() == null || !HOSTS.contains(at.getHost()) || at.getRawUserInfo() != null
+                || !("http".equals(at.getScheme()) || "https".equals(at.getScheme())) || at.getRawPath().isEmpty()) return null;
         byte[] png = get("https://" + at.getHost() + at.getRawPath());
         boolean slim = skin.has("metadata") && skin.get("metadata").isJsonObject() && skin.getAsJsonObject("metadata").has("model") && skin.getAsJsonObject("metadata").get("model").getAsString().equals("slim");
         return png == null ? null : new Found(png, slim ? Boolean.TRUE : null);
@@ -217,11 +218,8 @@ public final class Skins {
 
     private static byte[] get(String url) throws IOException, InterruptedException {
         if (http == null) http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(6)).followRedirects(HttpClient.Redirect.NEVER).build();
-        var answer = http.send(HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(8)).header("User-Agent", "Mozilla/5.0").build(), HttpResponse.BodyHandlers.ofInputStream());
-        try (var in = answer.body()) {
-            if (answer.statusCode() != 200) return null;
-            byte[] b = in.readNBytes(MOST_BYTES + 1);
-            return b.length == 0 || b.length > MOST_BYTES ? null : b;
-        }
+        var request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(8)).header("User-Agent", "Mozilla/5.0").build();
+        var answer = SmallResponse.get(http, request, MOST_BYTES);
+        return answer.statusCode() == 200 && answer.body().length > 0 ? answer.body() : null;
     }
 }

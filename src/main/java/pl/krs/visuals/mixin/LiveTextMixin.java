@@ -6,7 +6,7 @@ import net.minecraft.text.StringVisitable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import pl.krs.visuals.effect.LiveMode;
+import pl.krs.visuals.screen.LiveMode;
 
 /** Every text goes through here to be measured and drawn: the chat, the player list, names above heads, the scoreboard and all menus. */
 @Mixin(TextRenderer.class)

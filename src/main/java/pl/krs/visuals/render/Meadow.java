@@ -193,7 +193,7 @@ public final class Meadow {
         leaving.add(p);
     }
 
-    private static void forget() {
+    public static void forget() {
         for (Patch p : patches.values()) p.close();
         for (Patch p : leaving) p.close();
         patches.clear();
@@ -528,7 +528,7 @@ public final class Meadow {
         if (list.isEmpty()) return;
         Noise.picture();
         GroundMap.paint(world);
-        GpuBufferSlice wind = air(a, sx, sy, sz), transforms = RenderSystem.getDynamicUniforms().write(view, new Vector4f(1), new Vector3f(), new Matrix4f());
+        GpuBufferSlice wind = air(a, sx, sy, sz), transforms = Transforms.plain(view);
         var shape = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
         GpuBuffer index = shape.getIndexBuffer(most / 4 * 6);
         var atlas = mc.getTextureManager().getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);

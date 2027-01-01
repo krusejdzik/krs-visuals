@@ -1,11 +1,11 @@
 package pl.krs.visuals.effect;
 
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
-
 import pl.krs.visuals.render.Bendy;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Joints;
 import pl.krs.visuals.util.Lang;
 

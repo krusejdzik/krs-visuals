@@ -28,7 +28,7 @@ final class PanelPlan {
     static final List<Group> GROUPS = List.of(
             new Group("figure", Icon.PERSON, List.of("Wings", "ConeHat", "Halo", "Aura", "Cape", "CustomSkin", "Companion", "Trails", "Footprints", "JumpCircles", "Ride", "Emotes")),
             new Group("fight", Icon.TARGET, List.of("HitEffect", "HitColor", "TargetMarker", "Fatality", "DefeatEffect", "Crystals", "Totems", "TotemCount", "Shields", "ShieldColour", "ClearView", "SwordTrail", "SwingAnimation", "HeldArm", "ViewModel", "EnchantGlint")),
-            new Group("world", Icon.GLOBE, List.of("LivingSky", "LivingGrass", "Ambience", "Rain", "Snow", "Fog", "Fullbright", "GlowMotes", "GreyWorld", "PlaceAnimation", "BlockOutline")),
+            new Group("world", Icon.GLOBE, List.of("LivingSky", "LivingGrass", "LivingWater", "Ambience", "Rain", "Snow", "Fog", "Fullbright", "GlowMotes", "GreyWorld", "PlaceAnimation", "BlockOutline")),
             new Group("music", Icon.NOTE, List.of("MusicPanel", "SongText", "MusicPulse", "LiveEdit")),
             new Group("screen", Icon.MONITOR, List.of("Crosshair", "Hotbar", "ArmorStatus", "PotionTimers", "Compass", "InfoPanel", "Keystrokes", "ChatPlace", "Windows", "Zoom", "OwnBody", "MotionBlur", "LowFire")),
             new Group("settings", Icon.GEAR, List.of("Theme", "LiveMode", "GameMenu", "SharedEffects", "ServerPacks")));
@@ -43,7 +43,7 @@ final class PanelPlan {
             Map.entry("SongText", List.of("Text place", "Text motion", "Letter style", "Size")),
             Map.entry("LiveEdit", List.of("Intensity", "Dance style", "Dance", "Camera shake")),
             Map.entry("Companion", List.of("Pet", "Size", "In view")),
-            Map.entry("Theme", List.of("Style", "Panel layout", "Live preview")),
+            Map.entry("Theme", List.of("Performance", "Style", "Panel layout", "Live preview")),
             Map.entry("GameMenu", List.of("Menu sky", "Start screen figure", "New start screen", "New server list")),
             Map.entry("LiveMode", List.of("Hide my coordinates", "Hide my nick", "Instead of my nick", "Hide passwords")),
             Map.entry("SharedEffects", List.of("Show mine to others", "Seen from")),
@@ -58,6 +58,7 @@ final class PanelPlan {
             Map.entry("Windows", List.of("Look", "Background opacity")),
             Map.entry("Rain", List.of("When", "Rain amount", "Puddles", "Quality")),
             Map.entry("LivingGrass", List.of("Wind strength", "Grass blades", "Blade height", "Blade density")),
+            Map.entry("LivingWater", List.of("Wave size", "Water clarity", "Reflections", "Splashes")),
             Map.entry("Snow", List.of("When", "Amount of snow", "Snow on the ground", "Range")));
 
     /** Seen from the eyes only, so the camera stays there while they are being set. */

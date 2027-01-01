@@ -3,9 +3,11 @@ package pl.krs.visuals.effect;
 import net.minecraft.entity.player.SkinTextures;
 import net.minecraft.util.AssetInfo;
 import net.minecraft.util.Identifier;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -53,8 +55,8 @@ public class Cape extends Module {
         paint();
     }
 
-    private int first() { return useTheme.isOn() ? Theme.primary() : color.isGradient() ? color.getRaw() : color.get(); }
-    private int next() { return useTheme.isOn() ? Theme.secondary() : color.isGradient() ? color.getSecond() : ColorUtil.lerp(color.get(), 0xFFFFFFFF, 0.45f); }
+    private int first() { return useTheme.isOn() ? Bridges.STYLE.primary() : color.isGradient() ? color.getRaw() : color.get(); }
+    private int next() { return useTheme.isOn() ? Bridges.STYLE.secondary() : color.isGradient() ? color.getSecond() : ColorUtil.lerp(color.get(), 0xFFFFFFFF, 0.45f); }
     private void paint() {
         texture.paint(design.get(), time, first(), next());
         painted = true;

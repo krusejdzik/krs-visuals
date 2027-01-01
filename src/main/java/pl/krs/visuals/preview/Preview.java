@@ -30,7 +30,6 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.dimension.DimensionType;
@@ -44,9 +43,24 @@ import pl.krs.visuals.mixin.GameRendererAccessor;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
-import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.music.MusicPulse;
+import pl.krs.visuals.music.SongText;
 import pl.krs.visuals.render.Render3D;
 import pl.krs.visuals.render.ScreenPass;
+import pl.krs.visuals.screen.LowFire;
+import pl.krs.visuals.screen.MotionBlur;
+import pl.krs.visuals.screen.Zoom;
+import pl.krs.visuals.world.Ambience;
+import pl.krs.visuals.world.BlockOutline;
+import pl.krs.visuals.world.Fog;
+import pl.krs.visuals.world.Fullbright;
+import pl.krs.visuals.world.GlowMotes;
+import pl.krs.visuals.world.GreyWorld;
+import pl.krs.visuals.world.LivingGrass;
+import pl.krs.visuals.world.LivingSky;
+import pl.krs.visuals.world.PlaceAnimation;
+import pl.krs.visuals.world.Rain;
+import pl.krs.visuals.world.Snow;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -145,6 +159,8 @@ public final class Preview {
         PARTS.put(Companion.class, Companion::new);
         PARTS.put(Footprints.class, Footprints::new);
 
+        Module water = ModuleManager.getByName("LivingWater");
+        if (water != null) WORLDLY.put(water.getClass(), true);
         for (var c : java.util.List.of(Fullbright.class, Ambience.class, LivingGrass.class, SongText.class, LiveEdit.class, OwnBody.class)) WORLDLY.put(c, true);
         for (var c : java.util.List.of(GreyWorld.class, MotionBlur.class, LivingSky.class, Rain.class, Snow.class, Fog.class, Zoom.class, LowFire.class)) WORLDLY.put(c, false);
     }

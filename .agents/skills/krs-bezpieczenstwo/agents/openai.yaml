@@ -1,0 +1,4 @@
+interface:
+  display_name: "KRS • Ochrona danych"
+  short_description: "Ustawienia, sieć, instalatory i aktualizacje"
+  default_prompt: "Użyj $krs-bezpieczenstwo do sprawdzenia ochrony danych i bezpiecznego zachowania w razie błędu."

@@ -9,15 +9,13 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.lwjgl.BufferUtils;
-import pl.krs.visuals.effect.GameMenu;
-import pl.krs.visuals.effect.LivingSky;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 import pl.krs.visuals.util.ColorUtil;
 
@@ -28,7 +26,6 @@ import java.util.OptionalInt;
 public final class MenuScene {
     private static final RenderPipeline SKY = pipeline("menu_sky", "menu_sky", "living_sky", false, "Noise"), SHOW = pipeline("menu_show", "screen", "menu_show", false, "Scene"), OPEN = pipeline("menu_open", "screen", "menu_show", true, "Scene"),
             DAY = over("menu_day", "day_sky"), DUSK = over("menu_dusk", "living_sky");
-    private static Framebuffer small;
     private static GpuBuffer triangle;
     private static long last = System.nanoTime(), drawnAt;
     private static double time = 40, shown, mouseX, mouseY, change = 1;
@@ -71,7 +68,7 @@ public final class MenuScene {
     }
 
     private static void turnDay(double dt) {
-        int d = LivingSky.dayMode(), n = LivingSky.mode();
+        int d = Bridges.WORLD.dayMode(), n = Bridges.WORLD.sky();
         if (!own || d < 0) { day = false; dayMode = nightMode = -1; turnAt = 0; }
         else {
             turnAt += dt;
@@ -110,7 +107,7 @@ public final class MenuScene {
         if (now - drawnAt > 3_000_000_000L) shown = 0;
         drawnAt = now;
         if (mc.getOverlay() == null || shown > 0) shown += dt;
-        GameMenu m = GameMenu.get();
+        var m = Bridges.SCREEN.menu();
         double calm = 1 - Math.exp(-dt * 2.6);
         turn += (turnTo - turn) * calm; nod += (nodTo - nod) * calm; near += (nearTo - near) * calm;
         flight += (flightTo - flight) * (1 - Math.exp(-dt * (flightTo > flight ? 1.7 : 3.5)));
@@ -121,9 +118,9 @@ public final class MenuScene {
         if (asked) tint = tinted < 0.02 ? tintTo : ColorUtil.lerp(tint, tintTo, (float) (1 - Math.exp(-dt * 3.5)));
         tinted += ((asked ? 1 : 0) - tinted) * (1 - Math.exp(-dt * 3));
         way += dt * (0.25 + 1.5 * speed);
-        time += dt * (m == null ? 1 : m.speed()) * (1 + 1.5 * flight);
+        time += dt * (m.speed()) * (1 + 1.5 * flight);
         // another sky comes through a short darkness
-        int wanted = own ? LivingSky.mode() : m.sky();
+        int wanted = own ? Bridges.WORLD.sky() : m.sky();
         if (mode < 0) mode = wanted;
         change = Math.clamp(change + (mode == wanted ? dt : -dt) / 0.35, 0, 1);
         if (change == 0) mode = wanted;
@@ -132,8 +129,7 @@ public final class MenuScene {
 
         var target = mc.getFramebuffer();
         int high = Math.min(target.textureHeight, m.detail()), wide = Math.max(1, (int) ((long) target.textureWidth * high / Math.max(1, target.textureHeight)));
-        if (small == null) small = new SimpleFramebuffer("KRS menu", wide, high, false);
-        else if (small.textureWidth != wide || small.textureHeight != high) small.resize(wide, high);
+        Framebuffer small = ScreenTarget.MENU.use(wide, high, now);
 
         // the mouse turns the head a little
         var window = mc.getWindow();
@@ -146,15 +142,15 @@ public final class MenuScene {
         Vector3f forward = new Vector3f((float) (Math.sin(yaw) * Math.cos(pitch)), (float) Math.sin(pitch), (float) (Math.cos(yaw) * Math.cos(pitch)));
         Vector3f right = new Vector3f(0, 1, 0).cross(forward).normalize().negate(), up = new Vector3f(forward).cross(right).negate();
         float half = (float) Math.tan(Math.toRadians(58 - 10 * (1 - in) - near + 16 * speed) / 2);
-        int[] colours = LivingSky.colours();
+        int[] colours = Bridges.WORLD.colours();
         Matrix4f view = new Matrix4f(), extra = new Matrix4f().zero();
         view.setColumn(0, new Vector4f(right.mul(half * wide / high), 0));
         view.setColumn(1, new Vector4f(up.mul(half), 0));
         view.setColumn(2, new Vector4f(forward, 0));
         extra.setColumn(0, vec(colours[1], (float) time));
-        extra.setColumn(1, new Vector4f(0, LivingSky.light(), 0, 0));
+        extra.setColumn(1, new Vector4f(0, Bridges.WORLD.light(), 0, 0));
         Noise.picture();
-        Vector3f stars = new Vector3f(mode, LivingSky.amount(), LivingSky.falling() ? 1 : 0);
+        Vector3f stars = new Vector3f(mode, Bridges.WORLD.amount(), Bridges.WORLD.falling() ? 1 : 0);
         if (daylight <= 0 || dayMode < 0) pass(small, SKY, view, vec(colours[0], 1), stars, extra, Noise::bind);
         else {
             double x = 1 - daylight;
@@ -167,7 +163,7 @@ public final class MenuScene {
             Matrix4f more = new Matrix4f(extra);
             more.setColumn(2, sun);
             more.setColumn(3, vec(blue, 1));
-            if (sun.w < 1) pass(small, DAY, there, vec(colours[0], 1), new Vector3f(dayMode, LivingSky.clouds(), LivingSky.dayLight()), more, Noise::bind);
+            if (sun.w < 1) pass(small, DAY, there, vec(colours[0], 1), new Vector3f(dayMode, Bridges.WORLD.clouds(), Bridges.WORLD.dayLight()), more, Noise::bind);
             if (north) more.setColumn(2, new Vector4f(sun.x, sun.y, -sun.z, sun.w));
             if (sun.w > 0) pass(small, DUSK, view, vec(colours[0], 1), stars, more, Noise::bind);
         }

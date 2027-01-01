@@ -65,7 +65,16 @@ namespace KrsVisuals
             return new Instalacja(Path.Combine(roaming, ".minecraft"), Path.Combine(roaming, "KRS Visuals"));
         }
 
-        public static string Id { get { return Meta("wersja"); } }
+        public static string Id
+        {
+            get
+            {
+                string name = Meta("wersja");
+                if (!System.Text.RegularExpressions.Regex.IsMatch(name, @"\AKRS Visuals [0-9]{1,4}([.][0-9]{1,4}){1,3}\z"))
+                    throw new InvalidDataException("wersja");
+                return name;
+            }
+        }
         public static string ModVersion { get { return Meta("mod"); } }
         string Folder { get { return Path.Combine(minecraft, "versions", Id); } }
         public bool Installed { get { return File.Exists(Path.Combine(Folder, Id + ".json")); } }
@@ -93,6 +102,7 @@ namespace KrsVisuals
 
         static double ComputerMemory()
         {
+            if (Environment.OSVersion.Platform != PlatformID.Win32NT) return 0;
             var m = new MemoryStatus();
             return GlobalMemoryStatusEx(m) ? m.Total / 1073741824.0 : 0;
         }
@@ -107,10 +117,12 @@ namespace KrsVisuals
             foreach (string f in Profiles())
                 try
                 {
-                    var p = Child(Child(new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(File.ReadAllText(f, Encoding.UTF8)), "profiles"), Entry);
+                    var p = Child(Child(Parse(Read(f)), "profiles"), Entry);
                     if (p == null || !HasArgs(p)) return true;
                 }
-                catch (ArgumentException) { } // o uszkodzonej liście powie zapis
+                catch (Problem) { } // o uszkodzonej liście powie zapis
+                catch (IOException) { }
+                catch (ArgumentException) { }
                 catch (InvalidOperationException) { }
             return false;
         }
@@ -194,50 +206,93 @@ namespace KrsVisuals
             Tell(Check, Jezyk.T("Szukam folderu gry", "Looking for the game folder"), 0);
             if (!HasLauncher)
                 throw new Problem(Jezyk.T("Nie widzę launchera Minecrafta. Zainstaluj go z minecraft.net, włącz raz, zaloguj się i spróbuj ponownie.", "Minecraft Launcher not found. Install it from minecraft.net, open it once, sign in and try again."));
-            string fresh = Folder + ".nowy", old = Folder + ".stary";
-            Clear(fresh);
-            Clear(old);
+            // Przed zmianą katalogu sprawdzamy obie listy launchera i przygotowujemy nowe wpisy.
+            var plans = Profiles().Select(f => Prepare(f, AddEntry)).ToList();
+            string old = Recover(), fresh = Folder + ".nowy-" + Guid.NewGuid().ToString("N");
             Tell(Check, Jezyk.T("Launcher znaleziony", "Launcher found"), 0.6);
-            Unpack(fresh);
-            if (Directory.Exists(Folder))
+            bool moved = false, placed = false, first = !Directory.Exists(game);
+            string target = first ? game + ".nowa-" + Guid.NewGuid().ToString("N") : game;
+            Guard(fresh);
+            Guard(target);
+            if (Directory.Exists(fresh) || File.Exists(fresh) || first && (Directory.Exists(target) || File.Exists(target))) throw new Problem(InUse);
+            try
             {
-                KeepOwn(Path.Combine(fresh, "mods"));
-                Move(Folder, old);
+                Unpack(fresh);
+                if (Directory.Exists(Folder))
+                {
+                    KeepOwn(Path.Combine(fresh, "mods"), fresh);
+                    Move(Folder, old);
+                    moved = true;
+                }
+                Move(fresh, Folder);
+                placed = true;
+                bool copy = CopySettings && CanCopy;
+                if (first) Directory.CreateDirectory(target);
+                if (copy) CopyFromGame(target);
+                if (GivesMemory())
+                    Tell(Ram, string.Format(Jezyk.T("{0} GB z {1} GB, zmienisz to w launcherze", "{0} GB of {1} GB, you can change it in the launcher"), Memory, Math.Round(Computer)), 0.5);
+                Tell(List, Jezyk.T("Pozycja „KRS Visuals” obok przycisku Graj", "It will be next to the Play button"), 0.3);
+                Commit(plans, delegate {
+                    if (SetLanguage) SaveLanguage(target);
+                    if (first) Move(target, game);
+                });
             }
-            try { Move(fresh, Folder); }
             catch
             {
-                if (Directory.Exists(old) && !Directory.Exists(Folder)) Directory.Move(old, Folder);
+                if (placed) Move(Folder, fresh);
+                if (moved) Move(old, Folder);
                 throw;
             }
-            Clear(old);
-            bool copy = CopySettings && CanCopy;
-            Directory.CreateDirectory(game);
-            if (copy) CopyFromGame();
-            if (SetLanguage) SaveLanguage();
-            if (GivesMemory())
-                Tell(Ram, string.Format(Jezyk.T("{0} GB z {1} GB, zmienisz to w launcherze", "{0} GB of {1} GB, you can change it in the launcher"), Memory, Math.Round(Computer)), 0.5);
-            Tell(List, Jezyk.T("Pozycja „KRS Visuals” obok przycisku Graj", "It will be next to the Play button"), 0.3);
-            foreach (string f in Profiles().ToList()) Edit(f, AddEntry);
+            finally { Clear(fresh); if (first) Clear(target); }
+            if (moved) Clear(old);
+        }
+
+        static bool Document(string name)
+        {
+            return name == Id + ".json" || name == "CZYTAJ.txt" || name == "README.txt" || name == "LICENSE.txt" || name == "LICENSES-MODS.txt";
         }
 
         void Unpack(string to)
         {
+            // Detect a damaged payload before touching the installed version.
+            using (var input = Resource("wersja.zip"))
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                if (Convert.ToBase64String(sha.ComputeHash(input)) != Meta("sha256"))
+                    throw new Problem(Jezyk.T("Pliki instalatora są uszkodzone. Pobierz go ponownie.", "Damaged installer files. Download the installer again."));
+            }
             using (var zip = new ZipArchive(Resource("wersja.zip"), ZipArchiveMode.Read))
             {
                 int done = 0;
                 string top = Id + "/";
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 foreach (var e in zip.Entries)
                 {
-                    if (!e.FullName.StartsWith(top) || e.FullName.Contains("..")) throw new InvalidDataException(e.FullName);
+                    if (!e.FullName.StartsWith(top, StringComparison.Ordinal)) throw new InvalidDataException("wersja.zip");
                     string name = e.FullName.Substring(top.Length);
+                    // Akceptujemy wyłącznie pliki budowane przez paczka.py. Katalog docelowy jest nowy.
+                    if ((!Document(name) && !Ours.Any(m => name == "mods/" + m)) || !seen.Add(name) || e.Length < 1 || e.Length > 64L << 20)
+                        throw new InvalidDataException("wersja.zip");
                     done++;
                     if (!AddSpeed && Speed.Any(m => name == "mods/" + m) || name == "mods/" + Voice && !AddVoice) continue;
                     Tell(Files, Friendly(name) + (e.Length > 100000 ? "  ·  " + Size(e.Length) : ""), (double)done / zip.Entries.Count);
-                    string f = Path.Combine(to, name.Replace('/', '\\'));
+                    string f = Path.Combine(to, name.Replace('/', Path.DirectorySeparatorChar));
                     Directory.CreateDirectory(Path.GetDirectoryName(f));
-                    e.ExtractToFile(f, true);
+                    using (var input = e.Open())
+                    using (var output = new FileStream(f, FileMode.CreateNew, FileAccess.Write))
+                    {
+                        byte[] bytes = new byte[65536];
+                        long left = e.Length;
+                        int n;
+                        while ((n = input.Read(bytes, 0, bytes.Length)) > 0)
+                        {
+                            if ((left -= n) < 0) throw new InvalidDataException("wersja.zip");
+                            output.Write(bytes, 0, n);
+                        }
+                        if (left != 0) throw new InvalidDataException("wersja.zip");
+                    }
                 }
+                if (!seen.Contains(Id + ".json") || !Ours.All(m => seen.Contains("mods/" + m))) throw new InvalidDataException("wersja.zip");
             }
         }
 
@@ -265,23 +320,65 @@ namespace KrsVisuals
             return (bytes / 1048576.0).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo(Jezyk.T("pl-PL", "en-US"))) + " MB";
         }
 
-        void KeepOwn(string to)
+        // Każda kopia gracza zachowuje własną nazwę także po kolejnej deinstalacji.
+        static void Keep(string from, string folder)
         {
+            Guard(from);
+            Guard(folder);
+            Directory.CreateDirectory(folder);
+            string name = Path.GetFileName(from), to = Path.Combine(folder, name);
+            for (int i = 2; File.Exists(to) || Directory.Exists(to); i++)
+                to = Path.Combine(folder, Path.GetFileNameWithoutExtension(name) + " (" + i + ")" + Path.GetExtension(name));
+            if (Directory.Exists(from))
+            {
+                Directory.CreateDirectory(to);
+                foreach (string child in Directory.GetFileSystemEntries(from)) Keep(child, to);
+            }
+            else File.Copy(from, to);
+        }
+
+        void KeepOwn(string to, string extra)
+        {
+            if (!Directory.Exists(Folder)) return;
             var own = OwnMods();
             for (int i = 0; i < own.Count; i++)
             {
                 Tell(Own, Path.GetFileName(own[i]), (i + 1.0) / own.Count);
-                Directory.CreateDirectory(to);
-                File.Copy(own[i], Path.Combine(to, Path.GetFileName(own[i])), true);
+                Keep(own[i], to);
             }
+            foreach (string f in Directory.GetFileSystemEntries(Folder))
+                if (!Path.GetFileName(f).Equals("mods", StringComparison.OrdinalIgnoreCase) && !Document(Path.GetFileName(f))) Keep(f, extra);
         }
 
-        /// <summary>Mody dołożone przez gracza.</summary>
         List<string> OwnMods()
         {
             string mods = Path.Combine(Folder, "mods");
+            Guard(mods);
             if (!Directory.Exists(mods)) return new List<string>();
-            return Directory.GetFiles(mods).Where(f => !Ours.Contains(Path.GetFileName(f), StringComparer.OrdinalIgnoreCase)).ToList();
+            return Directory.GetFileSystemEntries(mods).Where(f => !Ours.Contains(Path.GetFileName(f), StringComparer.OrdinalIgnoreCase)).ToList();
+        }
+
+        static void Guard(string file)
+        {
+            try
+            {
+                if ((File.GetAttributes(file) & FileAttributes.ReparsePoint) != 0)
+                    throw new Problem(Jezyk.T("Nie można zmienić dowiązania. Sprawdź foldery gry.", "Cannot modify a link. Check the game folders."));
+            }
+            catch (FileNotFoundException) { }
+            catch (DirectoryNotFoundException) { }
+        }
+
+        string Recover()
+        {
+            Guard(Path.Combine(minecraft, "versions"));
+            Guard(Folder);
+            Guard(game);
+            string old = Folder + ".stary";
+            Guard(old);
+            if (Directory.Exists(old) && !Directory.Exists(Folder) && File.Exists(Path.Combine(old, Id + ".json"))) Move(old, Folder);
+            if (Directory.Exists(Folder) && !Installed) throw new Problem(Jezyk.T("Folder wersji zawiera nieznane pliki. Zachowano je bez zmian.", "Unrecognized version folder. Files were left in place."));
+            return Directory.Exists(old) ? old + "-" + Guid.NewGuid().ToString("N") : old;
         }
 
         string LanguageFile { get { return Path.Combine(game, "config", "krsvisuals-jezyk.txt"); } }
@@ -297,33 +394,51 @@ namespace KrsVisuals
             }
         }
 
-        void SaveLanguage()
+        static void SaveLanguage(string target)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(LanguageFile));
-            File.WriteAllText(LanguageFile, Jezyk.T("pl", "en"));
+            string dir = Path.Combine(target, "config"), file = Path.Combine(dir, "krsvisuals-jezyk.txt");
+            Guard(dir);
+            Guard(file);
+            Directory.CreateDirectory(dir);
+            string fresh = file + "." + Guid.NewGuid().ToString("N");
+            try
+            {
+                using (var stream = new FileStream(fresh, FileMode.CreateNew, FileAccess.Write))
+                using (var writer = new StreamWriter(stream, new UTF8Encoding(false))) writer.Write(Jezyk.T("pl", "en"));
+                if (File.Exists(file)) File.Replace(fresh, file, null);
+                else File.Move(fresh, file);
+            }
+            finally { if (File.Exists(fresh)) File.Delete(fresh); }
         }
 
-        void CopyFromGame()
+        void CopyFromGame(string target)
         {
             string servers = Path.Combine(minecraft, "servers.dat"), options = Path.Combine(minecraft, "options.txt");
             Tell(Settings, Jezyk.T("Lista serwerów", "Server list"), 0.4);
-            if (File.Exists(servers)) File.Copy(servers, Path.Combine(game, "servers.dat"));
+            Guard(servers);
+            Guard(options);
+            if (File.Exists(servers)) File.Copy(servers, Path.Combine(target, "servers.dat"));
             Tell(Settings, Jezyk.T("Klawisze, głośność i czułość myszy", "Keys, volume and mouse sensitivity"), 1);
             if (File.Exists(options))
             {
                 // bez numeru wersji gra uznaje plik za bardzo stary i odrzuca cały; klawisze zapisane liczbami są sprzed 1.13
-                var rows = File.ReadAllLines(options).Where(r => Safe.Any(r.StartsWith) && (!r.StartsWith("key_") || r.Contains(":key.")));
-                File.WriteAllLines(Path.Combine(game, "options.txt"), new[] { "version:" + Meta("dane") }.Concat(rows), new UTF8Encoding(false));
+                var rows = Read(options).Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Where(r => Safe.Any(prefix => r.StartsWith(prefix, StringComparison.Ordinal)) && (!r.StartsWith("key_") || r.Contains(":key.")));
+                File.WriteAllLines(Path.Combine(target, "options.txt"), new[] { "version:" + Meta("dane") }.Concat(rows), new UTF8Encoding(false));
             }
         }
 
         public void Uninstall()
         {
             Tell(OffList, Jezyk.T("Twoje inne wersje zostają", "Your other versions stay"), 0.5);
-            foreach (string f in Profiles().ToList()) Edit(f, p => p.Remove(Entry));
-            KeepOwn(Path.Combine(game, "twoje-mody"));
+            var plans = Profiles().Select(f => Prepare(f, p => p.Remove(Entry))).ToList();
+            string old = Recover();
+            KeepOwn(Path.Combine(game, "twoje-mody"), Path.Combine(game, "twoje-pliki"));
             Tell(Erase, Jezyk.T("Światy i ustawienia zostają", "Worlds and settings stay"), 0.5);
-            Clear(Folder);
+            bool moved = Directory.Exists(Folder);
+            if (moved) Move(Folder, old);
+            try { Commit(plans); }
+            catch { if (moved) Move(old, Folder); throw; }
+            if (moved) Clear(old);
         }
 
         static void Move(string from, string to)
@@ -368,23 +483,79 @@ namespace KrsVisuals
             profiles[Entry] = p;
         }
 
-        static void Edit(string file, Action<IDictionary<string, object>> change)
+        const int MaxText = 16 << 20;
+
+        static string Read(string file)
         {
-            var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            Guard(file);
+            using (var f = File.OpenRead(file))
+            {
+                if (f.Length > MaxText) throw new Problem(Jezyk.T("Plik ustawień jest zbyt duży.", "Settings file is too large."));
+                using (var input = new StreamReader(f, new UTF8Encoding(false, true))) return input.ReadToEnd();
+            }
+        }
+
+        static Dictionary<string, object> Parse(string text)
+        {
+            var json = new JavaScriptSerializer { MaxJsonLength = MaxText, RecursionLimit = 64 };
+            return json.Deserialize<Dictionary<string, object>>(text);
+        }
+
+        class Edit
+        {
+            public string FileName, Before, After;
+        }
+
+        static Edit Prepare(string file, Action<IDictionary<string, object>> change)
+        {
+            Guard(file + ".krs-kopia");
+            if (Directory.Exists(file + ".krs-kopia")) throw new Problem(InUse);
+            string before = Read(file);
             Dictionary<string, object> root;
-            try { root = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(file, Encoding.UTF8)); }
+            try { root = Parse(before); }
             catch (ArgumentException) { root = null; }
             catch (InvalidOperationException) { root = null; }
-            if (root == null) throw new Problem(string.Format(Jezyk.T("Lista launchera ({0}) jest uszkodzona. Włącz launcher, zamknij go i spróbuj ponownie.",
-                "The launcher's list ({0}) is damaged. Open the launcher, close it and try again."), Path.GetFileName(file)));
-            object list;
-            var profiles = root.TryGetValue("profiles", out list) ? list as Dictionary<string, object> : null;
+            object list, existing;
+            if (root == null || root.TryGetValue("profiles", out list) && !(list is Dictionary<string, object>))
+                throw new Problem(string.Format(Jezyk.T("Lista launchera ({0}) jest uszkodzona. Włącz launcher, zamknij go i spróbuj ponownie.",
+                    "The launcher's list ({0}) is damaged. Open the launcher, close it and try again."), Path.GetFileName(file)));
+            var profiles = Child(root, "profiles");
             if (profiles == null) root["profiles"] = profiles = new Dictionary<string, object>();
+            if (profiles.TryGetValue(Entry, out existing) && !(existing is Dictionary<string, object>))
+                throw new Problem(Jezyk.T("Pozycja KRS Visuals jest uszkodzona.", "The KRS Visuals entry is damaged."));
             change(profiles);
-            // najpierw obok, potem podmiana z kopią poprzedniej: przerwany zapis niczego nie psuje
-            string fresh = file + ".krs-nowy";
-            File.WriteAllText(fresh, json.Serialize(root), new UTF8Encoding(false));
-            File.Replace(fresh, file, file + ".krs-kopia");
+            var json = new JavaScriptSerializer { MaxJsonLength = MaxText, RecursionLimit = 64 };
+            string after = json.Serialize(root);
+            if (Encoding.UTF8.GetByteCount(after) > MaxText) throw new InvalidDataException("launcher");
+            return new Edit { FileName = file, Before = before, After = after };
+        }
+
+        static void Commit(List<Edit> plans, Action finish = null)
+        {
+            var saved = new Stack<Edit>();
+            try
+            {
+                foreach (var plan in plans)
+                {
+                    string file = plan.FileName, fresh = file + ".krs-" + Guid.NewGuid().ToString("N");
+                    try
+                    {
+                        using (var f = new FileStream(fresh, FileMode.CreateNew, FileAccess.Write))
+                        using (var w = new StreamWriter(f, new UTF8Encoding(false))) w.Write(plan.After);
+                        if (Read(file) != plan.Before) throw new Problem(InUse);
+                        File.Replace(fresh, file, file + ".krs-kopia");
+                        saved.Push(plan);
+                    }
+                    finally { if (File.Exists(fresh)) File.Delete(fresh); }
+                }
+                if (finish != null) finish();
+            }
+            catch
+            {
+                foreach (var plan in saved)
+                    if (Read(plan.FileName) == plan.After) File.Replace(plan.FileName + ".krs-kopia", plan.FileName, null);
+                throw;
+            }
         }
     }
 }

@@ -2,26 +2,32 @@ package pl.krs.visuals.update;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.Version;
+import net.fabricmc.loader.api.metadata.CustomValue;
 import net.fabricmc.loader.api.metadata.version.VersionPredicate;
 import pl.krs.visuals.KrsVisuals;
-import pl.krs.visuals.effect.Theme;
+import pl.krs.visuals.bridge.Bridges;
+import pl.krs.visuals.util.Bounded;
 
+import java.io.DataOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.StringReader;
+import java.io.StringWriter;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.util.List;
 import java.util.Properties;
@@ -43,7 +49,7 @@ public final class Updater {
 
     private static final String LIST = "https://krusejdzik.github.io/krs-visuals/api/latest.json", FILES = "https://github.com/krusejdzik/krs-visuals/releases/download/";
     public static final String PAGE = "https://github.com/krusejdzik/krs-visuals/releases/latest";
-    private static final long MOST = 64L << 20;
+    private static volatile String installed = "";
 
     private static volatile State state = State.NONE;
     private static volatile String version = "", notes = "";
@@ -82,8 +88,12 @@ public final class Updater {
     public static void init() {
         FabricLoader loader = FabricLoader.getInstance();
         if (loader.isDevelopmentEnvironment()) return;
-        mine = loader.getModContainer(KrsVisuals.MOD_ID).map(ModContainer::getOrigin).filter(o -> o.getKind() == net.fabricmc.loader.api.metadata.ModOrigin.Kind.PATH)
-                .flatMap(o -> o.getPaths().stream().findFirst()).filter(p -> Files.isRegularFile(p) && p.toString().endsWith(".jar")).map(Path::toAbsolutePath).orElse(null);
+        var mod = loader.getModContainer(KrsVisuals.MOD_ID);
+        // Only a standard build can receive a full release from the current update channel.
+        var edition = mod.map(m -> m.getMetadata().getCustomValue("krsvisuals:edition")).orElse(null);
+        if (edition == null || edition.getType() != CustomValue.CvType.STRING || !"full".equals(edition.getAsString())) return;
+        mine = mod.map(ModContainer::getOrigin).filter(o -> o.getKind() == net.fabricmc.loader.api.metadata.ModOrigin.Kind.PATH)
+                .flatMap(o -> o.getPaths().stream().findFirst()).filter(p -> Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS) && p.toString().endsWith(".jar")).map(p -> p.toAbsolutePath().normalize()).orElse(null);
         if (mine == null) return;
         ClientLifecycleEvents.CLIENT_STARTED.register(mc -> background(Updater::look));
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> leave());
@@ -114,7 +124,7 @@ public final class Updater {
 
     /** The text of a small file, which is then gone; empty when there is none. A damaged one must not stop the updates. */
     private static String once(Path p) {
-        try { return Files.exists(p) ? Files.readString(p).strip() : ""; } catch (IOException e) { return ""; } finally { drop(p); }
+        try { return Files.exists(p) ? Bounded.text(p, 128).strip() : ""; } catch (IOException e) { return ""; } finally { drop(p); }
     }
 
     private static void drop(Path p) {
@@ -133,18 +143,22 @@ public final class Updater {
 
     private static void look() {
         try {
+            if (Files.isSymbolicLink(folder())) throw new IOException("linked update directory");
             String now = once(done()), before = once(tried());
             if (now.equals(KrsVisuals.VERSION)) { version = now; state = State.NEWS; }
             stuck = Release.newer(before, KrsVisuals.VERSION);
             if (stuck) KrsVisuals.LOGGER.warn("KRS update: {} could not be put in place, see podmiana.txt", before);
-            if (Theme.updates().equals("Off")) return;
+            if (Bridges.PREFERENCES.updates().equals("Off")) return;
+            installed = Swap.sha256(mine);
+            // If another instance already replaced the loaded version we must not supersede it.
+            metadata(mine, KrsVisuals.VERSION);
             String kept = kept();
             if (!kept.isEmpty()) { version = kept; state = State.READY; }
             Release r = Release.read(new String(get(LIST, 1 << 20), StandardCharsets.UTF_8));
             if (r == null) return;
             asked = true;
             if (r.version().equals(version) || version.isEmpty() && r.version().equals(KrsVisuals.VERSION)) notes = changes(r.notes());
-            if (!Release.newer(r.version(), KrsVisuals.VERSION) || r.version().equals(kept)) return;
+            if (!Release.newer(r.version(), KrsVisuals.VERSION) || !kept.isEmpty() && !Release.newer(r.version(), kept)) return;
             // without a signature the release is not finished yet; without a good one nothing is said about it at all
             String sign = new String(get(file(r.version()) + ".sig", 1 << 10), StandardCharsets.US_ASCII);
             if (Release.sha(Release.KEY, r.version(), sign) == null) throw new IOException("the author did not sign " + r.version());
@@ -154,14 +168,16 @@ public final class Updater {
             version = r.version();
             notes = changes(r.notes());
             state = fits(r) && !same(unfit(), unfitting(version)) ? State.FOUND : State.PACK;
-            if (state == State.FOUND && kind == Kind.FOLDER && Theme.updates().equals("In the background")) take();
+            if (state == State.FOUND && kind == Kind.FOLDER && Bridges.PREFERENCES.updates().equals("In the background")) take();
         } catch (Exception e) {
             KrsVisuals.LOGGER.info("KRS update: {}", e.toString());
         }
     }
 
-    /** The text of the .sig file, and the SHA-256 of the waiting file at the moment its signature was checked. */
-    private static volatile String signature = "", checked = "";
+    /** Shutdown can overlap the background check. Never pair one version with another file's digest. */
+    private record Pending(String version, String sha) {}
+    private static volatile Pending checked;
+    private static volatile String signature = "";
 
     private static String file(String v) { return FILES + "v" + v + "/krs-visuals-" + v + ".jar"; }
 
@@ -169,7 +185,7 @@ public final class Updater {
     static String changes(String notes) { return notes.replace("\r", "").split("\n---\n", 2)[0].strip().transform(s -> s.length() > 8000 ? s.substring(0, 8000) : s); }
 
     private static boolean same(Path p, String text) {
-        try { return Files.exists(p) && Files.readString(p).equals(text); } catch (IOException e) { return false; }
+        try { return Files.exists(p) && Bounded.text(p, 1 << 20).equals(text); } catch (IOException e) { return false; }
     }
 
     private static String unfitting(String v) {
@@ -188,20 +204,20 @@ public final class Updater {
     /** The version that waits from an earlier game, checked again; whatever does not fit is removed. */
     private static String kept() {
         if (!Files.exists(about()) || !Files.exists(fresh())) return "";
-        try {
+        try (var one = Swap.lock(folder()); var held = one.lock()) {
             Properties p = new Properties();
-            try (var in = Files.newBufferedReader(about())) { p.load(in); }
+            p.load(new StringReader(Bounded.text(about(), 4096)));
             String v = p.getProperty("version", ""), s = Swap.sha256(fresh());
-            if (Release.newer(v, KrsVisuals.VERSION) && s.equals(Release.sha(Release.KEY, v, p.getProperty("signature", "")))) {
+            if (Release.stable(v) && Release.newer(v, KrsVisuals.VERSION) && s.equals(Release.sha(Release.KEY, v, p.getProperty("signature", "")))) {
                 check(fresh(), v);
-                checked = s;
+                checked = new Pending(v, s);
                 return v;
             }
+            drop(about());
+            drop(fresh());
         } catch (Exception e) {
             KrsVisuals.LOGGER.info("KRS update: {}", e.toString());
         }
-        drop(about());
-        drop(fresh());
         return "";
     }
 
@@ -210,16 +226,18 @@ public final class Updater {
     private static synchronized void take() {
         if (state != State.FOUND && state != State.FAILED) return;
         String v = version, sign = signature;
-        Path half = folder().resolve("nowa-" + ProcessHandle.current().pid() + ".czesc"); // a second game has its own
+        Path half = null;
         part = 0;
         state = State.FETCHING;
         try {
             Files.createDirectories(folder());
-            try (InputStream in = open(file(v)); OutputStream out = Files.newOutputStream(half)) {
+            if (!Files.isDirectory(folder(), LinkOption.NOFOLLOW_LINKS)) throw new IOException("unsafe update directory");
+            half = Files.createTempFile(folder(), "nowa-", ".czesc");
+            try (InputStream in = open(file(v)); OutputStream out = Files.newOutputStream(half, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
                 byte[] b = new byte[1 << 16];
                 long sum = 0;
                 for (int n; (n = in.read(b)) > 0; ) {
-                    if ((sum += n) > MOST) throw new IOException("too large");
+                    if ((sum += n) > Swap.MOST) throw new IOException("too large");
                     out.write(b, 0, n);
                     part = size > 0 ? Math.min(1, sum / (float) size) : 0;
                 }
@@ -227,25 +245,29 @@ public final class Updater {
             String sha = Swap.sha256(half);
             if (!sha.equals(Release.sha(Release.KEY, v, sign))) throw new IOException("the signature does not fit the file");
             check(half, v);
-            Files.deleteIfExists(about());
-            Files.move(half, fresh(), StandardCopyOption.REPLACE_EXISTING);
+
             Properties p = new Properties();
             p.setProperty("version", v);
             p.setProperty("signature", sign.strip());
-            try (var out = Files.newBufferedWriter(about())) { p.store(out, null); }
-            checked = sha;
+            StringWriter info = new StringWriter();
+            p.store(info, null);
+            try (var one = Swap.lock(folder()); var held = one.lock()) {
+                Files.move(half, fresh(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                Swap.note(about(), info.toString());
+            }
+            checked = new Pending(v, sha);
             state = State.READY;
             KrsVisuals.LOGGER.info("KRS update: {} is ready", v);
         } catch (Unfit e) {
             // trying again would change nothing: it waits for other versions of the mods it needs
             KrsVisuals.LOGGER.info("KRS update: {} {}", v, e.getMessage());
             state = State.PACK;
-            try { Files.writeString(unfit(), unfitting(v)); } catch (IOException ignored) {}
+            try { Swap.note(unfit(), unfitting(v)); } catch (IOException ignored) {}
         } catch (Exception e) {
             KrsVisuals.LOGGER.warn("KRS update: {}", e.toString());
             state = State.FAILED;
         } finally {
-            drop(half);
+            if (half != null) drop(half);
         }
     }
 
@@ -258,13 +280,22 @@ public final class Updater {
         return false;
     }
 
-    /** The file is this mod in this version and everything it needs is here, so the next start will not stop on it. */
-    private static void check(Path jar, String v) throws Exception {
-        JsonObject m;
-        try (ZipFile z = new ZipFile(jar.toFile()); InputStream in = z.getInputStream(z.getEntry("fabric.mod.json"))) {
-            m = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
+    static JsonObject metadata(Path jar, String version) throws IOException {
+        try (ZipFile z = new ZipFile(jar.toFile())) {
+            var entry = z.getEntry("fabric.mod.json");
+            if (entry == null || entry.isDirectory()) throw new IOException("missing mod metadata");
+            try (var in = z.getInputStream(entry)) {
+                JsonObject m = Bounded.json(new String(Bounded.read(in, 256 << 10), StandardCharsets.UTF_8)).getAsJsonObject();
+                if (!KrsVisuals.MOD_ID.equals(m.get("id").getAsString()) || !version.equals(m.get("version").getAsString()))
+                    throw new IOException("another mod or version");
+                return m;
+            }
         }
-        if (!m.get("id").getAsString().equals(KrsVisuals.MOD_ID) || !m.get("version").getAsString().equals(v)) throw new IOException("another mod or version");
+    }
+
+    /** The file is this mod in this version and everything it needs is here. */
+    private static void check(Path jar, String v) throws Exception {
+        JsonObject m = metadata(jar, v);
         for (var need : m.getAsJsonObject("depends").entrySet()) {
             var mod = FabricLoader.getInstance().getModContainer(need.getKey()).orElseThrow(() -> new Unfit("needs " + need.getKey()));
             if (!fits(need.getValue(), mod.getMetadata().getVersion())) throw new Unfit("needs " + need.getKey() + " " + need.getValue());
@@ -275,27 +306,50 @@ public final class Updater {
         }
     }
 
-    /** The game is closing: a separate Java waits for its end and changes the file. */
+    /** The game is closing. Give a clean helper its instructions through a private pipe, including Unicode paths. */
     private static void leave() {
-        if (state != State.READY || Theme.updates().equals("Off")) return;
+        if (state != State.READY || Bridges.PREFERENCES.updates().equals("Off")) return;
+        Pending ready = checked;
+        if (ready == null || !ready.version.equals(version)) return;
         try {
-            String name = "pl/krs/visuals/update/Swap.class";
-            Path tool = folder().resolve(name), log = folder().resolve("podmiana.txt");
-            Files.createDirectories(tool.getParent());
-            // a copy outside our jar: running from the jar would hold the very file that is to be changed
-            try (InputStream in = Updater.class.getClassLoader().getResourceAsStream(name)) { Files.copy(in, tool, StandardCopyOption.REPLACE_EXISTING); }
-            boolean windows = System.getProperty("os.name").startsWith("Windows");
-            Path java = Path.of(System.getProperty("java.home"), "bin", windows ? "javaw.exe" : "java");
-            String to = mine.getFileName().toString().replace(KrsVisuals.VERSION, version);
-            // the paths go in a file, because a command line loses letters that Windows does not have in its code page
-            String pid = Long.toString(ProcessHandle.current().pid());
-            Path task = folder().resolve("zadanie-" + pid + ".txt");
-            Files.write(task, List.of(pid, mine.toString(), fresh().toString(), mine.resolveSibling(to).toString(), folder().resolve("poprzednia.kopia").toString(), checked, done().toString(), version));
-            Files.writeString(tried(), version);
-            new ProcessBuilder(List.of(java.toString(), "-Xmx64m", "-cp", ".", Swap.class.getName(), task.getFileName().toString()))
-                    .directory(folder().toFile()).redirectErrorStream(true).redirectOutput(log.toFile()).start();
+            if (!Files.isDirectory(folder(), LinkOption.NOFOLLOW_LINKS) || !Release.stable(ready.version)
+                    || !Release.newer(ready.version, KrsVisuals.VERSION) || !Swap.sha256(mine).equals(installed)
+                    || !Swap.sha256(fresh()).equals(ready.sha)) throw new IOException("files changed before restart");
+            String to = mine.getFileName().toString().replace(KrsVisuals.VERSION, ready.version);
+            Swap.note(tried(), ready.version);
+            launch(folder(), ProcessHandle.current().pid(), mine, mine.resolveSibling(to), installed, ready.sha, ready.version);
         } catch (Exception e) {
             KrsVisuals.LOGGER.warn("KRS update", e);
+        }
+    }
+
+    static Process launch(Path dir, long pid, Path old, Path target, String before, String sha, String version) throws IOException {
+        if (!Files.isDirectory(dir, LinkOption.NOFOLLOW_LINKS)) throw new IOException("unsafe update directory");
+        Path worker = Files.createTempDirectory(dir, "swap-");
+        try {
+            Path tool = worker.resolve(Swap.CLASS);
+            Files.createDirectories(tool.getParent());
+            // Holding our jar open would prevent its replacement on Windows.
+            try (InputStream in = Swap.class.getResourceAsStream("/" + Swap.CLASS)) {
+                if (in == null) throw new IOException("missing update helper");
+                Files.copy(in, tool);
+            }
+            boolean windows = System.getProperty("os.name").startsWith("Windows");
+            Path java = Path.of(System.getProperty("java.home"), "bin", windows ? "javaw.exe" : "java");
+            Process child = new ProcessBuilder(List.of(java.toString(), "-Xmx64m", "-cp", worker.getFileName().toString(), Swap.class.getName()))
+                    .directory(dir.toFile()).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+            try (var out = new DataOutputStream(child.getOutputStream())) {
+                out.writeLong(pid);
+                out.writeUTF(old.toString());
+                out.writeUTF(target.toString());
+                out.writeUTF(before);
+                out.writeUTF(sha);
+                out.writeUTF(version);
+            }
+            return child;
+        } catch (IOException e) {
+            Swap.clean(worker);
+            throw e;
         }
     }
 
@@ -306,13 +360,15 @@ public final class Updater {
 
     /** Releases are kept by GitHub on hosts of its own; any other place is refused. */
     static final Predicate<URI> OURS = u -> "https".equals(u.getScheme()) && u.getHost() != null
-            && (u.getHost().equals("krusejdzik.github.io") || u.getHost().equals("github.com") || u.getHost().endsWith(".githubusercontent.com"));
+            && u.getRawUserInfo() == null && (u.getPort() == -1 || u.getPort() == 443) && u.getRawFragment() == null
+            && switch (u.getHost()) {
+                case "krusejdzik.github.io", "github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com" -> true;
+                default -> false;
+            };
 
     private static byte[] get(String address, int most) throws Exception {
         try (InputStream in = open(address)) {
-            byte[] b = in.readNBytes(most + 1);
-            if (b.length > most) throw new IOException("too large");
-            return b;
+            return Bounded.read(in, most);
         }
     }
 
@@ -324,7 +380,8 @@ public final class Updater {
             if (!allowed.test(u)) throw new IOException("another address: " + u.getHost());
             var got = http.send(HttpRequest.newBuilder(u).timeout(Duration.ofSeconds(30)).header("User-Agent", "KRS-Visuals").build(), HttpResponse.BodyHandlers.ofInputStream());
             int c = got.statusCode();
-            if (c == 200) { size = got.headers().firstValueAsLong("Content-Length").orElse(0); 
+            if (c == 200) {
+                size = got.headers().firstValueAsLong("Content-Length").orElse(0);
                 // a connection that has gone silent ends here, and the window can say that the download failed
                 InputStream body = got.body();
                 CompletableFuture.delayedExecutor(LONGEST, TimeUnit.SECONDS).execute(() -> { try { body.close(); } catch (IOException ignored) {} });

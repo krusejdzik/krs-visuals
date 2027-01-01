@@ -9,15 +9,15 @@ import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
 import net.minecraft.client.gui.screen.world.WorldIcon;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.network.ServerInfo;
-import net.minecraft.client.texture.NativeImage;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.WorldSavePath;
-import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.render.MenuScene;
+import pl.krs.visuals.screen.GameMenu;
 import pl.krs.visuals.util.Lang;
+import pl.krs.visuals.util.Png;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -132,14 +132,14 @@ public final class JoinShow {
         else if (mc.getServer() != null) {
             name = mc.getServer().getSaveProperties().getLevelName();
             Path p = mc.getServer().getSavePath(WorldSavePath.ROOT).resolve("icon.png");
-            try { if (Files.isRegularFile(p)) bytes = Files.readAllBytes(p); } catch (Exception ignored) {}
+            try { if (Files.isRegularFile(p)) bytes = pl.krs.visuals.util.Bounded.read(p, Png.ICON_BYTES); } catch (Exception ignored) {}
             id = "join-world";
         } else return;
         pictured = true;
         if (bytes == null) return;
         try {
             icon = WorldIcon.forServer(mc.getTextureManager(), id);
-            icon.load(NativeImage.read(bytes));
+            icon.load(Png.icon(bytes));
         } catch (Throwable e) { drop(); }
     }
 

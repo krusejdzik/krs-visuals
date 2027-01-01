@@ -1,12 +1,13 @@
 package pl.krs.visuals.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import java.util.List;
 import net.minecraft.resource.ResourcePackManager;
 import net.minecraft.resource.ResourcePackProfile;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import pl.krs.visuals.effect.ServerPacks;
+import pl.krs.visuals.screen.ServerPacks;
+
+import java.util.List;
 
 /** The pack of a server really is loaded, only below the textures of the game and of the player instead of above them. */
 @Mixin(ResourcePackManager.class)

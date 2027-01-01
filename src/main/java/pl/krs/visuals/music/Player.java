@@ -62,7 +62,7 @@ public final class Player {
 
     public static void load() {
         Properties p = new Properties();
-        if (Files.exists(STATE)) try (var in = Files.newInputStream(STATE)) {
+        if (Files.exists(STATE)) try (var in = new java.io.ByteArrayInputStream(pl.krs.visuals.util.Bounded.read(STATE, 16384))) {
             p.load(in);
             volume = Math.max(0, Math.min(100, Integer.parseInt(p.getProperty("volume", "60"))));
             shuffle = Boolean.parseBoolean(p.getProperty("shuffle"));
@@ -86,7 +86,11 @@ public final class Player {
             p.setProperty("shuffle", String.valueOf(s));
             p.setProperty("repeat", r.name());
             p.setProperty("source", from.name());
-            try (var out = Files.newOutputStream(STATE)) { p.store(out, null); } catch (IOException e) { KrsVisuals.LOGGER.warn("KRS player: {}", e.toString()); }
+            try {
+                var out = new java.io.StringWriter();
+                p.store(out, null);
+                pl.krs.visuals.util.Bounded.write(STATE, out.toString());
+            } catch (IOException e) { KrsVisuals.LOGGER.warn("KRS player: {}", e.toString()); }
         });
     }
 
