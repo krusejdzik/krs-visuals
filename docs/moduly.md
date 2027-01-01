@@ -46,7 +46,7 @@ W [ClientModules](../src/main/java/pl/krs/visuals/assembly/ClientModules.java) z
 | `effects` | `cinema` | `LiveEdit` |
 | `world` | `terrain` | `GlowMotes`, `BlockOutline`, `PlaceAnimation`, `LivingGrass` |
 | `world` | `weather` | `LivingSky`, `Rain`, `Snow`, `Fog`, `Ambience` |
-| `world` | `lighting` | `GreyWorld`, `Fullbright` |
+| `world` | `lighting` | `LivingLight`, `GreyWorld`, `Fullbright` |
 | `screen` | `controls` | `Crosshair`, `Zoom`, `SlotLock`, `Keystrokes` |
 | `screen` | `hud` | `Hotbar`, `InfoPanel`, `Compass`, `ChatPlace`, `ArmorStatus`, `PotionTimers` |
 | `screen` | `interface` | `GameMenu`, `Windows`, `LowFire`, `MotionBlur` |
@@ -63,14 +63,14 @@ W [ClientModules](../src/main/java/pl/krs/visuals/assembly/ClientModules.java) z
 | --- | --- | --- |
 | [StylePack](../src/main/java/pl/krs/visuals/style/StylePack.java) | Wspólna paleta, ustawienia lokalne i budżet klatki | `StyleBridge` udostępnia modułom odczyt kolorów i jakości. Osobny interfejs `StyleBridge.Client` zbiera pomiar czasu klatek i obsługuje preferencje aktualizacji w kodzie klienta. |
 | [EffectsPack](../src/main/java/pl/krs/visuals/effect/EffectsPack.java) | Postać, ruch, walka, przedmioty i kamera | `EffectsBridge` udostępnia stan kamery, renderowanie edycji i kontrolę prywatności. |
-| [WorldPack](../src/main/java/pl/krs/visuals/world/WorldPack.java) | Teren, opady, niebo i światło | `WorldBridge` udostępnia kierunek światła, pogodę i parametry nieba. |
+| [WorldPack](../src/main/java/pl/krs/visuals/world/WorldPack.java) | Teren, opady, niebo, światło i cienie | `WorldBridge` udostępnia kierunek światła, pogodę i parametry nieba. Uruchamia też Żywe światło. W jakości pełnej renderer oblicza cienie z kształtu pobliskich bloków i pozy widocznych zwierząt. |
 | [ScreenPack](../src/main/java/pl/krs/visuals/screen/ScreenPack.java) | HUD, celownik, blokada slotów, układ ekranu, prywatność | `ScreenBridge` obsługuje m.in. zdarzenie trafienia i reset rozmycia po cięciu kamery. |
 | [MusicPack](../src/main/java/pl/krs/visuals/music/MusicPack.java) | Odtwarzacz, napisy i rytm | `MusicBridge` udostępnia sygnały i bieżący fragment już dostępnych napisów. Sam odczyt nie rozpoczyna wyszukiwania. |
 | [WaterPack](../src/water/java/pl/krs/visuals/water/WaterPack.java) | Powierzchnia, fale, wodospady, kolor biomu, odbicia i obraz pod wodą | `WaterBridge` otrzymuje zdarzenia świata i kontroluje przejście pod wodę. Wariant [Classic](../src/classic/java/pl/krs/visuals/water/WaterPack.java) zachowuje działanie gry. |
 
 ### Usługa statystyk
 
-[MetricsPack](../src/main/java/pl/krs/visuals/metrics/MetricsPack.java) pozostaje poza katalogiem 63 funkcji. Ekran otwierają **Ustawienia** lub przycisk w **Motywie**. Nie można go uruchomić przez skrót do efektu, import zestawu ani historię zmian. Interfejs [MetricsBridge](../src/main/java/pl/krs/visuals/bridge/MetricsBridge.java) udostępnia tylko otwarcie informacji, przekazanie czasu klatki, zmianę świata i wyłączenie. Moduły nie mają przez niego dostępu do zgody, wyników ani wysyłki.
+[MetricsPack](../src/main/java/pl/krs/visuals/metrics/MetricsPack.java) pozostaje poza katalogiem 64 funkcji. Ekran otwierają **Ustawienia** lub przycisk w **Motywie**. Nie można go uruchomić przez skrót do efektu, import zestawu ani historię zmian. Interfejs [MetricsBridge](../src/main/java/pl/krs/visuals/bridge/MetricsBridge.java) udostępnia tylko otwarcie informacji, przekazanie czasu klatki, zmianę świata i wyłączenie. Moduły nie mają przez niego dostępu do zgody, wyników ani wysyłki.
 
 | Część | Odpowiedzialność |
 | --- | --- |

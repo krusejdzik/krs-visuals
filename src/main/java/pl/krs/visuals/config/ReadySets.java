@@ -17,7 +17,7 @@ public enum ReadySets {
 
     /** The decorations a set may switch off; the rest is a matter of habit or comfort. */
     public static final List<String> DECORATIONS = List.of("Wings", "ConeHat", "Halo", "Aura", "Cape", "Companion", "Trails", "Footprints", "JumpCircles", "HitEffect", "HitColor", "TargetMarker",
-            "Fatality", "DefeatEffect", "Crystals", "Totems", "TotemCount", "Shields", "ShieldColour", "ClearView", "SwordTrail", "HeldArm", "LivingSky", "LivingGrass", "LivingWater", "Rain", "Snow", "Fog", "GlowMotes", "GreyWorld", "PlaceAnimation", "SongText", "MusicPulse", "LiveEdit", "Crosshair",
+            "Fatality", "DefeatEffect", "Crystals", "Totems", "TotemCount", "Shields", "ShieldColour", "ClearView", "SwordTrail", "HeldArm", "LivingSky", "LivingLight", "LivingGrass", "LivingWater", "Rain", "Snow", "Fog", "GlowMotes", "GreyWorld", "PlaceAnimation", "SongText", "MusicPulse", "LiveEdit", "Crosshair",
             "Hotbar", "ArmorStatus", "MotionBlur");
 
     public final List<String> effects;
