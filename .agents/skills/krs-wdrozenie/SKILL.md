@@ -17,7 +17,7 @@ Zastosuj `krs-zadanie` i `krs-github`. Ten skill łączy gałęzie. Numer, tag i
 ## 1. Rozpoznanie, bez zmian
 
 1. `git fetch --all --prune`, potem `git branch -r --sort=-committerdate`, `git log --format='%h %an %ad %s' origin/develop..origin/GAŁĄŹ` i `git diff --stat origin/develop...origin/GAŁĄŹ`. Porównaj też z ostatnim commitem, który widział właściciel.
-2. Wypisz zmiany spoza tytułu gałęzi: sieć, prywatność, API, instalatory, zależności, CI, usunięte testy. Przy nich użyj `krs-bezpieczenstwo`.
+2. Wypisz zmiany spoza tytułu gałęzi: sieć, prywatność, API, instalatory, zależności, CI, usunięte testy. Przy nich użyj `krs-bezpieczenstwo`, a przy modach i bibliotekach `krs-biblioteki`.
 3. Ustal zależności: `git merge-base --is-ancestor origin/A origin/B` oznacza, że B zawiera A, więc A idzie pierwsza. Konflikty pokaże `git merge-tree --write-tree origin/A origin/B` bez dotykania plików.
 4. Sprawdź otwarte pull requesty i wynik „CI gotowe” dla ostatniego commita. Brak wyniku to nie zielony wynik.
 
@@ -29,12 +29,19 @@ Podaj kolejność, ryzyka i czas. Czas licz z ostatnich uruchomień CI (`gh run 
 2. Uruchom zbudowany JAR w osobnym folderze gry, z kopią świata testowego i bez plików kont. Wersje Fabric Loadera i modów weź z `scripts/paczka/zrodla.json`, bo takie mają gracze. `loader_version` z `gradle.properties` bywa starszy i paczka z nim nie wstaje.
 3. Potwierdź w logu wejście do świata i brak błędów moda. Powiedz, co obejrzeć i gdzie to włączyć. Nie zamykaj innych otwartych gier. FPS mierz po akceptacji obrazu.
 
+## Lista zmian
+
+- Wpis w `CHANGELOG.md`, dział „Nieopublikowane”, powstaje na gałęzi z funkcją, w tym samym pull requeście co kod. Nie dopisuje się go dopiero na `main`.
+- Przed łączeniem porównaj wpisy z różnicą. Każda zmiana widoczna dla gracza ma wpis, a wpis nie obiecuje niczego, czego nie ma w kodzie. Brakujący dopisz na tej samej gałęzi. Zmian niewidocznych dla gracza nie opisuj.
+- Gdy dwie gałęzie dopisały coś w tym samym miejscu, zachowaj oba wpisy.
+- Numer i datę nadaje dopiero `scripts/wersja.py podnies` na gałęzi `release/*`. Z tego działu powstaje opis wydania dla graczy.
+
 ## 3. Łączenie z develop
 
 Dla każdej gałęzi po kolei, następną dopiero po połączeniu poprzedniej:
 
 1. Pull request z bazą `develop` i opisem z `.github/pull_request_template.md`. Sprawdź, czy lista plików jest taka jak w rozpoznaniu.
-2. Poczekaj na „CI gotowe”. Błąd napraw na tej samej gałęzi. Ponów zadanie tylko przy awarii GitHuba. Nie wyłączaj ani nie osłabiaj testu.
+2. Poczekaj na „CI gotowe”, w tym na kontrolę bibliotek. Błąd napraw na tej samej gałęzi. Ponów zadanie tylko przy awarii GitHuba. Nie wyłączaj ani nie osłabiaj testu.
 3. Połącz commit, który przeszedł testy: `gh pr merge NUMER --merge --match-head-commit PEŁNY_SHA`. Gdy na gałęzi opiera się następna, używaj merge commit. Squash zgubiłby wspólną historię i następna gałąź pokazałaby te same zmiany drugi raz.
 4. Po połączeniu GitHub usuwa gałąź. Sprawdź, czy następna ma już w różnicach tylko swoje pliki, i zobacz wynik CI na `develop`.
 
