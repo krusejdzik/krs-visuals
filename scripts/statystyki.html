@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>KRS Visuals · Statystyki FPS</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--muted:#a9bac5;--line:#354351;--teal:#5fe3c4;--blue:#8ebeff}
+body{margin:0 auto;max-width:970px;padding:clamp(16px,4vw,48px);background:#101820;color:#f2f6fa;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:22px}
+header strong{flex:1;font-size:13px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;color:var(--teal)}
+button,select{font:inherit;color:inherit;background:#1a2936;border:1px solid #465967;border-radius:8px;padding:8px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+#choose{background:var(--teal);color:#082820;font-weight:650;border-color:transparent}
+h1{font-size:clamp(25px,4vw,34px);line-height:1.16;letter-spacing:-.03em;margin:28px 0 12px}
+h2{font-size:18px;margin:0 0 18px;font-weight:600}
+p{margin:8px 0 18px;max-width:76ch;color:var(--muted)}
+#status{color:var(--teal);font-weight:550}
+#filters{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+label{display:grid;gap:6px;flex:1;min-width:140px;font-size:13px;color:var(--muted)}
+select{width:100%;font-size:14px;color:#f2f6fa}
+article{border-top:1px solid var(--line);padding:22px 0;break-inside:avoid}
+.row{display:grid;grid-template-columns:104px 1fr;align-items:center;padding:6px 0;font-size:14px}
+.series{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:8px;text-align:right}
+.track{background:#1b2834;height:13px;border-radius:3px}
+.bar{background:var(--teal);height:100%;border-radius:3px}
+.series+ .series .bar{background:var(--blue)}
+.legend{display:flex;gap:19px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:0 0 14px}
+.legend span:before{display:inline-block;content:"";width:10px;height:10px;background:var(--teal);border-radius:2px;margin-right:6px}
+.legend span+span:before{background:var(--blue)}
+aside{padding:16px;background:#1a2631;border-radius:10px;color:#c5d0da;font-size:14px}
+code{overflow-wrap:anywhere}
+@media(max-width:480px){.row{grid-template-columns:78px 1fr;font-size:12px}.series{gap:4px}header strong{flex-basis:100%}}
+</style>
+<body>
+<header>
+  <strong>KRS Visuals &nbsp; / &nbsp; Analiza lokalna</strong>
+  <input type="file" id="file" accept=".csv,text/csv" hidden>
+  <button id="choose">Otwórz CSV</button>
+  <button id="clear" hidden>Wyczyść</button>
+</header>
+<main>
+<h1>Statystyki wydajności</h1>
+<p id="status" role="status">Otwórz zbiorczy raport z narzędzia KRS. Plik zostaje na tym urządzeniu.</p>
+<p id="help">Użyj polecenia <code>php api/metrics_cli.php report &gt; raport.csv</code> na skonfigurowanej prywatnej kopii lub opcji eksportu w Statystyki.command. Program odczytuje wyłącznie gotowe zestawienia.</p>
+<section id="dashboard" hidden>
+  <div id="filters">
+    <label>Miesiąc UTC<select id="period"></select></label>
+    <label>Wersja<select id="version"></select></label>
+    <label>Porównaj z<select id="other"></select></label>
+    <label>Limit lub VSync<select id="cap"><option value="0">Bez limitu</option><option value="1">Włączone</option></select></label>
+    <label>Cecha<select id="dimension"></select></label>
+    <label>Miara<select id="metric"><option value="fps">Średnie FPS</option><option value="p99">P99 klatki w ms</option></select></label>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div id="plots"></div>
+</section>
+<aside>Słupki pokazują liczbę próbek w przedziale. Kreska oznacza mniej niż 20 próbek, także możliwe zero. Tych samych osób nie da się rozpoznać. Dłuższy słupek oznacza więcej obserwacji, a o płynności informuje przedział. Porównuj te same ustawienia i podobne liczebności. Dane z różnych światów nie zastępują kontrolowanego testu.</aside>
+</main>
+<script>
+"use strict";
+const ranges = {
+  fps:["0..30","30..45","45..60","60..90","90..120","120..180","180+"],
+  p99:["0..8","8..12","12..17","17..25","25..34","34..50","50+"]
+};
+const groups = {
+  threads:["Procesory JVM","1–4 procesory logiczne","5–8 procesorów logicznych","9 lub więcej procesorów logicznych"],
+  pixels:["Obraz","Do 1 megapiksela","Powyżej 1 do 2,1 megapiksela","Ponad 2,1 megapiksela"],
+  view:["Zasięg","Do 8 chunków","9–16 chunków","17 lub więcej chunków"],
+  water:["Żywa woda","Woda gry","Żywa woda aktywna"]
+};
+
+function parseReport(text) {
+  const lines = text.trimEnd().split(/\r?\n/);
+  if (lines.shift() !== "month_utc,release,limited,group,tier,metric,range,samples" || lines.length > 30000) throw Error();
+  const values = new Map(), periods = new Set(), versions = new Set();
+  for (const line of lines) {
+    const row = line.split(",");
+    const [month,release,cap,group,tier,metric,range,count] = row;
+    if (row.length !== 8 || !/^[0-9]{4}(0[1-9]|1[0-2])$/.test(month) ||
+        !/^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(-classic)?$/.test(release) || !/^[01]$/.test(cap) ||
+        !Object.hasOwn(groups,group) || !/^[012]$/.test(tier) || !groups[group][Number(tier)+1] ||
+        !Object.hasOwn(ranges,metric) || !ranges[metric].includes(range) ||
+        !/^[1-9][0-9]{1,11}$/.test(count) || Number(count) < 20) throw Error();
+    const key = row.slice(0,7).join(",");
+    if (values.has(key)) throw Error();
+    periods.add(month);
+    versions.add(release);
+    values.set(key,Number(count));
+  }
+  if (periods.size > 3 || versions.size > 32) throw Error();
+  return {values,periods:[...periods].sort().reverse(),versions:[...versions].sort((a,b)=>b.localeCompare(a,"en",{numeric:true}))};
+}
+
+const el = id => document.getElementById(id);
+let report, generation = 0;
+function node(tag,parent,cls,value) {
+  const item = document.createElement(tag);
+  item.className = cls;
+  if (value !== undefined) item.textContent = value;
+  parent.append(item);
+  return item;
+}
+
+function draw() {
+  const [month,version,other,cap,group,metric] = ["period","version","other","cap","dimension","metric"].map(k=>el(k).value);
+  const versions = [version];
+  if (other && other !== version) versions.push(other);
+  el("plots").replaceChildren();
+  el("legend").replaceChildren();
+  for (const v of versions) node("span",el("legend"),"",v);
+  const charts = groups[group].slice(1).map((label,tier)=>({
+    label, rows:ranges[metric].map(range=>({
+      range, counts:versions.map(v=>report.values.get([month,v,cap,group,tier,metric,range].join(","))||0)
+    }))
+  }));
+  const peak = Math.max(...charts.flatMap(c=>c.rows.flatMap(row=>row.counts)));
+  el("status").textContent = peak ? "Liczba próbek według przedziału · "+(metric==="fps"?"FPS":"p99 w ms") :
+    "Dla tego wyboru żaden przedział nie osiągnął progu 20 próbek.";
+  for (const chart of charts) {
+    if (!chart.rows.some(row=>row.counts.some(Boolean))) continue;
+    const card = node("article",el("plots"),"");
+    node("h2",card,"",chart.label);
+    for (const {range,counts} of chart.rows) {
+      const row = node("div",card,"row");
+      const [a,b] = range.split("..");
+      node("span",row,"",b ? a+"–"+(Number(b)-1) : a);
+      const all = node("div",row,"");
+      counts.forEach((count,i)=>{
+        const series = node("div",all,"series");
+        series.setAttribute("aria-label",versions[i]+" · "+(count || "poniżej progu"));
+        const track = node("div",series,"track");
+        node("div",track,"bar").style.width = 100*count/peak+"%";
+        node("span",series,"",count ? count.toLocaleString("pl-PL") : "—");
+      });
+    }
+  }
+}
+
+function clearReport(message) {
+  report = null;
+  el("status").textContent = message;
+  el("file").value = "";
+  el("dashboard").hidden = el("clear").hidden = true;
+  el("help").hidden = false;
+  for (const id of ["plots","legend","period","version","other"]) el(id).replaceChildren();
+}
+function loadReport(text) {
+  report = parseReport(text);
+  if (!report.values.size) return clearReport("Raport jest poprawny. Żaden przedział nie osiągnął jeszcze 20 próbek.");
+  el("period").replaceChildren(...report.periods.map(p=>new Option(p.slice(0,4)+"-"+p.slice(4),p)));
+  el("version").replaceChildren(...report.versions.map(v=>new Option(v,v)));
+  el("other").replaceChildren(new Option("Bez porównania",""),...report.versions.map(v=>new Option(v,v)));
+  const [month,release,cap,group,,metric] = report.values.keys().next().value.split(",");
+  el("period").value = month;
+  el("version").value = release;
+  el("cap").value = cap;
+  el("dimension").value = group;
+  el("metric").value = metric;
+  el("dashboard").hidden = el("clear").hidden = false;
+  el("help").hidden = true;
+  draw();
+}
+for (const [key,labels] of Object.entries(groups)) el("dimension").add(new Option(labels[0],key));
+el("filters").addEventListener("change",draw);
+el("choose").onclick = ()=>el("file").click();
+el("clear").onclick = ()=>{ generation++; clearReport("Wyczyszczono podgląd w pamięci. Plik na dysku pozostaje bez zmian."); };
+el("file").onchange = async ()=>{
+  const file = el("file").files[0];
+  if (!file) return;
+  const ticket = ++generation;
+  clearReport("Wczytywanie…");
+  try {
+    if (file.size>3000000) throw Error();
+    const text = await file.text();
+    if (ticket===generation) loadReport(text);
+  } catch {
+    if (ticket===generation) clearReport("Nieprawidłowy raport. Wybierz eksport zbiorczy (do 3 MB).");
+  }
+};
+</script>
+</body>
+</html>

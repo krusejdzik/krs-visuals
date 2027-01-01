@@ -30,7 +30,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryUtil;
-import pl.krs.visuals.effect.Rain;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 
 import java.nio.ByteBuffer;
@@ -90,7 +90,7 @@ public final class SnowCover {
             int wx = cx - range - 1 + x, wz = cz - range - 1 + z, i = z * size + x, y = top(map, world, wx, wz);
             high[i] = y == NONE ? map.height(world, wx, wz) * 16 : y;
             if (y == NONE && map.state(world, wx, wz) != null && map.state(world, wx, wz).getBlock() instanceof StairsBlock) y = high[i];
-            top[i] = y == NONE || Math.abs((y >> 4) - cy) > 40 || Rain.kind(map.kind(world, wx, wz)) != Biome.Precipitation.SNOW ? NONE : y;
+            top[i] = y == NONE || Math.abs((y >> 4) - cy) > 40 || Bridges.WORLD.precipitation(map.kind(world, wx, wz)) != Biome.Precipitation.SNOW ? NONE : y;
         }
         origin = new BlockPos(cx, cy, cz);
         BlockPos.Mutable pos = new BlockPos.Mutable();
@@ -189,7 +189,7 @@ public final class SnowCover {
         Matrix4f extra = new Matrix4f().zero();
         extra.setColumn(0, new Vector4f(Math.floorMod(origin.getX(), 256), Math.floorMod(origin.getY(), 256), Math.floorMod(origin.getZ(), 256), 0));
         extra.setColumn(1, new Vector4f(sun, 0));
-        var uniforms = RenderSystem.getDynamicUniforms().write(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ctx.matrix()),
+        var uniforms = Transforms.world(ctx.matrix(),
                 new Vector4f(ctx.daylight, amount, sparkles, range),
                 new Vector3f((float) (origin.getX() - ctx.camera.x), (float) (origin.getY() - ctx.camera.y), (float) (origin.getZ() - ctx.camera.z)), extra);
         var mc = MinecraftClient.getInstance();

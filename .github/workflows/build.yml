@@ -32,7 +32,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - name: Testy skryptu wersji
+      - name: Kontrole projektu, skryptów i instalatorów
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Budowa i testy
         env:
@@ -41,6 +41,7 @@ jobs:
           args=()
           if [ -n "$VERSION" ]; then args+=("-Pmod_version=$VERSION"); fi
           ./gradlew build --no-daemon "${args[@]}"
+          ./gradlew build --no-daemon -PkrsWater=false "${args[@]}"
       - name: Suma kontrolna w podsumowaniu
         run: |
           cd build/libs
@@ -56,7 +57,9 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raport-testow
-          path: build/reports/tests
+          path: |
+            build/reports/tests
+            build/classic/reports/tests
           retention-days: 7
 
   mixiny:
@@ -72,14 +75,21 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - name: Biblioteki do okna bez ekranu
-        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1
+      - name: Biblioteki do testów gry i lokalnej kopii API
+        run: sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 php-cli php-sqlite3
+      - name: Testy API na tymczasowej bazie SQLite
+        run: python3 api/test_local.py --limit
       - name: Gra wczytuje mod i sprawdza każde podpięcie
         env:
           JAVA_TOOL_OPTIONS: -Dkrs.audit=true
         run: |
-          timeout 20m xvfb-run -a ./gradlew runClient --no-daemon 2>&1 | tee start.log || true
-          grep -q 'KRS AUDIT OK' start.log
+          set -euo pipefail
+          for edition in true false; do
+            log="start-water-$edition.log"
+            timeout 12m xvfb-run -a ./gradlew runClient --no-daemon "-PkrsWater=$edition" 2>&1 | tee "$log"
+            grep -Fq 'KRS ITEM LAYERS OK' "$log"
+            grep -Fq 'KRS AUDIT OK' "$log"
+          done
 
   paczki:
     name: Instalator i paczki do launcherów
@@ -98,6 +108,8 @@ jobs:
         with:
           name: jar
           path: jar
+      - name: Bezpieczeństwo dołączonych modów i bibliotek
+        run: python scripts/paczka/sprawdz_biblioteki.py
       - name: Składanie
         run: |
           rm jar/*-sources.jar

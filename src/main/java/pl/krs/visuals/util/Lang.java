@@ -43,7 +43,7 @@ public final class Lang {
 
     public static void load() {
         try {
-            if (Files.exists(file())) use(!Files.readString(file()).strip().toLowerCase(Locale.ROOT).startsWith("en"));
+            if (Files.exists(file())) use(!Bounded.text(file(), 128).strip().toLowerCase(Locale.ROOT).startsWith("en"));
         } catch (IOException e) {
             KrsVisuals.LOGGER.warn("Could not read the language", e);
         }
@@ -60,7 +60,7 @@ public final class Lang {
         use(toPolish);
         try {
             Files.createDirectories(file().getParent());
-            Files.writeString(file(), toPolish ? "pl" : "en");
+            Bounded.write(file(), toPolish ? "pl" : "en");
         } catch (IOException e) {
             KrsVisuals.LOGGER.warn("Could not save the language", e);
         }

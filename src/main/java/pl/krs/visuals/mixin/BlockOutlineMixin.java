@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.BlockOutline;
+import pl.krs.visuals.world.BlockOutline;
 
 @Mixin(WorldRenderer.class)
 public abstract class BlockOutlineMixin {

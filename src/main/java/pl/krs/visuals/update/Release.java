@@ -1,7 +1,7 @@
 package pl.krs.visuals.update;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import pl.krs.visuals.util.Bounded;
 
 import java.nio.charset.StandardCharsets;
 import java.security.KeyFactory;
@@ -20,15 +20,19 @@ record Release(String version, String minecraft, String loader, int java, String
 
     /** Null when nothing has been released yet. */
     static Release read(String json) {
-        JsonObject all = JsonParser.parseString(json).getAsJsonObject();
+        JsonObject all = Bounded.json(json).getAsJsonObject();
         if (!all.get("released").getAsBoolean() || !all.get("release").isJsonObject()) return null;
         JsonObject needs = all.getAsJsonObject("requires"), r = all.getAsJsonObject("release");
         String version = r.get("version").getAsString();
-        Matcher m = NUMBER.matcher(version);
         // the number becomes a part of an address and of a file name
-        if (!m.matches() || m.group(4) != null) throw new IllegalArgumentException("not a version: " + version);
+        if (!stable(version)) throw new IllegalArgumentException("not a version: " + version);
         String notes = r.has("notes") && !r.get("notes").isJsonNull() ? r.get("notes").getAsString() : "";
         return new Release(version, needs.get("minecraft").getAsString(), needs.get("loaderVersion").getAsString(), needs.get("java").getAsInt(), notes);
+    }
+
+    static boolean stable(String version) {
+        Matcher m = NUMBER.matcher(version);
+        return m.matches() && m.group(4) == null;
     }
 
     /** Whether a is a later version than b; 1.1.0-nightly comes before 1.1.0. */

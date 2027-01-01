@@ -27,7 +27,23 @@ namespace KrsVisuals
         [STAThread]
         public static int Main(string[] args)
         {
-            if (args.Contains("--cicho")) return Quiet(args);
+            // The UI and the command-line installer both move mods and launcher profiles.
+            bool only;
+            using (new System.Threading.Mutex(false, "KRS-Visuals-instalator", out only))
+                return args.Contains("--cicho") ? Quiet(args, only) : Windowed(args, only);
+        }
+
+        static string Busy { get { return Jezyk.T("Instalator jest już otwarty.", "The installer is already open."); } }
+
+        // Keep the command-line path independent of WPF initialization.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        static int Windowed(string[] args, bool only)
+        {
+            if (!only)
+            {
+                MessageBox.Show(Busy, "KRS Visuals");
+                return 1;
+            }
             var app = new Application();
             app.DispatcherUnhandledException += (s, e) =>
             {
@@ -35,20 +51,17 @@ namespace KrsVisuals
                 e.Handled = true;
             };
             string minecraft = Value(args, "--minecraft"), game = Value(args, "--gra");
-            var window = new Okno(minecraft != null && game != null ? new Instalacja(Path.GetFullPath(minecraft), Path.GetFullPath(game)) : Instalacja.Default()).Window;
-            if (args.Contains("--obok"))
+            var work = minecraft != null && game != null ? new Instalacja(Path.GetFullPath(minecraft), Path.GetFullPath(game)) : Instalacja.Default();
+            using (var files = new InstallerMedia())
             {
-                window.WindowStartupLocation = WindowStartupLocation.Manual;
-                window.ShowActivated = window.ShowInTaskbar = false;
-                window.Left = SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 1; // jeden piksel na ekranie, inaczej WPF nie rysuje
-            }
-            // dwie kopie naraz mogłyby sobie nawzajem usunąć przekładane mody gracza
-            bool only;
-            using (new System.Threading.Mutex(true, "KRS-Visuals-instalator", out only))
-            {
-                if (only || minecraft != null) return app.Run(window);
-                MessageBox.Show(Jezyk.T("Instalator jest już otwarty.", "The installer is already open."), "KRS Visuals");
-                return 1;
+                var window = new Okno(work, files).Window;
+                if (args.Contains("--obok"))
+                {
+                    window.WindowStartupLocation = WindowStartupLocation.Manual;
+                    window.ShowActivated = window.ShowInTaskbar = false;
+                    window.Left = SystemParameters.VirtualScreenLeft + SystemParameters.VirtualScreenWidth - 1; // jeden piksel na ekranie, inaczej WPF nie rysuje
+                }
+                return app.Run(window);
             }
         }
 
@@ -58,11 +71,12 @@ namespace KrsVisuals
             return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
         }
 
-        static int Quiet(string[] args)
+        static int Quiet(string[] args, bool only)
         {
             string log = Value(args, "--log");
             try
             {
+                if (!only) throw new Problem(Busy);
                 string minecraft = Value(args, "--minecraft"), game = Value(args, "--gra");
                 if (minecraft == null || game == null) throw new Problem("Podaj --minecraft i --gra");
                 var work = new Instalacja(Path.GetFullPath(minecraft), Path.GetFullPath(game));
@@ -72,7 +86,14 @@ namespace KrsVisuals
                 work.AddSpeed = !args.Contains("--bez-przyspieszenia");
                 work.AddVoice = !args.Contains("--bez-czatu");
                 string computer = Value(args, "--komputer");
-                if (computer != null) work.Computer = double.Parse(computer, System.Globalization.CultureInfo.InvariantCulture);
+                if (computer != null)
+                {
+                    double gb;
+                    if (!double.TryParse(computer, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out gb)
+                        || double.IsNaN(gb) || double.IsInfinity(gb) || gb < 0)
+                        throw new Problem(Jezyk.T("Nieprawidłowa ilość pamięci.", "Invalid memory size."));
+                    work.Computer = gb;
+                }
                 work.CopySettings = !args.Contains("--bez-kopii");
                 if (args.Contains("--odinstaluj")) work.Uninstall();
                 else work.Install();
@@ -83,6 +104,57 @@ namespace KrsVisuals
                 if (log != null) File.WriteAllText(log, e is Problem ? e.Message : e.ToString());
                 return 1;
             }
+        }
+    }
+
+    /// <summary>WPF opens fonts and video by path. Never reuse files from an earlier process.</summary>
+    internal sealed class InstallerMedia : IDisposable
+    {
+        readonly List<string> files = new List<string>();
+        string folder;
+
+        public string Extract(string name)
+        {
+            if (name != "poppins_medium.ttf" && name != "poppins_semibold.ttf" && name != "film.mp4") return null;
+            try
+            {
+                if (folder == null)
+                {
+                    string path = Path.Combine(Path.GetTempPath(), "krs-visuals-" + Guid.NewGuid().ToString("N"));
+                    if (Directory.Exists(path)) return null;
+                    Directory.CreateDirectory(path);
+                    folder = path;
+                }
+                if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0) return null;
+                string file = Path.Combine(folder, name);
+                using (var source = Instalacja.Resource(name))
+                using (var output = new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    files.Add(file);
+                    source.CopyTo(output);
+                }
+                return file;
+            }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+        }
+
+        public void Dispose()
+        {
+            if (folder == null) return;
+            try
+            {
+                if ((File.GetAttributes(folder) & FileAttributes.ReparsePoint) != 0) return;
+                foreach (var file in files)
+                {
+                    try { File.Delete(file); }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
+                Directory.Delete(folder, false);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
     }
 
@@ -106,11 +178,11 @@ namespace KrsVisuals
         Action onGo, onSecond;
         bool busy;
 
-        public Okno(Instalacja work)
+        public Okno(Instalacja work, InstallerMedia files)
         {
             this.work = work;
             using (var s = Instalacja.Resource("Okno.xaml")) Window = (Window)XamlReader.Load(s);
-            Window.FontFamily = Poppins();
+            Window.FontFamily = Poppins(files);
             heading = Find<TextBlock>("Heading");
             body = Find<TextBlock>("Body");
             go = Find<Button>("Go");
@@ -148,7 +220,7 @@ namespace KrsVisuals
                     RepeatBehavior = RepeatBehavior.Forever,
                     EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
                 });
-            film = new Pokaz(Window, OnDisk("film.mp4"));
+            film = new Pokaz(Window, files.Extract("film.mp4"));
             languages = Find<FrameworkElement>("Languages");
             polish = Find<Button>("Polish");
             english = Find<Button>("English");
@@ -192,27 +264,9 @@ namespace KrsVisuals
             return b;
         }
 
-        /// <summary>WPF czyta czcionki i filmy tylko z plików, więc trafiają do folderu tymczasowego. Gdy się nie da: null.</summary>
-        static string OnDisk(string name)
+        static FontFamily Poppins(InstallerMedia files)
         {
-            try
-            {
-                string dir = Path.Combine(Path.GetTempPath(), "krs-visuals-instalator"), f = Path.Combine(dir, name);
-                Directory.CreateDirectory(dir);
-                using (var s = Instalacja.Resource(name))
-                {
-                    if (File.Exists(f) && new FileInfo(f).Length == s.Length) return f;
-                    using (var o = File.Create(f)) s.CopyTo(o);
-                }
-                return f;
-            }
-            catch (IOException) { return null; }
-            catch (UnauthorizedAccessException) { return null; }
-        }
-
-        static FontFamily Poppins()
-        {
-            string medium = OnDisk("poppins_medium.ttf"), bold = OnDisk("poppins_semibold.ttf");
+            string medium = files.Extract("poppins_medium.ttf"), bold = files.Extract("poppins_semibold.ttf");
             if (medium == null || bold == null) return new FontFamily("Segoe UI");
             return new FontFamily(new Uri(Path.GetDirectoryName(medium) + "\\"), "./#Poppins, Segoe UI");
         }

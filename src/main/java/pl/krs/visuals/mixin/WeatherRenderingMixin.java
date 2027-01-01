@@ -15,8 +15,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.Rain;
-import pl.krs.visuals.effect.Snow;
+import pl.krs.visuals.world.Rain;
+import pl.krs.visuals.world.Snow;
 
 /** Only the drawing of rain is changed; the world itself keeps its real weather. */
 @Mixin(WeatherRendering.class)

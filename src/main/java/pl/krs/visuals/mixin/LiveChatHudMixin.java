@@ -5,7 +5,7 @@ import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import pl.krs.visuals.effect.LiveMode;
+import pl.krs.visuals.screen.LiveMode;
 
 /** A server that does not know the login command answers with the whole of it. */
 @Mixin(ChatHud.class)

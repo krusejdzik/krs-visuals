@@ -24,6 +24,8 @@ final class Duel {
 
     private Duel() {}
 
+    static void forget() { world = null; until.clear(); tick = -1; }
+
     static boolean fights(PlayerEntity p) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.world == null || mc.player == null) return false;

@@ -11,6 +11,7 @@ import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -40,6 +41,12 @@ public class EnchantGlint extends Module {
         ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (over && System.nanoTime() - asked > 500_000_000L) back(); });
     }
 
+    static void reloaded() {
+        for (Picture p : PICTURES) p.close();
+        over = broken = false;
+        shape = "";
+    }
+
     private static void back() {
         over = false;
         shape = "";
@@ -67,6 +74,7 @@ public class EnchantGlint extends Module {
         // each picture thirty times a second, in turns, so no single frame has the work of both
         try { for (int i = 0; i < PICTURES.length; i++) if (fresh || i == turn) PICTURES[i].paint(shape); } catch (Throwable t) {
             broken = true;
+            back();
             KrsVisuals.LOGGER.error("The colour of the enchantment shine is off", t);
         }
     }
@@ -96,7 +104,7 @@ public class EnchantGlint extends Module {
         void paint(String shape) throws Exception {
             if (changed()) {
                 close();
-                try (var in = mc.getResourceManager().open(id)) { was = NativeImage.read(in); }
+                try (var in = mc.getResourceManager().open(id)) { was = pl.krs.visuals.util.Png.texture(in, 2048); }
                 on = now();
                 made = "";
                 if (was.getWidth() != on.getWidth(0) || was.getHeight() != on.getHeight(0)) { was.close(); was = null; }
@@ -125,6 +133,7 @@ public class EnchantGlint extends Module {
         void close() {
             if (was != null) was.close();
             if (out != null) out.close();
+            points = null;
             was = out = null;
             on = null;
             made = "";

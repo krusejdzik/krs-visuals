@@ -29,10 +29,12 @@ public final class Deaths {
 
     private Deaths() {}
 
+    static void forget() { world = null; HITS.clear(); ALIVE.clear(); HIDDEN.clear(); }
+
     static void init() { ClientTickEvents.END_CLIENT_TICK.register(Deaths::tick); }
 
     public static void onAttack(Entity target) {
-        if (target instanceof LivingEntity e && e != MinecraftClient.getInstance().player) {
+        if (target instanceof LivingEntity e && e != MinecraftClient.getInstance().player && (MOBS || Figure.fits(e))) {
             HITS.put(e, System.currentTimeMillis());
             if (!e.isDead()) ALIVE.add(e); // it may be dead by the next tick
         }
@@ -42,18 +44,19 @@ public final class Deaths {
 
     /** True for a dead body whose place is taken by an effect; living entities are always drawn. */
     public static boolean isHidden(Entity e) {
-        return !HIDDEN.isEmpty() && HIDDEN.containsKey(e.getId()) && e instanceof LivingEntity l && l.isDead();
+        return !HIDDEN.isEmpty() && e instanceof LivingEntity l && l.isDead() && HIDDEN.containsKey(e.getId());
     }
 
     private static void tick(MinecraftClient mc) {
         if (mc.world != world) { world = mc.world; HITS.clear(); ALIVE.clear(); HIDDEN.clear(); }
         if (mc.world == null || mc.player == null) return;
-        long now = System.currentTimeMillis();
-        HIDDEN.values().removeIf(t -> now > t);
         Fatality fatality = pl.krs.visuals.module.ModuleManager.get(Fatality.class);
         // other players only matter for fatalities
         if (fatality != null && fatality.isEnabled() || SharedEffects.watches())
             for (PlayerEntity p : mc.world.getPlayers()) if (p != mc.player && !p.isDead()) ALIVE.add(p);
+        if (HIDDEN.isEmpty() && HITS.isEmpty() && ALIVE.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        if (!HIDDEN.isEmpty()) HIDDEN.values().removeIf(t -> now > t);
         for (LivingEntity e : HITS.keySet()) if (!e.isDead() && !e.isRemoved()) ALIVE.add(e);
         for (Iterator<LivingEntity> it = ALIVE.iterator(); it.hasNext(); ) {
             LivingEntity e = it.next();
@@ -70,6 +73,6 @@ public final class Deaths {
                 if (mine) DefeatEffect.onDefeat(e);
             } else if (e.isRemoved()) it.remove();
         }
-        HITS.entrySet().removeIf(x -> now - x.getValue() > MEMORY || x.getKey().isRemoved());
+        if (!HITS.isEmpty()) HITS.entrySet().removeIf(x -> now - x.getValue() > MEMORY || x.getKey().isRemoved());
     }
 }

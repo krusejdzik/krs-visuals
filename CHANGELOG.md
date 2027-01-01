@@ -4,6 +4,34 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 
 ## [Nieopublikowane]
 
+## [1.0.6] - 2027-01-01
+
+### Dodane
+- **Żywa woda:** morza, jeziora i rzeki mają fale, odbijają niebo, drzewa i to, co stoi obok, a przez wodę widać dno. Pod wodą są promienie światła, światło na dnie i bąbelki. Przy wchodzeniu do wody lecą krople, a fale rozchodzą się od każdego, kto pływa lub skacze. Woda załamuje światło i w każdym biomie jest inna: brązowa i mętna na bagnach, przejrzysta w ciepłym oceanie. Wielkość fal, przezroczystość i odbicia ustawisz suwakami, a każdy efekt można wyłączyć.
+- **Żywe światło:** słońce ociepla bloki, a drzewa, budowle, zwierzęta i gracze rzucają cienie. Cień zwierzęcia oddaje ułożenie głowy i nóg, a między poprzeczkami płotu prześwituje światło. Efekt jest domyślnie wyłączony: **prawy Shift → Świat → Żywe światło**. Cienie są w jakości „Pełna”.
+- **Blokada slotów** chroni wybrane miejsca 1–9 na pasku przed wyrzuceniem i przeniesieniem przedmiotów, także w otwartym ekwipunku i skrzyni. Złota kłódka oznacza chroniony slot. Włączysz ją przez **prawy Shift → Ekran → Blokada slotów**.
+- **Jakość efektów** w Motywie: „Automatyczna” reaguje na dłuższe spadki płynności, a „Lekka” i „Pełna” zostają na stałe. Jakość ustawiona przy samym efekcie ma pierwszeństwo.
+- **Statystyki FPS** w ustawieniach: możesz zmierzyć minutę gry, obejrzeć wynik, skopiować go lub usunąć. Pomiar jest domyślnie wyłączony, a wynik zostaje na Twoim komputerze. W tej wersji mod nigdzie go nie wysyła. Politykę prywatności przeczytasz w grze, także bez internetu.
+
+### Poprawione
+- **Wodospady** płyną w dół bez przerw, także po skosie, a tam, gdzie wpadają do rzeki, jest piana i krople.
+- **Żywe niebo** jest widoczne także w deszczu i w burzy: prześwituje między chmurami. Niebo dzienne działa też na macOS.
+- **Kałuże** są mniejsze, jest ich dużo mniej, a woda w nich jest przejrzysta zamiast ciemnych plam. Piasek i ziemia wsiąkają wodę szybciej niż kamień. Odbicia nie znikają przy zbliżeniu ani wtedy, gdy odbijana rzecz jest poza ekranem.
+- **Jakość „Automatyczna” w deszczu** nie zmienia się już przez chwilowe przycięcie gry ani przez ustawiony limit klatek.
+- **Mniej pracy dla komputera:** wyłączone efekty pomijają zbędną pracę, efekty obrazu współdzielą obliczenia, a nieużywane duże obrazy są zwalniane z pamięci. Tło menu trzyma się Twojego limitu FPS, także poniżej 60.
+- Gesty w tańcu lepiej trafiają w słowa piosenki.
+
+### Bezpieczeństwo
+- **Aktualizacja** jeszcze raz sprawdza oba pliki tuż przed podmianą i zostawia stary, gdy coś się nie zgadza.
+- **Instalator** sprawdza sumy plików i listę wersji launchera, zanim coś zmieni, i zachowuje Twoje własne mody.
+- **Mody i biblioteki w paczkach** są sprawdzane przed każdym wydaniem i co tydzień: czy autor ich nie wycofał i czy nie mają znanych luk.
+- **Zestawy ustawień** nie zmieniają Twoich ustawień prywatności, jakości i aktualizacji. Uszkodzony plik ustawień nie jest nadpisywany.
+- **Czat głosowy:** na nowym profilu z paczki lokalny serwer rozmów jest wyłączony, także w światach otwartych dla LAN. Jak go włączyć, opisuje przewodnik.
+- Odpowiedzi z internetu i wczytywane pliki mają ograniczony rozmiar.
+
+### Zmienione
+- **Classic** to drugi wariant moda, bez Żywej wody. Buduje się go z kodu i nie przechodzi sam na pełne wydanie.
+
 ## [1.0.5] - 2026-12-30
 
 ### Dodane
@@ -79,7 +107,8 @@ Pierwsze publiczne wydanie.
 - **Polski i angielski:** język wybierasz w instalatorze albo w panelu (przycisk z globusem), zmiana działa od razu.
 - **Aktualizacje:** mod sam sprawdza, czy jest nowsza wersja, pobiera ją w tle i wgrywa po zamknięciu gry. Plik musi mieć podpis autora. W *Ekran → Motyw → Aktualizacje* możesz zostawić samo powiadomienie albo wszystko wyłączyć.
 
-[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.5...develop
+[Nieopublikowane]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.6...develop
+[1.0.6]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/krusejdzik/krs-visuals/compare/v1.0.2...v1.0.3

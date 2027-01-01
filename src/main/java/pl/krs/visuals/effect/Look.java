@@ -21,12 +21,16 @@ record Look(Identifier skin, int[] colors) {
     /** Patches of a skin that are never transparent: x, y, width, height. */
     private static final int[][] SKIN = {{8, 8, 8, 8}, {20, 20, 8, 12}, {20, 20, 8, 12}, {4, 20, 4, 12}, {44, 20, 3, 12}, {20, 52, 4, 12}};
 
+    static void forget() { CACHE.clear(); }
+
     static Look of(LivingEntity e) {
         if (e.isInvisible()) return new Look(null, PLAIN);
         if (e instanceof ClientPlayerLikeEntity p) return new Look(p.getSkin().body().texturePath(), PLAIN);
         try {
             Identifier id = texture(e);
-            return new Look(null, id == null ? PLAIN : CACHE.computeIfAbsent(id, Look::read));
+            if (id == null) return new Look(null, PLAIN);
+            if (CACHE.size() >= 512) return new Look(null, CACHE.getOrDefault(id, PLAIN));
+            return new Look(null, CACHE.computeIfAbsent(id, Look::read));
         } catch (RuntimeException x) {
             return new Look(null, PLAIN);
         }
@@ -40,7 +44,7 @@ record Look(Identifier skin, int[] colors) {
     }
 
     private static int[] read(Identifier id) {
-        try (var in = MinecraftClient.getInstance().getResourceManager().open(id); NativeImage img = NativeImage.read(in)) {
+        try (var in = MinecraftClient.getInstance().getResourceManager().open(id); NativeImage img = pl.krs.visuals.util.Png.texture(in, 4096)) {
             List<Integer> found = new ArrayList<>();
             Random r = new Random(7);
             for (int i = 0; i < 4000 && found.size() < 96; i++) {

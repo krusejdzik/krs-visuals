@@ -7,8 +7,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.gui.MenuSkin;
+import pl.krs.visuals.screen.GameMenu;
 
 /** The sky under every screen outside a world, and no tiled dirt over it. */
 @Mixin(Screen.class)

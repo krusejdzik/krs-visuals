@@ -56,7 +56,7 @@ import java.util.function.Predicate;
  * A world that exists only to show the effects in the panel: endless flat ground and nothing else. It is never sent to or received from anybody,
  * and it is not the world of the game; the preview puts it in place only while it moves or draws its own actors.
  */
-final class StageWorld extends ClientWorld {
+public final class StageWorld extends ClientWorld {
     /** What the game reads from its own files before a world can be made. */
     record Files(DynamicRegistryManager.Immutable registries, List<Registry.PendingTagLoad<?>> tags) {}
 

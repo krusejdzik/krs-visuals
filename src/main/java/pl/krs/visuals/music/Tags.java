@@ -1,6 +1,5 @@
 package pl.krs.visuals.music;
 
-import javax.imageio.ImageIO;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -11,6 +10,7 @@ import java.io.RandomAccessFile;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import javax.imageio.ImageIO;
 
 /** Title, artist, cover and length written in an MP3 file (ID3). Other files go by their name. */
 final class Tags {
@@ -54,23 +54,43 @@ final class Tags {
         int version = h[3], size = safe(h, 6);
         long end = 10L + size;
         if (size <= 0 || size > 24_000_000 || end > f.length()) return 0;
-        byte[] d = new byte[size];
-        f.readFully(d);
-        if ((h[5] & 0x80) != 0 && version < 4) d = joined(d);
+        if (version < 2 || version > 4) return end;
+        // Ordinary scans only need frame headers and two short text fields. Do not copy the artwork
+        // of every file in a large collection into the heap. Older unsynchronised tags must be joined first.
+        boolean extended = (h[5] & 0x40) != 0 && version > 2, unsync = (h[5] & 0x80) != 0;
+        byte[] joined = null;
+        if (unsync && version < 4) {
+            byte[] raw = new byte[size];
+            f.readFully(raw);
+            joined = joined(raw);
+            size = joined.length;
+        }
         int at = 0, head = version == 2 ? 6 : 10, name = version == 2 ? 3 : 4;
-        if ((h[5] & 0x40) != 0 && version > 2) at = version == 4 ? safe(d, 0) : plain(d, 0, 4) + 4;
-        while (at + head < d.length && d[at] != 0) {
-            String id = new String(d, at, name, StandardCharsets.ISO_8859_1);
-            int long1 = version == 2 ? plain(d, at + 3, 3) : version == 4 ? safe(d, at + 4) : plain(d, at + 4, 4), flags = version == 2 ? 0 : d[at + 9];
+        if (extended) {
+            if (size < 4) return end;
+            readAt(f, joined, 0, h, 4);
+            at = version == 4 ? safe(h, 0) : plain(h, 0, 4) + 4;
+            if (at < 4) return end;
+        }
+        for (int frames = 0; frames < 1024 && at <= size - head; frames++) {
+            readAt(f, joined, at, h, head);
+            if (h[0] == 0) break;
+            String id = new String(h, 0, name, StandardCharsets.ISO_8859_1);
+            int length = version == 2 ? plain(h, 3, 3) : version == 4 ? safe(h, 4) : plain(h, 4, 4);
+            int flags = version == 2 ? 0 : h[9];
             int from = at + head;
-            if (long1 <= 0 || from + long1 > d.length) break;
-            at = from + long1;
-            byte[] v = java.util.Arrays.copyOfRange(d, from, at);
+            if (length <= 0 || length > size - from) break;
+            at = from + length;
+            boolean text = id.equals("TIT2") || id.equals("TT2") || id.equals("TPE1") || id.equals("TP1");
+            boolean art = picture && cover == null && (id.equals("APIC") || id.equals("PIC"));
+            if (!(text && length <= 8192 || art && length <= 12 << 20)) continue;
+            if ((flags & (version == 4 ? 0x0C : 0xC0)) != 0) continue;
+            byte[] v = new byte[length];
+            readAt(f, joined, from, v, length);
             if (version == 4) {
-                if ((flags & 0x0C) != 0) continue; // packed or encrypted
                 if ((flags & 1) != 0 && v.length > 4) v = java.util.Arrays.copyOfRange(v, 4, v.length);
-                if ((flags & 2) != 0) v = joined(v);
-            } else if ((flags & 0xC0) != 0) continue;
+                if (unsync || (flags & 2) != 0) v = joined(v);
+            }
             switch (id) {
                 case "TIT2", "TT2" -> title = text(v, 1, v.length, v[0]);
                 case "TPE1", "TP1" -> artist = text(v, 1, v.length, v[0]).replace('\0', ',').replace("/", ", ");
@@ -79,6 +99,14 @@ final class Tags {
             }
         }
         return end;
+    }
+
+    private static void readAt(RandomAccessFile file, byte[] joined, int at, byte[] to, int length) throws IOException {
+        if (joined != null) System.arraycopy(joined, at, to, 0, length);
+        else {
+            file.seek(10L + at);
+            file.readFully(to, 0, length);
+        }
     }
 
     private static byte[] picture(byte[] v, boolean old) {
@@ -93,9 +121,20 @@ final class Tags {
 
     /** The middle of the picture as a small PNG. */
     private static byte[] small(byte[] any) {
-        try {
-            BufferedImage in = ImageIO.read(new ByteArrayInputStream(any));
-            if (in == null) return null;
+        try (var source = new javax.imageio.stream.MemoryCacheImageInputStream(new ByteArrayInputStream(any))) {
+            var readers = ImageIO.getImageReaders(source);
+            if (!readers.hasNext()) return null;
+            var reader = readers.next();
+            BufferedImage in;
+            try {
+                reader.setInput(source, true, true);
+                int width = reader.getWidth(0), height = reader.getHeight(0);
+                if (width <= 0 || height <= 0 || width > 8192 || height > 8192 || (long) width * height > 16_777_216L) return null;
+                int by = Math.max(1, Math.min(width, height) / 512);
+                var params = reader.getDefaultReadParam();
+                params.setSourceSubsampling(by, by, 0, 0);
+                in = reader.read(0, params);
+            } finally { reader.dispose(); }
             int side = Math.min(in.getWidth(), in.getHeight()), x = (in.getWidth() - side) / 2, y = (in.getHeight() - side) / 2;
             BufferedImage now = in.getSubimage(x, y, side, side);
             // halved step by step, or a large picture turns into dots

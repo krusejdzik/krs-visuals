@@ -7,10 +7,10 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.option.Perspective;
 import org.lwjgl.glfw.GLFW;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.config.History;
 import pl.krs.visuals.config.Presets;
 import pl.krs.visuals.config.ReadySets;
-import pl.krs.visuals.effect.Theme;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.gui.SettingsScreen.Cell;
@@ -18,6 +18,7 @@ import pl.krs.visuals.hud.HudWidget;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
 import pl.krs.visuals.preview.Preview;
+import pl.krs.visuals.screen.SlotLock;
 import pl.krs.visuals.setting.ActionSetting;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
@@ -26,6 +27,7 @@ import pl.krs.visuals.setting.NumberSetting;
 import pl.krs.visuals.setting.PosSetting;
 import pl.krs.visuals.setting.Setting;
 import pl.krs.visuals.setting.TextSetting;
+import pl.krs.visuals.style.Theme;
 import pl.krs.visuals.update.Updater;
 import pl.krs.visuals.util.KeyNames;
 import pl.krs.visuals.util.Lang;
@@ -470,7 +472,8 @@ final class TwoPanels {
         return switch (group.key()) {
             case "music" -> List.of(() -> action(UiText.PLAYER, null, x, w, SettingsScreen::openPlayer));
             case "screen" -> List.of(() -> action(UiText.LAYOUT, null, x, w, SettingsScreen::openLayoutEditor));
-            case "settings" -> List.of(() -> action(Lang.t("Aktualizacje", "Updates"), null, x, w, SettingsScreen::openUpdate),
+            case "settings" -> List.of(() -> action(Lang.t("Statystyki FPS", "FPS statistics"), null, x, w, Bridges.METRICS::open),
+                    () -> action(Lang.t("Aktualizacje", "Updates"), null, x, w, SettingsScreen::openUpdate),
                     () -> action(Lang.t("Język", "Language"), Lang.t("Polski", "English"), x, w, () -> Lang.choose(!Lang.polish())));
             default -> List.of();
         };
@@ -638,7 +641,7 @@ final class TwoPanels {
     private static List<Setting<?>> main(Module m, List<Setting<?>> all) {
         List<Setting<?>> rest = new ArrayList<>(), out = new ArrayList<>();
         for (Setting<?> x : all) if (!colour(x)) rest.add(x);
-        if (rest.size() <= 5) return rest;
+        if (rest.size() <= 5 || m instanceof SlotLock) return rest;
         List<String> named = PanelPlan.FIRST.get(m.getName());
         if (named != null) {
             for (Setting<?> x : rest) if (named.contains(x.getName())) out.add(x);
@@ -976,9 +979,11 @@ final class TwoPanels {
         }) - 5f;
         if (used) right = s.button(i == Presets.BEFORE ? Lang.t("Przywróć", "Restore") : UiText.LOAD, right, y + 2f, bh, false, () -> {
             label = name;
-            say(Presets.apply(i) ? UiText.LOADED + ": " + name : UiText.FAILED);
-            keep();
             s.modal = false;
+            s.loadPreset(i, ok -> {
+                say(ok ? UiText.LOADED + ": " + name : UiText.FAILED);
+                keep();
+            });
         }) - 5f;
         g.textMid(name, x, cy, Weight.MEDIUM, 0.95f, Ui.TEXT);
         float nx = x + g.textWidth(name, Weight.MEDIUM, 0.95f) + 8f;

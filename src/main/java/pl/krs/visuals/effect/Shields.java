@@ -11,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.RotationAxis;
 import org.joml.Vector3fc;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
@@ -46,7 +47,7 @@ public class Shields extends Module {
         Shields s = ModuleManager.get(Shields.class);
         if (s == null || !s.isEnabled() || holder != null && holder != mc.player && !s.others.isOn()) return null;
         if (!s.banners.isOn() && (stack.get(DataComponentTypes.BASE_COLOR) != null || !stack.getOrDefault(DataComponentTypes.BANNER_PATTERNS, BannerPatternsComponent.DEFAULT).layers().isEmpty())) return null;
-        int a = (s.useTheme.isOn() ? Theme.still() : s.color.getRaw()) | 0xFF000000;
+        int a = (s.useTheme.isOn() ? Bridges.STYLE.still() : s.color.getRaw()) | 0xFF000000;
         boolean laser = s.kind.is("Laser"), raised = laser && where != ItemDisplayContext.GUI && holder != null && holder.isUsingItem() && holder.getActiveItem().isOf(Items.SHIELD);
         return new Worn(laser, laser ? s.laser.get() : s.model.get(), a, ColorUtil.lerp(a, 0xFFFFFFFF, .45f), s.size.getFloat(), raised);
     }

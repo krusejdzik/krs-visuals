@@ -1,7 +1,7 @@
 RewriteEngine On
 RewriteCond %{HTTPS} !=on
-RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ - [F]
+RewriteRule ^(?:\.baza(?:/|$)|(?:config(?:\.example)?|storage|metrics|metrics_cli)\.php(?:$|[.~])|.*\.sqlite(?:$|[-.])) - [F,NC]
 RewriteRule ^index\.php$ - [L]
 RewriteRule ^ index.php [L]
 Options -Indexes

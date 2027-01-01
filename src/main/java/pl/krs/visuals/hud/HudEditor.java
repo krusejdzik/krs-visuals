@@ -4,8 +4,8 @@ import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.config.ConfigManager;
-import pl.krs.visuals.effect.Theme;
 import pl.krs.visuals.gui.HudDraw;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
@@ -53,7 +53,7 @@ public class HudEditor extends Screen {
         HudWidget.editing = true;
         List<HudWidget> all = widgets();
         HudWidget hover = held != null ? held : at(mouseX, mouseY);
-        int accent = ColorUtil.withAlpha(Theme.primary(), 255);
+        int accent = ColorUtil.withAlpha(Bridges.STYLE.primary(), 255);
         if (held != null && guideX >= 0) ctx.fill(guideX, 0, guideX + 1, height, ColorUtil.withAlpha(accent, 150));
         if (held != null && guideY >= 0) ctx.fill(0, guideY, width, guideY + 1, ColorUtil.withAlpha(accent, 150));
         for (HudWidget w : all) {

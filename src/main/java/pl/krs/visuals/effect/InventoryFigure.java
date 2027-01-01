@@ -40,6 +40,8 @@ public final class InventoryFigure {
 
     private InventoryFigure() {}
 
+    static void forget() { standIn = null; mine = null; }
+
     private static final class StandIn extends OtherClientPlayerEntity {
         final ClientWorld of;
         StandIn(ClientWorld w) { super(w, mc.player.getGameProfile()); of = w; }

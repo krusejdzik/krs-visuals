@@ -8,9 +8,10 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Vec3d;
 import pl.krs.visuals.effect.ModelWings.Sheet;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.util.Bounded;
 import pl.krs.visuals.util.ColorUtil;
+import pl.krs.visuals.util.Png;
 
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -85,7 +86,7 @@ public final class WingPack {
     private static Sheet[] picture(String name) {
         Path file = own == null ? null : own.get(name);
         if (file == null) return new Sheet[0];
-        try (InputStream in = Files.newInputStream(file); NativeImage img = NativeImage.read(in)) {
+        try (NativeImage img = Png.wing(Bounded.read(file, 16 << 20))) {
             int iw = img.getWidth(), ih = img.getHeight(), n = Math.min(MAX, Math.max(iw, ih));
             double e = 1.72 / n, k = Math.max(iw, ih) / (double) n;
             int[][] a = new int[n][n]; // [along the wing][from the front edge]

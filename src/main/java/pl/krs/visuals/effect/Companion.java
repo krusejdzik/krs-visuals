@@ -8,9 +8,13 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import org.joml.Matrix4f;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
+import pl.krs.visuals.render.Fx;
+import pl.krs.visuals.render.GlowParticles;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -52,6 +56,8 @@ public class Companion extends Module {
     private String act = "", lastAct = "", lastPet = "";
     private double actAt, actTime = 1, nextAct = 1.5, beat, run, lag, lift, sleep, yawWas;
     private boolean groundWas = true, hurtWas, arrived;
+
+    @Override public void leaveWorld() { super.leaveWorld(); onDisable(); }
 
     public Companion() { super("Companion", "A small pet flying beside you.", Category.PLAYER); }
 
@@ -115,7 +121,7 @@ public class Companion extends Module {
         if (dt > 0) petYaw += wrap(desired - petYaw) * (1 - Math.exp(-dt * 5));
         updateHead(p, c, feet, fp, t, dt);
         double sizeSet = size.get();
-        double scale = PX * sizeSet * near * (foreign() ? 1 : 1 + MusicPulse.pet());
+        double scale = PX * sizeSet * near * (foreign() ? 1 : 1 + Bridges.MUSIC.pet());
         // wing beats and gaits add up, so a change of speed never makes them jump
         double flown = vel.length();
         run += (Pets.soft((vel.horizontalLength() - 1) / 4) - run) * (1 - Math.exp(-dt * 5));

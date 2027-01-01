@@ -11,8 +11,6 @@ import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix3x2f;
 
-import java.util.Arrays;
-
 /**
  * Many rectangles of one picture (or of none) handed to the game as a single shape. The game compares every shape with all
  * the earlier ones to find its layer, so a bar built of a hundred pieces costs far more than its picture is worth.
@@ -24,10 +22,7 @@ final class Quads implements SimpleGuiElementRenderState {
     private final Matrix3x2f pose;
     private final ScreenRect scissor;
     private ScreenRect bounds;
-    /** Eight numbers each: corners on the screen, corners in the picture. */
-    private float[] at = new float[8 * 8];
-    /** Two each: the colour of the upper and of the lower edge. */
-    private int[] tint = new int[2 * 8];
+    private final QuadBuffers.Batch data;
     private int n;
     private int left = Integer.MAX_VALUE, top = Integer.MAX_VALUE, right = Integer.MIN_VALUE, bottom = Integer.MIN_VALUE;
 
@@ -41,6 +36,7 @@ final class Quads implements SimpleGuiElementRenderState {
             pipeline = RenderPipelines.GUI_TEXTURED;
             texture = TextureSetup.of(t.getGlTextureView(), t.getSampler());
         }
+        data = ((QuadBuffers.Owner) ctx.state).krs$buffers().take();
         pose = new Matrix3x2f(ctx.getMatrices());
         scissor = ctx.scissorStack.peekLast();
     }
@@ -50,16 +46,16 @@ final class Quads implements SimpleGuiElementRenderState {
         picture = Identifier.of("krsvisuals", "live");
         pipeline = RenderPipelines.GUI_TEXTURED;
         texture = TextureSetup.of(view, sampler);
+        data = ((QuadBuffers.Owner) ctx.state).krs$buffers().take();
         pose = new Matrix3x2f(ctx.getMatrices());
         scissor = ctx.scissorStack.peekLast();
     }
 
     void add(int x1, int y1, int x2, int y2, float u1, float v1, float u2, float v2, int upper, int lower) {
         if (x2 <= x1 || y2 <= y1 || (upper | lower) >>> 24 == 0) return;
-        if (n * 2 == tint.length) {
-            at = Arrays.copyOf(at, at.length * 2);
-            tint = Arrays.copyOf(tint, tint.length * 2);
-        }
+        if (n * 2 == data.tint.length) data.grow();
+        float[] at = data.at;
+        int[] tint = data.tint;
         int i = n * 8;
         at[i] = x1; at[i + 1] = y1; at[i + 2] = x2; at[i + 3] = y2;
         at[i + 4] = u1; at[i + 5] = v1; at[i + 6] = u2; at[i + 7] = v2;
@@ -78,6 +74,8 @@ final class Quads implements SimpleGuiElementRenderState {
 
     @Override
     public void setupVertices(VertexConsumer vc) {
+        float[] at = data.at;
+        int[] tint = data.tint;
         for (int k = 0; k < n; k++) {
             int i = k * 8, a = tint[k * 2], b = tint[k * 2 + 1];
             corner(vc, at[i], at[i + 1], at[i + 4], at[i + 5], a);

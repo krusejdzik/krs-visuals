@@ -7,6 +7,7 @@ import net.minecraft.sound.SoundEvents;
 import pl.krs.visuals.gui.HudDraw;
 import pl.krs.visuals.hud.HudWidget;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.setting.ActionSetting;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.NumberSetting;

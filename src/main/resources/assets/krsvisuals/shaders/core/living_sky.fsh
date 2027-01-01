@@ -5,6 +5,7 @@
 // Parameters travel in the standard transform block:
 //   ColorModulator = first colour, strength      ModelOffset = mode, stars, shooting stars
 //   TextureMat[0]  = second colour, time         TextureMat[1].x = daylight, .y = brightness
+//   TextureMat[1].z = rain, .w = storm        TextureMat[3]  = colour of the vanilla sky, only with them
 //   TextureMat[2]  = direction of the sun, night 0..1; all zero where there is no day (menus, "Always")
 
 uniform sampler2D Noise;
@@ -12,6 +13,8 @@ uniform sampler2D Noise;
 in vec3 skyDir;
 
 out vec4 fragColor;
+
+#moj_import <krsvisuals:veil.glsl>
 
 #define COLOR_A ColorModulator.rgb
 #define COLOR_B TextureMat[0].rgb
@@ -408,5 +411,5 @@ void main() {
     col += (jitter - 0.5) / 255.0;
     // in daylight the deep sky has to cover the blue one
     float cover = mix(sky.a, 0.93, day);
-    fragColor = vec4(max(col, 0.0) * fade, cover * fade);
+    fragColor = veiled(vec4(max(col, 0.0) * fade, cover * fade), d, fade, TextureMat[1].z, TextureMat[1].w, TextureMat[3].rgb, TIME);
 }

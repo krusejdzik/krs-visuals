@@ -4,6 +4,7 @@ import net.minecraft.util.math.Vec3d;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;

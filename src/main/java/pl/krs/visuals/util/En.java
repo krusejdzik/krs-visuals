@@ -11,8 +11,10 @@ final class En {
     static final Map<String, String> T = Map.ofEntries(
             p("A wheel of emotes under a key.", "A wheel of 32 emotes under the U key. The server gets nothing."),
             p("LivingGrass", "Living grass"),
+            p("LivingWater", "Living water"),
             p("Grass blades", "Blades on grass blocks"),
             p("Islands", "Separate slots"),
+            p("SlotLock", "Hotbar lock"),
             p("Windows", "Inventory windows"),
             p("Parchment", "Old map"),
             p("Gliding selection", "Smooth sliding"),
@@ -68,6 +70,7 @@ final class En {
             p("SharedEffects", "Players' effects"),
             p("LiveMode", "Live mode"),
             p("ServerPacks", "Skip packs"),
+            p("LivingLight", "Living light"),
             p("LivingSky", "Living sky"),
             p("Fullbright", "Full brightness"),
             p("Storm", "Cosmic storm"),

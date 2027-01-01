@@ -1,8 +1,11 @@
 package pl.krs.visuals.update;
 
+import java.io.DataInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
@@ -10,70 +13,129 @@ import java.security.MessageDigest;
 import java.util.HexFormat;
 import java.util.concurrent.TimeUnit;
 
-/**
- * Puts the new file of the mod in place of the old one. Windows does not let go of the old file while the game runs, so this one
- * class is started as a program of its own when the game closes. It uses nothing outside Java, knows only the paths it is given,
- * and gives the old file back when anything fails.
- */
+/** Standalone JDK-only helper. Windows releases the running mod's file after the game exits. */
 public final class Swap {
+    static final int MOST = 64 << 20;
+    static final String CLASS = "pl/krs/visuals/update/Swap.class";
     private Swap() {}
 
-    /** A file in this folder with, row by row: pid of the game, the old file, the new file, where it goes, the copy of the old one, SHA-256 of the new one, a note for the next start and its text */
+    /** Only the parent supplies the paths and the two digests, through an anonymous pipe. */
     public static void main(String[] args) throws Exception {
-        Path task = Path.of(args[0]);
-        String[] a = Files.readAllLines(task).toArray(String[]::new);
-        Files.deleteIfExists(task);
-        var game = ProcessHandle.of(Long.parseLong(a[0]));
-        if (game.isPresent()) game.get().onExit().get(10, TimeUnit.MINUTES);
-        // after two games closed together the changes go one after another
-        try (var one = FileChannel.open(Path.of("podmiana.blokada"), StandardOpenOption.CREATE, StandardOpenOption.WRITE); var held = one.lock()) {
-            run(Path.of(a[1]), Path.of(a[2]), Path.of(a[3]), Path.of(a[4]), a[5], 60);
+        Path dir = Path.of("").toAbsolutePath().normalize();
+        Path worker = Path.of(System.getProperty("java.class.path"));
+        if (!dir.getFileName().toString().equals("krsvisuals-aktualizacja") || !worker.toString().matches("swap-[0-9]+"))
+            throw new IOException("unexpected helper directory");
+        try (var in = new DataInputStream(System.in)) {
+            long pid = in.readLong();
+            Path old = Path.of(in.readUTF()), target = Path.of(in.readUTF());
+            String before = in.readUTF(), sha = in.readUTF(), version = in.readUTF();
+            if (in.read() != -1 || pid <= 0 || !before.matches("[a-f0-9]{64}") || !sha.matches("[a-f0-9]{64}")
+                    || !version.matches("[0-9]{1,6}([.][0-9]{1,6}){2}")) throw new IOException("invalid update");
+            var game = ProcessHandle.of(pid);
+            if (game.isPresent()) game.get().onExit().get(10, TimeUnit.MINUTES);
+            try (var one = lock(dir); var held = one.lock()) {
+                run(old, dir.resolve("nowa.jar"), target, dir.resolve("poprzednia.kopia"), before, sha, 60);
+                note(dir.resolve("zrobione.txt"), version);
+                note(dir.resolve("podmiana.txt"), "OK " + version);
+            }
+        } catch (Exception failure) {
+            note(dir.resolve("podmiana.txt"), failure.toString());
+            throw failure;
+        } finally {
+            clean(worker);
         }
-        Files.writeString(Path.of(a[6]), a[7]);
-        System.out.println("OK " + a[7]);
     }
 
-    /** Tries this many times, half a second apart: the file may be held a moment longer, or by a second game. */
-    static void run(Path old, Path fresh, Path target, Path copy, String sha, int tries) throws Exception {
-        if (!Files.isRegularFile(old)) throw new IllegalStateException("no old file");
-        if (sha256(old).equals(sha)) return;
-        Path near = old.resolveSibling(old.getFileName() + ".nowa"); // not a .jar, so the loader never takes a half of it
+    /** Remove only our class and its now empty private directories. */
+    static void clean(Path worker) {
         try {
-            Files.copy(fresh, near, StandardCopyOption.REPLACE_EXISTING);
-            if (!sha256(near).equals(sha)) throw new IllegalStateException("another file than the one that was checked");
-            Files.createDirectories(copy.getParent());
-            Files.copy(old, copy, StandardCopyOption.REPLACE_EXISTING);
-            written(near);
-            written(copy);
+            for (Path p = worker.resolve(CLASS); p != null; p = p.getParent()) {
+                Files.deleteIfExists(p);
+                if (p.equals(worker)) break;
+            }
+        } catch (IOException ignored) {}
+    }
+
+    static FileChannel lock(Path dir) throws IOException {
+        return FileChannel.open(dir.resolve("podmiana.blokada"), StandardOpenOption.CREATE, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
+    }
+
+    static void note(Path file, String text) throws IOException {
+        Path tmp = Files.createTempFile(file.getParent(), "krs-", ".txt");
+        try {
+            Files.writeString(tmp, text, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
+            Files.move(tmp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+    }
+
+    /** A concurrent installation, changed download or failed atomic move must leave the current mod alone. */
+    static void run(Path old, Path fresh, Path target, Path copy, String before, String sha, int tries) throws Exception {
+        if (!old.isAbsolute() || !old.normalize().equals(old) || !old.getParent().equals(target.getParent())
+                || !old.toString().endsWith(".jar") || !target.toString().endsWith(".jar"))
+            throw new IOException("unexpected mod path");
+        String current = sha256(old);
+        if (current.equals(sha)) return;
+        if (!current.equals(before)) throw new IllegalStateException("installed file changed");
+        Files.createDirectories(copy.getParent());
+        if (!Files.isDirectory(copy.getParent(), LinkOption.NOFOLLOW_LINKS) || Files.isSymbolicLink(copy))
+            throw new IOException("unsafe backup path");
+        // Random names, no .jar extension. Fabric never sees an incomplete file.
+        Path near = Files.createTempFile(old.getParent(), ".krs-", ".nowa");
+        try {
+            stage(fresh, near, sha);
+            Path backup = Files.createTempFile(copy.getParent(), "krs-", ".kopia");
+            try {
+                stage(old, backup, before);
+                Files.move(backup, copy, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(backup);
+            }
             for (int i = 1; ; i++) {
+                if (!sha256(old).equals(before) || !sha256(near).equals(sha))
+                    throw new IllegalStateException("file changed while waiting for the game");
                 try {
-                    // REPLACE_EXISTING would delete the old file first; this way there is always one of the two
-                    Files.move(near, old, StandardCopyOption.ATOMIC_MOVE);
+                    Files.move(near, old, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
                     break;
-                } catch (java.io.IOException e) {
+                } catch (IOException e) {
                     if (i >= tries) throw e;
                     Thread.sleep(500);
                 }
             }
         } finally {
-            if (!Files.exists(old) && Files.exists(copy)) Files.copy(copy, old);
-            try { Files.deleteIfExists(near); } catch (java.io.IOException ignored) {}
+            Files.deleteIfExists(near);
         }
-        // only the number in the name; the new version works under the old name too
-        if (!target.equals(old)) try { Files.move(old, target); } catch (java.io.IOException e) { System.out.println("the name stays: " + e); }
-        try { Files.deleteIfExists(fresh); } catch (java.io.IOException ignored) {}
+        // A name already in use is left alone. The new mod works under the previous name too.
+        if (!target.equals(old)) try { Files.move(old, target); } catch (IOException ignored) {}
+        try { if (sha256(fresh).equals(sha)) Files.deleteIfExists(fresh); } catch (IOException ignored) {}
     }
 
-    /** Waits until the file is really on the disk, in case the computer is switched off right after. */
-    private static void written(Path p) throws java.io.IOException {
-        try (var c = FileChannel.open(p, StandardOpenOption.WRITE)) { c.force(true); }
+    private static void stage(Path from, Path to, String expected) throws Exception {
+        if (!Files.isRegularFile(from, LinkOption.NOFOLLOW_LINKS)) throw new IOException("missing or linked file");
+        try (var in = Files.newInputStream(from, LinkOption.NOFOLLOW_LINKS);
+             var out = Files.newOutputStream(to, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) {
+            byte[] buf = new byte[65536];
+            int sum = 0;
+            for (int n; (n = in.read(buf)) > 0; ) {
+                if ((sum += n) > MOST) throw new IOException("mod too large");
+                out.write(buf, 0, n);
+            }
+        }
+        if (!sha256(to).equals(expected)) throw new IllegalStateException("file does not match the verified version");
+        try (var c = FileChannel.open(to, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)) { c.force(true); }
     }
 
     static String sha256(Path p) throws Exception {
+        if (!Files.isRegularFile(p, LinkOption.NOFOLLOW_LINKS)) throw new IOException("missing or linked file");
         MessageDigest d = MessageDigest.getInstance("SHA-256");
-        try (InputStream in = Files.newInputStream(p)) {
-            byte[] b = new byte[1 << 16];
-            for (int n; (n = in.read(b)) > 0; ) d.update(b, 0, n);
+        try (InputStream in = Files.newInputStream(p, LinkOption.NOFOLLOW_LINKS)) {
+            byte[] b = new byte[65536];
+            int sum = 0;
+            for (int n; (n = in.read(b)) > 0; ) {
+                if ((sum += n) > MOST) throw new IOException("mod too large");
+                d.update(b, 0, n);
+            }
         }
         return HexFormat.of().formatHex(d.digest());
     }

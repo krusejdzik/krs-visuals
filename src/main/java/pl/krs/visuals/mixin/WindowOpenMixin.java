@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.Windows;
+import pl.krs.visuals.screen.Windows;
 
 /** The window comes up from a little below, over a world that may be blurred; the dimming behind it stays still. */
 @Mixin(HandledScreen.class)

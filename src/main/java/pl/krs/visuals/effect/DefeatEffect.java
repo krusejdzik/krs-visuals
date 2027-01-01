@@ -1,17 +1,20 @@
 package pl.krs.visuals.effect;
 
-import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LightningEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.render.Fx;
+import pl.krs.visuals.render.GlowParticles;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -229,7 +232,7 @@ public class DefeatEffect extends Module {
         }
         Vec3d at = s.feet.add(0, -17 * scale * (1 - up + down), 0);
         Quaternionf q = Fx.facing(s.yaw);
-        Fx.model(c, Shapes.GRAVE, at, q, scale, Fx.light(s.feet.add(0, 0.5, 0)), useTheme.isOn() ? Theme.accent(0) : color.get(0), 255);
+        Fx.model(c, Shapes.GRAVE, at, q, scale, Fx.light(s.feet.add(0, 0.5, 0)), useTheme.isOn() ? Bridges.STYLE.accent(0) : color.get(0), 255);
         for (int i = 0; i < 4; i++) {
             double u = (t * 0.4 + i / 4.0) % 1, a = i * 1.7 + t * 0.6;
             Render3D.glowDot(c, s.feet.x + Math.cos(a) * 0.6 * k, s.feet.y + 0.2 + u * 1.4 * k, s.feet.z + Math.sin(a) * 0.6 * k, 0.07 * k, col(i * 0.2, Math.sin(Math.PI * u) * 0.7 * (1 - down)));

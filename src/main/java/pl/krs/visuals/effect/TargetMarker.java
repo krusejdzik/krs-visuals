@@ -5,10 +5,13 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -36,6 +39,8 @@ public class TargetMarker extends Module {
     private Entity shown;
     private float fade;
     private long lastFrame;
+
+    @Override public void leaveWorld() { super.leaveWorld(); lastHit = shown = null; fade = 0; }
 
     public TargetMarker() {
         super("TargetMarker", "Highlights the entity you hit or look at.", Category.COMBAT);
@@ -327,7 +332,7 @@ public class TargetMarker extends Module {
     }
 
     private void model(Render3D.Ctx c, Entity e, Vec3d p, double height, double now, double hit) {
-        int accent = useTheme.isOn() ? Theme.accent(0) : color.get(0);
+        int accent = useTheme.isOn() ? Bridges.STYLE.accent(0) : color.get(0);
         double s = 0.05 * size.get() * Math.max(0, Fx.pop(fade)) * (1 + hit * 0.35);
         // above the name of a player
         Vec3d top = p.add(0, height + (e.hasCustomName() || e instanceof net.minecraft.entity.player.PlayerEntity ? 0.62 : 0.28) + 0.06 * Math.sin(now * 3), 0);

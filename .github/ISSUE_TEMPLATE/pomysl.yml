@@ -1,15 +1,29 @@
-name: Pomysł
-description: Nowy efekt albo zmiana
+name: Pomysł na funkcję
+description: Nowy efekt albo zmiana obecnego zachowania
 labels: [enhancement]
 body:
   - type: textarea
-    id: opis
-    attributes: { label: Pomysł, description: Jak ma wyglądać i kiedy się pojawiać. }
-    validations: { required: true }
-  - type: checkboxes
-    id: zasady
+    id: need
     attributes:
-      label: Zasady
+      label: Jaką sytuację w grze chcesz poprawić
+      description: Podaj przykład widziany oczami gracza.
+    validations: {required: true}
+  - type: dropdown
+    id: area
+    attributes:
+      label: Której części klienta to dotyczy
+      options: [Postać lub walka, Świat, Żywa woda, Ekran, Muzyka, Ustawienia, Instalacja, Inna]
+    validations: {required: true}
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Jak rozpoznać, że funkcja działa dobrze
+      description: Opisz włączenie, ustawienia, wyłączenie oraz zachowanie na słabszym komputerze.
+    validations: {required: true}
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Zasady projektu
       options:
-        - label: To tylko wygląd. Nie daje przewagi w walce, nie steruje postacią i nie pokazuje ukrytych rzeczy.
+        - label: Pomysł zachowuje mechanikę gry i nie ujawnia ukrytych informacji ani nie daje przewagi w walce.
           required: true

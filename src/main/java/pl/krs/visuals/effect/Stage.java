@@ -8,7 +8,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
-import pl.krs.visuals.music.Rhythm;
+import pl.krs.visuals.bridge.Bridges;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
 import pl.krs.visuals.util.ColorUtil;
@@ -158,7 +159,7 @@ final class Stage {
     void render(Render3D.Ctx c, boolean ground, boolean sky) {
         long now = System.nanoTime();
         if (now - keptAt > 900_000_000L) keptAt = now - 90_000_000L;
-        for (; now - keptAt >= 90_000_000L; keptAt += 90_000_000L) tunes[kept++ % tunes.length] = Rhythm.tune();
+        for (; now - keptAt >= 90_000_000L; keptAt += 90_000_000L) tunes[kept++ % tunes.length] = Bridges.MUSIC.tune();
         waves.removeIf(w -> now - w.from > 1_800_000_000L);
         if (ground) blocks(c, now);
         if (sky) sky(c, now);
@@ -208,7 +209,7 @@ final class Stage {
 
     private void blocks(Render3D.Ctx c, long now) {
         double beat = edit.beatClock(), f = beat - Math.floor(beat), glow = Math.min(1.2, edit.power()) * (0.25 + 0.75 * edit.lively());
-        double fall = Math.pow(1 - f, 1.4), loud = Rhythm.energy(), kick = edit.kick(), disco = 1 - edit.soft();
+        double fall = Math.pow(1 - f, 1.4), loud = Bridges.MUSIC.energy(), kick = edit.kick(), disco = 1 - edit.soft();
         int n = (int) Math.floor(beat);
         for (Cell q : cells) {
             double v = 0, hue = q.far * 0.05 + n * 0.07;
@@ -237,7 +238,7 @@ final class Stage {
                 hue += q.row * 0.08;
             }
             if (disco < 0.99) {
-                double hued = 0.5 + 0.3 * Rhythm.tune();
+                double hued = 0.5 + 0.3 * Bridges.MUSIC.tune();
                 if (q.floor) pool(c, q, now, hued, glow * (1 - disco)); else v += breath(q.far + Math.max(0, q.row) * 0.8, now) * (1 - disco);
                 hue = hue % 1 * disco + hued * (1 - disco);
             }
@@ -275,7 +276,7 @@ final class Stage {
     }
 
     private void sky(Render3D.Ctx c, long now) {
-        double beat = edit.beatClock(), live = edit.lively(), kick = edit.kick(), loud = Rhythm.energy(), power = Math.min(1.3, edit.power()), awake = Math.min(1, loud * 3);
+        double beat = edit.beatClock(), live = edit.lively(), kick = edit.kick(), loud = Bridges.MUSIC.energy(), power = Math.min(1.3, edit.power()), awake = Math.min(1, loud * 3);
         int n = (int) Math.floor(beat);
         Vec3d o = middle;
         // a ring of columns far away, like an equaliser around the horizon

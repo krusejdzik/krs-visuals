@@ -20,10 +20,11 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 import pl.krs.visuals.KrsVisuals;
-import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
+import pl.krs.visuals.screen.GameMenu;
 import pl.krs.visuals.util.Lang;
+import pl.krs.visuals.util.Png;
 
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -137,7 +138,7 @@ public class ServersMenu extends CardsMenu<ServerInfo> {
             f.from = now;
             f.color = 0;
             if (now == null) f.icon.destroy();
-            else try { NativeImage m = NativeImage.read(now); f.color = main(m); f.icon.load(m); } catch (Throwable e) { f.icon.destroy(); }
+            else try { NativeImage m = Png.icon(now); f.color = main(m); f.icon.load(m); } catch (Throwable e) { f.icon.destroy(); }
         }
         return f;
     }

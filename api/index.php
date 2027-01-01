@@ -65,12 +65,7 @@ function isProof(mixed $p): bool {
     return true;
 }
 
-function db(array $config): PDO {
-    $db = new PDO($config['dsn'], $config['user'] ?? null, $config['password'] ?? null,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, PDO::ATTR_EMULATE_PREPARES => false]);
-    if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'sqlite') $db->exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=3000; PRAGMA synchronous=NORMAL');
-    return $db;
-}
+require_once __DIR__ . '/storage.php';
 
 function tables(PDO $db): void {
     $db->exec('CREATE TABLE IF NOT EXISTS krs_worn (id_a CHAR(32) NOT NULL, id_b CHAR(32) NOT NULL, owner CHAR(64) NOT NULL, who CHAR(32) NOT NULL, ver CHAR(12) NOT NULL, look TEXT NOT NULL, proof TEXT NOT NULL, since BIGINT NOT NULL, seen INTEGER NOT NULL, PRIMARY KEY (id_a, owner))');
@@ -92,9 +87,13 @@ function tooMany(PDO $db, string $who): bool {
     $up = $db->prepare('UPDATE krs_calls SET n = n + 1 WHERE who = ? AND minute = ?');
     $up->execute([$who, $minute]);
     if ($up->rowCount() === 0) {
-        try { $db->prepare('INSERT INTO krs_calls (who, minute, n) VALUES (?, ?, 1)')->execute([$who, $minute]); }
-        catch (PDOException) { $up->execute([$who, $minute]); }
-        return false;
+        try {
+            $db->prepare('INSERT INTO krs_calls (who, minute, n) VALUES (?, ?, 1)')->execute([$who, $minute]);
+            return false;
+        } catch (PDOException $error) {
+            $up->execute([$who, $minute]);
+            if ($up->rowCount() === 0) throw $error;
+        }
     }
     return number($db, 'SELECT n FROM krs_calls WHERE who = ? AND minute = ?', [$who, $minute]) > PER_MINUTE;
 }
@@ -109,7 +108,7 @@ function number(PDO $db, string $sql, array $with): int {
 function wear(PDO $db, array $me, string $who, int $now): bool {
     $text = $me['text'] ?? null;
     $proof = $me['proof'] ?? null;
-    if (!is_string($text) || strlen($text) > MOST_LOOK || !isLook(json_decode($text, true, 5)) || !isProof($proof)) answer(400, ['error' => 'look']);
+    if (!is_string($text) || strlen($text) > MOST_LOOK || !str_starts_with(ltrim($text), '{') || !isLook(json_decode($text, true, 5)) || !isProof($proof)) answer(400, ['error' => 'look']);
     $signed = json_encode($proof, JSON_UNESCAPED_SLASHES);
     [$a, $b] = $me['id'];
     $owner = hash('sha256', $me['key']);
@@ -124,7 +123,11 @@ function wear(PDO $db, array $me, string $who, int $now): bool {
     if (number($db, 'SELECT COUNT(*) FROM krs_worn WHERE (id_a = ? OR id_b = ?) AND who = ? AND seen >= ?', [$a, $b, $who, $old]) >= OF_ONE) return false;
     if (number($db, 'SELECT COUNT(*) FROM krs_worn', []) >= MOST_ENTRIES) { tidy($db, $now); return false; }
     try { $db->prepare('INSERT INTO krs_worn (id_a, id_b, owner, who, ver, look, proof, since, seen) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([$a, $b, $owner, $who, $ver, $text, $signed, (int) (microtime(true) * 1000), $now]); }
-    catch (PDOException) { $change(); } // the same player twice at once
+    catch (PDOException $error) {
+        // Only a concurrent insert for this same owner can be treated as an update.
+        if (number($db, 'SELECT COUNT(*) FROM krs_worn WHERE id_a = ? AND owner = ?', [$a, $owner]) === 0) throw $error;
+        $change();
+    }
     return true;
 }
 
@@ -138,7 +141,8 @@ function looks(PDO $db, array $ask, int $now): array {
     $q->execute([$now - LIVES, ...$a, ...$b]);
     $byA = $byB = [];
     foreach ($q as $row) { $byA[$row['id_a']][] = $row; $byB[$row['id_b']][] = $row; }
-    $size = 0;
+    // Reserve room for the envelope, empty results and separators. Count escaped strings on the wire.
+    $size = 128 + 6 * count($ask);
     return array_map(function (array $one) use ($byA, $byB, &$size) {
         $found = $byA[$one[0]] ?? [];
         foreach ($byB[$one[1]] ?? [] as $row) if ($row['id_a'] !== $one[0]) $found[] = $row;
@@ -146,10 +150,12 @@ function looks(PDO $db, array $ask, int $now): array {
         foreach ($found as $row) if ($row['ver'] === $one[2]) return 1;
         $out = [];
         foreach (array_slice($found, 0, MOST_OF_PLAYER) as $row) {
-            $size += strlen($row['look']) + strlen($row['proof']) + 120;
             $out[] = ['id' => [$row['id_a'], $row['id_b']], 'ver' => $row['ver'], 'text' => $row['look'], 'proof' => json_decode($row['proof'])];
         }
-        return $size > MOST_ANSWER ? 0 : $out;
+        $length = strlen(json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
+        if ($size + $length > MOST_ANSWER) return 0;
+        $size += $length;
+        return $out;
     }, $ask);
 }
 
@@ -159,11 +165,22 @@ function tidy(PDO $db, int $now): void {
 }
 
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+if ($path === '/v1/performance') {
+    // Separate from account effects and their address-based limiter, including error handling.
+    try {
+        require_once __DIR__ . '/metrics.php';
+        receivePerformance();
+    } catch (Throwable) {
+        answer(503, ['error' => 'unavailable']);
+    }
+}
 if ($path === '/' && $_SERVER['REQUEST_METHOD'] === 'GET') answer(200, ['name' => 'KRS Visuals', 'v' => 2]);
 if (!in_array($path, ['/v2/sync', '/v2/leave'], true)) answer(404, ['error' => 'path']);
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') answer(405, ['error' => 'method']);
 // other websites cannot send this without asking first, so nobody's browser can be used against the page
-if (!str_starts_with(strtolower($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')) answer(415, ['error' => 'type']);
+$media = trim(explode(';', $_SERVER['CONTENT_TYPE'] ?? '', 2)[0]);
+if (strcasecmp($media, 'application/json') !== 0) answer(415, ['error' => 'type']);
+if (isset($_SERVER['CONTENT_LENGTH']) && (int) $_SERVER['CONTENT_LENGTH'] > MOST_BODY) answer(413, ['error' => 'size']);
 
 $body = file_get_contents('php://input', false, null, 0, MOST_BODY + 1);
 if ($body === false || strlen($body) > MOST_BODY) answer(413, ['error' => 'size']);
@@ -176,10 +193,12 @@ if ($me !== null && !(is_array($me) && is_array($me['id'] ?? null) && array_is_l
 $ask = $in['ask'] ?? [];
 if (!is_array($ask) || !array_is_list($ask) || count($ask) > MOST_ASKED) answer(400, ['error' => 'ask']);
 foreach ($ask as $one)
-    if (!is_array($one) || !array_is_list($one) || count($one) !== 3 || !isId($one[0]) || !isId($one[1]) || !is_string($one[2]) || strlen($one[2]) > 12) answer(400, ['error' => 'ask']);
+    if (!is_array($one) || !array_is_list($one) || count($one) !== 3 || !isId($one[0]) || !isId($one[1]) || !is_string($one[2]) || ($one[2] !== '' && preg_match('/^[0-9a-f]{12}$/D', $one[2]) !== 1)) answer(400, ['error' => 'ask']);
 
 try {
     $config = require __DIR__ . '/config.php';
+    if (!is_string($config['secret'] ?? null) || strlen($config['secret']) < 32)
+        throw new RuntimeException('Set a private random secret of at least 32 bytes in config.php');
     $db = db($config);
     $who = caller($config['secret']);
     try { $many = tooMany($db, $who); }

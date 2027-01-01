@@ -2,10 +2,12 @@ package pl.krs.visuals.effect;
 
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.util.math.Vec3d;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -43,7 +45,7 @@ public class Halo extends Module {
     void render(Render3D.Ctx c, AbstractClientPlayerEntity p) {
         BodyPose pose = BodyPose.of(p, c.tickDelta);
         if (pose == null) return;
-        double t = VisualUtil.now(), r = size.get() * (foreign() ? 1 : 1 + MusicPulse.aura()), h = height.get() + ConeHat.above(p) + (Ride.inside(p) ? 0.34 : 0) + 0.015 * Math.sin(t * 1.8);
+        double t = VisualUtil.now(), r = size.get() * (foreign() ? 1 : 1 + Bridges.MUSIC.aura()), h = height.get() + ConeHat.above(p) + (Ride.inside(p) ? 0.34 : 0) + 0.015 * Math.sin(t * 1.8);
         if (kind.is("Minecraft")) {
             ModelHalos.draw(c, p, model.get(), r, h, this::col);
             return;

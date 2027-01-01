@@ -4,7 +4,7 @@
 
 # KRS Visuals
 
-**Wings, vehicles, living skies and combat effects in Minecraft. The game server knows nothing about them.**
+**From mist over a river to the wings on your back. Choose what changes in your view of Minecraft.**
 
 [![Release](https://img.shields.io/github/v/release/krusejdzik/krs-visuals?label=release&color=8b5cf6)](https://github.com/krusejdzik/krs-visuals/releases/latest)
 [![CI](https://github.com/krusejdzik/krs-visuals/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/krusejdzik/krs-visuals/actions/workflows/ci.yml)
@@ -13,17 +13,43 @@
 
 [Polski](README.md) · **English**
 
-[Download on Discord](https://dc.krusejd.pl) · [Website](https://krusejd.pl) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md)
+[Get the stable release](https://github.com/krusejdzik/krs-visuals/releases/latest) · [Install](#installation) · [Guide](docs/guide.md) · [Changelog](CHANGELOG.md) · [Discord](https://dc.krusejd.pl) · [Website](https://krusejd.pl)
 
 <img src="docs/img/start.jpg" alt="Start screen: the character on an island under an aurora">
 
 </div>
 
-A **Fabric** mod for **Minecraft 1.21.11**. Purely cosmetic: it does not fight, move your character or send its own packets to the server. All the code is here, and GitHub builds the downloadable files from it, not a private computer.
+**Minecraft Java 1.21.11 · Fabric · Java 21+ · client only**
+
+Press **Right Shift** to enable a single effect, adjust its settings or choose a preset. Minecraft still controls movement, combat and simulation. The server does not need KRS. [Network use and privacy](SECURITY.md).
+
+> **Which version should I use?** Find stable downloads in [Releases](https://github.com/krusejdzik/krs-visuals/releases). [Nightly](https://github.com/krusejdzik/krs-visuals/releases/tag/nightly) follows `develop`. This page describes the branch you are viewing. Items marked [unreleased](CHANGELOG.md#nieopublikowane) may be missing from either download.
+
+## Try a single setting
+
+| I want to… | Open | What changes |
+| --- | --- | --- |
+| Explore the landscape | World → Living water | Shore reflections, refraction and turbidity that follows the biome. [Water settings](docs/guide.md#living-water) |
+| Reduce rendering work | Settings → Theme → Performance | Automatic or Light effects with your simulation distance intact. [Measurements and method in Polish](docs/wydajnosc.md) |
+| Customize my character | Player → Wings or Emotes | Choose colors, models and preview movement. |
+| Clean up my screen | Screen → Crosshair or Live mode | Design your crosshair or hide selected details on stream. |
+
+[Build](#building) · [Modules](docs/moduly.md) · [Roadmap](docs/plan.md) · [Report an issue](https://github.com/krusejdzik/krs-visuals/issues/new/choose) · [Security](SECURITY.md)
+
+For a performance check, open **Settings → FPS statistics**. You can also read the privacy policy there offline. [Local measurement and privacy](PRIVACY.en.md) · [Aggregate analysis](api/README.md#statystyki-wydajności).
+
+## Living water in two biomes
+
+| River | Swamp |
+| --- | --- |
+| <img src="docs/img/woda-rzeka.jpg" alt="Birch reflections and plants visible through a narrow river"> | <img src="docs/img/woda-bagno.jpg" alt="Tree reflections and lily pads on dark swamp water"> |
+| <img src="docs/img/woda-nurkowanie.jpg" alt="Light shafts reaching the plants on the riverbed"> | <img src="docs/img/woda-osad.jpg" alt="Suspended silt obscuring distant plants under the swamp surface"> |
+
+In-game screenshots from the development build with biome colors enabled. Plants show through the river surface, while silt limits underwater visibility in the swamp. [Adjust clarity, waves and reflections](docs/guide.md#living-water).
 
 ## What it does
 
-The panel has **60 effects** in four categories. They are all listed below, with the names used in the game.
+The full build has **64 features** across four panel categories, including Theme for pack-wide quality settings.
 
 <details>
 <summary><strong>Player — 15 effects</strong></summary>
@@ -61,14 +87,14 @@ The panel has **60 effects** in four categories. They are all listed below, with
 | **Sword trail** | Draws one of 8 trails behind the blade and works with weapons alone or tools too, in first and third person. |
 | **Crystals** | Gives end crystals a new look: 9 laser and 10 blocky models, with size, spin, floating, small crystals around and light on the ground. The explosion has 11 versions of its own; only the picture changes. |
 | **Totems** | Shows the totem with your skin or any player's skin after you type their name, 8 blocky models and 6 of light. After use, its own particles fly and one of 8 effects plays, such as a soul, a golden shell, a ring of totems and a phoenix; you also see them on other players. |
-| **Totem counter** | Shows how many totems you carry beside the hotbar, and a clear warning on screen after the last one. |
+| **Shields** | Choose from eight block models or six light designs that brighten when you raise your shield. |
 | **Shield color** | Your shield turns red while an axe has blocked it and flashes green when it works again; the colors are yours to choose, and it works on a shield with a banner. |
 | **Clear view** | Less smoke and dust from explosions, a smaller totem flying over the screen (or at the bottom, in the corner or hidden), a shield held lower and no swirls from your own potions. |
 
 </details>
 
 <details>
-<summary><strong>World — 14 effects</strong></summary>
+<summary><strong>World — 16 effects</strong></summary>
 
 | Effect | What it does |
 |---|---|
@@ -76,6 +102,8 @@ The panel has **60 effects** in four categories. They are all listed below, with
 | **Block outline** | Replaces the targeted block's outline with 3 looks: a glowing outline, fill or both, moving smoothly between blocks. |
 | **Place animation** | Animates the placed block's model in 14 ways, including fading, assembling, scanning and a jelly wave. |
 | **Living sky** | Has 8 animated night skies and 8 day skies with smooth transitions; Regular keeps the game's daytime sky. |
+| **[Living light](docs/guide.md#living-light)** | Warm sunlight and cooler shadows. In Full quality, block shadows stay in place as you fly past, and animal shadows follow their movements. Off by default. |
+| **Living water** | The surface reflects the sky and shore. Waves, foam and ripples respond to movement and rain. Underwater, light bends across the bottom and silt reduces visibility in swamps. |
 | **Living grass** | Moves grass, flowers and crops in the wind, differently in each weather, and adds blades on grass blocks. |
 | **Rain** | Draws realistic drops, puddles with reflections and ripples, with 3 quality modes: Automatic, Full and Light. |
 | **Snow** | Adds individual flakes in the wind and a white layer that grows on the ground, stairs and leaves for about 40 seconds, then melts over about 90 seconds. |
@@ -90,7 +118,7 @@ The panel has **60 effects** in four categories. They are all listed below, with
 </details>
 
 <details>
-<summary><strong>Screen — 20 effects</strong></summary>
+<summary><strong>Screen — 22 features</strong></summary>
 
 | Effect | What it does |
 |---|---|
@@ -100,6 +128,8 @@ The panel has **60 effects** in four categories. They are all listed below, with
 | **Crosshair** | Has 14 shapes, 24 ready patterns, a 15×15 grid, 24 slots for your own and codes for sharing crosshairs. |
 | **Zoom** | Holds a magnification of 1.5× to 10×, lets the wheel increase it up to 50× and can slow the mouse. |
 | **Hotbar** | Draws 9 slots in one of 5 looks, with a sliding selection, slot numbers and a larger selected item. |
+| **[Hotbar lock](docs/guide.md#hotbar-lock)** | Prevents dropping or moving items from any selection of slots 1–9, including while your inventory is open. Off by default. |
+| **Totem counter** | Shows how many totems you carry beside the hotbar, and a clear warning on screen after the last one. |
 | **Inventory windows** | Backpack, chests, furnaces, anvil, trading and every other window with items in 9 looks, or matching the hotbar, with a sliding highlight, smooth opening and an optional blurred world. |
 | **Keystrokes** | Shows 7 held inputs: WASD, Space and both mouse buttons, in one of 4 screen corners. |
 | **Info panel** | Has 5 optional rows: FPS, ping, clock, coordinates and movement speed. |
@@ -192,7 +222,7 @@ The panel, effects and mod menus work in Polish and American English. Choose the
 
 ## Installation
 
-You need a purchased copy of Minecraft: Java Edition. Download the files on [Discord](https://dc.krusejd.pl), in the `pobierz-moda` channel (visible after you accept the rules).
+You need a purchased copy of Minecraft Java Edition. Get the files from [GitHub Releases](https://github.com/krusejdzik/krs-visuals/releases/latest) or the `pobierz-moda` channel on [Discord](https://dc.krusejd.pl). [Verify the download](SECURITY.md#skąd-pobierać) before running it.
 
 | You play through | Download | Next step |
 |---|---|---|
@@ -210,7 +240,9 @@ In the game, press **Right Shift**. The [guide](docs/guide.md) describes the res
 
 After the game starts, the mod checks for a newer version and shows it on the start screen together with the list of changes. If you installed it with `KRS-Visuals.exe` or the ZIP, it downloads the new version in the background and installs it when you close the game. In the Modrinth App, or with a single file in `mods`, you click "Update" and the rest happens by itself. Your settings stay. Change this in *Screen → Theme → Updates*.
 
-**Voice chat** works on servers that have Simple Voice Chat and in worlds opened to LAN. Press **V** to choose your microphone. You can switch it off in the installer, or delete `mods/voicechat.jar` from the ready-made folder.
+**Performance** is under **Right Shift → Settings → Theme**. Automatic responds to sustained FPS drops. You can also choose Light or Full. [Details about performance](docs/guide.md#performance). [Benchmark results and test procedure in Polish](docs/wydajnosc.md).
+
+**Voice chat** works on servers running Simple Voice Chat. The local voice server starts off on fresh installs, including worlds you open to LAN. [How to enable LAN voice chat](docs/guide.md#voice-chat-in-the-pack). Press **V** to choose your microphone. You can switch it off in the installer, or delete `mods/voicechat.jar` from the ready-made folder.
 
 **Memory:** if your computer has at least 12 GB, the installer gives the game 4 GB. Change it in the launcher: *Installations → KRS Visuals → More options → JVM arguments*.
 
@@ -224,7 +256,7 @@ New features before a release are in the [nightly](https://github.com/krusejdzik
 
 - **The code is open.** Every release is built from a tagged commit on GitHub's servers and has a signed provenance attestation.
 - **You can check the file yourself.** The [release](https://github.com/krusejdzik/krs-visuals/releases/latest) includes a SHA-256 checksum (a file from Discord must have the same one), and `gh attestation verify krs-visuals-X.Y.Z.jar --repo krusejdzik/krs-visuals` confirms that nobody replaced the file.
-- **No telemetry or ads.** The mod does not read passwords, tokens or account files.
+- **Performance statistics are off by default.** The [privacy policy](PRIVACY.en.md) explains the optional measurement and separate consent for a single submission. This build only supports local measurement and an explicit copy to the clipboard. No ads. The mod does not use launcher account files or tokens. Live mode briefly compares masked commands with server replies to hide repeated passwords on screen. [How masking works](SECURITY.md#pliki).
 - **Updates are signed.** The mod installs a new version only when it is signed with the author's key, which is not on GitHub. [How it works](SECURITY.md#aktualizacje) (in Polish).
 - **It connects to the internet for only four things**: a new version of the mod, song lyrics, skins and players' effects, which let other players with the mod see what you wear. You can turn each of them off. [Full list of addresses](SECURITY.md#internet).
 - **A test enforces these promises.** A new address in the code or sending packets stops the build.
@@ -243,9 +275,12 @@ You need JDK 21 or newer.
 git clone https://github.com/krusejdzik/krs-visuals.git
 cd krs-visuals
 ./gradlew build
+./gradlew build -PkrsWater=false   # Classic
 ```
 
-The mod file is `build/libs/krs-visuals-X.Y.Z.jar`. How to work with the code: [CONTRIBUTING.md](CONTRIBUTING.md). How releases are made: [docs/wydawanie.md](docs/wydawanie.md). Version data for websites: [docs/api.md](docs/api.md).
+The full JAR goes into `build/libs/` and Classic into `build/classic/libs/`. Install one per profile. Classic omits Living water and cannot automatically switch to a full release.
+
+[Contributing](CONTRIBUTING.md) · [Module catalog](docs/moduly.md) · [Agent instructions](AGENTS.md) · [Releases](docs/wydawanie.md) · [Version API](docs/api.md)
 
 ## License
 

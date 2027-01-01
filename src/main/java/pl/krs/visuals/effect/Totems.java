@@ -15,12 +15,16 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 import org.joml.Vector3fc;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.gui.SettingsScreen;
 import pl.krs.visuals.gui.TotemScreen;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.render.Fx;
+import pl.krs.visuals.render.GlowParticles;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.ActionSetting;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
@@ -58,6 +62,8 @@ public class Totems extends Module {
     private final List<Pop> pops = new ArrayList<>();
     private final GlowParticles glow = new GlowParticles();
     private final Debris debris = new Debris();
+
+    @Override public void leaveWorld() { super.leaveWorld(); world = null; onDisable(); }
 
     public Totems() { super("Totems", "A totem with any skin, its own particles and an effect after use.", Category.COMBAT); }
 
@@ -99,7 +105,7 @@ public class Totems extends Module {
         Totems t = get();
         TotemModels.Look l = t == null || !t.isEnabled() ? null : t.look(holder);
         if (l == null) return null;
-        int a = (t.useTheme.isOn() ? Theme.still() : t.color.getRaw()) | 0xFF000000;
+        int a = (t.useTheme.isOn() ? Bridges.STYLE.still() : t.color.getRaw()) | 0xFF000000;
         return new Worn(l, a, ColorUtil.lerp(a, 0xFFFFFFFF, .45f));
     }
 

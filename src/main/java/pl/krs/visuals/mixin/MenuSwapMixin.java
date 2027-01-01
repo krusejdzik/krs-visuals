@@ -7,8 +7,8 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.render.MenuShift;
+import pl.krs.visuals.screen.GameMenu;
 
 /** Our start screen, servers and options in the place of the game's. */
 @Mixin(MinecraftClient.class)

@@ -11,8 +11,9 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import pl.krs.visuals.render.Vtx;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.Vtx;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;

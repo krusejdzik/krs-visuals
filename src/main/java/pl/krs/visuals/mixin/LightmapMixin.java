@@ -5,7 +5,7 @@ import net.minecraft.client.render.LightmapTextureManager;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Slice;
-import pl.krs.visuals.effect.Fullbright;
+import pl.krs.visuals.world.Fullbright;
 
 @Mixin(LightmapTextureManager.class)
 public abstract class LightmapMixin {

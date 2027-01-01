@@ -10,7 +10,10 @@ import org.joml.Quaternionf;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
+import pl.krs.visuals.render.Fx;
+import pl.krs.visuals.render.GlowParticles;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.render.Vtx;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
@@ -60,6 +63,8 @@ public class Crystals extends Module {
     private final GlowParticles glow = new GlowParticles();
     private final Debris debris = new Debris();
     private final Quaternionf q = new Quaternionf(), turned = new Quaternionf();
+
+    @Override public void leaveWorld() { super.leaveWorld(); world = null; onDisable(); }
 
     public Crystals() { super("Crystals", "End crystals with a new look and a new explosion.", Category.COMBAT); }
 

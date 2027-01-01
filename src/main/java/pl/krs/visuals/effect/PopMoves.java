@@ -1,5 +1,7 @@
 package pl.krs.visuals.effect;
 
+import pl.krs.visuals.render.Fx;
+
 import static pl.krs.visuals.effect.DancePose.*;
 import static pl.krs.visuals.effect.RapMoves.arm;
 import static pl.krs.visuals.effect.RapMoves.bounce;
@@ -7,7 +9,6 @@ import static pl.krs.visuals.effect.RapMoves.flip;
 import static pl.krs.visuals.effect.RapMoves.held;
 import static pl.krs.visuals.effect.RapMoves.hit;
 import static pl.krs.visuals.effect.RapMoves.leg;
-import static pl.krs.visuals.effect.RapMoves.mic;
 import static pl.krs.visuals.effect.RapMoves.mix;
 import static pl.krs.visuals.effect.RapMoves.sin;
 import static pl.krs.visuals.effect.RapMoves.smooth;

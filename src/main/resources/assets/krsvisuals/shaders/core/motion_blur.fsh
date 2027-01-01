@@ -4,7 +4,7 @@
 
 // ModelViewMat   = from this frame's screen to the screen a moment ago
 // TextureMat     = from the screen to the space around the camera
-// ColorModulator = amount, longest blur, 1 in third person
+// ColorModulator = amount, longest blur, 1 in third person, sample cap
 // ModelOffset    = middle of the player's body, seen from the camera
 
 uniform sampler2D SceneColor;
@@ -46,7 +46,7 @@ void main() {
         move *= 1.0 - own;
     }
 
-    int count = int(clamp(pixels * 0.5, 4.0, 16.0));
+    int count = int(clamp(pixels * 0.5, 4.0, ColorModulator.a));
     float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
     vec3 sum = sharp;
     float weight = 1.0;

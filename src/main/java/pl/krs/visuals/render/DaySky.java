@@ -9,12 +9,12 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
-import net.minecraft.client.gl.SimpleFramebuffer;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import pl.krs.visuals.bridge.Bridges;
 import pl.krs.visuals.mixin.RenderPipelinesAccessor;
 import pl.krs.visuals.util.ColorUtil;
 
@@ -45,23 +45,26 @@ public final class DaySky {
             .withCull(false)
             .withVertexFormat(VertexFormats.POSITION, VertexFormat.DrawMode.TRIANGLES)
             .build();
-    private static Framebuffer small;
+    private static final RenderPipeline MIRROR = SkyMirror.pipeline("day_sky");
 
     private DaySky() {}
 
     private static Vector4f vec(int c, float w) { return new Vector4f(ColorUtil.red(c) / 255f, ColorUtil.green(c) / 255f, ColorUtil.blue(c) / 255f, w); }
 
-    public static void draw(int mode, int a, int b, float strength, float time, Vector4f sun, int sky, float clouds, float brightness) {
+    public static void draw(int mode, int a, int b, float strength, float time, Vector4f sun, int sky, float clouds, float brightness,
+                            float rain, float storm, Framebuffer mirror) {
         var target = MinecraftClient.getInstance().getFramebuffer();
-        int wide = Math.max(1, (target.textureWidth + 1) / 2), high = Math.max(1, (target.textureHeight + 1) / 2);
-        if (small == null) small = new SimpleFramebuffer("KRS day sky", wide, high, false);
-        else if (small.textureWidth != wide || small.textureHeight != high) small.resize(wide, high);
+        int by = Bridges.STYLE.light() ? 3 : 2;
+        int wide = Math.ceilDiv(target.textureWidth, by), high = Math.ceilDiv(target.textureHeight, by);
+        Framebuffer small = ScreenTarget.DAY.use(wide, high, ScreenPass.frameStart);
         Noise.picture();
         Matrix4f extra = new Matrix4f().zero();
         extra.setColumn(0, vec(b, time));
+        extra.setColumn(1, new Vector4f(0, 0, rain, storm));
         extra.setColumn(2, sun);
         extra.setColumn(3, vec(sky, 1));
         var uniforms = RenderSystem.getDynamicUniforms().write(RenderSystem.getModelViewMatrix(), vec(a, strength), new Vector3f(mode, clouds, brightness), extra);
+        if (mirror != null) { SkyMirror.paint(MIRROR, uniforms); return; }
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         // the box around the camera fills all of it, so nothing has to be cleared
         try (RenderPass pass = encoder.createRenderPass(() -> "KRS day sky", small.getColorAttachmentView(), OptionalInt.empty())) {

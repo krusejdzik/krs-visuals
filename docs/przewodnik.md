@@ -24,13 +24,13 @@
 | Kategoria | Efekty |
 |---|---|
 | Postać | Fala przy skoku, Czapki i Skrzydła (każde w wersji modelowej, z klocków jak w grze, i laserowej, ze światła), Smuga w trzynastu wersjach, Aureola i Aura (każda laserowa albo z klocków Minecrafta), Peleryna, Własna skórka, Towarzysz (szesnaście stworków z własnymi sztuczkami), Ślady stóp (inne na piasku, ziemi, trawie, glinie i śniegu, żadnych na twardym), Emotki, Połysk zaklęć, Ciało z widoku z oczu, Pojazd |
-| Trafienia | Znacznik celu, Efekt trafienia i Efekt pokonania (każdy laserowy albo modelowy, Efekt trafienia także z bąbelkami), Kolor trafienia, Smuga miecza (osiem wersji), Fatality (dwadzieścia cztery krótkie sceny w miejscu ciała pokonanego gracza, w tym sześć w stylu bijatyk: Piekielny ogień, Wirujące ostrze, Paszcza smoka, Dwa cienie, Dół z kolcami, Łamacz kości, oraz cztery największe: Wielka pięść, Maszynka, Kraken, Gilotyna), Kryształy, Totemy, Licznik totemów, Tarcze (osiem z klocków, sześć ze światła), Kolor tarczy, Czysty widok |
-| Świat | Szary świat z kolorem wokół gracza, Żywe niebo (osiem nieb nocy: galaktyka, zorza, mgławica, czarna dziura, planety, gwiazdozbiory, kosmiczna burza, świetlny jedwab, i osiem nieb dnia), Żywa trawa, Deszcz i kałuże, Śnieg, Mgła, Obrys bloku, Stawianie bloków (czternaście płynnych animacji samego bloku), Pełna jasność, Pora dnia i pogoda, Świecące drobinki (blask, świetliki, śnieg, płatki), Rytm muzyki, Edit na żywo, Tekst piosenki 3D |
-| Ekran | Celownik, Pasek ekwipunku, Okna ekwipunku, Pozycja dłoni, Widoczna ręka, Animacja uderzenia, Miejsce czatu, Pomiń paczki, Przybliżenie, Podgląd klawiszy, Panel informacji, Teraz gra, Kompas, Stan zbroi z zaklęciami, Efekty mikstur, Niższy ogień, Motyw, Rozmycie w ruchu, Menu gry |
+| Trafienia | Znacznik celu, Efekt trafienia i Efekt pokonania (każdy laserowy albo modelowy, Efekt trafienia także z bąbelkami), Kolor trafienia, Smuga miecza (osiem wersji), Fatality (dwadzieścia cztery krótkie sceny w miejscu ciała pokonanego gracza, w tym sześć w stylu bijatyk: Piekielny ogień, Wirujące ostrze, Paszcza smoka, Dwa cienie, Dół z kolcami, Łamacz kości, oraz cztery największe: Wielka pięść, Maszynka, Kraken, Gilotyna), Kryształy, Totemy, Tarcze (osiem z klocków, sześć ze światła), Kolor tarczy, Czysty widok |
+| Świat | [Żywe światło](#żywe-światło), Szary świat z kolorem wokół gracza, Żywe niebo (osiem nieb nocy: galaktyka, zorza, mgławica, czarna dziura, planety, gwiazdozbiory, kosmiczna burza, świetlny jedwab, i osiem nieb dnia), Żywa trawa, Żywa woda, Deszcz i kałuże, Śnieg, Mgła, Obrys bloku, Stawianie bloków (czternaście płynnych animacji samego bloku), Pełna jasność, Pora dnia i pogoda, Świecące drobinki (blask, świetliki, śnieg, płatki), Rytm muzyki, Edit na żywo, Tekst piosenki 3D |
+| Ekran | Celownik, Pasek ekwipunku, [Blokada slotów](#blokada-slotów), Licznik totemów, Okna ekwipunku, Pozycja dłoni, Widoczna ręka, Animacja uderzenia, Miejsce czatu, Pomiń paczki, Przybliżenie, Podgląd klawiszy, Panel informacji, Teraz gra, Kompas, Stan zbroi z zaklęciami, Efekty mikstur, Niższy ogień, Motyw, Rozmycie w ruchu, Menu gry |
 
 Wszystko rysuje się tylko na Twoim komputerze. Inni gracze z tym modem widzą Twoje efekty dzięki opcji „Efekty graczy”, która jest włączona od początku. Fatality odtwarza się u każdego, kto ma mod i włączony ten efekt, bo jego gra sama widzi tę samą śmierć; w trybie „Losowo” zwykle jest to ta sama scena.
 
-Mod nie pokazuje niczego, co gra normalnie ukrywa, i nie steruje za Ciebie. Wyjątki włączasz sam: Pełna jasność rozjaśnia ciemne miejsca mocniej niż suwak w grze, a Przybliżenie w trakcie trzymania klawisza używa kółka myszy i spowalnia obrót, jak luneta. O tym, jakie mody są dozwolone, decyduje regulamin serwera.
+Mod nie pokazuje niczego, co gra normalnie ukrywa, i nie steruje za Ciebie. Pełna jasność rozjaśnia ciemne miejsca mocniej niż suwak w grze, a Przybliżenie w trakcie trzymania klawisza używa kółka myszy i spowalnia obrót, jak luneta. Blokada slotów zatrzymuje próby wyjęcia przedmiotów z wybranych miejsc na pasku. O tym, jakie mody są dozwolone, decyduje regulamin serwera.
 
 ## Podgląd na postaci
 
@@ -41,6 +41,60 @@ Gdy otworzysz panel KRS Visuals, obok niego stoi Twoja postać na kawałku lądu
 - Przeciągnięcie myszą obraca postać, kółko przybliża, dwa kliknięcia wracają do początku.
 - Pogoda, mgła i inne efekty świata są w świecie pokazywane w prawdziwej grze. Pełnej jasności, tekstu 3D, pory dnia i edita na żywo nie widać bez świata.
 - „Moja gra” u góry panelu (w mniejszym oknie ikona oka, albo Motyw → Podgląd na postaci) wyłącza wyspę: widzisz siebie z zewnątrz we własnym świecie. „Wyspa” włącza ją z powrotem. Scena jest cicha i nic nie wysyła.
+
+## Płynność gry
+
+Naciśnij **prawy Shift** i otwórz **Ustawienia → Motyw → Jakość efektów**. W układach z kategoriami szukaj Motywu w dziale **Ekran**.
+
+- **Automatyczna** jest ustawiona na początku. Klient mierzy czas klatek podczas gry, uwzględnia limit FPS i odświeżanie przy synchronizacji pionowej. Po kilku sekundach utrzymujących się spadków upraszcza efekty. Po dłuższym okresie płynnej gry próbuje przywrócić szczegóły. Pojedyncze przycięcie podczas wczytywania świata nie wystarczy do zmiany.
+- **Lekka** sprawdza się, gdy grasz na słabszym komputerze. Skraca zasięg dodatkowych źdźbeł, zmniejsza rozdzielczość chmur dziennych i kręgów deszczu oraz upraszcza odbicia w wodzie i rozmycie ruchu.
+- **Pełna** zachowuje wszystkie szczegóły. Żywe światło, Żywa woda i Deszcz mają osobne ustawienia jakości. Gdy wybierzesz dla danego efektu jakość lekką lub pełną, ten wybór ma pierwszeństwo. Wybierz automatyczną, by efekt znów korzystał z ustawienia Motywu.
+
+Tło menu głównego ma osobny pomiar płynności. W trybie lekkim jego obraz ma do 720 pikseli wysokości. Przyciski i napisy zachowują zwykłą rozdzielczość. Wybór niższej jakości nieba w ustawieniach Menu gry nadal obowiązuje.
+
+Ustawienie dotyczy efektów KRS. Zasięg renderowania świata, odległość symulacji, limit FPS i mechanika gry pozostają pod Twoją kontrolą. Do porównań wybierz to samo miejsce, porę dnia i pogodę. Po wczytaniu świata odczekaj chwilę. Synchronizacja pionowa lub limit FPS może ukryć wzrost wydajności.
+
+## Statystyki FPS
+
+Wybierz **prawy Shift → Ustawienia → Statystyki FPS**. W innych układach użyj **Ekran → Motyw → Statystyki FPS → Otwórz**. Pomiar jest domyślnie wyłączony. Przycisk **Polityka prywatności** otwiera tekst zapisany w modzie. Do czytania nie potrzebujesz internetu. Po przeczytaniu informacji wybierz **Zmierz lokalnie**, wróć do gry i graj przez co najmniej 65 sekund. Otwórz tę samą stronę, aby sprawdzić wynik albo użyć **Wyłącz i usuń**. Zmiana świata, obserwowanego przedziału albo stanu ograniczenia klatek zaczyna próbkę od nowa.
+
+Wynik pokazuje zakres FPS i p99 czasu klatki. Niższe p99 oznacza krótsze czasy najwolniejszych klatek w tym zakresie. Limit FPS lub VSync może ukryć zapas wydajności. **Kopiuj próbkę** przekazuje przedziały do schowka systemu. W tej kompilacji brak wysyłki do usługi KRS. [Co obejmuje próbka i jak ją usunąć](../PRIVACY.md).
+
+## Żywe światło
+
+Wybierz **prawy Shift → Świat → Żywe światło**. Efekt jest domyślnie wyłączony w pełnym wariancie i w Classic. Gotowe zestawy również go wyłączają, zachowując Twoje ustawienia.
+
+Spójrz na narożnik budynku o poranku. Ściana zwrócona ku słońcu ma cieplejszy odcień, a ta w cieniu pozostaje chłodna. Deszcz łagodzi tę różnicę. O zachodzie wokół słońca pojawia się złota poświata. Jeśli włączysz też Żywe niebo, zachowa ono własne kolory. Żywa woda działa niezależnie.
+
+Suwakiem **Siła** dopasujesz efekt do swojej paczki tekstur. Domyślna wartość to **0,70**. Przy zerze gra pomija efekt, tak samo jak pod wodą, w Netherze i w Endzie.
+
+Wybierz **Jakość → Pełna**, by kępki trawy, drzewa i zwierzęta rzucały cienie. Przy niskim słońcu cienie się wydłużają. Na śniegu mają niebieskawy odcień, a na łące widać pod nimi fakturę trawy. Spójrz rano na płot, by zobaczyć pas światła między cieniami poprzeczek.
+
+Przeleć nad drzewem i skieruj kamerę na ziemię. Cień zostaje na trawie także wtedy, gdy korona wyjdzie poza kadr. W miarę wędrówki słońca krawędź cienia przesuwa się płynniej dzięki delikatnemu wygładzeniu.
+
+Obejdź konia stojącego na łące. Kształt cienia zależy od kierunku światła i pozy zwierzęcia. Gdy koń pochyla głowę do trawy, na ziemi zmienia się też zarys szyi i pyska.
+
+Gra oblicza cienie z pobliskich bloków, które już wczytała. W oddali cienie stopniowo zanikają. Po teleportacji wracają, gdy gra wczyta nowe otoczenie.
+
+Cień zwierzęcia lub gracza zanika, gdy postać wychodzi z kadru albo znika za przeszkodą. W widoku z pierwszej osoby sama ręka nie rzuca cienia. Łodzie, wagoniki i upuszczone przedmioty zachowują standardowe cienie gry.
+
+Jakość **Lekka** pomija obliczanie tych cieni i zachowuje kolory światła. Domyślna jakość **Automatyczna** korzysta z ustawienia w Motywie.
+
+## Żywa woda
+
+W pełnym wariancie otwórz **prawy Shift → Świat → Żywa woda**. Zacznij od domyślnych wartości i sprawdź brzeg rzeki z góry oraz spod tafli.
+
+| Ustawienie | Co zmienia |
+| --- | --- |
+| Wielkość fal i Odbicia | Ruch tafli oraz siłę odbicia nieba i otoczenia. Deszcz i ruch postaci tworzą zaburzenia przy powierzchni. |
+| Przezroczystość wody i Załamanie światła | Widoczność dna i przesunięcie obrazu pod falami oraz za wodospadem. |
+| Rozpryski | Przy ujściu wodospadu pojawiają się piana i krople. Wyłącz, aby pozostawić sam ruch wody na stopniach. |
+| Woda zależna od biomu | W ciepłym oceanie łatwiej zobaczyć rafę. Na bagnach woda jest brunatna, a osad ogranicza widoczność także po zanurzeniu. Wyłącz, aby pominąć dodatkowe zróżnicowanie KRS. |
+| Jakość | Wariant lekki ogranicza koszt odbić oraz promieni pod wodą. W automatycznym decyduje Motyw. |
+
+Możesz osobno wyłączyć światło na dnie, promienie, bąbelki, rozpryski i kręgi deszczu. Podczas łowienia gra zachowuje własne cząsteczki. Fale są efektem obrazu. Poziomy cieczy, prąd, ruch łodzi, oddychanie i pływanie nadal oblicza Minecraft. Po wyłączeniu daj grze chwilę na odtworzenie powierzchni w chunkach.
+
+Jeżeli gra zwalnia głównie nad wodą, ustaw w tym efekcie **Jakość → Lekka**. Sprawdź najpierw to samo ujęcie i pozostaw pozostałe efekty bez zmian. [Zobacz koszt Żywej wody w sześciu widokach](wydajnosc.md#koszt-samej-żywej-wody).
 
 ## Układ panelu
 
@@ -53,6 +107,18 @@ Przytrzymaj **U**, wskaż myszą i puść klawisz. Po krótkim naciśnięciu ko�
 - Kamera na czas emotki pokazuje postać, a potem wraca. Ruch, cios albo skok przerywa ją; machanie, kiwanie głową i inne gesty rąk działają także w marszu.
 - Siad, leżenie, sen, medytacja, pompki, pajacyki, zombie, disco i smutek trwają, aż się ruszysz.
 - Dla serwera cały czas stoisz. Emotkę widzisz Ty, a po włączeniu „Efekty graczy” także inni z KRS Visuals.
+
+## Blokada slotów
+
+Wybierz **prawy Shift → Ekran → Blokada slotów**, włącz funkcję i zaznacz od jednego do dziewięciu slotów, np. **1, 4 i 9**. Numery biegną od lewej. Złote kłódki zobaczysz na pasku i w oknach ekwipunku. Puste miejsce możesz wypełnić. Bez zaznaczonych numerów nic nie jest chronione.
+
+Nadal możesz wybrać slot i używać przedmiotu. **Q** i **Ctrl+Q** nie wyrzucą go z ręki ani po otwarciu ekwipunku klawiszem **E** i najechaniu na slot. Blokada obejmuje też mysz, Shift, dwuklik, zamianę cyframi i **F**. Działa również w skrzyni i po zmianie przypisania klawiszy.
+
+Jeśli automatyczne wypełnienie receptury lub oferty handlowej mogłoby zabrać chroniony składnik, ułóż składniki ręcznie z wolnych slotów. W trybie kreatywnym ochrona obejmuje czyszczenie całego ekwipunku i wczytywanie zapisanego paska.
+
+Kliknięcie kółkiem nie zastąpi chronionego przedmiotu. Zanim po takim kliknięciu użyjesz **Q**, **F** lub ponownie klikniesz kółkiem, poczekaj na potwierdzenie wyboru przez serwer. Jeśli odpowiedź nie nadejdzie, wybierz inny slot. Zatrzymane akcje nie wykonają się później.
+
+Aby przełożyć przedmiot, odznacz jego numer. Wyłączenie całej funkcji zachowuje wybór. W obu wariantach moda blokada jest domyślnie wyłączona i niezależna od wyglądu paska oraz zestawów. Chroni miejsce na pasku. Zużywanie przedmiotów, śmierć i zmiany wprowadzone przez serwer podlegają zasadom gry.
 
 ## Pasek, połysk i ciało
 
@@ -114,6 +180,7 @@ Każdy z pozostałych pojazdów też ma swoje triki na spacji, a trzy ostatnie n
 
 - **Żywe niebo** ma osiem wersji na noc („Tryb”) i osiem na dzień („Niebo w dzień”). O zmierzchu i o świcie jedno przechodzi w drugie przez około półtorej minuty, najpierw po stronie przeciwnej do słońca. „Zwykłe” zostawia w dzień niebo z gry, a „Kiedy: zawsze” pokazuje nocne niebo przez całą dobę.
 - **Żywa trawa** porusza rośliny wokół Ciebie i dodaje źdźbła na blokach trawy. Zachowanie zależy od pogody, także od naszego deszczu i śniegu. „Zasięg” i „Gęstość źdźbeł” najmocniej wpływają na płynność; na wolniejszym komputerze źdźbła same rosną tylko bliżej Ciebie. To tylko obraz: bloki się nie zmieniają.
+- [Żywa woda](#żywa-woda) dodaje fale, odbicia, załamanie światła i zmiany widoczności zależne od biomu.
 - **Śnieg** zastępuje płaty śniegu z gry pojedynczymi płatkami na wietrze. Na ziemi, dachach, schodach i liściach rośnie w około 40 sekund biała warstwa, która potem topnieje przez około 90 sekund. To tylko obraz: bloki się nie zmieniają. „Kiedy: zawsze” zamienia każdą pogodę w śnieg na Twoim ekranie.
 - **Deszcz i kałuże** mają ustawienie „Jakość”: „Automatyczna” sama wybiera lżejszy sposób liczenia, gdy gra działa wolno, „Pełna” i „Lekka” ustawiają go na stałe.
 
@@ -156,8 +223,16 @@ Gdy jest nowa wersja, w rogu ekranu startowego pojawia się karta; kliknij ją, 
 
 Poprzednia wersja zostaje w `config/krsvisuals-aktualizacja/poprzednia.kopia`: żeby do niej wrócić, wyłącz aktualizacje, zamknij grę i skopiuj ją w miejsce pliku moda pod jego nazwą.
 
+## Czat głosowy w paczce
+
+Na nowym profilu z dołączonym Simple Voice Chat lokalny serwer rozmów jest wyłączony. Jeśli chcesz rozmawiać w świecie udostępnionym przez LAN, zamknij grę, ustaw `run_local_server=true` w `config/voicechat/voicechat-client.properties` i włącz ją ponownie. Istniejące ustawienia zostają zachowane. Na obsługiwanych serwerach internetowych użyj **V**. Sam plik JAR KRS nie zawiera czatu.
+
 ## Konfiguracja
 
 Ustawienia zapisują się w `config/krsvisuals.json` w folderze gry. Plik zawiera stan każdego modułu (włączony, klawisz, widoczność, ustawienia) oraz układ okien GUI. Zestawy są w `config/krsvisuals-zestawy/`. Zapis następuje przy zamykaniu gry, a wczytanie przy starcie. Ręczną edycję rób przy zamkniętej grze, bo gra nadpisze plik przy wyjściu.
 
 Wybrany język jest osobno w `config/krsvisuals-jezyk.txt`, więc wczytanie zestawu go nie zmienia.
+
+Zestaw graficzny zachowuje Twoje wybory dotyczące aktualizacji, jakości efektów, prywatności i paczek serwerowych. Wczytanie zestawu nie włącza opcji skórek z Ely.by. Jeśli zestaw potrzebuje uruchomić funkcje muzyczne lub włączyć skórki przy już aktywnym pobieraniu z Ely.by, klient pyta o to osobno. „Wczytaj bez nich” zachowuje pozostałe zmiany. Skróty klawiaturowe tych funkcji zostają na Twoim komputerze.
+
+W istniejącej konfiguracji brak lub błąd wpisu o aktualizacjach bądź udostępnianiu wyglądu wyłącza daną funkcję. Po błędzie odczytu głównych ustawień sprawdź folder `config`. Przy pierwszym zapisie klient odkłada uszkodzone dane w pliku `krsvisuals-*.broken`. Jeśli nie mógł odczytać pliku albo jego rozmiar przekracza 2 MiB, zostawia oryginał na miejscu i wstrzymuje zapis. W takiej sytuacji zachowaj kopię oryginału i napraw go przed kolejnym uruchomieniem.

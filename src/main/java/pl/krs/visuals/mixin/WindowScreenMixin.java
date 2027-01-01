@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import pl.krs.visuals.effect.Windows;
+import pl.krs.visuals.screen.Windows;
 
 /** The look of windows with items lasts exactly as long as such a window is being drawn. */
 @Mixin(Screen.class)

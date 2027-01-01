@@ -1,6 +1,5 @@
 package pl.krs.visuals.gui;
 
-import com.google.gson.JsonParser;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
@@ -15,6 +14,7 @@ import pl.krs.visuals.KrsVisuals;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
 import pl.krs.visuals.util.Lang;
+import pl.krs.visuals.util.Png;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -101,7 +101,7 @@ public class WorldsMenu extends CardsMenu<LevelSummary> {
             Face f = new Face();
             f.icon = WorldIcon.forWorld(mc().getTextureManager(), n);
             Path p = w.getIconPath();
-            if (p != null && Files.isRegularFile(p)) try { NativeImage m = NativeImage.read(Files.readAllBytes(p)); f.color = main(m); f.icon.load(m); } catch (Throwable e) { f.icon.destroy(); }
+            if (p != null && Files.isRegularFile(p)) try { NativeImage m = Png.icon(pl.krs.visuals.util.Bounded.read(p, Png.ICON_BYTES)); f.color = main(m); f.icon.load(m); } catch (Throwable e) { f.icon.destroy(); }
             return f;
         });
     }
@@ -130,7 +130,7 @@ public class WorldsMenu extends CardsMenu<LevelSummary> {
         Path stats = dir.resolve("stats");
         if (Files.isDirectory(stats)) try (var all = Files.list(stats)) {
             for (Path p : (Iterable<Path>) all::iterator) {
-                var made = JsonParser.parseString(Files.readString(p)).getAsJsonObject().getAsJsonObject("stats").getAsJsonObject("minecraft:custom");
+                var made = pl.krs.visuals.util.Bounded.json(pl.krs.visuals.util.Bounded.text(p, 4 << 20)).getAsJsonObject().getAsJsonObject("stats").getAsJsonObject("minecraft:custom");
                 if (made != null && made.has("minecraft:play_time")) ticks = Math.max(ticks, made.get("minecraft:play_time").getAsLong());
             }
         } catch (IOException | RuntimeException ignored) {}

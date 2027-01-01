@@ -5,11 +5,10 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import pl.krs.visuals.effect.Fatality.Show;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Lines3D;
 import pl.krs.visuals.render.Render3D;
 import pl.krs.visuals.util.ColorUtil;
-
-import java.util.Random;
 
 import static pl.krs.visuals.effect.Figure.BODY;
 import static pl.krs.visuals.effect.Figure.HEAD;

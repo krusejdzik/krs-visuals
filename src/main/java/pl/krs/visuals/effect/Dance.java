@@ -6,11 +6,10 @@ import net.minecraft.client.render.entity.state.BipedEntityRenderState;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
-import pl.krs.visuals.music.Lyrics;
-import pl.krs.visuals.music.NowPlaying;
-import pl.krs.visuals.music.Rhythm;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import pl.krs.visuals.bridge.Bridges;
+import pl.krs.visuals.render.Fx;
 
 import java.util.Random;
 
@@ -177,7 +176,7 @@ public final class Dance {
         MINE.amount += (float) ((1 - MINE.amount) * (1 - Math.exp(-dt * 8)));
         listen(beat, dt);
         // without a drum on every beat a fast count is felt at half the speed
-        double slow = Rhythm.club() < 0.5 && Rhythm.period() < 0.56 ? beat / 2 : beat;
+        double slow = Bridges.MUSIC.club() < 0.5 && Bridges.MUSIC.period() < 0.56 ? beat / 2 : beat;
         if (demoMove >= 0 && move != demoMove) move = -1;
         if (move < 0 || beat - since >= lasts || beat < since - 1 || !wish.equals(style)) {
             style = wish;
@@ -258,7 +257,7 @@ public final class Dance {
             else if (busy && say == gesture) gestureLasts = Math.max(gestureLasts, t + 1.5);
             if (rolling && !soft) {
                 if (!busy && t > gestureLasts + 2) {
-                    int[] from = Rhythm.club() > 0.6 ? Gestures.CLUB_ROLL : Gestures.ROLL;
+                    int[] from = Bridges.MUSIC.club() > 0.6 ? Gestures.CLUB_ROLL : Gestures.ROLL;
                     begin(from[RND.nextInt(from.length)], beat, 1.5);
                 } else if (busy && (Gestures.shoots(gesture) || gesture == Gestures.DRUMS)) gestureLasts = Math.min(8, Math.max(gestureLasts, t + 0.6));
             }
@@ -280,7 +279,7 @@ public final class Dance {
         right *= falls;
         left *= falls;
         gap += dt;
-        if (Gestures.shoots(gesture) && to > 0 && gap > Math.max(0.09, Rhythm.period() / 4 * (Rhythm.period() > 0.62 ? 0.5 : 1)) - 0.004) shoot();
+        if (Gestures.shoots(gesture) && to > 0 && gap > Math.max(0.09, Bridges.MUSIC.period() / 4 * (Bridges.MUSIC.period() > 0.62 ? 0.5 : 1)) - 0.004) shoot();
         if (laid > 0.01 && gesture >= 0) Gestures.lay(gesture, t, beat, laid, right, left, one, two, gestureSide, pose);
     }
 
@@ -293,29 +292,15 @@ public final class Dance {
 
     /** The gesture of the word sung right now, only when the lyrics are already known; nothing is asked for here. */
     private static int word() {
-        var lines = Lyrics.known(NowPlaying.song());
-        if (lines == null || !NowPlaying.isPlaying()) return -1;
-        double at = NowPlaying.time() + 0.06;
-        int row = -1;
-        for (int i = 0; i < lines.size() && lines.get(i).time() <= at; i++) row = i;
-        if (row < 0) return -1;
-        var line = lines.get(row);
-        String[] words = line.text().trim().split("\\s+");
-        double end = row + 1 < lines.size() ? Math.min(lines.get(row + 1).time(), line.time() + 6) : line.time() + 4;
-        int which = -1;
-        for (int i = 0; i < words.length; i++) {
-            double from = line.words() != null && i < line.words().length ? line.words()[i] : line.time() + (end - line.time()) * 0.85 * i / words.length;
-            if (from <= at) which = i;
-        }
-        int id = row * 1000 + which;
-        if (which < 0 || id == lastWord) return -1;
-        lastWord = id;
-        return Gestures.of(words[which]);
+        var cue = Bridges.MUSIC.cueAfter(lastWord);
+        if (cue == null) return -1;
+        lastWord = cue.position();
+        return Gestures.of(cue.word());
     }
 
     private static int[] choose(double lively) {
         // while the style is automatic, one of his songs makes the whole dance his
-        if (style.equals("Mixed") && kingSong()) return PopMoves.KING;
+        if (style.equals("Mixed") && Bridges.MUSIC.popChoreography()) return PopMoves.KING;
         int[] a = base(lively), b = more(lively);
         if (b.length == 0) return a;
         int[] all = java.util.Arrays.copyOf(a, a.length + b.length);
@@ -323,15 +308,6 @@ public final class Dance {
         return all;
     }
 
-    /** True when the song playing is his: the artist or the title says so. Nothing is asked for, only what Windows already shows is read. */
-    private static boolean kingSong() {
-        NowPlaying.Song s = NowPlaying.song();
-        if (s == null) return false;
-        String a = s.artist().toLowerCase(java.util.Locale.ROOT), t = s.title().toLowerCase(java.util.Locale.ROOT);
-        return a.contains("michael jackson") || a.contains("jackson 5") || a.contains("the jacksons")
-                || t.contains("billie jean") || t.contains("smooth criminal") || t.contains("thriller")
-                || t.contains("beat it") || t.contains("moonwalk");
-    }
 
     private static int pops;
     /** Dance music now and then gets a bit of his groove. */
@@ -361,7 +337,7 @@ public final class Dance {
     private static int kindOf;
 
     private static int[] base(double lively) {
-        double club = Rhythm.club();
+        double club = Bridges.MUSIC.club();
         int part = lively < 0.3 ? 0 : lively < 0.68 ? 1 : 2, dice = RND.nextInt(10);
         return switch (style) {
             case "Hip-hop" -> part == 0 ? new int[]{18, 21, 22, 30} : part == 2 && dice < 3 ? new int[]{14, 16, 13, 27} : RapMoves.HIPHOP;
@@ -370,23 +346,23 @@ public final class Dance {
             case "Emotional" -> lively < 0.5 ? FeelMoves.QUIET : FeelMoves.FULL;
             case "King of pop" -> PopMoves.KING;
             // the song decides: dance music is danced, a melody is felt, the rest is rapped
-            default -> (kindOf = club > 0.6 ? 0 : RND.nextDouble() < Rhythm.feel() * 1.4 ? 1 : 2) == 0 ? part == 0 ? DanceMoves.CALM : part == 1 ? DanceMoves.GROOVE : DanceMoves.HARD
+            default -> (kindOf = club > 0.6 ? 0 : RND.nextDouble() < Bridges.MUSIC.feel() * 1.4 ? 1 : 2) == 0 ? part == 0 ? DanceMoves.CALM : part == 1 ? DanceMoves.GROOVE : DanceMoves.HARD
                     : kindOf == 1 ? lively < 0.5 ? FeelMoves.QUIET : FeelMoves.FULL
                     : part == 0 ? RapMoves.STORY : part == 1 ? dice < 3 ? RapMoves.STORY : RapMoves.HIPHOP : dice < 4 ? RapMoves.HIPHOP : RapMoves.HARD;
         };
     }
     /** The hands follow the notes of the melody; while there are none they follow half beats. */
     private static void listen(double beat, double dt) {
-        if (Rhythm.notes() != notes) {
-            notes = Rhythm.notes();
+        if (Bridges.MUSIC.notes() != notes) {
+            notes = Bridges.MUSIC.notes();
             roll = silent < 0.19 ? roll + 1 : 1;
             silent = 0;
             if (Gestures.shoots(gesture) && gap > 0.05) shoot();
         } else silent += dt;
         double quiet = Fx.part(silent, 1.5, 2.5), f = beat - Math.floor(beat), g = f < 0.5 ? f + 0.5 : f - 0.5, k = 1 - Math.exp(-dt * 16);
-        one += (Math.max(Rhythm.note(0), 0.7 * quiet * Math.exp(-f * 4.5) * Math.min(1, f * 14)) - one) * k;
-        two += (Math.max(Rhythm.note(1), 0.7 * quiet * Math.exp(-g * 4.5) * Math.min(1, g * 14)) - two) * k;
-        tune += (Rhythm.tune() - tune) * (1 - Math.exp(-dt * 5));
+        one += (Math.max(Bridges.MUSIC.note(0), 0.7 * quiet * Math.exp(-f * 4.5) * Math.min(1, f * 14)) - one) * k;
+        two += (Math.max(Bridges.MUSIC.note(1), 0.7 * quiet * Math.exp(-g * 4.5) * Math.min(1, g * 14)) - two) * k;
+        tune += (Bridges.MUSIC.tune() - tune) * (1 - Math.exp(-dt * 5));
     }
 
     private static void act(int which, double beat, double slow, double power, int seed, DancePose to) {

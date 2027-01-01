@@ -2,8 +2,6 @@ package pl.krs.visuals.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import java.net.URL;
-import java.util.UUID;
 import net.minecraft.client.network.ClientCommonNetworkHandler;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.resource.server.ServerResourcePackLoader;
@@ -11,7 +9,10 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import pl.krs.visuals.effect.ServerPacks;
+import pl.krs.visuals.screen.ServerPacks;
+
+import java.net.URL;
+import java.util.UUID;
 
 /** A pack offered while playing. The saved list of servers is not changed. */
 @Mixin(ClientCommonNetworkHandler.class)

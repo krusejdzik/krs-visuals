@@ -10,5 +10,5 @@ public class BoolSetting extends Setting<Boolean> {
     public void toggle() { value = !value; }
 
     @Override public JsonElement toJson() { return new JsonPrimitive(value); }
-    @Override public void fromJson(JsonElement e) { if (e.isJsonPrimitive()) value = e.getAsBoolean(); }
+    @Override public void fromJson(JsonElement e) { if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isBoolean()) value = e.getAsBoolean(); }
 }

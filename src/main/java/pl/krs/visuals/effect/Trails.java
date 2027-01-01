@@ -5,7 +5,9 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.Vec3d;
 import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.Module;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.VisualUtil;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
 import pl.krs.visuals.setting.ModeSetting;
@@ -31,6 +33,8 @@ public class Trails extends Module {
     private final ColorSetting color = add(new ColorSetting("Colour", 0xFF06B6D4, true));
 
     private final Map<UUID, Track> trails = new HashMap<>();
+
+    @Override public void leaveWorld() { super.leaveWorld(); trails.clear(); }
 
     public Trails() {
         super("Trails", "Neon trail behind you.", Category.PLAYER);

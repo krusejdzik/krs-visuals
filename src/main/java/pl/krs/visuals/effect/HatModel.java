@@ -7,7 +7,9 @@ import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.math.MatrixStack;
 import org.lwjgl.system.MemoryUtil;
 import pl.krs.visuals.mixin.BufferBuilderAccessor;
+import pl.krs.visuals.render.Fx;
 import pl.krs.visuals.render.Vtx;
+import pl.krs.visuals.util.ColorUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +18,7 @@ import java.util.List;
  * A blocky model made of boxes whose faces are painted pixel by pixel, like the game's own models.
  * Units are skin pixels: x to the player's right, y up, z towards the back; the front is at negative z.
  */
-final class HatModel {
+final class HatModel implements Fx.Model {
     enum Side { TOP, BOTTOM, FRONT, BACK, LEFT, RIGHT }
 
     /** Colour of one pixel; u and v count from the upper left corner, w and h are the size of the face. 0 leaves a hole. */
@@ -47,15 +49,8 @@ final class HatModel {
         return (s, u, v, w, h) -> accent(Math.min(255, Math.round(brightness * (1 + (noise(u, v, s.ordinal() + w * 5) - 0.5f) * 0.16f))));
     }
 
-    static float noise(int x, int y, int seed) {
-        int n = x * 374761393 + y * 668265263 + seed * 1274126177;
-        n = (n ^ n >>> 13) * 1103515245;
-        return ((n ^ n >>> 16) & 255) / 255f;
-    }
-
-    static int shade(int rgb, float k) {
-        return 0xFF000000 | ch((rgb >> 16 & 255) * k) << 16 | ch((rgb >> 8 & 255) * k) << 8 | ch((rgb & 255) * k);
-    }
+    static float noise(int x, int y, int seed) { return ColorUtil.noise(x, y, seed); }
+    static int shade(int rgb, float k) { return ColorUtil.shade(rgb, k); }
 
     private static int ch(float v) { return Math.max(0, Math.min(255, Math.round(v))); }
 
@@ -336,7 +331,7 @@ final class HatModel {
         }
     }
 
-    void draw(MatrixStack matrices, VertexConsumer vc, int light, int accent, int alpha) {
+    @Override public void draw(MatrixStack matrices, VertexConsumer vc, int light, int accent, int alpha) {
         if (colors == null || colors.length != quads.size()) bake();
         MatrixStack.Entry m = matrices.peek();
         org.joml.Matrix4f p = m.getPositionMatrix();

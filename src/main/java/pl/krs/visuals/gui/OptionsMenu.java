@@ -13,9 +13,9 @@ import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.SimpleOption;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
-import pl.krs.visuals.effect.GameMenu;
 import pl.krs.visuals.gui.Gfx.Icon;
 import pl.krs.visuals.gui.Gfx.Weight;
+import pl.krs.visuals.screen.GameMenu;
 import pl.krs.visuals.util.Lang;
 
 import java.util.List;

@@ -4,21 +4,20 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.OtherClientPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
-import pl.krs.visuals.effect.Companion;
 import pl.krs.visuals.effect.CombatEffects;
+import pl.krs.visuals.effect.Companion;
 import pl.krs.visuals.effect.Dance;
 import pl.krs.visuals.effect.LiveEdit;
-import pl.krs.visuals.effect.Rain;
 import pl.krs.visuals.effect.Ride;
 import pl.krs.visuals.gui.CrosshairScreen;
 import pl.krs.visuals.gui.PlayerScreen;
 import pl.krs.visuals.gui.SettingsScreen;
-import pl.krs.visuals.module.Category;
 import pl.krs.visuals.module.ModuleManager;
 import pl.krs.visuals.music.Lyrics;
 import pl.krs.visuals.music.NowPlaying;
 import pl.krs.visuals.music.Player;
 import pl.krs.visuals.music.Rhythm;
+import pl.krs.visuals.world.Rain;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,7 +54,46 @@ final class FilmTakes {
     static void all() {
         if ("2".equals(System.getProperty("krs.film.menu"))) { tour(); return; }
         if (System.getProperty("krs.film.menu") != null) { menus(); return; }
-        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); company(); soils(); arm(); fight(); totems(); clear();
+        wings(); cells(); cars(); drives(); fatal(); hits(); skies(); world(); music(); panels(); company(); soils(); arm(); fight(); totems(); clear(); lake();
+    }
+
+    // ---- living water ----
+
+    /** The lake of the set, filled to the brim, with a few stones and plants on its bed. */
+    private static void lake() {
+        List<String> fill = new ArrayList<>(List.of("fill -87 -60 -35 -38 -60 43 water replace air"));
+        var dice = new java.util.Random(5);
+        for (int i = 0; i < 150; i++) {
+            int x = -82 + dice.nextInt(41), z = -28 + dice.nextInt(65);
+            double deep = Math.hypot((x + 62) / 24.0, (z - 4) / 38.0);
+            if (deep < 0.78) fill.add("setblock " + x + " " + (deep < 0.5 ? -62 : -61) + " " + z + " " + (i % 4 == 0 ? i % 8 == 0 ? "mossy_cobblestone" : "stone" : "seagrass"));
+        }
+        String[] full = fill.toArray(String[]::new), empty = {"fill -87 -62 -35 -38 -61 43 water replace seagrass", "fill -87 -62 -35 -38 -61 43 water replace mossy_cobblestone", "fill -87 -62 -35 -38 -61 43 water replace stone", "fill -87 -60 -35 -38 -60 43 air replace water", "weather clear"};
+        for (String when : List.of("dzien", "burza", "noc")) {
+            boolean wet = when.equals("burza");
+            Take t = take("woda-" + when, 1920, 1080, 7).time(when.equals("noc") ? 18000 : wet ? 5000 : 4600).clear().at(-56.5, -59, 43.5, 160).pitch(6).warm(100).on("LivingWater", "LivingSky")
+                    .set("LivingSky.Day sky=Summer clouds", "LivingSky.Mode=Galaxy", "Rain.When=Always").cmd(full).end(empty)
+                    .tick((mc, n) -> {
+                        Rain.demo = wet && n < 138;
+                        if (wet) { pl.krs.visuals.bridge.Bridges.WATER.weather(1, 1); mc.world.setRainGradient(1); mc.world.setThunderGradient(1); }
+                    })
+                    .cam((s, p) -> new Cam(new Vec3d(-55 - 0.9 * s, (wet ? -58.1 : -57.6) + 0.05 * s, 38 - 0.9 * s), new Vec3d(-66 - 0.5 * s, wet ? -58.6 : -59.4, 6), 64, 0));
+            if (wet) t.on("Rain").cmd("weather thunder 100000");
+        }
+        take("woda-wejscie", 1920, 1080, 8).time(2600).clear().at(-62.5, -59, -38.5, 0).pitch(8).warm(100).on("LivingWater", "LivingSky").set("LivingSky.Day sky=Summer clouds").cmd(full).end(empty)
+                .tick((mc, n) -> { mc.options.forwardKey.setPressed(n > 6 && n < 110); mc.options.jumpKey.setPressed(n > 24 && n < 32 || n > 50 && mc.player.getY() < -60.4); })
+                .cam((s, p) -> orbit(new Vec3d(p.x, Math.max(p.y, -60.6) + 0.9, p.z + 0.8), 62 - 7 * s, 17, 5.4, 62));
+        take("woda-skok", 1920, 1080, 6).time(3400).clear().at(-62.5, -56, -27.5, 0).pitch(8).warm(100).on("LivingWater", "LivingSky").set("LivingSky.Day sky=Summer clouds").cmd(full)
+                .cmd("fill -64 -57 -36 -62 -57 -18 spruce_planks", "fill -64 -62 -19 -64 -58 -19 spruce_log", "fill -62 -62 -19 -62 -58 -19 spruce_log", "fill -64 -62 -27 -64 -58 -27 spruce_log", "fill -62 -62 -27 -62 -58 -27 spruce_log")
+                .end("fill -64 -62 -36 -62 -56 -18 water replace spruce_log", "fill -64 -59 -36 -62 -56 -18 air").end(empty)
+                .tick((mc, n) -> { mc.options.sprintKey.setPressed(true); mc.options.forwardKey.setPressed(n > 0 && n < 46); mc.options.jumpKey.setPressed(n > 34 && n < 40 || n > 62 && mc.player.getY() < -60.5); })
+                .cam((s, p) -> new Cam(new Vec3d(-57.6 - 0.1 * s, -57.6, -11.2), new Vec3d(-62.4, -58.3 - 0.5 * ease(2, 3.2, s), -15.2), 68, 0));
+        take("woda-pod", 1920, 1080, 7).time(4200).clear().at(-62.5, -61, 0.5, 0).pitch(0).warm(100).on("LivingWater", "LivingSky").set("LivingSky.Day sky=Summer clouds").cmd(full).end(empty)
+                .tick((mc, n) -> { mc.options.forwardKey.setPressed(n > 0); mc.options.jumpKey.setPressed(n > -90 && mc.player.getY() < -60.4); })
+                .cam((s, p) -> new Cam(new Vec3d(-59.6, -61.45, 7.5 + 0.9 * s), new Vec3d(p.x, -60.3, p.z + 1.2), 74, 0));
+        take("kaluze", 1920, 1080, 7).time(4000).clear().at(72.5, -59, -40, 0).pitch(2).warm(140).on("Rain", "LivingSky").set("Rain.When=Always", "LivingSky.Day sky=Summer clouds")
+                .tick((mc, n) -> { Rain.demo = n < 138; mc.world.setRainGradient(1); mc.options.forwardKey.setPressed(n > -30); })
+                .cam((s, p) -> new Cam(p.add(-1.8, 1.0, -4.6), p.add(-1.2, 0.75, 4), 64 - 22 * ease(2.5, 5.5, s), 0));
     }
 
     // ---- crystals ----
@@ -438,7 +476,7 @@ final class FilmTakes {
 
     /** The clouds and the turn of the sky depend on how long the effect has been on, so every take starts at the same moment. */
     private static void skyTime(double t) {
-        try { var f = pl.krs.visuals.effect.LivingSky.class.getDeclaredField("time"); f.setAccessible(true); f.setDouble(ModuleManager.getByName("LivingSky"), t); }
+        try { var f = pl.krs.visuals.world.LivingSky.class.getDeclaredField("time"); f.setAccessible(true); f.setDouble(ModuleManager.getByName("LivingSky"), t); }
         catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
@@ -476,8 +514,8 @@ final class FilmTakes {
             Take t = take("trawa-" + air, 1920, 1080, 5).time(air.equals("slonce") ? 1800 : 6000).clear().at(0.5, -59, -8, 0).pitch(0).warm(80).on("LivingGrass").set("Rain.When=Always", "Snow.When=Always")
                     .tick((mc, n) -> {
                         Rain.demo = wet && n < 98;
-                        pl.krs.visuals.effect.Snow.demo = cold && n < 98;
-                        pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.effect.LivingGrass.class).now(wet ? 1 : 0, storm ? 1 : 0, cold ? 1 : 0);
+                        pl.krs.visuals.world.Snow.demo = cold && n < 98;
+                        pl.krs.visuals.module.ModuleManager.get(pl.krs.visuals.world.LivingGrass.class).now(wet ? 1 : 0, storm ? 1 : 0, cold ? 1 : 0);
                         mc.options.forwardKey.setPressed(n > -10);
                     })
                     .cam((s, p) -> orbit(p.add(0, 0.75, 0), 24 - 5 * s, 6, 4.2, 58)).cmd(meadow.toArray(String[]::new)).end("fill -9 -59 -11 9 -58 8 air");
@@ -488,7 +526,7 @@ final class FilmTakes {
                 .tick((mc, n) -> { Rain.demo = n < 138; mc.options.forwardKey.setPressed(n > -30); })
                 .cam((s, p) -> new Cam(p.add(-1.6, 1.0, -4.6), p.add(-1.0, 1.35, 4), 62, 0));
         take("snieg", 1920, 1080, 8).time(12000).clear().at(72.5, -59, -40, 0).pitch(2).warm(80).on("Snow", "Footprints").set("Snow.When=Always")
-                .tick((mc, n) -> { pl.krs.visuals.effect.Snow.demo = n < 158; mc.options.forwardKey.setPressed(n > -30); })
+                .tick((mc, n) -> { pl.krs.visuals.world.Snow.demo = n < 158; mc.options.forwardKey.setPressed(n > -30); })
                 .cam((s, p) -> orbit(p.add(0, 1.25, 0), 24 - 6 * s, 7, 5.6, 62));
         take("platki", 1920, 1080, 6).time(800).at(0.5, -59, -3, 0).pitch(0).on("GlowMotes").set("GlowMotes.Mode=Petals", "GlowMotes.Amount=300", "GlowMotes.Range=9")
                 .cam((s, p) -> orbit(p.add(0, 1.3, 0), 150 + 60 * Math.sin(s / 5.5 * TAU / 2), 3, 4.6, 58));
@@ -619,8 +657,8 @@ final class FilmTakes {
                 .tick((mc, n) -> {
                     if (n == -20) { CrosshairScreen.show(0); mc.setScreen(new CrosshairScreen(null)); }
                     int[] pick = {1, 5, 9, 14, 17};
-                    if (n >= 8 && n < 78 && (n - 8) % 14 == 0) pl.krs.visuals.effect.Crosshair.get().apply(pl.krs.visuals.effect.CrosshairStyle.READY.get(pick[(n - 8) / 14]).style());
-                    if (n == 84) { CrosshairScreen.show(2); pl.krs.visuals.effect.Crosshair.get().apply(pl.krs.visuals.effect.CrosshairStyle.READY.get(20).style()); }
+                    if (n >= 8 && n < 78 && (n - 8) % 14 == 0) pl.krs.visuals.screen.Crosshair.get().apply(pl.krs.visuals.screen.CrosshairStyle.READY.get(pick[(n - 8) / 14]).style());
+                    if (n == 84) { CrosshairScreen.show(2); pl.krs.visuals.screen.Crosshair.get().apply(pl.krs.visuals.screen.CrosshairStyle.READY.get(20).style()); }
                     if (n == 139) { CrosshairScreen.show(0); mc.setScreen(null); }
                 });
         take("mp3", 1920, 1080, 7).night().at(0.5, -59, -6, 0).pitch(-14).gui(5).on("LivingSky").set("LivingSky.Mode=Nebula", "LivingSky.Speed=2")
