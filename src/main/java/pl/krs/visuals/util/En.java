@@ -70,6 +70,7 @@ final class En {
             p("SharedEffects", "Players' effects"),
             p("LiveMode", "Live mode"),
             p("ServerPacks", "Skip packs"),
+            p("LivingLight", "Living light"),
             p("LivingSky", "Living sky"),
             p("Fullbright", "Full brightness"),
             p("Storm", "Cosmic storm"),
