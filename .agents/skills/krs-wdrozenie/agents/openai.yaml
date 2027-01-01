@@ -1,0 +1,4 @@
+interface:
+  display_name: "KRS • Wdrażanie gałęzi"
+  short_description: "Kolejność, próba u właściciela i łączenie z develop i main"
+  default_prompt: "Użyj $krs-wdrozenie do sprawdzenia gotowych gałęzi i połączenia ich we właściwej kolejności."
