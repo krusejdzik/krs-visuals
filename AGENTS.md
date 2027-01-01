@@ -14,6 +14,7 @@ Zastosuj wszystkie pasujące instrukcje. Gdy narzędzie nie rozpoznaje skilli, o
 | Wygląd, fizyka gry, mixin, shader, wydajność | [krs-render](.agents/skills/krs-render/SKILL.md) | [Metoda pomiarów](docs/wydajnosc.md) |
 | Pliki, sieć, prywatność, zależności, instalacja, aktualizacja | [krs-bezpieczenstwo](.agents/skills/krs-bezpieczenstwo/SKILL.md) | [Zobowiązania](SECURITY.md), [prywatność](PRIVACY.md), [API](api/README.md) |
 | Git, dokumentacja, CI, wydania | [krs-github](.agents/skills/krs-github/SKILL.md) | [Współpraca](CONTRIBUTING.md), [wydawanie](docs/wydawanie.md) |
+| Mody w paczce, biblioteki, wtyczki i akcje | [krs-biblioteki](.agents/skills/krs-biblioteki/SKILL.md) | [Dołączone mody](SECURITY.md#dołączone-mody) |
 | Łączenie gotowych gałęzi z `develop` i `main`, także cudzych | [krs-wdrozenie](.agents/skills/krs-wdrozenie/SKILL.md) | [Gałęzie i wydania](docs/wydawanie.md) |
 
 ## Zasady produkcyjne

@@ -1,0 +1,4 @@
+interface:
+  display_name: "KRS • Bezpieczne biblioteki"
+  short_description: "Kontrola dołączonych modów, bibliotek i ich aktualizacji"
+  default_prompt: "Użyj $krs-biblioteki do sprawdzenia, czy mody i biblioteki w paczce są bezpieczne dla graczy."

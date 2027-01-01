@@ -82,6 +82,8 @@ Przy zamykaniu gry klient ponownie porównuje sumy SHA-256 zainstalowanego i pob
 
 Instalator i ZIP zawierają też mody innych autorów. Skrypt pakujący sprawdza rozmiar, SHA-512 i SHA-1 pobranych modów zgodnie z [`zrodla.json`](scripts/paczka/zrodla.json), również dla plików z lokalnej pamięci podręcznej. W `.mrpack` launcher pobiera zależności wskazane w indeksie. Każdy z tych modów ma własne zasady przetwarzania danych.
 
+Przed złożeniem każdej paczki i raz w tygodniu [kontrola bibliotek](scripts/paczka/sprawdz_biblioteki.py) sprawdza, czy Modrinth nie wycofał dołączonych modów, czy sumy bibliotek Fabric zgadzają się z repozytorium, czy w plikach nie ma niespodziewanych programów i czy baza [OSV](https://osv.dev) nie zna podatności tych bibliotek. Problem zatrzymuje wydanie. Kontrola działa na GitHubie, nie w grze. Nie wykrywa złośliwego kodu, którego nikt jeszcze nie zgłosił.
+
 - **Fabric API**, **Sodium**, **Lithium**, **FerriteCore** i **ImmediatelyFast**,
 - **EntityCulling**: tylko w `.mrpack`, jako odnośnik do Modrinth,
 - **Simple Voice Chat** (henkelmax) używa mikrofonu i łączy się z obsługującym go serwerem. Sam JAR KRS nie zawiera czatu.

@@ -34,6 +34,7 @@ Układ: [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Numery wersji:
 - Niebo dzienne działa także na sterowniku OpenGL w macOS. Krople deszczu na kałużach i na wodzie korzystają z jednego zegara.
 
 ### Bezpieczeństwo
+- Mody i biblioteki dołączone do instalatora i paczek są sprawdzane przed każdym wydaniem i co tydzień: czy autor ich nie wycofał i czy nie mają znanych luk.
 - Statystyki mają osobne liczniki miesięczne, kontrolę zakresów, próg eksportu i obsługę lokalnej bazy. API statystyk nie używa identyfikatorów z synchronizacji efektów.
 - Przycisk „Kontynuuj” sprawdza format adresu serwera lub nazwę katalogu świata. Wpis ostatniej gry ma limit rozmiaru.
 - Przy wczytywaniu zestawu możesz pominąć uruchamianie efektów muzycznych i skórek online. Zestaw nie zmieni zgody na wyszukiwanie skórek w Ely.by.
