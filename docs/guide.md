@@ -26,11 +26,11 @@
 | Player | Jump circles, Hats and Wings (each in a blocky Model version and a Laser version made of light), Trails in thirteen styles, Halo and Aura (each Laser or blocky Minecraft), Cape, Custom skin, Companion (sixteen pets with their own tricks), Footprints (different on sand, earth, grass, clay and snow; none on hard ground), Emotes, Enchantment glint, Your body, Vehicle |
 | Hits | Target marker, Hit effect and Defeat effect (each laser or model, with bubbles also in Hit effect), Hit color, Sword trail (eight styles), Fatality (twenty-four short scenes at a defeated player's position, including six fighting-game scenes: Hellfire, Spinning blade, Dragon bite, Two shadows, Spike pit, Bone breaker, and the four largest: Giant fist, Meat grinder, Kraken, Guillotine), Crystals, Totems, Shields (eight carved, six of light), Shield color, Clear view |
 | World | Gray world with color around the player, Living sky (eight night skies: galaxy, aurora, nebula, black hole, planets, constellations, cosmic storm and glowing silk, plus eight day skies), Living grass, Living water, Rain, Snow, Fog, Block outline, Place animation (fourteen smooth animations of the block itself), Full brightness, Ambience, Glow motes (glow, fireflies, snow and petals), Music pulse, Live edit, 3D lyrics |
-| Screen | Crosshair, Hotbar, Totem counter, Inventory windows, Hand position, Visible arm, Swing animation, Chat position, Skip packs, Zoom, Keystrokes, Info panel, Now playing, Compass, Armor status with enchantments, Potion timers, Low fire, Theme, Motion blur, Game menu |
+| Screen | Crosshair, Hotbar, [Hotbar lock](#hotbar-lock), Totem counter, Inventory windows, Hand position, Visible arm, Swing animation, Chat position, Skip packs, Zoom, Keystrokes, Info panel, Now playing, Compass, Armor status with enchantments, Potion timers, Low fire, Theme, Motion blur, Game menu |
 
 Everything is drawn only on your computer. Other players with this mod see your effects thanks to "Players' effects", which is on from the start. Fatality plays for anyone who has the mod and this effect enabled, because their own game sees the same death; in Random mode, it is usually the same scene.
 
-The mod shows nothing the game normally hides and does not play for you. You enable the exceptions yourself: Full brightness lights dark places beyond the game's slider, and Zoom uses the mouse wheel and slows turning while its key is held, like a spyglass. The server rules decide which mods are allowed.
+The mod shows nothing the game normally hides and does not play for you. Full brightness lights dark places beyond the game's slider, and Zoom uses the mouse wheel and slows turning while its key is held, like a spyglass. Hotbar lock stops attempts to take items out of selected slots. The server rules decide which mods are allowed.
 
 ## Character preview
 
@@ -87,6 +87,18 @@ Hold **U**, point with the mouse and release the key. After a short press, the w
 - The camera shows the character during an emote and then returns. Movement, an attack or a jump interrupts it; waving, nodding and other hand gestures also work while walking.
 - Sit, Lie down, Sleep, Meditate, Push-ups, Jumping jacks, Zombie, Disco and Sad continue until you move.
 - To the server you stand still all the time. You see the emote, and with Players' effects on, so do others with KRS Visuals.
+
+## Hotbar lock
+
+Open **Right Shift → Screen → Hotbar lock**, turn it on and select any one to nine slots, such as **1, 4 and 9**. Slots are numbered from the left. Gold padlocks appear on the hotbar and in inventory windows. You can fill an empty slot. If you select no slots, nothing is protected.
+
+You can still select and use an item. **Q** and **Ctrl+Q** cannot drop it from your hand or while you hover over its slot after pressing **E**. The lock also covers mouse clicks, Shift, double-clicks, number key swaps and **F**. It works in chests and with rebound controls.
+
+If a recipe or trade could pull in a locked ingredient, fill the inputs by hand from unlocked slots. In Creative mode, the lock also prevents clearing the whole inventory and loading a saved hotbar over protected items.
+
+Pick Block cannot replace a protected item. After using it, wait for the server to confirm the selection before pressing **Q**, **F** or Pick Block again. If the server does not respond, select a different slot. Blocked actions will never run later.
+
+To move an item, turn off its slot switch. Turning the whole feature off preserves your selection. Both builds ship with the lock off. Your choices are independent of hotbar styles and visual presets. The lock applies to a position on the hotbar. Item consumption, death and server changes still follow the game's rules.
 
 ## Hotbar, glint and body
 

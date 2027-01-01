@@ -50,6 +50,7 @@ class PackDefaultsTest {
     @Test void applyingAVisualPresetKeepsLocalChoices() {
         JsonObject preset = Bounded.json("""
                 {"Theme":{"settings":{"Updates":"In the background","Performance":"Full","Style":"Rainbow"}},
+                "SlotLock":{"enabled":false,"key":81,"settings":{"Lock slot 1":false}},
                 "ServerPacks":{},"SharedEffects":{"enabled":true},"LiveMode":{"enabled":false},"LivingWater":{"enabled":true}}
                 """).getAsJsonObject();
         Presets.keepLocal(preset);

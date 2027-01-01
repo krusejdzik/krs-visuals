@@ -14,6 +14,7 @@ final class En {
             p("LivingWater", "Living water"),
             p("Grass blades", "Blades on grass blocks"),
             p("Islands", "Separate slots"),
+            p("SlotLock", "Hotbar lock"),
             p("Windows", "Inventory windows"),
             p("Parchment", "Old map"),
             p("Gliding selection", "Smooth sliding"),

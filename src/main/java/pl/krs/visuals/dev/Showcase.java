@@ -1074,6 +1074,12 @@ public final class Showcase {
                 if (t == 30) mc.player.swingHand(Hand.MAIN_HAND);
                 if (t == 49) { mc.player.getInventory().setSelectedSlot(0); mc.options.getAttackIndicator().setValue(net.minecraft.client.option.AttackIndicator.CROSSHAIR); }
             }, "Hotbar");
+        scene("68-blokada", "Blokada slotów", "Kłódki na pasku i w ekwipunku", 60, View.FIRST, false, "", "diamond_sword",
+                "SlotLock.Lock slot 1=true;SlotLock.Lock slot 4=true;SlotLock.Lock slot 9=true;Hotbar.Slot numbers=true", (mc, t) -> {
+            if (t == 0) commands(mc, bag);
+            if (t == 30) mc.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(mc.player));
+            if (t == 59) mc.setScreen(null);
+        }, "Hotbar", "SlotLock");
         for (String m : List.of("vanilla", "Glass", "Islands", "Neon", "Minimal", "Pixel", "Frost", "Slate", "Night sky", "Parchment"))
             scene("71-okna-" + id(m), "Okna ekwipunku: " + pl.krs.visuals.util.Pl.t(m).toLowerCase(), "Plecak, skrzynie i cała reszta", WINDOWS.length * 8 + 8, View.FIRST, false, "", "", m.equals("vanilla") ? "" : "Windows.Look=" + m, Showcase::windows, m.equals("vanilla") ? "Hotbar" : "Windows");
         for (String m : List.of("Glass", "Frost"))

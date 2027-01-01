@@ -26,11 +26,11 @@
 | Postać | Fala przy skoku, Czapki i Skrzydła (każde w wersji modelowej, z klocków jak w grze, i laserowej, ze światła), Smuga w trzynastu wersjach, Aureola i Aura (każda laserowa albo z klocków Minecrafta), Peleryna, Własna skórka, Towarzysz (szesnaście stworków z własnymi sztuczkami), Ślady stóp (inne na piasku, ziemi, trawie, glinie i śniegu, żadnych na twardym), Emotki, Połysk zaklęć, Ciało z widoku z oczu, Pojazd |
 | Trafienia | Znacznik celu, Efekt trafienia i Efekt pokonania (każdy laserowy albo modelowy, Efekt trafienia także z bąbelkami), Kolor trafienia, Smuga miecza (osiem wersji), Fatality (dwadzieścia cztery krótkie sceny w miejscu ciała pokonanego gracza, w tym sześć w stylu bijatyk: Piekielny ogień, Wirujące ostrze, Paszcza smoka, Dwa cienie, Dół z kolcami, Łamacz kości, oraz cztery największe: Wielka pięść, Maszynka, Kraken, Gilotyna), Kryształy, Totemy, Tarcze (osiem z klocków, sześć ze światła), Kolor tarczy, Czysty widok |
 | Świat | Szary świat z kolorem wokół gracza, Żywe niebo (osiem nieb nocy: galaktyka, zorza, mgławica, czarna dziura, planety, gwiazdozbiory, kosmiczna burza, świetlny jedwab, i osiem nieb dnia), Żywa trawa, Żywa woda, Deszcz i kałuże, Śnieg, Mgła, Obrys bloku, Stawianie bloków (czternaście płynnych animacji samego bloku), Pełna jasność, Pora dnia i pogoda, Świecące drobinki (blask, świetliki, śnieg, płatki), Rytm muzyki, Edit na żywo, Tekst piosenki 3D |
-| Ekran | Celownik, Pasek ekwipunku, Licznik totemów, Okna ekwipunku, Pozycja dłoni, Widoczna ręka, Animacja uderzenia, Miejsce czatu, Pomiń paczki, Przybliżenie, Podgląd klawiszy, Panel informacji, Teraz gra, Kompas, Stan zbroi z zaklęciami, Efekty mikstur, Niższy ogień, Motyw, Rozmycie w ruchu, Menu gry |
+| Ekran | Celownik, Pasek ekwipunku, [Blokada slotów](#blokada-slotów), Licznik totemów, Okna ekwipunku, Pozycja dłoni, Widoczna ręka, Animacja uderzenia, Miejsce czatu, Pomiń paczki, Przybliżenie, Podgląd klawiszy, Panel informacji, Teraz gra, Kompas, Stan zbroi z zaklęciami, Efekty mikstur, Niższy ogień, Motyw, Rozmycie w ruchu, Menu gry |
 
 Wszystko rysuje się tylko na Twoim komputerze. Inni gracze z tym modem widzą Twoje efekty dzięki opcji „Efekty graczy”, która jest włączona od początku. Fatality odtwarza się u każdego, kto ma mod i włączony ten efekt, bo jego gra sama widzi tę samą śmierć; w trybie „Losowo” zwykle jest to ta sama scena.
 
-Mod nie pokazuje niczego, co gra normalnie ukrywa, i nie steruje za Ciebie. Wyjątki włączasz sam: Pełna jasność rozjaśnia ciemne miejsca mocniej niż suwak w grze, a Przybliżenie w trakcie trzymania klawisza używa kółka myszy i spowalnia obrót, jak luneta. O tym, jakie mody są dozwolone, decyduje regulamin serwera.
+Mod nie pokazuje niczego, co gra normalnie ukrywa, i nie steruje za Ciebie. Pełna jasność rozjaśnia ciemne miejsca mocniej niż suwak w grze, a Przybliżenie w trakcie trzymania klawisza używa kółka myszy i spowalnia obrót, jak luneta. Blokada slotów zatrzymuje próby wyjęcia przedmiotów z wybranych miejsc na pasku. O tym, jakie mody są dozwolone, decyduje regulamin serwera.
 
 ## Podgląd na postaci
 
@@ -87,6 +87,18 @@ Przytrzymaj **U**, wskaż myszą i puść klawisz. Po krótkim naciśnięciu ko�
 - Kamera na czas emotki pokazuje postać, a potem wraca. Ruch, cios albo skok przerywa ją; machanie, kiwanie głową i inne gesty rąk działają także w marszu.
 - Siad, leżenie, sen, medytacja, pompki, pajacyki, zombie, disco i smutek trwają, aż się ruszysz.
 - Dla serwera cały czas stoisz. Emotkę widzisz Ty, a po włączeniu „Efekty graczy” także inni z KRS Visuals.
+
+## Blokada slotów
+
+Wybierz **prawy Shift → Ekran → Blokada slotów**, włącz funkcję i zaznacz od jednego do dziewięciu slotów, np. **1, 4 i 9**. Numery biegną od lewej. Złote kłódki zobaczysz na pasku i w oknach ekwipunku. Puste miejsce możesz wypełnić. Bez zaznaczonych numerów nic nie jest chronione.
+
+Nadal możesz wybrać slot i używać przedmiotu. **Q** i **Ctrl+Q** nie wyrzucą go z ręki ani po otwarciu ekwipunku klawiszem **E** i najechaniu na slot. Blokada obejmuje też mysz, Shift, dwuklik, zamianę cyframi i **F**. Działa również w skrzyni i po zmianie przypisania klawiszy.
+
+Jeśli automatyczne wypełnienie receptury lub oferty handlowej mogłoby zabrać chroniony składnik, ułóż składniki ręcznie z wolnych slotów. W trybie kreatywnym ochrona obejmuje czyszczenie całego ekwipunku i wczytywanie zapisanego paska.
+
+Kliknięcie kółkiem nie zastąpi chronionego przedmiotu. Zanim po takim kliknięciu użyjesz **Q**, **F** lub ponownie klikniesz kółkiem, poczekaj na potwierdzenie wyboru przez serwer. Jeśli odpowiedź nie nadejdzie, wybierz inny slot. Zatrzymane akcje nie wykonają się później.
+
+Aby przełożyć przedmiot, odznacz jego numer. Wyłączenie całej funkcji zachowuje wybór. W obu wariantach moda blokada jest domyślnie wyłączona i niezależna od wyglądu paska oraz zestawów. Chroni miejsce na pasku. Zużywanie przedmiotów, śmierć i zmiany wprowadzone przez serwer podlegają zasadom gry.
 
 ## Pasek, połysk i ciało
 

@@ -49,7 +49,7 @@ In-game screenshots from the development build with biome colors enabled. Plants
 
 ## What it does
 
-The full build has **62 features** across four panel categories, including Theme for pack-wide quality settings.
+The full build has **63 features** across four panel categories, including Theme for pack-wide quality settings.
 
 <details>
 <summary><strong>Player — 15 effects</strong></summary>
@@ -117,7 +117,7 @@ The full build has **62 features** across four panel categories, including Theme
 </details>
 
 <details>
-<summary><strong>Screen — 21 features</strong></summary>
+<summary><strong>Screen — 22 features</strong></summary>
 
 | Effect | What it does |
 |---|---|
@@ -127,6 +127,7 @@ The full build has **62 features** across four panel categories, including Theme
 | **Crosshair** | Has 14 shapes, 24 ready patterns, a 15×15 grid, 24 slots for your own and codes for sharing crosshairs. |
 | **Zoom** | Holds a magnification of 1.5× to 10×, lets the wheel increase it up to 50× and can slow the mouse. |
 | **Hotbar** | Draws 9 slots in one of 5 looks, with a sliding selection, slot numbers and a larger selected item. |
+| **[Hotbar lock](docs/guide.md#hotbar-lock)** | Prevents dropping or moving items from any selection of slots 1–9, including while your inventory is open. Off by default. |
 | **Totem counter** | Shows how many totems you carry beside the hotbar, and a clear warning on screen after the last one. |
 | **Inventory windows** | Backpack, chests, furnaces, anvil, trading and every other window with items in 9 looks, or matching the hotbar, with a sliding highlight, smooth opening and an optional blurred world. |
 | **Keystrokes** | Shows 7 held inputs: WASD, Space and both mouse buttons, in one of 4 screen corners. |

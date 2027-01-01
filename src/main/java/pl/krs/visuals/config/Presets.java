@@ -74,8 +74,9 @@ public final class Presets {
         INFO[slot] = null;
     }
 
-    /** A visual preset must not change the player's update policy, performance tier or privacy choices. */
+    /** A visual preset must not change the player's slot locks, update policy, performance tier or privacy choices. */
     static void keepLocal(JsonObject modules) {
+        modules.remove("SlotLock");
         modules.remove("LiveMode");
         modules.remove("ServerPacks");
         modules.remove("SharedEffects");
