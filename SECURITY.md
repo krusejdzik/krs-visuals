@@ -28,6 +28,8 @@ gh attestation verify krs-visuals-1.0.5.jar --repo krusejdzik/krs-visuals
 
 Mod nie wysyła na serwer własnych pakietów, nie zmienia ruchu ani ataków i nie steruje postacią. Gdy włączysz „Pomiń paczki”, gra sama odpowiada serwerowi, że paczka tekstur została odrzucona, tak jak po ustawieniu „Wyłączone” przy serwerze. Paczkę wymaganą gra pobiera i wczytuje zwyczajnie, a mod zmienia tylko kolejność tekstur na Twoim ekranie; serwer nigdy nie dostaje nieprawdziwej odpowiedzi.
 
+Opcjonalna **Blokada slotów** zatrzymuje lokalnie próby wyjęcia i wyrzucenia przedmiotów z wybranych miejsc na pasku. Nie przenosi przedmiotów, nie przywraca ich po zmianie i nie wysyła własnych pakietów. Numery slotów i stan ochrony zostają w lokalnych ustawieniach poza zestawami graficznymi.
+
 ### Internet
 
 Mod nie zawiera reklam. Pomiar statystyczny jest domyślnie wyłączony. Poniżej opisano połączenia poszczególnych funkcji. „Efekty graczy” i „Aktualizacje” są włączone od początku.

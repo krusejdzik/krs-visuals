@@ -49,7 +49,7 @@ Widoki z gry w wersji rozwojowej, z włączonymi kolorami biomów. W rzece przez
 
 ## Co potrafi
 
-W pełnym wariancie znajdziesz **62 funkcje** w czterech kategoriach panelu. Lista obejmuje również Motyw, w którym ustawisz jakość całej paczki.
+W pełnym wariancie znajdziesz **63 funkcje** w czterech kategoriach panelu. Lista obejmuje również Motyw, w którym ustawisz jakość całej paczki.
 
 <details>
 <summary><strong>Postać — 15 efektów</strong></summary>
@@ -117,7 +117,7 @@ W pełnym wariancie znajdziesz **62 funkcje** w czterech kategoriach panelu. Lis
 </details>
 
 <details>
-<summary><strong>Ekran — 21 funkcji</strong></summary>
+<summary><strong>Ekran — 22 funkcje</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -127,6 +127,7 @@ W pełnym wariancie znajdziesz **62 funkcje** w czterech kategoriach panelu. Lis
 | **Celownik** | Ma 14 kształtów, 24 gotowe wzory, siatkę 15×15, 24 miejsca na własne i kody do przekazywania celowników. |
 | **Przybliżenie** | Przytrzymuje powiększenie od 1,5× do 10×, pozwala zwiększyć je kółkiem aż do 50× i opcjonalnie spowalnia mysz. |
 | **Pasek ekwipunku** | Rysuje 9 pól w jednym z 5 wyglądów, z płynnym zaznaczeniem, numerami pól i większym wybranym przedmiotem. |
+| **[Blokada slotów](docs/przewodnik.md#blokada-slotów)** | Chroni dowolne sloty 1–9 na pasku przed wyrzuceniem i przeniesieniem przedmiotu, także w otwartym ekwipunku. Domyślnie wyłączona. |
 | **Licznik totemów** | Pokazuje obok paska ekwipunku, ile masz totemów, a po zużyciu ostatniego wyraźne ostrzeżenie na ekranie. |
 | **Okna ekwipunku** | Plecak, skrzynie, piece, kowadło, handel i reszta okien z przedmiotami w 9 wyglądach albo tak samo jak pasek, z płynnym podświetleniem, wysuwaniem i opcjonalnym rozmyciem świata. |
 | **Podgląd klawiszy** | Pokazuje 7 wciśniętych klawiszy: WASD, spację oraz oba przyciski myszy, w jednym z 4 rogów ekranu. |

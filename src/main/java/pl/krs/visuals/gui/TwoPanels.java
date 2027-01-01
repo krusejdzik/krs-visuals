@@ -18,6 +18,7 @@ import pl.krs.visuals.hud.HudWidget;
 import pl.krs.visuals.module.Module;
 import pl.krs.visuals.module.ModuleManager;
 import pl.krs.visuals.preview.Preview;
+import pl.krs.visuals.screen.SlotLock;
 import pl.krs.visuals.setting.ActionSetting;
 import pl.krs.visuals.setting.BoolSetting;
 import pl.krs.visuals.setting.ColorSetting;
@@ -640,7 +641,7 @@ final class TwoPanels {
     private static List<Setting<?>> main(Module m, List<Setting<?>> all) {
         List<Setting<?>> rest = new ArrayList<>(), out = new ArrayList<>();
         for (Setting<?> x : all) if (!colour(x)) rest.add(x);
-        if (rest.size() <= 5) return rest;
+        if (rest.size() <= 5 || m instanceof SlotLock) return rest;
         List<String> named = PanelPlan.FIRST.get(m.getName());
         if (named != null) {
             for (Setting<?> x : rest) if (named.contains(x.getName())) out.add(x);

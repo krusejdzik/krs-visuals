@@ -60,6 +60,7 @@ class ModuleCatalogTest {
         var catalog = ClientModules.catalog();
         var keys = catalog.entries().stream().map(ModulePack.Entry::key).toList();
         assertEquals("Theme", keys.getFirst());
+        assertEquals("SlotLock", keys.get(keys.indexOf("Hotbar") + 1));
         assertTrue(keys.indexOf("Rain") < keys.indexOf("Fog"));
         assertTrue(keys.indexOf("LivingSky") < keys.indexOf("Rain"));
         assertTrue(keys.indexOf("MusicPanel") < keys.indexOf("LiveEdit"));

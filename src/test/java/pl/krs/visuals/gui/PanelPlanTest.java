@@ -66,6 +66,6 @@ class PanelPlanTest {
         assertTrue(all.containsAll(installed(ReadySets.DECORATIONS)));
         assertTrue(all.containsAll(PanelPlan.FROM_THE_EYES));
         for (ReadySets s : ReadySets.values()) assertTrue(ReadySets.DECORATIONS.containsAll(s.effects), s.name());
-        for (String own : List.of("Theme", "GameMenu", "SharedEffects", "ServerPacks", "CustomSkin", "Zoom", "ViewModel")) assertFalse(ReadySets.DECORATIONS.contains(own), own);
+        for (String own : List.of("Theme", "GameMenu", "SharedEffects", "ServerPacks", "CustomSkin", "Zoom", "ViewModel", "SlotLock")) assertFalse(ReadySets.DECORATIONS.contains(own), own);
     }
 }

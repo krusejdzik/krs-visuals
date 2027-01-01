@@ -78,6 +78,7 @@ public class Hotbar extends HudWidget {
         for (int i = 0; i < 9; i++) item(ctx, p, real ? p.getInventory().getStack(i) : sample(i), 3 + i * 20, size[i], i + 1);
         if (!off.isEmpty()) item(ctx, p, off, offLeft ? -26 : 192, 0, 10);
         if (numbers.isOn()) HotbarArt.numbers(ctx, chosen);
+        if (real) SlotLock.drawBar(ctx, 3, 3);
         if (real && mc.options.getAttackIndicator().getValue() == AttackIndicator.HOTBAR) {
             float f = mc.player.getAttackCooldownProgress(0);
             if (f < 1) HotbarArt.charge(ctx, offLeft ? 188 : -10, f, tone(0));

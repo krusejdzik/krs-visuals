@@ -30,7 +30,7 @@ final class PanelPlan {
             new Group("fight", Icon.TARGET, List.of("HitEffect", "HitColor", "TargetMarker", "Fatality", "DefeatEffect", "Crystals", "Totems", "TotemCount", "Shields", "ShieldColour", "ClearView", "SwordTrail", "SwingAnimation", "HeldArm", "ViewModel", "EnchantGlint")),
             new Group("world", Icon.GLOBE, List.of("LivingSky", "LivingGrass", "LivingWater", "Ambience", "Rain", "Snow", "Fog", "Fullbright", "GlowMotes", "GreyWorld", "PlaceAnimation", "BlockOutline")),
             new Group("music", Icon.NOTE, List.of("MusicPanel", "SongText", "MusicPulse", "LiveEdit")),
-            new Group("screen", Icon.MONITOR, List.of("Crosshair", "Hotbar", "ArmorStatus", "PotionTimers", "Compass", "InfoPanel", "Keystrokes", "ChatPlace", "Windows", "Zoom", "OwnBody", "MotionBlur", "LowFire")),
+            new Group("screen", Icon.MONITOR, List.of("Crosshair", "Hotbar", "SlotLock", "ArmorStatus", "PotionTimers", "Compass", "InfoPanel", "Keystrokes", "ChatPlace", "Windows", "Zoom", "OwnBody", "MotionBlur", "LowFire")),
             new Group("settings", Icon.GEAR, List.of("Theme", "LiveMode", "GameMenu", "SharedEffects", "ServerPacks")));
 
     /** Effects whose first settings cannot be guessed from their kinds; colours come on their own. */
@@ -62,7 +62,7 @@ final class PanelPlan {
             Map.entry("Snow", List.of("When", "Amount of snow", "Snow on the ground", "Range")));
 
     /** Seen from the eyes only, so the camera stays there while they are being set. */
-    static final List<String> FROM_THE_EYES = List.of("HeldArm", "ViewModel", "SwingAnimation", "EnchantGlint", "TotemCount", "Shields", "ShieldColour", "ClearView", "Zoom", "Crosshair", "Hotbar", "OwnBody", "LowFire", "ArmorStatus", "PotionTimers",
+    static final List<String> FROM_THE_EYES = List.of("HeldArm", "ViewModel", "SwingAnimation", "EnchantGlint", "TotemCount", "Shields", "ShieldColour", "ClearView", "Zoom", "Crosshair", "Hotbar", "SlotLock", "OwnBody", "LowFire", "ArmorStatus", "PotionTimers",
             "Compass", "InfoPanel", "Keystrokes", "ChatPlace", "LiveMode", "Windows", "MusicPanel", "SongText", "BlockOutline", "PlaceAnimation", "MotionBlur");
 
     private PanelPlan() {}

@@ -18,6 +18,7 @@ public enum ScreenPack implements ScreenBridge {
                 section("controls",
                         entry(240, Crosshair.class, Crosshair::new),
                         entry(250, Zoom.class, Zoom::new),
+                        entry(265, SlotLock.class, SlotLock::new),
                         entry(280, Keystrokes.class, Keystrokes::new)),
                 section("hud",
                         entry(260, Hotbar.class, Hotbar::new),

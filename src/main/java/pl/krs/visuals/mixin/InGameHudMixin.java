@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import pl.krs.visuals.module.ModuleManager;
 import pl.krs.visuals.screen.Crosshair;
 import pl.krs.visuals.screen.PotionTimers;
+import pl.krs.visuals.screen.SlotLock;
 
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
@@ -32,6 +33,11 @@ public abstract class InGameHudMixin {
     @Inject(method = "renderHotbar", at = @At("HEAD"), cancellable = true)
     private void krs$ownHotbar(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
         if (pl.krs.visuals.screen.Hotbar.replaces()) ci.cancel();
+    }
+
+    @Inject(method = "renderHotbar", at = @At("TAIL"))
+    private void krs$lockedSlots(DrawContext context, RenderTickCounter tickCounter, CallbackInfo ci) {
+        SlotLock.drawBar(context, context.getScaledWindowWidth() / 2 - 88, context.getScaledWindowHeight() - 19);
     }
 
     @Inject(method = "renderMainHud", at = @At("HEAD"), cancellable = true)
