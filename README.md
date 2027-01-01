@@ -49,7 +49,7 @@ Widoki z gry w wersji rozwojowej, z włączonymi kolorami biomów. W rzece przez
 
 ## Co potrafi
 
-W pełnym wariancie znajdziesz **63 funkcje** w czterech kategoriach panelu. Lista obejmuje również Motyw, w którym ustawisz jakość całej paczki.
+W pełnym wariancie znajdziesz **64 funkcje** w czterech kategoriach panelu. Lista obejmuje również Motyw, w którym ustawisz jakość całej paczki.
 
 <details>
 <summary><strong>Postać — 15 efektów</strong></summary>

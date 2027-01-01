@@ -70,7 +70,7 @@ W [ClientModules](../src/main/java/pl/krs/visuals/assembly/ClientModules.java) z
 
 ### Usługa statystyk
 
-[MetricsPack](../src/main/java/pl/krs/visuals/metrics/MetricsPack.java) pozostaje poza katalogiem 63 funkcji. Ekran otwierają **Ustawienia** lub przycisk w **Motywie**. Nie można go uruchomić przez skrót do efektu, import zestawu ani historię zmian. Interfejs [MetricsBridge](../src/main/java/pl/krs/visuals/bridge/MetricsBridge.java) udostępnia tylko otwarcie informacji, przekazanie czasu klatki, zmianę świata i wyłączenie. Moduły nie mają przez niego dostępu do zgody, wyników ani wysyłki.
+[MetricsPack](../src/main/java/pl/krs/visuals/metrics/MetricsPack.java) pozostaje poza katalogiem 64 funkcji. Ekran otwierają **Ustawienia** lub przycisk w **Motywie**. Nie można go uruchomić przez skrót do efektu, import zestawu ani historię zmian. Interfejs [MetricsBridge](../src/main/java/pl/krs/visuals/bridge/MetricsBridge.java) udostępnia tylko otwarcie informacji, przekazanie czasu klatki, zmianę świata i wyłączenie. Moduły nie mają przez niego dostępu do zgody, wyników ani wysyłki.
 
 | Część | Odpowiedzialność |
 | --- | --- |
