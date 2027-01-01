@@ -60,8 +60,8 @@ public class LivingSky extends Module {
     }
 
     /** How much rain or snow falls from the sky, ours included: the shaders draw their clouds over the sky, which still shows through. */
-    private static float rain() { return mc.world == null ? 0f : Math.max(mc.world.getRainGradient(1f), 0.85f * Math.max(Rain.falling(), Snow.falling())); }
-    private static float storm() { return mc.world == null ? 0f : mc.world.getThunderGradient(1f); }
+    static float rain() { return mc.world == null ? 0f : Math.max(mc.world.getRainGradient(1f), 0.85f * Math.max(Rain.falling(), Snow.falling())); }
+    static float storm() { return mc.world == null ? 0f : mc.world.getThunderGradient(1f); }
 
     /** How much of the sky the night one covers, 0 to 1. It has its own stars, so the vanilla ones give way to them; no weather of ours hides it. */
     public static float covers() {

@@ -31,6 +31,7 @@ public enum WorldPack implements WorldBridge {
                         entry(460, Fog.class, Fog::new),
                         entry(500, Ambience.class, Ambience::new)),
                 section("lighting",
+                        entry(465, LivingLight.class, LivingLight::new),
                         entry(470, GreyWorld.class, GreyWorld::new),
                         entry(480, Fullbright.class, Fullbright::new))));
     }
@@ -57,6 +58,8 @@ public enum WorldPack implements WorldBridge {
     @Override public float clouds() { return LivingSky.clouds(); }
     @Override public float dayLight() { return LivingSky.dayLight(); }
 
+    @Override public boolean livingLight() { return LivingLight.active(); }
+    @Override public void drawLivingLight(ScreenPass.View view) { LivingLight.draw(view); }
     @Override public boolean greyscale() { return ModuleManager.isOn(GreyWorld.class); }
     @Override public void drawGreyscale(ScreenPass.View view) { GreyWorld.draw(view); }
 }

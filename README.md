@@ -94,7 +94,7 @@ W pełnym wariancie znajdziesz **63 funkcje** w czterech kategoriach panelu. Lis
 </details>
 
 <details>
-<summary><strong>Świat — 15 efektów</strong></summary>
+<summary><strong>Świat — 16 efektów</strong></summary>
 
 | Efekt | Co robi |
 |---|---|
@@ -102,6 +102,7 @@ W pełnym wariancie znajdziesz **63 funkcje** w czterech kategoriach panelu. Lis
 | **Obrys bloku** | Zastępuje obrys bloku, na który patrzysz, jednym z 3 wariantów: świecącą linią, wypełnieniem albo obydwoma, z płynnym przejściem między blokami. |
 | **Stawianie bloków** | Animuje model postawionego bloku na 14 sposobów, między innymi przez przenikanie, składanie, skanowanie i falę. |
 | **Żywe niebo** | Ma 8 animowanych nieb nocy i 8 dnia z płynnym przejściem, a „Zwykłe” pozwala zostawić dzienne niebo z gry. |
+| **[Żywe światło](docs/przewodnik.md#żywe-światło)** | Ciepłe światło słońca i chłodniejsze cienie. W jakości pełnej cienie bloków pozostają na miejscu podczas lotu, a cienie zwierząt podążają za ich ruchami. Domyślnie wyłączone. |
 | **Żywa trawa** | Porusza trawą, kwiatami i zbożem na wietrze, w każdą pogodę inaczej, i dodaje źdźbła na blokach trawy. |
 | **Żywa woda** | Tafla odbija niebo i brzeg. Fale, piana i kręgi reagują na ruch i deszcz. Pod wodą zobaczysz załamanie światła, promienie i bąbelki. Na bagnach osad ogranicza widoczność. |
 | **Deszcz i kałuże** | Rysuje realistyczne krople, kałuże z odbiciami i kręgami oraz oferuje 3 tryby jakości: automatyczną, pełną i lekką. |

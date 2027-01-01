@@ -46,6 +46,7 @@ import pl.krs.visuals.module.ModuleManager;
 import pl.krs.visuals.music.MusicPulse;
 import pl.krs.visuals.music.SongText;
 import pl.krs.visuals.render.Render3D;
+import pl.krs.visuals.render.Creatures;
 import pl.krs.visuals.render.ScreenPass;
 import pl.krs.visuals.screen.LowFire;
 import pl.krs.visuals.screen.MotionBlur;
@@ -57,6 +58,7 @@ import pl.krs.visuals.world.Fullbright;
 import pl.krs.visuals.world.GlowMotes;
 import pl.krs.visuals.world.GreyWorld;
 import pl.krs.visuals.world.LivingGrass;
+import pl.krs.visuals.world.LivingLight;
 import pl.krs.visuals.world.LivingSky;
 import pl.krs.visuals.world.PlaceAnimation;
 import pl.krs.visuals.world.Rain;
@@ -113,6 +115,7 @@ public final class Preview {
         SCENES.put(PlaceAnimation.class, new Scene(Act.BUILD, 60, 22, 6.2, 0.7));
         SCENES.put(BlockOutline.class, new Scene(Act.LOOK, 48, 22, 6.2, 0.7));
         SCENES.put(MotionBlur.class, new Scene(Act.RUN, 20, 12, 5.2, 1.0));
+        SCENES.put(LivingLight.class, new Scene(Act.LOOK, 40, 24, 7.0, 0.8));
         SCENES.put(GreyWorld.class, new Scene(Act.RUN, 40, 18, 8.5, 0.8));
         SCENES.put(SwingAnimation.class, new Scene(Act.HAND, 0, 8, 0, 1.62));
         if (Knives.READY) SCENES.put(Knives.class, new Scene(Act.HAND, 0, 8, 0, 1.62));
@@ -144,6 +147,7 @@ public final class Preview {
         PARTS.put(BlockOutline.class, BlockOutline::new);
         PARTS.put(PlaceAnimation.class, PlaceAnimation::new);
         PARTS.put(MotionBlur.class, MotionBlur::new);
+        PARTS.put(LivingLight.class, LivingLight::new);
         PARTS.put(GreyWorld.class, GreyWorld::new);
         PARTS.put(Rain.class, Rain::new);
         PARTS.put(Snow.class, Snow::new);
@@ -162,7 +166,7 @@ public final class Preview {
         Module water = ModuleManager.getByName("LivingWater");
         if (water != null) WORLDLY.put(water.getClass(), true);
         for (var c : java.util.List.of(Fullbright.class, Ambience.class, LivingGrass.class, SongText.class, LiveEdit.class, OwnBody.class)) WORLDLY.put(c, true);
-        for (var c : java.util.List.of(GreyWorld.class, MotionBlur.class, LivingSky.class, Rain.class, Snow.class, Fog.class, Zoom.class, LowFire.class)) WORLDLY.put(c, false);
+        for (var c : java.util.List.of(LivingLight.class, GreyWorld.class, MotionBlur.class, LivingSky.class, Rain.class, Snow.class, Fog.class, Zoom.class, LowFire.class)) WORLDLY.put(c, false);
     }
 
     private static final MinecraftClient mc = MinecraftClient.getInstance();
@@ -358,7 +362,7 @@ public final class Preview {
             if (scene.act == Act.HAND) return false;
             // emotes are played only where they are being chosen, and there nothing else holds the figure
             if (m instanceof Emotes || m instanceof Ride && opened instanceof Emotes) return false;
-            if (m instanceof Fatality || m instanceof DefeatEffect || m instanceof GreyWorld || m instanceof Rain || m instanceof Snow || m instanceof Fog || m instanceof MotionBlur || m instanceof BlockOutline || m instanceof PlaceAnimation) return false;
+            if (m instanceof Fatality || m instanceof DefeatEffect || m instanceof LivingLight || m instanceof GreyWorld || m instanceof Rain || m instanceof Snow || m instanceof Fog || m instanceof MotionBlur || m instanceof BlockOutline || m instanceof PlaceAnimation) return false;
             return m.getCategory() != Category.COMBAT || scene.act == Act.FIGHT || scene.act == Act.KILL;
         }
 
@@ -676,6 +680,7 @@ public final class Preview {
                 VertexConsumerProvider.Immediate buffers = mc.getBufferBuilders().getEntityVertexConsumers();
                 ground(buffers, homely ? middle3 : feet, eye, now);
                 buffers.draw();
+                if (LivingLight.active()) Creatures.beginStage();
                 if (!hand) actors(buffers, eye, td, lens, turned);
                 if (scene.act == Act.LOOK && !world.built.isEmpty()) {
                     int[][] order = {{-1, 0}, {0, 0}, {1, 0}, {1, 1}};
@@ -691,8 +696,11 @@ public final class Preview {
                 each(p -> p.onWorldRender(ctx));
                 Render3D.buffers().draw();
                 ScreenPass.View seen = new ScreenPass.View(new Matrix4d(lens).mul(new Matrix4d(turned)), eye, now);
-                GreyWorld.draw(seen);
-                MotionBlur.draw(seen);
+                ScreenPass.run(seen, v -> {
+                    if (LivingLight.active()) LivingLight.draw(v);
+                    GreyWorld.draw(v);
+                    MotionBlur.draw(v);
+                });
                 if (hand) hand(buffers, td, (float) middle, Math.min(1, width * 1.15f), aspect);
             } finally {
                 stack.popMatrix();

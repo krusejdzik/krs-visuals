@@ -28,7 +28,7 @@ final class PanelPlan {
     static final List<Group> GROUPS = List.of(
             new Group("figure", Icon.PERSON, List.of("Wings", "ConeHat", "Halo", "Aura", "Cape", "CustomSkin", "Companion", "Trails", "Footprints", "JumpCircles", "Ride", "Emotes")),
             new Group("fight", Icon.TARGET, List.of("HitEffect", "HitColor", "TargetMarker", "Fatality", "DefeatEffect", "Crystals", "Totems", "TotemCount", "Shields", "ShieldColour", "ClearView", "SwordTrail", "SwingAnimation", "HeldArm", "ViewModel", "EnchantGlint")),
-            new Group("world", Icon.GLOBE, List.of("LivingSky", "LivingGrass", "LivingWater", "Ambience", "Rain", "Snow", "Fog", "Fullbright", "GlowMotes", "GreyWorld", "PlaceAnimation", "BlockOutline")),
+            new Group("world", Icon.GLOBE, List.of("LivingSky", "LivingLight", "LivingGrass", "LivingWater", "Ambience", "Rain", "Snow", "Fog", "Fullbright", "GlowMotes", "GreyWorld", "PlaceAnimation", "BlockOutline")),
             new Group("music", Icon.NOTE, List.of("MusicPanel", "SongText", "MusicPulse", "LiveEdit")),
             new Group("screen", Icon.MONITOR, List.of("Crosshair", "Hotbar", "SlotLock", "ArmorStatus", "PotionTimers", "Compass", "InfoPanel", "Keystrokes", "ChatPlace", "Windows", "Zoom", "OwnBody", "MotionBlur", "LowFire")),
             new Group("settings", Icon.GEAR, List.of("Theme", "LiveMode", "GameMenu", "SharedEffects", "ServerPacks")));
@@ -54,6 +54,7 @@ final class PanelPlan {
             Map.entry("ClearView", List.of("Explosion smoke", "Block dust", "Flying totem", "Shield lower by")),
             Map.entry("TotemCount", List.of("Warn after the last one", "See the warning", "Red edges", "Also with none left")),
             Map.entry("ViewModel", List.of("X", "Y", "Z", "Scale")),
+            Map.entry("LivingLight", List.of("Strength", "Quality")),
             Map.entry("GreyWorld", List.of("Greyness", "Colours around you", "Colour radius", "Grey sky")),
             Map.entry("Windows", List.of("Look", "Background opacity")),
             Map.entry("Rain", List.of("When", "Rain amount", "Puddles", "Quality")),

@@ -23,6 +23,10 @@ public interface WorldBridge {
     float clouds();
     float dayLight();
 
+    /** False also at zero strength, under water, in blindness and in dimensions without a sun: then there is nothing to draw. */
+    boolean livingLight();
+    /** Only after {@link #livingLight} has been true in the same frame. */
+    void drawLivingLight(ScreenPass.View view);
     boolean greyscale();
     void drawGreyscale(ScreenPass.View view);
 }

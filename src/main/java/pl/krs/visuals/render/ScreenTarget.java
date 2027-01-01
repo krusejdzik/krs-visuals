@@ -11,7 +11,10 @@ public enum ScreenTarget {
     GLASS("KRS glass 1", false),
     BLUR("KRS glass 2", false),
     HALF("KRS half depth", true),
-    QUARTER("KRS quarter depth", true);
+    QUARTER("KRS quarter depth", true),
+    SHADOWS("KRS shadows", false),
+    CREATURES("KRS creatures", true),
+    CASTS("KRS shadows of creatures", false);
 
     private final String label;
     private final boolean depth;
